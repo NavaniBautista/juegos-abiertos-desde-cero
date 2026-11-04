@@ -1,0 +1,2191 @@
+% ======================================================================
+%  JUEGOS ABIERTOS DESDE CERO  ·  Parte I: lentes parametrizados
+%  Versión cuadrada (1x1).
+%  Basado en «Build Your Own Open Games Engine Bootcamp — Part I: Lenses»
+%  de Daniele Palombi (CyberCat Institute, 2024).
+%  Autor: NeoCats
+%
+%  Compila con pdfLaTeX (Overleaf), sin shell-escape y sin imágenes
+%  externas: todos los diagramas están hechos con TikZ.
+%
+%  Cada diapositiva va dentro de \begin{llenar}{W} ... \end{llenar}:
+%  el contenido se compone con ancho W y se escala para ocupar toda el
+%  área útil (sin huecos); los \vfill reparten el poco sobrante.
+%  W mayor = letra más chica. Si editas el texto de una diapositiva y ya
+%  no cabe, se reduce sola (quedan márgenes a los lados): sube un poco su
+%  W para que vuelva a llenar todo. Si sobra espacio abajo, bájale a W.
+%
+%  Convención de colores (el color de un cable es su tipo):
+%    P estrategias (oro)        Q recompensas (rojo)
+%    X estado observado (azul)  Y estado después de jugar (magenta)
+%    R pagos recibidos (morado) S pagos retropropagados (verde)
+%    Z y T: frontera derecha de un segundo lente (cian y naranja)
+% ======================================================================
+\documentclass[aspectratio=11,t,11pt]{beamer}
+
+% ---------- Paquetes ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% Español de México (en Overleaf siempre está instalado; el \IfFileExists solo
+% evita un error en instalaciones mínimas de TeX que no traen babel-spanish).
+\IfFileExists{spanish.ldf}%
+  {\usepackage[spanish,mexico,es-nolayout,es-noshorthands]{babel}}{}
+\usefonttheme[onlymath]{serif}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{mathrsfs}
+\usepackage{textcomp}
+\usepackage{array,booktabs,colortbl}
+\usepackage{pifont}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\IfFileExists{spanish.ldf}{\usetikzlibrary{babel}}{}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+\usepackage{fancyvrb}
+\usepackage{upquote}
+
+% =====================================================================
+%  COLORES
+% =====================================================================
+% --- Los tipos (sobre fondo blanco) ---
+\definecolor{cP}{HTML}{EBA300}   % P  estrategias
+\definecolor{cQ}{HTML}{E0201B}   % Q  recompensas
+\definecolor{cX}{HTML}{0052CC}   % X  estados observados
+\definecolor{cS}{HTML}{00A33A}   % S  pagos retropropagados
+\definecolor{cY}{HTML}{E6178A}   % Y  estados después de jugar
+\definecolor{cR}{HTML}{7C3AED}   % R  pagos recibidos
+\definecolor{cZ}{HTML}{0891B2}   % Z
+\definecolor{cT}{HTML}{EA580C}   % T
+% --- Los mismos tipos sobre fondo oscuro (código) ---
+\definecolor{kP}{HTML}{FFC53D}
+\definecolor{kQ}{HTML}{FF6B6B}
+\definecolor{kX}{HTML}{60A5FA}
+\definecolor{kS}{HTML}{4ADE80}
+\definecolor{kY}{HTML}{F472B6}
+\definecolor{kR}{HTML}{C4A1FF}
+\definecolor{kZ}{HTML}{22D3EE}
+\definecolor{kT}{HTML}{FB923C}
+% --- Estructura ---
+\definecolor{tinta}{HTML}{1E2230}
+\definecolor{grafito}{HTML}{4B5563}
+\definecolor{niebla}{HTML}{F3F4F6}
+\definecolor{linea}{HTML}{D1D5DB}
+\definecolor{acento}{HTML}{0F766E}
+\definecolor{alerta}{HTML}{B45309}
+% --- Ventanas de código ---
+\definecolor{codebg}{HTML}{1C1E23}
+\definecolor{codebar}{HTML}{2C2F37}
+\definecolor{codefg}{HTML}{E8E8E8}
+\definecolor{codemuted}{HTML}{8D939E}
+\definecolor{hskey}{HTML}{5EEAD4}
+\definecolor{winR}{HTML}{FF5F57}
+\definecolor{winY}{HTML}{FEBC2E}
+\definecolor{winG}{HTML}{28C840}
+
+% =====================================================================
+%  TEMA
+% =====================================================================
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=tinta}
+\setbeamercolor{frametitle}{fg=tinta}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large,family=\rmfamily,shape=\upshape}
+\setbeamersize{text margin left=0.5cm,text margin right=0.5cm}
+\setbeamertemplate{itemize item}{\textcolor{tinta!80}{\small\ding{71}}}
+\setbeamertemplate{itemize subitem}{\textcolor{grafito}{\scriptsize\ding{71}}}
+\setbeamertemplate{enumerate item}{\textcolor{tinta}{\bfseries\insertenumlabel.}}
+
+% ---------- Emblema: un lente con sus seis cables ----------
+\newsavebox{\cajaemblema}
+\sbox{\cajaemblema}{\tikz[baseline=-0.35ex,line width=0.55pt,x=1pt,y=1pt]{%
+  \draw[cX] (-3.6,1.5) -- (0,1.5);   \draw[cS] (0,-1.5) -- (-3.6,-1.5);
+  \draw[cY] (6.4,1.5) -- (10,1.5);   \draw[cR] (10,-1.5) -- (6.4,-1.5);
+  \draw[cP] (1.9,7.3) -- (1.9,3.7);  \draw[cQ] (4.5,3.7) -- (4.5,7.3);
+  \draw[tinta,fill=white,rounded corners=0.9pt] (0,-3.7) rectangle (6.4,3.7);}}
+\newcommand{\emblema}{\usebox{\cajaemblema}}
+
+% ---------- Título de cada diapositiva: una línea de alto fijo ----------
+% (si no cabe a lo ancho, se reduce solo)
+\newsavebox{\cajaraya}
+\newsavebox{\cajatitulo}
+\AtBeginDocument{\sbox{\cajaraya}{\tikz\shade[left color=tinta,right color=white](0,0)rectangle(\textwidth,0.8pt);}}
+\setbeamertemplate{frametitle}{%
+  \vskip0.22cm\nointerlineskip
+  \sbox{\cajatitulo}{\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle}%
+  \hbox{\vrule height 10.5pt depth 3.5pt width 0pt%
+    \ifdim\wd\cajatitulo>\textwidth\resizebox{\textwidth}{!}{\usebox{\cajatitulo}}%
+    \else\usebox{\cajatitulo}\fi}%
+  \nointerlineskip\vskip2.5pt
+  \hbox{\usebox{\cajaraya}}%
+  \vskip-3pt}
+
+% ---------- Pie: sección, título, autor, número y barra de avance ----------
+\def\numseccion{}
+\def\nomseccion{}
+\newcount\totalfr
+\newcommand{\progreso}{%
+  \totalfr=\inserttotalframenumber\relax
+  \ifnum\totalfr<\insertframenumber\relax\totalfr=\insertframenumber\relax\fi
+  \hbox{{\color{tinta}\vrule width\dimexpr\paperwidth*\insertframenumber/\totalfr\relax height1.2pt}%
+        {\color{linea}\vrule width\dimexpr\paperwidth-\paperwidth*\insertframenumber/\totalfr\relax height1.2pt}}}
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{%
+    \hskip0.5cm%
+    \raisebox{0.6pt}{\scalebox{0.75}{\emblema}}\enspace
+    {\fontsize{5.2}{6}\selectfont\color{tinta!55}%
+      \ifx\numseccion\empty\else{\bfseries\color{tinta}\numseccion}\enspace\textperiodcentered\enspace
+        \nomseccion\enspace\textperiodcentered\enspace\fi
+      JUEGOS ABIERTOS DESDE CERO\enspace\textperiodcentered\enspace NeoCats}%
+    \hfill
+    {\fontsize{6.2}{7}\selectfont\bfseries\color{tinta}\insertframenumber}%
+    \hskip0.5cm}%
+  \vskip3pt%
+  \progreso}
+
+% =====================================================================
+%  LLENAR: cada diapositiva ocupa toda el área útil (8.6 cm x 7.96 cm).
+%  \begin{llenar}{W} ... \end{llenar} compone el contenido con ancho W y
+%  alto W*(7.96/8.6), reparte el sobrante en los \vfill y lo escala para
+%  que llene exactamente el ancho y el alto de la diapositiva.
+%  Seguro: si el contenido no cabe en ese alto (por ejemplo, porque
+%  agregaste texto), se reduce un poco más para que nunca se salga; en ese
+%  caso queda un margen a los lados y conviene subir su W.
+%  El texto va en bandera (sin justificar ni partir palabras): así los
+%  renglones salen iguales en cualquier instalación de LaTeX.
+% =====================================================================
+\newsavebox{\cajallenar}
+\newlength{\llenaralto}\setlength{\llenaralto}{7.96cm}
+\newlength{\llenarancho}
+\newlength{\llenarh}
+\newlength{\llenarnat}
+\newif\ifmedir \medirfalse
+\ifdefined\MEDIR\medirtrue\fi   % (solo para ajustar los anchos W)
+\makeatletter
+% Cierra la minipage del contenido: si cabe, le da el alto destino (y los
+% \vfill reparten el sobrante); si no cabe, la deja con su alto natural.
+\def\llenar@cierra{%
+  \par\unskip
+  \ifvoid\@mpfootins\else
+    \vskip\skip\@mpfootins\normalcolor\footnoterule\unvbox\@mpfootins
+  \fi
+  \@minipagefalse
+  \color@endgroup
+  \egroup
+  \ifmedir
+    \def\@mpargs{{b}\relax[s]{\llenarancho}}%
+  \else\ifdim\dimexpr\ht\@tempboxa+\dp\@tempboxa\relax>\llenarh
+    \def\@mpargs{{b}\relax[s]{\llenarancho}}%
+  \else
+    \def\@mpargs{{b}{\llenarh}[s]{\llenarancho}}%
+  \fi\fi
+  \expandafter\@iiiparbox\@mpargs{\unvbox\@tempboxa}}
+\newenvironment{llenar}[1]{%
+  \setlength{\llenarancho}{#1}%
+  \pgfmathsetlength{\llenarh}{\llenarancho*(\llenaralto/\textwidth)}%
+  \begin{lrbox}{\cajallenar}%
+  \minipage[b]{\llenarancho}%
+  \setlength{\textwidth}{\llenarancho}%
+  \raggedright\def\@minipagerestore{\raggedright}%
+}{%
+  \par\kern0pt% la última línea no cuelga por debajo
+  \llenar@cierra
+  \end{lrbox}%
+  \setlength{\llenarnat}{\dimexpr\ht\cajallenar+\dp\cajallenar\relax}%
+  \ifmedir\typeout{LLENAR \insertframenumber\space W=\the\llenarancho\space
+    H=\the\llenarnat\space T=\the\llenarh}\fi
+  \ifdim\llenarnat>\dimexpr\llenarh+0.01pt\relax
+    \pgfmathsetmacro{\llenarf}{\llenaralto/\llenarnat}% no cabe: se reduce
+  \else
+    \pgfmathsetmacro{\llenarf}{\textwidth/\llenarancho}%
+  \fi
+  \par\nointerlineskip\noindent\hfil
+  \raisebox{\depth}{\scalebox{\llenarf}{\usebox{\cajallenar}}}\hfil\par
+}
+\makeatother
+% Espaciado entre oraciones fijo (el mismo con o sin babel-spanish)
+\AtBeginDocument{\frenchspacing}
+% Dibujo centrado que ocupa una fracción del ancho: \dibujo{0.9}{<tikz>}
+\newcommand{\dibujo}[2]{{\centering\resizebox{#1\linewidth}{!}{#2}\par}}
+% Marca numerada (la misma de los diagramas): \marca{1}
+\newcommand{\marca}[1]{\tikz[baseline=(m.base)]\node[circle,fill=tinta,text=white,
+  inner sep=0.8pt,font=\scriptsize\bfseries](m){#1};}
+
+% =====================================================================
+%  CAJAS
+% =====================================================================
+% Caja con borde izquierdo:  \begin{caja}{color}{Título:} ... \end{caja}
+\newtcolorbox{caja}[3][]{enhanced, boxrule=0pt, arc=1.5pt,
+  colback=#2!7!white, colframe=#2!7!white,
+  borderline west={2.4pt}{0pt}{#2},
+  left=6pt, right=5pt, top=2.5pt, bottom=2.5pt, boxsep=1pt,
+  before skip=0pt, after skip=0pt, halign=flush left,
+  before upper={\ifx\relax#3\relax\else{\bfseries\color{#2!80!black}#3}\enspace\fi}, #1}
+
+% Tarjeta con título:  \begin{tarjeta}{color}{Título} ... \end{tarjeta}
+\newtcolorbox{tarjeta}[3][]{enhanced, arc=2pt, boxrule=0.6pt,
+  colback=white, colframe=#2!45!white,
+  colbacktitle=#2!12!white, coltitle=#2!78!black,
+  fonttitle=\bfseries, title={#3},
+  toptitle=1.5pt, bottomtitle=1.5pt, lefttitle=5pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt, boxsep=1pt,
+  before skip=0pt, after skip=0pt, halign=flush left, #1}
+
+% Definición:  \begin{definicion}{Definición} ... \end{definicion}
+\newtcolorbox{definicion}[2][]{enhanced, arc=2pt, boxrule=0pt,
+  colback=niebla, colframe=niebla, borderline west={2.6pt}{0pt}{tinta},
+  left=7pt, right=6pt, top=3.5pt, bottom=3.5pt, boxsep=1pt,
+  before skip=0pt, after skip=0pt, halign=flush left,
+  before upper={{\bfseries\color{tinta}#2.}\enspace}, #1}
+
+% =====================================================================
+%  CÓDIGO DE HASKELL (ya coloreado: no hace falta minted ni shell-escape)
+%  Dentro del entorno «haskell», @macro[texto] aplica un color.
+% =====================================================================
+\newcommand{\Hk}[1]{\textcolor{hskey}{\bfseries #1}}      % palabras clave
+\newcommand{\Ht}[1]{\textcolor{white}{\bfseries #1}}      % tipos y constructores
+\newcommand{\Hc}[1]{\textcolor{codemuted}{\itshape #1}}   % comentarios
+\newcommand{\Hp}[1]{\textcolor{codemuted}{#1}}            % indicador de ghci
+\newcommand{\kP}[1]{\textcolor{kP}{#1}}
+\newcommand{\kQ}[1]{\textcolor{kQ}{#1}}
+\newcommand{\kX}[1]{\textcolor{kX}{#1}}
+\newcommand{\kS}[1]{\textcolor{kS}{#1}}
+\newcommand{\kY}[1]{\textcolor{kY}{#1}}
+\newcommand{\kR}[1]{\textcolor{kR}{#1}}
+\newcommand{\kZ}[1]{\textcolor{kZ}{#1}}
+\newcommand{\kT}[1]{\textcolor{kT}{#1}}
+\DefineVerbatimEnvironment{haskell}{Verbatim}{commandchars=\@\[\],
+  fontsize=\fontsize{9}{11.3}\selectfont,formatcom=\color{codefg}}
+
+% Tres puntos de ventana
+\newcommand{\ventanita}{\tikz[baseline=-0.55ex]{%
+  \fill[winR](0,0)circle(1.3pt);\fill[winY](4.6pt,0)circle(1.3pt);
+  \fill[winG](9.2pt,0)circle(1.3pt);}}
+% Ventana de código:  \begin{ventana}[opciones]{Haskell} ... \end{ventana}
+\newtcolorbox{ventana}[2][]{enhanced, arc=1.5mm, boxrule=0pt,
+  colback=codebg, colframe=codebg, colbacktitle=codebar, coltitle=codemuted,
+  fonttitle=\ttfamily\fontsize{6.5}{7.5}\selectfont,
+  title={\ventanita\hfill#2\hfill\phantom{\ventanita}},
+  toptitle=1pt, bottomtitle=1pt, lefttitle=5pt, righttitle=5pt,
+  left=6pt, right=4pt, top=2pt, bottom=2pt, boxsep=1pt,
+  before skip=0pt, after skip=0pt, #1}
+
+% Código en línea como ficha oscura: \cod{texto}
+\tikzset{chip/.style={fill=codebg,rounded corners=1.2pt,inner xsep=2pt,inner ysep=0pt,
+    text height=1.6ex,text depth=0.45ex,font=\ttfamily}}
+\newcommand{\cod}[1]{\tikz[baseline=(X.base)]\node[chip,text=codefg](X){\frenchspacing#1};}
+\newcommand{\codt}[1]{{\scriptsize\cod{#1}}}   % más chico, para tablas
+\newcommand{\codm}[1]{{\small\cod{#1}}}        % un poco más chico
+
+% =====================================================================
+%  NOTACIÓN
+% =====================================================================
+% Tipos (letras de colores)
+\newcommand{\tP}{\textcolor{cP}{P}}   \newcommand{\tPp}{\textcolor{cP}{P'}}
+\newcommand{\tQ}{\textcolor{cQ}{Q}}   \newcommand{\tQp}{\textcolor{cQ}{Q'}}
+\newcommand{\tX}{\textcolor{cX}{X}}   \newcommand{\tXp}{\textcolor{cX}{X'}}
+\newcommand{\tS}{\textcolor{cS}{S}}   \newcommand{\tSp}{\textcolor{cS}{S'}}
+\newcommand{\tY}{\textcolor{cY}{Y}}   \newcommand{\tYp}{\textcolor{cY}{Y'}}
+\newcommand{\tR}{\textcolor{cR}{R}}   \newcommand{\tRp}{\textcolor{cR}{R'}}
+\newcommand{\tZ}{\textcolor{cZ}{Z}}
+\newcommand{\tT}{\textcolor{cT}{T}}
+% Valores (minúsculas de colores)
+\newcommand{\pv}{\textcolor{cP}{p}}   \newcommand{\pvp}{\textcolor{cP}{p'}}
+\newcommand{\qv}{\textcolor{cQ}{q}}   \newcommand{\qvp}{\textcolor{cQ}{q'}}
+\newcommand{\xv}{\textcolor{cX}{x}}   \newcommand{\xvp}{\textcolor{cX}{x'}}
+\newcommand{\sv}{\textcolor{cS}{s}}   \newcommand{\svp}{\textcolor{cS}{s'}}
+\newcommand{\yv}{\textcolor{cY}{y}}   \newcommand{\yvp}{\textcolor{cY}{y'}}
+\newcommand{\rv}{\textcolor{cR}{r}}   \newcommand{\rvp}{\textcolor{cR}{r'}}
+\newcommand{\zv}{\textcolor{cZ}{z}}
+\newcommand{\tv}{\textcolor{cT}{t}}
+% Lentes y operaciones
+\newcommand{\cA}{\mathscr{A}}
+\newcommand{\cB}{\mathscr{B}}
+\newcommand{\cC}{\mathscr{C}}
+\newcommand{\cF}{\mathscr{F}}
+\newcommand{\cS}{\mathscr{S}}
+\newcommand{\fget}{\mathsf{get}}
+\newcommand{\fput}{\mathsf{put}}
+\newcommand{\sym}{\mathsf{sym}}
+\newcommand{\rearr}{\mathsf{rearrange}}
+\newcommand{\idm}{\mathsf{id}}
+\newcommand{\uno}{\mathbf{1}}
+\newcommand{\seq}{\mathbin{;}}
+\newcommand{\lens}[2]{\begin{pmatrix}#1\\#2\end{pmatrix}}
+\newcommand{\slens}[2]{\bigl(\begin{smallmatrix}#1\\#2\end{smallmatrix}\bigr)}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+
+% =====================================================================
+%  DIAGRAMAS
+% =====================================================================
+\pgfdeclarelayer{cables}
+\pgfsetlayers{cables,main}
+\tikzset{
+  >={Stealth[length=4.6pt,width=4.2pt]},
+  caja/.style={draw=tinta, line width=0.85pt, rounded corners=3pt, fill=white,
+    align=center, inner sep=3pt},
+  cable/.style={line width=1.15pt, rounded corners=4pt},
+  wP/.style={cable, draw=cP}, wQ/.style={cable, draw=cQ},
+  wX/.style={cable, draw=cX}, wS/.style={cable, draw=cS},
+  wY/.style={cable, draw=cY}, wR/.style={cable, draw=cR},
+  wZ/.style={cable, draw=cZ}, wT/.style={cable, draw=cT},
+  wN/.style={cable, draw=tinta!75},
+  halo/.style={preaction={draw=white, line width=4.4pt, -}},
+  nudo/.style={circle, fill=#1, inner sep=0pt, minimum size=4.8pt},
+  etq/.style={font=\small, inner sep=1.5pt},
+  marco/.style={draw=tinta!45, dashed, line width=0.7pt, rounded corners=5pt},
+}
+% Puertos de una caja: (n-x),(n-s) izquierda · (n-y),(n-r) derecha · (n-p),(n-q) arriba
+\newcommand{\puertos}[2][0.3]{%
+  \coordinate (#2-x) at ($(#2.north west)!#1!(#2.south west)$);
+  \coordinate (#2-s) at ($(#2.south west)!#1!(#2.north west)$);
+  \coordinate (#2-y) at ($(#2.north east)!#1!(#2.south east)$);
+  \coordinate (#2-r) at ($(#2.south east)!#1!(#2.north east)$);
+  \coordinate (#2-p) at ($(#2.north west)!#1!(#2.north east)$);
+  \coordinate (#2-q) at ($(#2.north east)!#1!(#2.north west)$);}
+
+% ---------- Lentes cerrados (convención de la tesis de Gavranović, 2024) ----------
+% El lado cerrado (solo cables de tipo 1) se dibuja en punta.
+% Borrar un cable que llega por la derecha:  \pic at (x,y) {borrar};
+\tikzset{pics/borrar/.style={code={%
+  \draw[tinta,line width=0.9pt] (0,-0.2) -- (0,0.2);
+  \draw[tinta,line width=0.9pt] (-0.085,-0.13) -- (-0.085,0.13);
+  \draw[tinta,line width=0.9pt] (-0.17,-0.06) -- (-0.17,0.06);}}}
+% El mismo símbolo dentro del texto
+\newcommand{\simborrar}{\tikz[baseline=-0.55ex,x=1em,y=1em]{%
+  \draw[tinta!60,line width=0.7pt] (0.95,0) -- (0.35,0);
+  \draw[tinta,line width=0.7pt] (0.35,-0.36) -- (0.35,0.36)
+    (0.22,-0.24) -- (0.22,0.24) (0.09,-0.12) -- (0.09,0.12);}}
+% Estado: cerrado por la izquierda; emite y~ y borra el pago
+\newcommand{\dibestado}{%
+\begin{tikzpicture}[x=1cm,y=1cm,baseline=(current bounding box.center)]
+  \draw[marco] (-1.0,-0.75) rectangle (0.9,0.85);
+  \draw[tinta,line width=0.85pt,fill=white,line join=round]
+    (-0.85,0.38) -- (-0.05,0.8) -- (-0.05,-0.04) -- cycle;
+  \node[font=\small] at (-0.32,0.38) {$\tilde{\yv}$};
+  \draw[wY,->] (-0.05,0.38) -- (1.6,0.38) node[right]{$\tY$};
+  \draw[wR,->] (1.6,-0.38) node[right]{$\tR$} -- (0.9,-0.38);
+  \draw[cR,line width=1.15pt] (0.9,-0.38) -- (-0.3,-0.38);
+  \pic at (-0.3,-0.38) {borrar};
+\end{tikzpicture}}
+% Escalar: cerrado por los dos lados; solo quedan los parámetros
+\newcommand{\dibescalar}{%
+\begin{tikzpicture}[x=1cm,y=1cm,baseline=(current bounding box.center)]
+  \draw[tinta,line width=0.85pt,fill=white,line join=round]
+    (-1.3,-0.1) -- (-0.85,0.6) -- (0.85,0.6) -- (1.3,-0.1) -- (0.85,-0.8)
+    -- (-0.85,-0.8) -- cycle;
+  \node[circle,draw=tinta,fill=white,inner sep=1.4pt,font=\small] (f) at (0,-0.22) {$f$};
+  \draw[cP,line width=0.9pt,rounded corners=3pt,->] (-0.6,0.6) |- (f.west);
+  \draw[cQ,line width=0.9pt,rounded corners=3pt,->] (f.east) -| (0.6,0.6);
+  \draw[wP,->] (-0.6,1.35) node[above]{$\tP$} -- (-0.6,0.6);
+  \draw[wQ,->] (0.6,0.6) -- (0.6,1.35) node[above]{$\tQ$};
+\end{tikzpicture}}
+% Coestado: cerrado por la derecha; responde f(x) hacia atrás
+\newcommand{\dibcoestado}{%
+\begin{tikzpicture}[x=1cm,y=1cm,baseline=(current bounding box.center)]
+  \draw[tinta,line width=0.85pt,fill=white,line join=round]
+    (-0.75,-0.75) -- (0.35,-0.75) -- (1.1,0) -- (0.35,0.75) -- (-0.75,0.75) -- cycle;
+  \node[circle,draw=tinta,fill=white,inner sep=1.4pt,font=\small] (f) at (0.05,0) {$f$};
+  \draw[cX,line width=0.9pt,rounded corners=3pt,->] (-0.75,0.38) -| (f.north);
+  \draw[cS,line width=0.9pt,rounded corners=3pt,->] (f.south) |- (-0.75,-0.38);
+  \draw[wX,->] (-1.8,0.38) node[left]{$\tX$} -- (-0.75,0.38);
+  \draw[wS,->] (-0.75,-0.38) -- (-1.8,-0.38) node[left]{$\tS$};
+\end{tikzpicture}}
+
+% ---------- Inicio de sección: \seccion{núm}{Título} ----------
+% No genera diapositiva: solo pone el número y el nombre de la sección en el pie.
+\newcommand{\seccion}[2]{\gdef\numseccion{#1}\gdef\nomseccion{#2}\section{#2}}
+
+\title{Juegos abiertos desde cero}
+\subtitle{Lentes parametrizados}
+\author{NeoCats}
+\date{}
+
+% ======================================================================
+\begin{document}
+% ======================================================================
+
+% ----------------------------------------------------------------------
+%  PORTADA
+% ----------------------------------------------------------------------
+{\setbeamertemplate{background canvas}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \useasboundingbox (0,0) rectangle (9.6,9.6);
+  \fill[white] (0,0) rectangle (9.6,9.6);
+  \fill[tinta] (0,4.75) rectangle (9.6,9.6);
+  % ---- lente héroe ----
+  \begin{scope}[shift={(4.8,7.6)}]
+    \draw[kX,line width=1.5pt,->] (-2.35,0.36) -- (-0.85,0.36);
+    \draw[kS,line width=1.5pt,->] (-0.85,-0.36) -- (-2.35,-0.36);
+    \draw[kY,line width=1.5pt,->] (0.85,0.36) -- (2.35,0.36);
+    \draw[kR,line width=1.5pt,->] (2.35,-0.36) -- (0.85,-0.36);
+    \draw[kP,line width=1.5pt,->] (-0.36,1.4) -- (-0.36,0.85);
+    \draw[kQ,line width=1.5pt,->] (0.36,0.85) -- (0.36,1.4);
+    \draw[white,line width=1.2pt,fill=tinta!80!white,rounded corners=3pt]
+      (-0.85,-0.85) rectangle (0.85,0.85);
+    \node[text=white,font=\fontsize{24}{24}\selectfont] at (0,0) {$\cA$};
+    \node[text=kX,left] at (-2.35,0.36) {$X$};
+    \node[text=kS,left] at (-2.35,-0.36) {$S$};
+    \node[text=kY,right] at (2.35,0.36) {$Y$};
+    \node[text=kR,right] at (2.35,-0.36) {$R$};
+    \node[text=kP,above] at (-0.36,1.4) {$P$};
+    \node[text=kQ,above] at (0.36,1.4) {$Q$};
+    \node[text=white,font=\small] at (0,-1.45)
+      {$\fget : {\color{kP}P}\times{\color{kX}X}\to{\color{kY}Y}$};
+    \node[text=white,font=\small] at (0,-2.05)
+      {$\fput : {\color{kP}P}\times{\color{kX}X}\times{\color{kR}R}\to{\color{kS}S}\times{\color{kQ}Q}$};
+  \end{scope}
+  % ---- texto ----
+  \node[anchor=north west,inner sep=0,text=grafito,
+    font=\sffamily\bfseries\fontsize{6.8}{8}\selectfont] at (0.6,4.42)
+    {BOOTCAMP DE JUEGOS ABIERTOS\enspace\textperiodcentered\enspace PARTE I};
+  \node[anchor=north west,inner sep=0,text width=8.5cm,align=left,text=tinta,
+    font=\rmfamily\bfseries\fontsize{25}{28}\selectfont] at (0.56,4.1)
+    {Juegos abiertos\\desde cero};
+  \foreach \c [count=\i from 0] in {cX,cY,cR,cS,cP,cQ}
+    \fill[\c] ({0.6+0.45*\i},1.98) rectangle ++(0.45,0.08);
+  \node[anchor=north west,inner sep=0,text width=8.4cm,align=left,text=grafito,
+    font=\sffamily\fontsize{10}{12.2}\selectfont] at (0.6,1.78)
+    {Lentes parametrizados: la arena de un juego y cómo componerla};
+  \node[anchor=south west,inner sep=0,text=tinta,
+    font=\sffamily\bfseries\fontsize{11}{13}\selectfont] at (0.6,0.42) {NeoCats};
+  \node[anchor=south east,inner sep=0,text width=5.5cm,align=flush right,text=grafito,
+    font=\sffamily\fontsize{5.6}{6.9}\selectfont] at (9.0,0.42)
+    {Basado en «Build Your Own Open Games Engine Bootcamp — Part~I: Lenses»,
+     de Daniele Palombi (CyberCat Institute, 2024).};
+\end{tikzpicture}}%
+\begin{frame}[plain]\end{frame}}
+
+% ----------------------------------------------------------------------
+%  MAPA DE LA SESIÓN
+% ----------------------------------------------------------------------
+\begin{frame}{Mapa de la sesión}
+\begin{llenar}{11.388cm}
+\dibujo{1}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \n/\c/\t/\d [count=\i from 0] in {
+    1/cX/{Sistemas abiertos}/{Procesos con cables: composición, identidad y tipos.},
+    2/cY/{Teoría de juegos composicional}/{Una caja que habla hacia adelante y hacia atrás.},
+    3/cP/{Lentes parametrizados}/{La arena de un juego abierto: \textsf{get} y \textsf{put}.},
+    4/cR/{Composición}/{Pegar lentes en secuencia y en paralelo.},
+    5/cS/{Lentes concretos}/{Funciones, escalares, identidad y esquinas.},
+    6/cQ/{Todo junto}/{El dilema del prisionero como lente, en Haskell.}} {
+    \pgfmathsetmacro{\cy}{-\i*1.1}
+    \fill[niebla,rounded corners=3pt] (0,\cy) rectangle ++(8.6,-0.98);
+    \fill[\c] (0,{\cy-0.13}) rectangle ++(0.08,-0.72);
+    \node[anchor=center,inner sep=0,text=\c,
+      font=\rmfamily\bfseries\fontsize{22}{22}\selectfont] at (0.62,{\cy-0.49}) {\n};
+    \node[anchor=north west,inner sep=0,font=\bfseries\small] at (1.15,{\cy-0.15}) {\t};
+    \node[anchor=north west,inner sep=0,text width=7.25cm,align=left,text=grafito,
+      font=\footnotesize] at (1.15,{\cy-0.56}) {\d};
+  }
+\end{tikzpicture}}
+\vfill
+\begin{caja}{acento}{Cómo leer estas diapositivas:}
+las ideas principales aparecen tres veces, en un dibujo (un diagrama de cuerdas), en
+fórmulas y en Haskell. Y una regla de oro: \textbf{el color de un cable es su tipo}.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ======================================================================
+\seccion{1}{Sistemas abiertos}
+% ======================================================================
+
+\begin{frame}{Sistemas y procesos}
+\begin{llenar}{10.257cm}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Los \textbf{sistemas} son los objetos sobre los que actúan los procesos.
+  \item Los \textbf{procesos} son las transformaciones que actúan sobre los sistemas.
+  \item La idea clave: describir un sistema por \textbf{cómo interactúa} con su
+        entorno, es decir, por lo que entra y lo que sale.
+\end{itemize}
+\vfill
+\dibujo{0.86}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=2.5cm,minimum height=1.5cm,font=\bfseries\Large] (s) at (0,0) {Sumar 1};
+  \draw[wZ,->] (-2.9,0) -- (s.west);
+  \draw[wZ,->] (s.east) -- (2.9,0);
+  \node[etq,text=cZ!80!black,above] at (-2.05,0.04) {número};
+  \node[etq,text=cZ!80!black,above] at (2.05,0.04) {número};
+  \node[font=\Large,text=grafito] at (-2.05,-0.55) {$41$};
+  \node[font=\Large,text=grafito] at (2.05,-0.55) {$42$};
+\end{tikzpicture}}
+\vfill
+\begin{tarjeta}{tinta}{El sistema más sencillo}
+Su estado es un entero y su proceso es sumar~1: toma un número como entrada,
+devuelve un número como salida y, en medio, le suma~1.
+\end{tarjeta}
+\vfill
+\begin{caja}{acento}{Sistema abierto:}
+tiene cables sueltos, es decir, puertos por los que puede conectarse con otros
+sistemas.
+Lo que pasa adentro importa menos que esos puertos.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Los procesos se componen}
+\begin{llenar}{12.41cm}
+\textbf{Componer} es conectar cables cuyos tipos coinciden: la salida de un proceso
+se vuelve la entrada del siguiente.
+\vfill
+\dibujo{0.88}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=1.55cm,minimum height=1.0cm] (a) at (0,0) {Sumar 1};
+  \node[caja,minimum width=1.55cm,minimum height=1.0cm] (b) at (2.75,0) {Sumar 1};
+  \draw[marco] (-1.05,-0.75) rectangle (3.8,0.75);
+  \draw[wZ,->] (-2.15,0) -- (a.west);
+  \draw[wZ,->] (a.east) -- (b.west);
+  \draw[wZ,->] (b.east) -- (4.9,0);
+  \node[font=\Large] at (1.375,-1.2) {$=$};
+  \node[caja,minimum width=1.55cm,minimum height=1.0cm] (c) at (1.375,-2.3) {Sumar 2};
+  \draw[wZ,->] (-2.15,-2.3) -- (c.west);
+  \draw[wZ,->] (c.east) -- (4.9,-2.3);
+  \node[font=\footnotesize,text=cZ!80!black] at (1.375,-3.15) {(todos los cables son de tipo número)};
+\end{tikzpicture}}
+\vfill
+Cada sistema tiene un proceso \textbf{identidad}, «el proceso que no hace nada»: aquí
+es el que suma~0, y se dibuja como un cable recto.
+\vfill
+\dibujo{0.8}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=1.55cm,minimum height=1.0cm] (o) at (0,0) {Sumar 0};
+  \draw[wZ,->] (-1.6,0) -- (o.west);
+  \draw[wZ,->] (o.east) -- (1.6,0);
+  \node[font=\Large] at (2.2,0) {$=$};
+  \draw[marco] (3.6,-0.5) rectangle (5.15,0.5);
+  \draw[wZ,->] (2.8,0) -- (5.95,0);
+\end{tikzpicture}}
+\vfill
+\begin{caja}{acento}{¡Esto es una categoría!}
+Procesos que se componen, con identidades y las leyes
+$(f\seq g)\seq h=f\seq(g\seq h)$ \;y\; $\idm\seq f=f=f\seq\idm$.
+Escribimos $f\seq g$ para «primero $f$, luego $g$».
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{¡Los tipos importan!}
+\begin{llenar}{9.414cm}
+Un auto está diseñado para funcionar con gasolina, pero en su tanque puedes verter
+\emph{cualquier} líquido: la abertura del tanque tiene tipo «líquido», no tipo
+«gasolina».
+\vfill
+\dibujo{0.92}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \node[caja,minimum height=0.8cm] (agua) at (0,0) {agua};
+  \node[caja] (tanque) at (2.6,0) {tanque\\[-1pt]{\scriptsize\color{grafito}acepta: líquido}};
+  \node[caja] (motor) at (5.55,0) {motor\\[-1pt]{\scriptsize\color{grafito}necesita: gasolina}};
+  \draw[wN,->] (agua) -- node[above,text=cS,font=\normalsize]{\ding{51}} (tanque);
+  \draw[wN,->] (tanque) -- node[above,text=cQ,font=\normalsize]{\ding{55}} (motor);
+\end{tikzpicture}}
+\vfill
+Pero no todo líquido es buena idea: agua en el tanque $\to$ daño en el motor $\to$
+fallas $\to$ reparaciones costosas.
+\vfill
+\begin{columns}[T,onlytextwidth]
+\column{0.485\textwidth}
+\begin{tarjeta}[equal height group=tipif]{acento}{Tipificación estricta}
+Más segura, menos flexible.
+\end{tarjeta}
+\column{0.485\textwidth}
+\begin{tarjeta}[equal height group=tipif]{alerta}{Tipificación liberal}
+Más flexible, más riesgos.
+\end{tarjeta}
+\end{columns}
+\vfill
+\textbf{En un diagrama}, cada cable tiene un tipo y solo conectamos cables del mismo
+tipo:
+\vfill
+\dibujo{0.92}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % bien tipado
+  \node[caja,minimum width=1.7cm,minimum height=0.9cm] (s1) at (0,0) {Sumar 1};
+  \draw[wZ,->] (-2.4,0) -- (s1.west);
+  \node[etq,text=cZ!80!black,above,font=\scriptsize] at (-1.75,0.03) {número};
+  \node[text=cS,font=\Large] at (1.4,0) {\ding{51}};
+  % mal tipado
+  \node[caja,minimum width=1.7cm,minimum height=0.9cm] (s2) at (5.4,0) {Sumar 1};
+  \draw[wZ] (s2.west) -- ++(-0.22,0);
+  \draw[wT,->] (3.0,0) -- (4.02,0);
+  \node[etq,text=cT!85!black,above,font=\scriptsize] at (3.45,0.03) {texto};
+  \node[text=cQ,font=\large] at (4.27,0) {\ding{55}};
+  \node[text=cQ,font=\Large] at (6.8,0) {\ding{55}};
+\end{tikzpicture}}
+\vfill
+\begin{caja}{acento}{}
+En Haskell el compilador revisa los tipos por nosotros: si los cables no
+coinciden, el programa \textbf{no compila}.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ======================================================================
+\seccion{2}{Teoría de juegos composicional}
+% ======================================================================
+
+\begin{frame}{¿Por qué componer juegos?}
+\begin{llenar}{11.691cm}
+\begin{tarjeta}{grafito}{Enfoque clásico}
+\dibujo{0.62}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % matriz de pagos
+  \draw[tinta!70,line width=0.6pt] (0,0) rectangle (2.0,1.0);
+  \draw[tinta!70,line width=0.6pt] (1.0,0) -- (1.0,1.0) (0,0.5) -- (2.0,0.5);
+  \foreach \x/\y/\t in {0.5/0.75/{$-1,-1$},1.5/0.75/{$-3,\,0$},
+                        0.5/0.25/{$0,-3$},1.5/0.25/{$-2,-2$}}
+    \node[inner sep=0,font=\scriptsize] at (\x,\y) {\t};
+  % árbol
+  \begin{scope}[shift={(2.7,0)}]
+    \foreach \a/\b in {{(0.9,1.0)}/{(0.4,0.5)},{(0.9,1.0)}/{(1.4,0.5)},
+       {(0.4,0.5)}/{(0.15,0)},{(0.4,0.5)}/{(0.65,0)},{(1.4,0.5)}/{(1.15,0)},{(1.4,0.5)}/{(1.65,0)}}
+      \draw[tinta!70,line width=0.6pt] \a -- \b;
+    \foreach \p in {(0.9,1.0),(0.4,0.5),(1.4,0.5),(0.15,0),(0.65,0),(1.15,0),(1.65,0)}
+      \fill[tinta] \p circle (1.5pt);
+  \end{scope}
+\end{tikzpicture}}
+\smallskip
+Forma normal (matrices de pagos) y forma extensiva (árboles de juego).
+Funcionan muy bien en juegos pequeños; cuando el juego crece y se complica, el
+modelo se vuelve difícil de manejar.
+\end{tarjeta}
+\vfill
+\begin{tarjeta}{acento}{Enfoque composicional}
+\dibujo{0.5}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=0.6cm,minimum height=0.45cm,inner sep=1pt,font=\scriptsize] (a) at (0,0.75) {$G_1$};
+  \node[caja,minimum width=0.6cm,minimum height=0.45cm,inner sep=1pt,font=\scriptsize] (b) at (0,0.05) {$G_2$};
+  \node[caja,minimum width=0.6cm,minimum height=1.15cm,inner sep=1pt,font=\scriptsize] (c) at (1.6,0.4) {$H$};
+  \node[caja,minimum width=0.6cm,minimum height=0.45cm,inner sep=1pt,font=\scriptsize] (d) at (3.0,0.4) {$K$};
+  \draw[wN,line width=0.8pt,->] (a.east) -- ($(c.west)+(0,0.35)$);
+  \draw[wN,line width=0.8pt,->] (b.east) -- ($(c.west)+(0,-0.35)$);
+  \draw[wN,line width=0.8pt,->] (c.east) -- (d.west);
+  \draw[wN,line width=0.8pt,->] (d.east) -- ++(0.5,0);
+\end{tikzpicture}}
+\smallskip
+Cada juego es un proceso abierto con puertos, y los juegos grandes se arman pegando
+juegos pequeños. Si cambia una parte, se sustituye solo ese bloque, siempre que sus
+tipos de entrada y salida no cambien.
+\end{tarjeta}
+\vfill
+\begin{caja}{acento}{Preguntas sobre un protocolo:}
+¿tiene sentido económicamente? ¿cómo debería diseñarse? ¿qué incentivos genera?
+\end{caja}
+\vfill
+\begin{caja}{tinta}{La meta del bootcamp:}
+construir, en Haskell, una versión sencilla del \emph{Open Games Engine}, el motor
+de juegos abiertos.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Un juego como una caja bidireccional}
+\begin{llenar}{12.153cm}
+Un juego es una caja $G$ con cuatro puertos:
+\vfill
+\dibujo{0.6}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=2.1cm,minimum height=2.3cm,font=\fontsize{26}{26}\selectfont] (G) at (0,0) {$G$};
+  \puertos{G}
+  \draw[wX,->] ($(G-x)+(-1.75,0)$) -- (G-x);
+  \draw[wS,->] (G-s) -- ++(-1.75,0);
+  \draw[wY,->] (G-y) -- ++(1.75,0);
+  \draw[wR,->] ($(G-r)+(1.75,0)$) -- (G-r);
+  \node[left,font=\large] at ($(G-x)+(-1.75,0)$) {$\tX$};
+  \node[left,font=\large] at ($(G-s)+(-1.75,0)$) {$\tS$};
+  \node[right,font=\large] at ($(G-y)+(1.75,0)$) {$\tY$};
+  \node[right,font=\large] at ($(G-r)+(1.75,0)$) {$\tR$};
+  % flujos
+  \draw[tinta!45,line width=0.6pt,->] (-2.4,1.6) -- (2.4,1.6)
+     node[midway,above,font=\scriptsize,text=grafito] {flujo hacia adelante};
+  \draw[tinta!45,line width=0.6pt,->] (2.4,-1.6) -- (-2.4,-1.6)
+     node[midway,below,font=\scriptsize,text=grafito] {flujo hacia atrás};
+  \node[font=\scriptsize,text=grafito] at (-2.75,-2.4) {pasado};
+  \node[font=\scriptsize,text=grafito] at (2.75,-2.4) {futuro};
+  \draw[tinta!30,line width=0.6pt,<->] (-2.1,-2.4) -- (2.1,-2.4);
+\end{tikzpicture}}
+\vfill
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Observa} el pasado: $\tX$, el estado del juego antes de su jugada
+        (por ejemplo, lo que hizo otro jugador).
+  \item \textbf{Actúa} hacia el futuro: $\tY$, el estado del juego después de su jugada.
+  \item \textbf{Recibe} las consecuencias desde el futuro: $\tR$, los pagos que le llegan.
+  \item \textbf{Devuelve} pagos hacia el pasado: $\tS$, lo que entrega a quienes
+        jugaron antes.
+\end{itemize}
+\vfill
+\begin{caja}{acento}{Un «proceso bidireccional extraño»:}
+la información viaja hacia adelante ($\tX\to\tY$) y las consecuencias regresan
+($\tR\to\tS$). ¿Y las decisiones del jugador? Serán un tercer par de cables, que
+entra por arriba (sección~3).
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Composición secuencial de juegos}
+\begin{llenar}{8.597cm}
+\dibujo{0.86}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=1.2cm,minimum height=1.5cm,font=\Large] (G) at (0,0) {$G$};
+  \node[caja,minimum width=1.2cm,minimum height=1.5cm,font=\Large] (H) at (2.7,0) {$H$};
+  \puertos{G}\puertos{H}
+  \draw[wX,->] ($(G-x)+(-1.0,0)$) node[left]{$\tX$} -- (G-x);
+  \draw[wS,->] (G-s) -- ++(-1.0,0) node[left]{$\tS$};
+  \draw[wY,->] (G-y) -- (H-x) node[midway,above]{$\tY$};
+  \draw[wR,->] (H-s) -- (G-r) node[midway,below]{$\tR$};
+  \draw[wZ,->] (H-y) -- ++(1.0,0) node[right]{$\tZ$};
+  \draw[wT,->] ($(H-r)+(1.0,0)$) node[right]{$\tT$} -- (H-r);
+  % compuesto
+  \node[caja,minimum width=2.3cm,minimum height=1.5cm,font=\Large] (GH) at (1.35,-2.75) {$G\seq H$};
+  \puertos{GH}
+  \draw[wX,->] ($(GH-x)+(-1.0,0)$) node[left]{$\tX$} -- (GH-x);
+  \draw[wS,->] (GH-s) -- ++(-1.0,0) node[left]{$\tS$};
+  \draw[wZ,->] (GH-y) -- ++(1.0,0) node[right]{$\tZ$};
+  \draw[wT,->] ($(GH-r)+(1.0,0)$) node[right]{$\tT$} -- (GH-r);
+  \node[font=\Large] at (1.35,-1.35) {$\Downarrow$};
+\end{tikzpicture}}
+\vfill
+Primero juega $G$ y luego $H$: lo que $G$ produce hacia adelante ($\tY$) es lo que
+$H$ observa, y los pagos que $H$ devuelve ($\tR$) son los que recibe $G$.
+\vfill
+\begin{caja}{acento}{Por fuera,}
+el juego compuesto $G\seq H$ solo muestra $\tX$ y $\tS$ a la izquierda y $\tZ$ y $\tT$
+a la derecha: los cables $\tY$ y $\tR$ quedan adentro.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Composición paralela de juegos}
+\begin{llenar}{9.291cm}
+\dibujo{0.92}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \n/\cx in {1/0,2/3.45} {
+    \node[caja,minimum width=1.0cm,minimum height=1.5cm,font=\large] (G\n) at (\cx,0) {$G_\n$};
+    \puertos{G\n}
+    \draw[wX,->] ($(G\n-x)+(-0.6,0)$) node[left,font=\footnotesize]{$\textcolor{cX}{X_\n}$} -- (G\n-x);
+    \draw[wS,->] (G\n-s) -- ++(-0.6,0) node[left,font=\footnotesize]{$\textcolor{cS}{S_\n}$};
+    \draw[wY,->] (G\n-y) -- ++(0.6,0) node[right,font=\footnotesize]{$\textcolor{cY}{Y_\n}$};
+    \draw[wR,->] ($(G\n-r)+(0.6,0)$) node[right,font=\footnotesize]{$\textcolor{cR}{R_\n}$} -- (G\n-r);
+  }
+  \node[caja,minimum width=2.0cm,minimum height=1.5cm,font=\Large] (GG) at (1.725,-2.75) {$G_1\otimes G_2$};
+  \puertos{GG}
+  \draw[wX,->] ($(GG-x)+(-0.7,0)$) node[left,font=\footnotesize]{$\textcolor{cX}{X_1\otimes X_2}$} -- (GG-x);
+  \draw[wS,->] (GG-s) -- ++(-0.7,0) node[left,font=\footnotesize]{$\textcolor{cS}{S_1\otimes S_2}$};
+  \draw[wY,->] (GG-y) -- ++(0.7,0) node[right,font=\footnotesize]{$\textcolor{cY}{Y_1\otimes Y_2}$};
+  \draw[wR,->] ($(GG-r)+(0.7,0)$) node[right,font=\footnotesize]{$\textcolor{cR}{R_1\otimes R_2}$} -- (GG-r);
+  \node[font=\Large] at (1.725,-1.35) {$\Downarrow$};
+\end{tikzpicture}}
+\vfill
+Los dos juegos corren lado a lado, sin comunicarse: ningún cable va de $G_1$ a $G_2$.
+Sus fronteras se juntan en pares, como $\textcolor{cX}{X_1\otimes X_2}$.
+\vfill
+\begin{caja}{acento}{Para lentes en conjuntos,}
+$\otimes$ será el producto cartesiano $\times$: un par $(x_1,x_2)$ lleva a la vez lo
+que observa cada juego.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Un ejemplo: el dilema del prisionero}
+\begin{llenar}{7.598cm}
+Dos prisioneros, interrogados por separado, deciden al mismo tiempo: \textbf{callar}
+o \textbf{confesar} (traicionar al otro). Sus decisiones determinan la sentencia, el
+pago, de cada uno.
+\vfill
+{\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l cc@{}}
+\toprule
+ & \textbf{$J_2$ calla} & \textbf{$J_2$ confiesa}\\
+\midrule
+\textbf{$J_1$ calla}    & $(-1,\,-1)$ & $(-3,\,0)$\\
+\textbf{$J_1$ confiesa} & $(0,\,-3)$ & $(-2,\,-2)$\\
+\bottomrule
+\end{tabular}\par}
+\vfill
+{\footnotesize\color{grafito}Cada casilla dice (pago de $J_1$, pago de $J_2$), y el
+pago es menos los años de cárcel: $-1$ es un año.\par}
+\vfill
+\begin{caja}{acento}{Lo interesante:}
+a los dos les iría mejor callando, $(-1,-1)$, pero cada uno, por su cuenta, gana algo
+si confiesa. Lo veremos con cuidado al final.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{El dilema como composición de juegos}
+\begin{llenar}{10.386cm}
+\dibujo{0.6}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=1.25cm,minimum height=1.05cm,font=\large] (P1) at (0,1.15) {$J_1$};
+  \node[caja,minimum width=1.25cm,minimum height=1.05cm,font=\large] (P2) at (0,-0.85) {$J_2$};
+  \node[minimum width=1.25cm,minimum height=3.05cm,inner sep=0] (U) at (3.3,0.15) {};
+  \draw[tinta,line width=0.85pt,fill=white,line join=round]
+    (U.south west) -- ($(U.south east)+(-0.15,0)$) -- ($(U.east)+(0.45,0)$)
+    -- ($(U.north east)+(-0.15,0)$) -- (U.north west) -- cycle;
+  \node[font=\large] at ($(U)+(0.05,0)$) {$U$};
+  \puertos{P1}\puertos{P2}
+  \draw[wY,->] (P1-y) -- (P1-y -| U.west) node[pos=0.45,above]{$\textcolor{cY}{Y_1}$};
+  \draw[wR,->] (P1-r -| U.west) -- (P1-r) node[pos=0.55,below]{$\textcolor{cR}{R_1}$};
+  \draw[wY,->] (P2-y) -- (P2-y -| U.west) node[pos=0.45,above]{$\textcolor{cY}{Y_2}$};
+  \draw[wR,->] (P2-r -| U.west) -- (P2-r) node[pos=0.55,below]{$\textcolor{cR}{R_2}$};
+  \draw[marco] (-0.95,-1.75) rectangle (0.95,2.05);
+  \node[font=\footnotesize,text=grafito] at (0,-2.05) {$J_1\otimes J_2$};
+  \node[font=\footnotesize,text=grafito,align=center] at (3.3,-1.85) {matriz\\[-2pt]de pagos};
+\end{tikzpicture}}
+\vfill
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item Es la \textbf{composición de tres juegos}: jugador~1, jugador~2 y la matriz de
+        pagos $U$.
+  \item Cada jugador manda su acción ($\textcolor{cY}{Y_i}$) y recibe su pago
+        ($\textcolor{cR}{R_i}$).
+  \item $U$ es \textbf{determinista}: observa las dos acciones y dicta sentencia. Por
+        la derecha no sale nada; por eso la dibujamos en punta (sección~5).
+\end{itemize}
+\vfill
+\begin{caja}{acento}{}
+El juego completo es $(J_1\otimes J_2)\seq U$. En la sección~6 lo escribiremos como
+un lente en Haskell.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ======================================================================
+\seccion{3}{Lentes parametrizados}
+% ======================================================================
+
+\begin{frame}{Un juego abierto: arena y selección}
+\begin{llenar}{12.637cm}
+\begin{definicion}{Juego abierto}
+Es un par $(\cA,\varepsilon)$, donde $\cA$ es un \textbf{lente parametrizado} con
+parámetros $\tP$ y coparámetros $\tQ$, y $\varepsilon$ es una \textbf{función de
+selección} sobre $\tP\to\tQ$.
+\end{definicion}
+\vfill
+\dibujo{0.62}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=2.3cm,minimum height=1.6cm,font=\fontsize{24}{24}\selectfont] (A) at (0,0) {$\cA$};
+  \puertos{A}
+  \node[caja,fill=niebla,draw=tinta!55,minimum width=2.3cm,minimum height=0.8cm]
+    (J) at (0,2.45) {jugador\quad$\varepsilon$};
+  \draw[wP,->] (A-p |- J.south) -- (A-p) node[midway,left]{$\tP$};
+  \draw[wQ,->] (A-q) -- (A-q |- J.south) node[midway,right]{$\tQ$};
+  \draw[wX,->] ($(A-x)+(-1.3,0)$) node[left]{$\tX$} -- (A-x);
+  \draw[wS,->] (A-s) -- ++(-1.3,0) node[left]{$\tS$};
+  \draw[wY,->] (A-y) -- ++(1.3,0) node[right]{$\tY$};
+  \draw[wR,->] ($(A-r)+(1.3,0)$) node[right]{$\tR$} -- (A-r);
+  \node[font=\footnotesize,text=grafito] at (0,-1.1) {la arena (un lente parametrizado)};
+  \node[font=\scriptsize,text=cP!80!black,align=right,anchor=east] at (-0.95,1.42) {estrategia};
+  \node[font=\scriptsize,text=cQ!85!black,align=left,anchor=west] at (0.95,1.42) {recompensa};
+\end{tikzpicture}}
+\vfill
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item $\cA$ es la \textbf{arena}, el «campo de juego»: ahí sucede toda la dinámica
+        y ahí interactúan los jugadores. Es un proceso bidireccional, tipado y
+        componible.
+  \item $\varepsilon$ describe \textbf{cómo decide} el jugador. Intuición: si
+        $k:\tP\to\tQ$ dice qué recompensa produce cada estrategia, $\varepsilon(k)$
+        son las estrategias que el jugador elegiría; por ejemplo,
+        $\varepsilon(k)=\argmax_{\pv\in\tP}k(\pv)$.
+\end{itemize}
+\vfill
+\begin{caja}{alerta}{En esta parte}
+(como en el post) solo construimos la arena $\cA$; la función de selección llega en
+la Parte~II.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Lente parametrizado: la definición}
+\begin{llenar}{10.615cm}
+\begin{definicion}{Lente parametrizado}
+Un lente parametrizado $\cA:\slens{\tX}{\tS}\to\slens{\tY}{\tR}$ con parámetros
+$\slens{\tP}{\tQ}$ es un par de funciones
+\begin{align*}
+  \fget&:\tP\times\tX\to\tY\\
+  \fput&:\tP\times\tX\times\tR\to\tS\times\tQ .
+\end{align*}
+\end{definicion}
+\vfill
+\dibujo{0.46}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=2.4cm,minimum height=2.2cm,font=\fontsize{28}{28}\selectfont] (A) at (0,0) {$\cA$};
+  \puertos{A}
+  \draw[wP,->] ($(A-p)+(0,1.3)$) node[above]{$\tP$} -- (A-p);
+  \draw[wQ,->] (A-q) -- ++(0,1.3) node[above]{$\tQ$};
+  \draw[wX,->] ($(A-x)+(-1.3,0)$) node[left]{$\tX$} -- (A-x);
+  \draw[wS,->] (A-s) -- ++(-1.3,0) node[left]{$\tS$};
+  \draw[wY,->] (A-y) -- ++(1.3,0) node[right]{$\tY$};
+  \draw[wR,->] ($(A-r)+(1.3,0)$) node[right]{$\tR$} -- (A-r);
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},tinta!55,line width=0.7pt]
+    (-2.55,-1.0) -- (-1.25,-1.0);
+  \node[font=\scriptsize,text=grafito,align=center,anchor=north] at (-1.9,-1.22) {frontera\\[-1pt]izquierda};
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},tinta!55,line width=0.7pt]
+    (1.25,-1.0) -- (2.55,-1.0);
+  \node[font=\scriptsize,text=grafito,align=center,anchor=north] at (1.9,-1.22) {frontera\\[-1pt]derecha};
+  \draw[decorate,decoration={brace,amplitude=5pt},tinta!55,line width=0.7pt]
+    (-0.75,2.95) -- (0.75,2.95);
+  \node[font=\scriptsize,text=grafito] at (0,3.4) {parámetros};
+\end{tikzpicture}}
+\vfill
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item En cada par, \textbf{arriba} va lo que viaja hacia adelante ($\tX\to\tY$) y
+        \textbf{abajo} lo que regresa ($\tR\to\tS$).
+  \item Cada cable es un conjunto (un tipo) y por él viajan sus elementos:
+        $\xv\in\tX$, $\pv\in\tP$, \dots
+\end{itemize}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Los seis cables}
+\begin{llenar}{10.245cm}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\centering\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.85\linewidth}@{}}
+\toprule
+{\Large$\tX$}\,$\rightarrow$ & los \textbf{estados del juego} que el jugador puede observar
+  \emph{antes} de hacer su movimiento. {\color{grafito}Entra por la izquierda.}\\
+{\Large$\tY$}\,$\rightarrow$ & los \textbf{estados del juego} que se pueden observar
+  \emph{después} de su movimiento. {\color{grafito}Sale por la derecha.}\\
+{\Large$\tR$}\,$\leftarrow$ & las \textbf{utilidades o pagos} que el jugador puede recibir
+  después de mover. {\color{grafito}Entra por la derecha.}\\
+{\Large$\tS$}\,$\leftarrow$ & las \textbf{utilidades retropropagadas} que envía a los
+  jugadores que jugaron antes que él. {\color{grafito}Sale por la izquierda.}\\
+{\Large$\tP$}\,$\downarrow$ & las \textbf{estrategias} que el jugador puede adoptar.
+  {\color{grafito}Entra por arriba.}\\
+{\Large$\tQ$}\,$\uparrow$ & las \textbf{recompensas}: la utilidad intrínseca del jugador.
+  {\color{grafito}Sale por arriba.}\\
+\bottomrule
+\end{tabular}
+\vfill
+\begin{caja}{acento}{Para recordarlo:}
+la frontera izquierda $\slens{\tX}{\tS}$ mira al pasado, la derecha
+$\slens{\tY}{\tR}$ mira al futuro y la de arriba $\slens{\tP}{\tQ}$ conecta con el
+jugador.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Por dentro: dos pasos}
+\begin{llenar}{11cm}
+\dibujo{0.64}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=1.3cm,minimum height=0.7cm] (g) at (2.0,2.4) {$\fget$};
+  \node[caja,minimum width=2.1cm,minimum height=0.7cm] (u) at (3.0,0.65) {$\fput$};
+  \draw[marco] (0.2,0.0) rectangle (4.9,3.95);
+  \node[font=\Large,text=tinta!60] at (0.6,3.55) {$\cA$};
+  \begin{pgfonlayer}{cables}
+    \draw[wX,->] (-0.55,2.4) -- (g.west);
+    \draw[wX,->] (0.75,2.4) -- (0.75,1.55) -- (2.3,1.55) -- (2.3,1.0);
+    \draw[wY,->] (g.east) -- (5.65,2.4);
+    \draw[wP,->] (2.0,4.6) -- (g.north);
+    \draw[wP,halo,->] (2.0,3.45) -- (3.15,3.45) -- (3.15,1.0);
+    \draw[wQ,halo,->] (3.75,1.0) -- (3.75,4.6);
+    \draw[wR,->] (5.65,0.65) -- (u.east);
+    \draw[wS,->] (u.west) -- (-0.55,0.65);
+    \node[nudo=cX] at (0.75,2.4) {};
+    \node[nudo=cP] at (2.0,3.45) {};
+  \end{pgfonlayer}
+  \node[left] at (-0.55,2.4) {$\tX$};
+  \node[left] at (-0.55,0.65) {$\tS$};
+  \node[right] at (5.65,2.4) {$\tY$};
+  \node[right] at (5.65,0.65) {$\tR$};
+  \node[above] at (2.0,4.6) {$\tP$};
+  \node[above] at (3.75,4.6) {$\tQ$};
+\end{tikzpicture}}
+\vfill
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item El \textbf{paso hacia adelante}, $\fget$, ocurre cuando el jugador observa el
+        estado, antes de interactuar con el juego: $\yv=\fget(\pv,\xv)$.
+  \item El \textbf{paso hacia atrás}, $\fput$, ocurre «en el futuro», cuando todos los
+        jugadores ya hicieron sus movimientos; es la etapa en la que los pagos se
+        calculan y se pasan de mano en mano: $(\sv,\qv)=\fput(\pv,\xv,\rv)$.
+\end{itemize}
+\vfill
+\begin{caja}{acento}{¿Por qué $\fput$ vuelve a recibir $\pv$ y $\xv$?}
+Un lente no guarda memoria entre los dos pasos: todo lo que $\fput$ necesita tiene
+que llegarle por un cable. Por eso $\xv$ y $\pv$ se copian (los puntos {\large$\bullet$}).
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Haskell en un minuto}
+\begin{llenar}{11cm}
+Lo justo para leer el código de las siguientes diapositivas:
+\vfill
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.6\linewidth}@{}}
+\toprule
+\textbf{Haskell} & \textbf{Se lee}\quad\hfill{\color{grafito}\textbf{en matemáticas}}\\
+\midrule
+\cod{f :: a -> b} & $f$ recibe un \texttt{a} y devuelve un \texttt{b}\quad\hfill{\color{grafito}$f:A\to B$}\\
+\cod{p -> x -> y} & currificada: recibe \texttt{p} y devuelve otra función, \texttt{x -> y}\quad\hfill{\color{grafito}$\tP\times\tX\to\tY$}\\
+\cod{(s, q)} & un par; \cod{fst} y \cod{snd} sacan sus componentes\quad\hfill{\color{grafito}$(\sv,\qv)\in\tS\times\tQ$}\\
+\cod{()} & el tipo unitario; su único valor también se escribe \cod{()}\quad\hfill{\color{grafito}$\uno=\{\ast\}$}\\
+\cod{\textbackslash x -> e} & función anónima (lambda)\quad\hfill{\color{grafito}$x\mapsto e$}\\
+\cod{\_} & comodín: un argumento que no se usa\\
+\cod{let a = ... in ...} & nombres locales\\
+\cod{id x = x}\newline\cod{const a b = a} & funciones de la biblioteca estándar: la identidad y la función constante\\
+\bottomrule
+\end{tabular}
+\vfill
+\begin{caja}{acento}{}
+En una firma, las letras minúsculas (\texttt{p}, \texttt{q}, \texttt{x}, \dots) son
+\textbf{variables de tipo}: el mismo código sirve para cualesquiera conjuntos.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{El lente parametrizado en Haskell}
+\begin{llenar}{9.816cm} %WMIN=8.4
+\begin{ventana}{Lentes.hs}
+\begin{haskell}
+@Hc[{-# LANGUAGE GADTs #-}]
+
+@Hc[-- Lente parametrizado de (x, s) a (y, r)]
+@Hc[-- con parámetros (p, q)]
+@Hk[data] @Ht[ParaLens] @kP[p] @kQ[q] @kX[x] @kS[s] @kY[y] @kR[r] @Hk[where]
+  @Ht[MkLens] :: (@kP[p] -> @kX[x] -> @kY[y])            @Hc[-- get]
+         -> (@kP[p] -> @kX[x] -> @kR[r] -> (@kS[s], @kQ[q]))  @Hc[-- put]
+         -> @Ht[ParaLens] @kP[p] @kQ[q] @kX[x] @kS[s] @kY[y] @kR[r]
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{tarjeta}{tinta}{Cómo se lee}
+\cod{ParaLens p q x s y r} lleva seis tipos: primero los parámetros $(\tP,\tQ)$, luego
+la frontera izquierda $(\tX,\tS)$ y al final la derecha $(\tY,\tR)$. El constructor
+\cod{MkLens} solo empaqueta las dos funciones: la primera es $\fget$ y la segunda es
+$\fput$.
+\end{tarjeta}
+\vfill
+\begin{tarjeta}{tinta}{Dos detalles}
+Las funciones van currificadas: \cod{p -> x -> y} en vez de \cod{(p, x) -> y}. La
+sintaxis GADT solo sirve aquí para escribir la firma de \cod{MkLens}; no hace nada más
+elaborado.
+\end{tarjeta}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Lentes no parametrizados}
+\begin{llenar}{9.449cm}
+\begin{definicion}{Lente (no parametrizado)}
+Es un lente parametrizado con parámetros $\slens{\uno}{\uno}$, donde $\uno=\{\ast\}$ es
+el conjunto con un solo elemento.
+\end{definicion}
+\vfill
+Como $\uno\times A\cong A$, quedan las dos funciones de siempre:
+\[
+  \fget:\tX\to\tY\qquad \fput:\tX\times\tR\to\tS .
+\]
+\vfill
+{\centering\textbf{Los cables de tipo $\uno$ no se dibujan:}\par}
+\smallskip
+\dibujo{0.8}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \n/\cx in {A/0,B/4.0} {
+    \node[caja,minimum width=1.05cm,minimum height=1.1cm,font=\Large] (\n) at (\cx,0) {$\cA$};
+    \puertos{\n}
+    \draw[wX,->] ($(\n-x)+(-0.5,0)$) node[left]{$\tX$} -- (\n-x);
+    \draw[wS,->] (\n-s) -- ++(-0.5,0) node[left]{$\tS$};
+    \draw[wY,->] (\n-y) -- ++(0.5,0) node[right]{$\tY$};
+    \draw[wR,->] ($(\n-r)+(0.5,0)$) node[right]{$\tR$} -- (\n-r);
+  }
+  \draw[tinta!35,line width=1.1pt,dashed,->] ($(A-p)+(0,0.75)$) node[above,text=tinta!50]{$\uno$} -- (A-p);
+  \draw[tinta!35,line width=1.1pt,dashed,->] (A-q) -- ++(0,0.75) node[above,text=tinta!50]{$\uno$};
+  \node[font=\Large] at (2.0,0) {$=$};
+\end{tikzpicture}}
+\vfill
+\begin{caja}{tinta}{¿Por qué «lente»?}
+En programación funcional, un lente enfoca una parte de una estructura ($\fget$) y
+permite reemplazarla ($\fput$). Con $\tS=\tX$ y $\tR=\tY$: $\fget:\tX\to\tY$ mira y
+$\fput:\tX\times\tY\to\tX$ actualiza.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Lentes no parametrizados en Haskell}
+\begin{llenar}{8.2cm} %WMIN=8.2
+\begin{ventana}{Lentes.hs}
+\begin{haskell}
+@Hc[-- parámetros (1, 1)]
+@Hk[type] @Ht[Lens] = @Ht[ParaLens] () ()
+
+nonPara :: (@kX[x] -> @kY[y]) -> (@kX[x] -> @kR[r] -> @kS[s])
+        -> @Ht[Lens] @kX[x] @kS[s] @kY[y] @kR[r]
+nonPara get put =
+  @Ht[MkLens] (\_ @kX[x] -> get @kX[x])
+         (\_ @kX[x] @kR[r] -> (put @kX[x] @kR[r], ()))
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \cod{Lens} es \cod{ParaLens} con parámetros \cod{()} y coparámetros \cod{()}:
+        el $\uno$ de las matemáticas.
+  \item \cod{nonPara} arma un lente a partir de las dos funciones de siempre: el
+        get, de tipo \cod{x -> y}, y el put, de tipo \cod{x -> r -> s}.
+  \item Por dentro ignora el parámetro (el comodín \cod{\_}) y devuelve \cod{()} como
+        coparámetro.
+\end{itemize}
+\end{llenar}
+\end{frame}
+
+% ======================================================================
+\seccion{4}{Composición}
+% ======================================================================
+
+\begin{frame}{Dos maneras de componer}
+\begin{llenar}{10.146cm}
+Lo que hace \textbf{composicional} a esta teoría de juegos es que los lentes
+parametrizados están cerrados bajo dos operaciones de composición:
+\vfill
+\begin{tarjeta}{cR}{Secuencial:\; $\cA\seq\cB$ \;(en Haskell \texttt{>{}>{}>{}>})}
+\begin{minipage}[c]{0.44\linewidth}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=0.95cm,minimum height=1.0cm,font=\large] (A) at (0,0) {$\cA$};
+  \node[caja,minimum width=0.95cm,minimum height=1.0cm,font=\large] (B) at (2.0,0) {$\cB$};
+  \puertos{A}\puertos{B}
+  \draw[wX,->] ($(A-x)+(-0.8,0)$) -- (A-x);
+  \draw[wS,->] (A-s) -- ++(-0.8,0);
+  \draw[wY,->] (A-y) -- (B-x);
+  \draw[wR,->] (B-s) -- (A-r);
+  \draw[wZ,->] (B-y) -- ++(0.8,0);
+  \draw[wT,->] ($(B-r)+(0.8,0)$) -- (B-r);
+  \foreach \n in {A,B} {
+    \draw[wP,->] ($(\n-p)+(0,0.6)$) -- (\n-p);
+    \draw[wQ,->] (\n-q) -- ++(0,0.6);}
+\end{tikzpicture}}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\linewidth}\raggedright
+Se comporta como la composición de \textbf{funciones puras}: primero corre $\cA$ y
+luego $\cB$, que recibe lo que $\cA$ produjo.
+\end{minipage}
+\end{tarjeta}
+\vfill
+\begin{tarjeta}{cR}{Paralela:\; $\cA\times\cB$ \;(en Haskell \texttt{\#\#\#\#})}
+\begin{minipage}[c]{0.44\linewidth}
+\centering
+\resizebox{0.68\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=0.95cm,minimum height=0.8cm,font=\large] (A) at (0,0.5) {$\cA$};
+  \node[caja,minimum width=0.95cm,minimum height=0.8cm,font=\large] (B) at (0,-0.5) {$\cB$};
+  \puertos{A}\puertos{B}
+  \foreach \n in {A,B} {
+    \draw[wX,->] ($(\n-x)+(-0.8,0)$) -- (\n-x);
+    \draw[wS,->] (\n-s) -- ++(-0.8,0);
+    \draw[wY,->] (\n-y) -- ++(0.8,0);
+    \draw[wR,->] ($(\n-r)+(0.8,0)$) -- (\n-r);}
+\end{tikzpicture}}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\linewidth}\raggedright
+Se comporta como \textbf{ejecutar dos programas en paralelo}: cada uno corre con su
+parte, sin hablar con el otro; más o menos, un producto tensorial.
+\end{minipage}
+\end{tarjeta}
+\vfill
+\begin{caja}{acento}{En los dos casos,}
+los parámetros se juntan en pares: el lente compuesto tiene parámetros
+$\tP\times\tPp$ y coparámetros $\tQ\times\tQp$.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Composición secuencial}
+\begin{llenar}{12.465cm}
+Tomemos dos lentes en los que la frontera derecha del primero es la frontera
+izquierda del segundo:
+\[
+\begin{aligned}
+  \cA&:\slens{\tX}{\tS}\to\slens{\tY}{\tR} &&\text{con parámetros }\slens{\tP}{\tQ},\\
+  \cB&:\slens{\tY}{\tR}\to\slens{\tZ}{\tT} &&\text{con parámetros }\slens{\tPp}{\tQp}.
+\end{aligned}
+\]
+Con ellos construimos un nuevo lente
+\[
+  \cA\seq\cB:\lens{\tX}{\tS}\to\lens{\tZ}{\tT}
+  \quad\text{con parámetros }\lens{\tP\times\tPp}{\tQ\times\tQp},
+\]
+que hace lo mismo que ejecutar $\cA$ primero y luego $\cB$, tomando en cuenta los
+parámetros de los dos lentes.
+\vfill
+\dibujo{0.6}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[caja,minimum width=1.1cm,minimum height=1.2cm,font=\Large] (A) at (0,0) {$\cA$};
+  \node[caja,minimum width=1.1cm,minimum height=1.2cm,font=\Large] (B) at (2.35,0) {$\cB$};
+  \puertos{A}\puertos{B}
+  \draw[marco] (-0.8,-0.85) rectangle (3.15,0.85);
+  \draw[wX,->] ($(A-x)+(-0.75,0)$) node[left]{$\tX$} -- (A-x);
+  \draw[wS,->] (A-s) -- ++(-0.75,0) node[left]{$\tS$};
+  \draw[wY,->] (A-y) -- (B-x) node[midway,above]{$\tY$};
+  \draw[wR,->] (B-s) -- (A-r) node[midway,below]{$\tR$};
+  \draw[wZ,->] (B-y) -- ++(0.75,0) node[right]{$\tZ$};
+  \draw[wT,->] ($(B-r)+(0.75,0)$) node[right]{$\tT$} -- (B-r);
+  \draw[wP,->] ($(A-p)+(0,0.85)$) node[above]{$\tP$} -- (A-p);
+  \draw[wQ,->] (A-q) -- ++(0,0.85) node[above]{$\tQ$};
+  \draw[wP,->] ($(B-p)+(0,0.85)$) node[above]{$\tPp$} -- (B-p);
+  \draw[wQ,->] (B-q) -- ++(0,0.85) node[above]{$\tQp$};
+  \node[font=\small,text=grafito] at (1.175,-1.15) {el lente $\cA\seq\cB$};
+\end{tikzpicture}}
+\vfill
+\begin{caja}{acento}{Condición:}
+lo que $\cA$ entrega hacia adelante ($\tY$) es lo que $\cB$ observa, y lo que $\cB$
+regresa ($\tR$) es el pago que $\cA$ espera.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{El diagrama de cuerdas de $\cA\seq\cB$}
+\begin{llenar}{11cm}
+Abrimos la caja $\cA\seq\cB$ y vemos las funciones que la forman:
+\vfill
+\dibujo{1}{%
+\begin{tikzpicture}[x=0.9cm,y=0.92cm]
+  % cajas: blanco = piezas de A, gris = piezas de B
+  \node[caja,minimum width=1.1cm,minimum height=0.6cm] (gA) at (2.7,4.3) {$\fget$};
+  \node[caja,fill=niebla,minimum width=1.1cm,minimum height=0.6cm] (gB) at (8.3,4.3) {$\fget'$};
+  \node[caja,minimum width=1.1cm,minimum height=0.6cm] (gC) at (5.7,2.5) {$\fget$};
+  \node[caja,minimum width=2.25cm,minimum height=0.6cm] (uA) at (3.3,0.55) {$\fput$};
+  \node[caja,fill=niebla,minimum width=2.55cm,minimum height=0.6cm] (uB) at (9.025,0.55) {$\fput'$};
+  \begin{pgfonlayer}{cables}
+    % hacia adelante
+    \draw[wX,->] (0,4.3) -- (gA.west);
+    \draw[wX,->] (0.9,4.3) -- (0.9,1.45) -- (2.45,1.45) -- (2.45,0.875);
+    \draw[wX,->] (0.9,2.5) -- (gC.west);
+    \draw[wY,->] (gA.east) -- (gB.west);
+    \draw[wZ,->] (gB.east) -- (11.3,4.3);
+    \draw[wY,->] (gC.east) -- (7.95,2.5) -- (7.95,0.875);
+    % hacia atrás
+    \draw[wT,->] (11.3,0.55) -- (uB.east);
+    \draw[wR,->] (uB.west) -- (uA.east);
+    \draw[wS,->] (uA.west) -- (0,0.55);
+    % parámetros de A
+    \draw[wP,->] (2.7,6.1) -- (gA.north);
+    \draw[wP,halo,->] (2.7,5.45) -- (4.2,5.45) -- (4.2,0.875);
+    \draw[wP,->] (4.2,3.3) -- (5.7,3.3) -- (gC.north);
+    \draw[wQ,halo,->] (3.75,0.875) -- (3.75,6.1);
+    % parámetros de B
+    \draw[wP,->] (8.3,6.1) -- (gB.north);
+    \draw[wP,halo,->] (8.3,5.45) -- (9.6,5.45) -- (9.6,0.875);
+    \draw[wQ,halo,->] (10.2,0.875) -- (10.2,6.1);
+    % nudos (copias)
+    \foreach \c/\p in {cX/{(0.9,4.3)},cX/{(0.9,2.5)},cP/{(2.7,5.45)},cP/{(4.2,3.3)},cP/{(8.3,5.45)}}
+      \node[nudo=\c] at \p {};
+  \end{pgfonlayer}
+  % etiquetas
+  \node[left] at (0,4.3) {$\xv$};
+  \node[left] at (0,0.55) {$\sv$};
+  \node[right] at (11.3,4.3) {$\zv$};
+  \node[right] at (11.3,0.55) {$\tv$};
+  \node[above] at (2.7,6.1) {$\pv$};
+  \node[above] at (3.75,6.1) {$\qv$};
+  \node[above] at (8.3,6.1) {$\pvp$};
+  \node[above] at (10.2,6.1) {$\qvp$};
+  \node[above] at (6.1,4.3) {$\yv$};
+  \node[above] at (7.0,2.5) {$\yv$};
+  \node[below] at (6.4,0.55) {$\rv$};
+  % marcas
+  \node[circle,fill=tinta,text=white,inner sep=0.8pt,font=\scriptsize\bfseries] at (5.7,1.95) {1};
+  \node[circle,fill=tinta,text=white,inner sep=0.8pt,font=\scriptsize\bfseries] at (10.65,0.0) {2};
+  \node[circle,fill=tinta,text=white,inner sep=0.8pt,font=\scriptsize\bfseries] at (1.9,0.0) {3};
+\end{tikzpicture}}
+\vfill
+{\color{grafito}Cajas blancas: piezas de $\cA$. Grises: piezas de $\cB$. Los puntos
+{\large$\bullet$} copian un cable.\par}
+\vfill
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item[\marca{1}] El $\fget$ de $\cA$ aparece \textbf{dos veces}: $\fput'$ necesita
+        $\yv$; como nadie lo guardó, se vuelve a calcular.
+  \item[\marca{2}] Hacia atrás, $\cB$ reparte primero: recibe $\tv$ y devuelve $\rv$
+        y $\qvp$.
+  \item[\marca{3}] Luego $\cA$ usa ese $\rv$ y devuelve $\sv$ y $\qv$.
+\end{itemize}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Las fórmulas}
+\begin{llenar}{9.491cm}
+Leyendo el diagrama con elementos (escribimos $\fget_\cA$, $\fput_\cA$ para las
+funciones de $\cA$, y lo mismo para $\cB$):
+\vfill
+\begin{definicion}{Paso hacia adelante}
+\[
+  \fget_{\cA\seq\cB}\bigl((\pv,\pvp),\xv\bigr)
+  =\fget_{\cB}\bigl(\pvp,\ \fget_{\cA}(\pv,\xv)\bigr)
+\]
+\end{definicion}
+\vfill
+\begin{definicion}{Paso hacia atrás}
+$\fput_{\cA\seq\cB}\bigl((\pv,\pvp),\xv,\tv\bigr)=\bigl(\sv,(\qv,\qvp)\bigr)$, donde
+\begin{align*}
+  \yv &= \fget_{\cA}(\pv,\xv) && \text{\footnotesize\color{grafito}\marca{1}\; se vuelve a calcular lo que vio $\cB$}\\
+  (\rv,\qvp) &= \fput_{\cB}(\pvp,\yv,\tv) && \text{\footnotesize\color{grafito}\marca{2}\; $\cB$ reparte primero}\\
+  (\sv,\qv) &= \fput_{\cA}(\pv,\xv,\rv) && \text{\footnotesize\color{grafito}\marca{3}\; luego $\cA$, con el pago $\rv$}
+\end{align*}
+\end{definicion}
+\vfill
+\begin{caja}{acento}{Hacia atrás se invierte el orden:}
+los pagos viajan del futuro ($\cB$) al pasado ($\cA$).
+\end{caja}
+\vfill
+\begin{caja}{acento}{Revisa los tipos:}\\
+$\fget_{\cA\seq\cB}:(\tP\times\tPp)\times\tX\to\tZ$\\
+$\fput_{\cA\seq\cB}:(\tP\times\tPp)\times\tX\times\tT\to\tS\times(\tQ\times\tQp)$
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{La misma receta, sin variables}
+\begin{llenar}{11.748cm}
+También se puede escribir solo con funciones y productos, como en el post.
+\vfill
+\textbf{Para el $\fget$:}
+\[
+  \tPp\times\tP\times\tX
+  \xrightarrow{\ \idm\times\fget\ }\tPp\times\tY
+  \xrightarrow{\ \fget'\ }\tZ
+\]
+\textbf{Para el $\fput$:}
+\[
+\begin{aligned}
+  \tPp\times\tP\times\tX\times\tT
+  &\xrightarrow{\ \idm\times\Delta_{\tP}\times\Delta_{\tX}\times\idm\ }
+     \tPp\times\tP\times\tP\times\tX\times\tX\times\tT\\
+  &\xrightarrow{\ \sym\times\fget\times\sym\ }
+     \tP\times\tPp\times\tY\times\tT\times\tX\\
+  &\xrightarrow{\ \idm\times\fput'\times\idm\ }
+     \tP\times\tR\times\tQp\times\tX\\
+  &\xrightarrow{\ \rearr\ }
+     \tP\times\tX\times\tR\times\tQp\\
+  &\xrightarrow{\ \fput\times\idm\ }
+     \tS\times\tQ\times\tQp
+\end{aligned}
+\]
+\vfill
+\begin{tarjeta}{tinta}{Piezas}
+$\Delta(x)=(x,x)$ copia (los puntos {\large$\bullet$} del diagrama);
+$\sym(x,y)=(y,x)$ intercambia; $\rearr$ solo reordena factores (se arma con
+varios $\sym$).
+\end{tarjeta}
+\vfill
+\begin{caja}{alerta}{Un detalle de orden:}
+aquí los parámetros van como $\tPp\times\tP$ (así los escribe el post); en el código
+usamos el par \cod{(p, p\textquotesingle{})}. Es lo mismo salvo un $\sym$.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{En Haskell: \texttt{>{}>{}>{}>}}
+\begin{llenar}{10.994cm} %WMIN=9.1
+\begin{ventana}{Lentes.hs}
+\begin{haskell}
+@Hk[infixr] 4 >>>>
+(>>>>) :: @Ht[ParaLens] @kP[p]  @kQ[q]  @kX[x] @kS[s] @kY[y] @kR[r]            @Hc[-- A]
+       -> @Ht[ParaLens] @kP[p'] @kQ[q'] @kY[y] @kR[r] @kZ[z] @kT[t]            @Hc[-- B]
+       -> @Ht[ParaLens] (@kP[p], @kP[p']) (@kQ[q], @kQ[q']) @kX[x] @kS[s] @kZ[z] @kT[t]  @Hc[-- A ; B]
+(@Ht[MkLens] get put) >>>> (@Ht[MkLens] get' put') =
+  @Ht[MkLens]
+    (\(@kP[p], @kP[p']) @kX[x] -> get' @kP[p'] (get @kP[p] @kX[x]))
+    (\(@kP[p], @kP[p']) @kX[x] @kT[t] ->
+       @Hk[let] (@kR[r], @kQ[q']) = put' @kP[p'] (get @kP[p] @kX[x]) @kT[t]  @Hc[-- 1 y 2]
+           (@kS[s], @kQ[q])  = put  @kP[p]  @kX[x] @kR[r]          @Hc[-- 3]
+       @Hk[in]  (@kS[s], (@kQ[q], @kQ[q'])))
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{tarjeta}{tinta}{La firma es la definición}
+El tipo de \cod{>{}>{}>{}>} repite la definición de $\cA\seq\cB$. El primer lente,
+$\cA$ (la línea \cod{-{}- A}), va de \cod{(x, s)} a \cod{(y, r)}; el segundo, $\cB$, va
+de \cod{(y, r)} a \cod{(z, t)}. La frontera \cod{(y, r)} tiene que coincidir, y los
+parámetros se juntan en pares.
+\end{tarjeta}
+\vfill
+\begin{tarjeta}{tinta}{El get repetido}
+\cod{get p x} aparece en las dos funciones: es la caja $\fget$ que el diagrama dibuja
+dos veces. Los comentarios \cod{-{}- 1 y 2} y \cod{-{}- 3} corresponden a las marcas
+\marca{1}, \marca{2} y \marca{3} del diagrama: $\cB$ reparte primero y luego $\cA$.
+\end{tarjeta}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Asociativa, salvo isomorfismo}
+\begin{llenar}{10.847cm}
+Al componer tres lentes, los parámetros se agrupan según los paréntesis:
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item $(\cA\seq\cB)\seq\cC$ tiene parámetros $(\tP\times\tPp)\times\textcolor{cP}{P''}$;
+  \item $\cA\seq(\cB\seq\cC)$ tiene parámetros $\tP\times(\tPp\times\textcolor{cP}{P''})$.
+\end{itemize}
+No son el mismo conjunto, pero son \textbf{isomorfos}:
+\[
+  \bigl((\pv,\pvp),\textcolor{cP}{p''}\bigr)\;\longleftrightarrow\;
+  \bigl(\pv,(\pvp,\textcolor{cP}{p''})\bigr).
+\]
+\vfill
+\dibujo{0.96}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \ox/\a/\b/\lab in {0/{-0.55}/{1.95}/{$(\cA\seq\cB)\seq\cC$},
+                              5.9/{0.85}/{3.35}/{$\cA\seq(\cB\seq\cC)$}} {
+    \begin{scope}[xshift=\ox cm]
+      \foreach \n/\cx in {A/0,B/1.4,C/2.8} {
+        \node[caja,minimum width=0.75cm,minimum height=0.75cm] (\n) at (\cx,0) {$\mathscr{\n}$};}
+      \draw[wN,->] (-0.95,0) -- (A.west);
+      \draw[wN,->] (A.east) -- (B.west);
+      \draw[wN,->] (B.east) -- (C.west);
+      \draw[wN,->] (C.east) -- (3.75,0);
+      \draw[marco] (\a,-0.55) rectangle (\b,0.55);
+      \draw[marco,draw=tinta!70] (-0.7,-0.72) rectangle (3.5,0.72);
+      \node[font=\small,text=grafito] at (1.4,-1.05) {\lab};
+    \end{scope}}
+  \node[font=\Large] at (4.35,0) {$\cong$};
+\end{tikzpicture}}
+\vfill
+Por eso la composición es asociativa \textbf{salvo isomorfismo}: hay que reacomodar
+(reparametrizar) los parámetros. Con la identidad pasa lo mismo (sección~5).
+\vfill
+\begin{caja}{tinta}{En Haskell,}
+los tipos \cod{((p, p\textquotesingle{}), p\textquotesingle{}\textquotesingle{})} y
+\cod{(p, (p\textquotesingle{}, p\textquotesingle{}\textquotesingle{}))} son distintos.
+Como \cod{>{}>{}>{}>} es \cod{infixr 4}, la expresión \cod{a >{}>{}>{}> b >{}>{}>{}> c}
+se lee \cod{a >{}>{}>{}> (b >{}>{}>{}> c)}.
+\end{caja}
+\vfill
+\begin{caja}{alerta}{Próximamente:}
+las reparametrizaciones son tema de la Parte~II.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Composición paralela}
+\begin{llenar}{12.301cm}
+Por fortuna, es mucho más fácil que la secuencial. Si
+$\cA:\slens{\tX}{\tS}\to\slens{\tY}{\tR}$ tiene parámetros $\slens{\tP}{\tQ}$ y
+$\cB:\slens{\tXp}{\tSp}\to\slens{\tYp}{\tRp}$ tiene parámetros $\slens{\tPp}{\tQp}$,
+su composición paralela es el lente
+\[
+  \cA\times\cB:\lens{\tX\times\tXp}{\tS\times\tSp}\longrightarrow
+  \lens{\tY\times\tYp}{\tR\times\tRp}
+\]
+con parámetros $\slens{\tP\times\tPp}{\tQ\times\tQp}$. Su $\fget$ y su $\fput$ son
+los de $\cA$ y $\cB$ lado a lado (salvo reordenar entradas y salidas):
+\begin{align*}
+  \fget\bigl((\pv,\pvp),(\xv,\xvp)\bigr) &= \bigl(\fget_\cA(\pv,\xv),\ \fget_\cB(\pvp,\xvp)\bigr)\\
+  \fput\bigl((\pv,\pvp),(\xv,\xvp),(\rv,\rvp)\bigr) &= \bigl((\sv,\svp),(\qv,\qvp)\bigr)
+\end{align*}
+con $(\sv,\qv)=\fput_\cA(\pv,\xv,\rv)$ y $(\svp,\qvp)=\fput_\cB(\pvp,\xvp,\rvp)$.
+\vfill
+\dibujo{0.46}{%
+\begin{tikzpicture}[x=0.92cm,y=0.92cm]
+  % B, detrás
+  \node[caja,fill=niebla,draw=tinta!50,minimum width=1.66cm,minimum height=1.66cm] (B) at (1.2,0.55) {};
+  \node[text=tinta!55,font=\Large] at (1.6,1.1) {$\cB$};
+  \draw[cable,draw=cX!50,->] (-1.7,1.05) -- (0.3,1.05);
+  \draw[cable,draw=cS!50,->] (-0.9,0.05) -- (-1.7,0.05);
+  \draw[cable,draw=cY!50,->] (2.1,1.05) -- (3.0,1.05);
+  \draw[cable,draw=cR!50,->] (3.0,0.05) -- (2.1,0.05);
+  \draw[cable,draw=cP!55,->] (0.9,2.45) -- (0.9,1.45);
+  \draw[cable,draw=cQ!50,->] (1.5,1.45) -- (1.5,2.45);
+  % A, delante
+  \node[caja,minimum width=1.66cm,minimum height=1.66cm,font=\Large] (A) at (0,0) {$\cA$};
+  \draw[wX,->] (-1.7,0.5) -- (-0.9,0.5);
+  \draw[wS,->] (-0.9,-0.5) -- (-1.7,-0.5);
+  \draw[wY,->] (0.9,0.5) -- (3.0,0.5);
+  \draw[wR,->] (3.0,-0.5) -- (0.9,-0.5);
+  \draw[wP,->] (-0.4,2.45) -- (-0.4,0.9);
+  \draw[wQ,->] (0.1,0.9) -- (0.1,2.45);
+  % etiquetas
+  \node[left,font=\small] at (-1.7,1.05) {$\textcolor{cX!60}{X'}$};
+  \node[left,font=\small] at (-1.7,0.5) {$\tX$};
+  \node[left,font=\small] at (-1.7,0.05) {$\textcolor{cS!60}{S'}$};
+  \node[left,font=\small] at (-1.7,-0.5) {$\tS$};
+  \node[right,font=\small] at (3.0,1.05) {$\textcolor{cY!60}{Y'}$};
+  \node[right,font=\small] at (3.0,0.5) {$\tY$};
+  \node[right,font=\small] at (3.0,0.05) {$\textcolor{cR!60}{R'}$};
+  \node[right,font=\small] at (3.0,-0.5) {$\tR$};
+  \node[above,font=\small] at (-0.4,2.45) {$\tP$};
+  \node[above,font=\small] at (0.1,2.45) {$\tQ$};
+  \node[above,font=\small] at (0.9,2.45) {$\textcolor{cP!65}{P'}$};
+  \node[above,font=\small] at (1.5,2.45) {$\textcolor{cQ!60}{Q'}$};
+\end{tikzpicture}}
+\smallskip
+{\centering\footnotesize\color{grafito}Lado a lado: ningún cable va de uno al otro.\par}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{En Haskell: \texttt{\#\#\#\#}}
+\begin{llenar}{10.498cm} %WMIN=8.8
+\begin{ventana}{Lentes.hs}
+\begin{haskell}
+@Hk[infixr] 4 ####
+(####) :: @Ht[ParaLens] @kP[p]  @kQ[q]  @kX[x]  @kS[s]  @kY[y]  @kR[r]
+       -> @Ht[ParaLens] @kP[p'] @kQ[q'] @kX[x'] @kS[s'] @kY[y'] @kR[r']
+       -> @Ht[ParaLens] (@kP[p], @kP[p']) (@kQ[q], @kQ[q'])
+                   (@kX[x], @kX[x']) (@kS[s], @kS[s']) (@kY[y], @kY[y']) (@kR[r], @kR[r'])
+(@Ht[MkLens] get put) #### (@Ht[MkLens] get' put') =
+  @Ht[MkLens]
+    (\(@kP[p], @kP[p']) (@kX[x], @kX[x']) -> (get @kP[p] @kX[x], get' @kP[p'] @kX[x']))
+    (\(@kP[p], @kP[p']) (@kX[x], @kX[x']) (@kR[r], @kR[r']) ->
+       @Hk[let] (@kS[s],  @kQ[q])  = put  @kP[p]  @kX[x]  @kR[r]
+           (@kS[s'], @kQ[q']) = put' @kP[p'] @kX[x'] @kR[r']
+       @Hk[in]  ((@kS[s], @kS[s']), (@kQ[q], @kQ[q'])))
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{tarjeta}{tinta}{Compara con \texttt{>{}>{}>{}>}}
+Aquí nadie le pasa nada a nadie: cada lente corre con su mitad de cada par. No hay
+$\fget$ repetido ni orden que respetar.
+\end{tarjeta}
+\vfill
+\begin{tarjeta}{tinta}{Precedencia}
+Igual que \cod{>{}>{}>{}>}, el operador \cod{\#\#\#\#} es \cod{infixr 4}, así que
+\cod{a \#\#\#\# b >{}>{}>{}> c} se lee \cod{a \#\#\#\# (b >{}>{}>{}> c)}. Si quieres
+\cod{(a \#\#\#\# b) >{}>{}>{}> c}, escribe los paréntesis: así se arma el dilema en
+la sección~6.
+\end{tarjeta}
+\end{llenar}
+\end{frame}
+
+% ======================================================================
+\seccion{5}{Lentes concretos}
+% ======================================================================
+
+\begin{frame}[fragile]{Lentes desde funciones}
+\begin{llenar}{10.498cm} %WMIN=8.8
+\begin{definicion}{Coestado}
+Para cada función $f:\tX\to\tS$ hay un lente no parametrizado
+$\cF_f:\slens{\tX}{\tS}\to\slens{\uno}{\uno}$ con
+\[
+  \fget(\ast,\xv)=\ast\qquad \fput(\ast,\xv,\ast)=\bigl(f(\xv),\ast\bigr).
+\]
+\end{definicion}
+\vfill
+\begin{minipage}[c]{0.36\linewidth}
+\resizebox{\linewidth}{!}{\dibcoestado}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.6\linewidth}\raggedright
+\textbf{Un coestado} se traga lo que observa y responde $f(\xv)$ hacia atrás. Su
+frontera derecha y sus parámetros son de tipo $\uno$: ese lado está cerrado y va
+\textbf{en punta}.
+\end{minipage}
+\vfill
+Recíprocamente, de cada lente de ese tipo se extrae una \textbf{única} función:
+$f(\xv)$ es la primera componente de $\fput(\ast,\xv,\ast)$. Así, los lentes
+$\slens{\tX}{\tS}\to\slens{\uno}{\uno}$ son lo mismo que las funciones $\tX\to\tS$.
+\vfill
+\begin{ventana}{Lentes.hs}
+\begin{haskell}
+funToCostate :: (@kX[x] -> @kS[s]) -> @Ht[Lens] @kX[x] @kS[s] () ()
+funToCostate f = nonPara (const ()) (\@kX[x] _ -> f @kX[x])
+
+costateToFun :: @Ht[Lens] @kX[x] @kS[s] () () -> (@kX[x] -> @kS[s])
+costateToFun (@Ht[MkLens] _ put) @kX[x] = fst (put () @kX[x] ())
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{caja}{tinta}{En el código,}
+$\ast$ es \cod{()}. El get \cod{const ()} lo manda todo a \cod{()}; el put
+\cod{\textbackslash{}x \_ -> f x} ignora el pago y responde \cod{f x}. De regreso,
+\cod{fst (put () x ())} saca $f(\xv)$.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Funciones entre parámetros}
+\begin{llenar}{12.12cm} %WMIN=9.5
+\begin{definicion}{Lente desde $f:\tP\to\tQ$}
+Para cada función $f:\tP\to\tQ$ hay un lente parametrizado
+$\cF_f:\slens{\uno}{\uno}\to\slens{\uno}{\uno}$ con parámetros $\slens{\tP}{\tQ}$:
+\[
+  \fget(\pv,\ast)=\ast\qquad \fput(\pv,\ast,\ast)=\bigl(\ast,f(\pv)\bigr).
+\]
+\end{definicion}
+\vfill
+\begin{minipage}[c]{0.27\linewidth}
+\resizebox{\linewidth}{!}{\dibescalar}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.69\linewidth}\raggedright
+\textbf{Un jugador sin contexto:} elige una estrategia $\pv$ y recibe directamente
+su recompensa $f(\pv)$; no observa nada ni afecta a nadie. Está cerrado por los dos
+lados (dos puntas): solo tiene cables por arriba.
+\end{minipage}
+\vfill
+\begin{ventana}{Lentes.hs}
+\begin{haskell}
+funToParaState :: (@kP[p] -> @kQ[q]) -> @Ht[ParaLens] @kP[p] @kQ[q] () () () ()
+funToParaState f =
+  @Ht[MkLens] (\_ _ -> ()) (\@kP[p] _ _ -> ((), f @kP[p]))
+
+paraStateToFun :: @Ht[ParaLens] @kP[p] @kQ[q] () () () ()
+               -> (@kP[p] -> @kQ[q])
+paraStateToFun (@Ht[MkLens] _ put) @kP[p] = snd (put @kP[p] () ())
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{caja}{tinta}{En el código,}
+se usa \cod{MkLens} y no \cod{nonPara}, porque \cod{nonPara} fija los
+parámetros en \cod{()}. El put devuelve \cod{((), f p)}: nada hacia atrás y
+$f(\pv)$ como coparámetro. De regreso, de cada lente así se extrae una única
+función: $f(\pv)$ es la \textbf{segunda} componente de $\fput(\pv,\ast,\ast)$, y
+\cod{snd} la saca.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Lentes desde escalares}
+\begin{llenar}{11.373cm} %WMIN=7.4
+\begin{definicion}{Estado}
+Para cada valor $\tilde{\yv}\in\tY$ (un «escalar», en el post) y cualquier conjunto
+$\tR$ hay un lente no
+parametrizado $\cS_{\tilde y}:\slens{\uno}{\uno}\to\slens{\tY}{\tR}$ con
+\[
+  \fget(\ast,\ast)=\tilde{\yv}\qquad \fput(\ast,\ast,\rv)=(\ast,\ast).
+\]
+\end{definicion}
+\vfill
+\begin{minipage}[c]{0.38\linewidth}
+\resizebox{\linewidth}{!}{\dibestado}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Emite el valor $\tilde{\yv}$ hacia adelante (el triángulo: cerrado por la
+izquierda) y \textbf{borra} (\simborrar) el pago que le regresa. Y al revés: de un
+lente así se recupera su valor con $\fget(\ast,\ast)$.
+\end{minipage}
+\vfill
+\begin{caja}{acento}{Los tipos deciden cuál es cuál:}\\
+$\fget:\uno\times\uno\to\tY$ es quien produce $\tilde{\yv}$;\\
+$\fput:\uno\times\uno\times\tR\to\uno\times\uno$ solo puede devolver $(\ast,\ast)$.
+\end{caja}
+\vfill
+\begin{ventana}{Lentes.hs}
+\begin{haskell}
+scalarToState :: @kY[y] -> @Ht[Lens] () () @kY[y] @kR[r]
+scalarToState @kY[y] = nonPara (const @kY[y]) const
+
+stateToScalar :: @Ht[Lens] () () @kY[y] @kR[r] -> @kY[y]
+stateToScalar (@Ht[MkLens] get _) = get () ()
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{caja}{tinta}{En el código,}
+el put es simplemente \cod{const}: \cod{const () r} da \cod{()}, así que el pago
+\cod{r} se descarta. Y \cod{get () ()} devuelve el valor guardado.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{El lente identidad}
+\begin{llenar}{10.709cm}
+\begin{definicion}{Identidad}
+Es el lente no parametrizado $\idm:\slens{\tX}{\tS}\to\slens{\tX}{\tS}$ con
+\[
+  \fget(\ast,\xv)=\xv\qquad \fput(\ast,\xv,\sv)=(\sv,\ast).
+\]
+\end{definicion}
+\vfill
+Es el \textbf{morfismo identidad} de los lentes parametrizados: precomponer o
+postcomponer un lente $\cA$ con la identidad devuelve $\cA$, salvo reajustar los
+parámetros, porque $\uno\times\tP\cong\tP\cong\tP\times\uno$:
+\[
+  \idm\seq\cA\;\cong\;\cA\;\cong\;\cA\seq\idm .
+\]
+\vfill
+\begin{minipage}[c]{0.42\linewidth}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[marco] (-0.95,-0.95) rectangle (0.95,0.95);
+  \draw[wX,->] (-2.2,0.4) -- (2.2,0.4);
+  \draw[wS,->] (2.2,-0.4) -- (-2.2,-0.4);
+  \node[left] at (-2.2,0.4) {$\tX$};
+  \node[left] at (-2.2,-0.4) {$\tS$};
+  \node[right] at (2.2,0.4) {$\tX$};
+  \node[right] at (2.2,-0.4) {$\tS$};
+\end{tikzpicture}}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.54\linewidth}\raggedright
+\textbf{Dos cables rectos.} Como «Sumar~0» (sección~1), es el proceso que no hace
+nada, ahora en las dos direcciones: lo que entra hacia adelante sale igual, y lo
+que regresa también.
+\end{minipage}
+\vfill
+\begin{ventana}{Lentes.hs}
+\begin{haskell}
+idLens :: @Ht[Lens] @kX[x] @kS[s] @kX[x] @kS[s]
+idLens = nonPara id (\_ @kS[s] -> @kS[s])
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{caja}{tinta}{En el código,}
+el get es \cod{id} y el put \cod{\textbackslash{}\_ s -> s} ignora el estado
+\cod{x} y regresa, tal cual, el pago \cod{s} que llega por la derecha.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Esquinas}
+\begin{llenar}{10.609cm} %WMIN=7.4
+\begin{definicion}{Esquina (derecha)}
+Es el lente parametrizado $\slens{\uno}{\uno}\to\slens{\tY}{\tR}$ con parámetros
+$\slens{\tY}{\tR}$ dado por
+\[
+  \fget(\yv,\ast)=\yv\qquad \fput(\yv,\ast,\rv)=(\ast,\rv).
+\]
+\end{definicion}
+\vfill
+\textbf{Dobla los cables de parámetros} hacia la frontera derecha: el parámetro
+$\yv$ baja y sale por la derecha; el pago $\rv$ entra por la derecha y sube como
+coparámetro.
+\vfill
+\begin{minipage}[c]{0.44\linewidth}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[marco] (-0.95,-0.95) rectangle (0.95,0.95);
+  \begin{pgfonlayer}{cables}
+    \draw[wY,->] (-0.35,2.0) -- (-0.35,0.35) -- (2.1,0.35);
+    \draw[wR,halo,->] (2.1,-0.35) -- (0.35,-0.35) -- (0.35,2.0);
+  \end{pgfonlayer}
+  \node[above] at (-0.35,2.0) {$\tY$};
+  \node[above] at (0.35,2.0) {$\tR$};
+  \node[right] at (2.1,0.35) {$\tY$};
+  \node[right] at (2.1,-0.35) {$\tR$};
+  \node[font=\scriptsize,text=grafito,align=right,anchor=east] at (-0.5,1.55) {estrategia\\= acción};
+  \node[font=\scriptsize,text=grafito,align=left,anchor=west] at (0.5,1.55) {recompensa\\= pago};
+\end{tikzpicture}}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\linewidth}
+\begin{caja}{acento}{¿Para qué sirven?}
+Un jugador que solo decide es una esquina: su estrategia es su acción y el pago que
+recibe es su recompensa. Son una pieza clave de los juegos bimatriciales, como el
+dilema.
+\end{caja}
+\end{minipage}
+\vfill
+\begin{ventana}{Lentes.hs}
+\begin{haskell}
+corner :: @Ht[ParaLens] @kY[y] @kR[r] () () @kY[y] @kR[r]
+corner = @Ht[MkLens] const (\_ _ @kR[r] -> ((), @kR[r]))
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{caja}{tinta}{En el código,}
+el get es \cod{const}: \cod{const y ()} da \cod{y}. El put descarta sus dos primeros
+argumentos y sube el pago \cod{r} como coparámetro: \cod{((), r)}.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Estados, escalares y coestados}
+\begin{llenar}{12.068cm}
+Varios de estos lentes están \textbf{cerrados}: por un lado, o por los dos, solo
+tienen cables de tipo $\uno$, que no se dibujan. La tesis de Gavranović (2024) les pone nombre y dibuja el
+lado cerrado \textbf{en punta}:
+\vfill
+\begin{minipage}[c]{0.4\linewidth}\centering\dibestado\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}\raggedright
+\textbf{Estado}, cerrado por la izquierda:
+$\slens{\uno}{\uno}\to\slens{\tY}{\tR}$. Equivale a un valor $\tilde{\yv}\in\tY$;
+el pago se borra. Código: \cod{scalarToState}.
+\end{minipage}
+\par\vfill
+\begin{minipage}[c]{0.4\linewidth}\centering\dibescalar\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}\raggedright
+\textbf{Escalar}, cerrado por los dos lados: solo quedan los parámetros
+$\slens{\tP}{\tQ}$. Equivale a una función $\tP\to\tQ$. Código:
+\cod{funToParaState}.
+\end{minipage}
+\par\vfill
+\begin{minipage}[c]{0.4\linewidth}\centering\dibcoestado\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}\raggedright
+\textbf{Coestado}, cerrado por la derecha:
+$\slens{\tX}{\tS}\to\slens{\uno}{\uno}$. Equivale a una función $\tX\to\tS$.
+Código: \cod{funToCostate}.
+\end{minipage}
+\par\vfill
+\begin{caja}{alerta}{Ojo con «escalar»:}
+en el post y en el código, \cod{scalarToState} convierte un valor en un
+\emph{estado}; en la tesis, un \emph{escalar} es un lente cerrado por los dos lados.
+\end{caja}
+\vfill
+\begin{caja}{acento}{La esquina es un estado}
+de los lentes parametrizados: está cerrada por la izquierda. El dilema (sección~6)
+se cierra con dos esquinas a la izquierda y un coestado a la derecha: es un escalar,
+y su función $\tP\to\tQ$ es, salvo los \cod{()} de más, \cod{jugar}.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ======================================================================
+\seccion{6}{Todo junto}
+% ======================================================================
+
+\begin{frame}{El dilema del prisionero como lente}
+\begin{llenar}{10.24cm}
+Con las piezas de la sección~5:
+\[
+  \text{dilema}=(\text{esquina}\times\text{esquina})\seq\cF_{\text{pagos}}
+\]
+\vfill
+\begin{minipage}[c]{0.41\linewidth}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[minimum width=0.95cm,minimum height=3.15cm,inner sep=0] (U) at (4.5,1.7) {};
+  \draw[tinta,line width=0.85pt,fill=white,line join=round]
+    (U.south west) -- ($(U.south east)+(-0.1,0)$) -- ($(U.east)+(0.45,0)$)
+    -- ($(U.north east)+(-0.1,0)$) -- (U.north west) -- cycle;
+  \node[rotate=90,font=\small] at ($(U)+(0.05,0)$) {matriz de pagos};
+  \draw[marco] (1.3,2.15) rectangle (2.75,3.25);
+  \draw[marco] (0.15,0.25) rectangle (1.2,1.3);
+  \draw[marco,draw=tinta!75] (-0.1,-0.1) rectangle (5.6,3.6);
+  \begin{pgfonlayer}{cables}
+    \draw[wY,->] (1.6,4.2) -- (1.6,2.9) -- (U.west |- 0,2.9);
+    \draw[wR,halo,->] (U.west |- 0,2.4) -- (2.4,2.4) -- (2.4,4.2);
+    \draw[wY,->] (0.4,4.2) -- (0.4,1.0) -- (U.west |- 0,1.0);
+    \draw[wR,halo,->] (U.west |- 0,0.5) -- (0.9,0.5) -- (0.9,4.2);
+  \end{pgfonlayer}
+  \node[above,text=cY] at (1.6,4.2) {$a_1$};
+  \node[above,text=cR] at (2.4,4.2) {$u_1$};
+  \node[above,text=cY] at (0.4,4.2) {$a_2$};
+  \node[above,text=cR] at (0.9,4.2) {$u_2$};
+  \node[font=\footnotesize,text=grafito] at (3.25,2.65) {$J_1$};
+  \node[font=\footnotesize,text=grafito] at (2.5,0.75) {$J_2$};
+\end{tikzpicture}}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item Cada jugador es una \textbf{esquina}: su estrategia es su acción
+        $a_i\in A=\{\text{callar},\text{confesar}\}$ y su recompensa es su pago
+        $u_i\in\mathbb{R}$.
+  \item La matriz de pagos es el \textbf{coestado} de la función
+        $\text{pagos}:A\times A\to\mathbb{R}\times\mathbb{R}$.
+\end{itemize}
+\end{minipage}
+\vfill
+El resultado es un \textbf{juego cerrado}: sus fronteras izquierda y derecha son
+triviales. Solo quedan los parámetros: entran las estrategias $(a_1,a_2)$ y salen
+los pagos $(u_1,u_2)$.
+\vfill
+\begin{caja}{tinta}{En el código,}
+los parámetros son \cod{((a1, a2), ())} y los coparámetros
+\cod{((u1, u2), ())}: los \cod{()} de más vienen de los parámetros triviales del
+coestado. Los cables de la izquierda son de tipo \cod{((), ())} y los de la derecha,
+de tipo \cod{()}.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{El dilema en Haskell}
+\begin{llenar}{9.799cm} %WMIN=8.0
+\begin{ventana}{Lentes.hs (al final del archivo)}
+\begin{haskell}
+@Hk[data] @Ht[Accion] = @Ht[Callar] | @Ht[Confesar] @Hk[deriving] @Ht[Show]
+
+pagos :: (@Ht[Accion], @Ht[Accion]) -> (@Ht[Double], @Ht[Double])
+pagos (@Ht[Callar],   @Ht[Callar]  ) = (-1, -1)
+pagos (@Ht[Callar],   @Ht[Confesar]) = (-3,  0)
+pagos (@Ht[Confesar], @Ht[Callar]  ) = ( 0, -3)
+pagos (@Ht[Confesar], @Ht[Confesar]) = (-2, -2)
+
+dilema :: @Ht[ParaLens] ((@Ht[Accion], @Ht[Accion]), ())
+                   ((@Ht[Double], @Ht[Double]), ())
+                   ((), ()) ((), ()) () ()
+dilema = (corner #### corner)
+         >>>> funToCostate pagos
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{caja}{acento}{Tal cual la fórmula:}
+\cod{\#\#\#\#} es $\times$, \cod{>{}>{}>{}>} es $\seq$ y \cod{funToCostate pagos}
+es $\cF_{\text{pagos}}$.
+\end{caja}
+\vfill
+\begin{caja}{tinta}{Los paréntesis importan:}
+los dos operadores son \cod{infixr 4}; sin paréntesis se leería\par
+{\centering\codt{corner \#\#\#\# (corner >{}>{}>{}> funToCostate pagos)},\par}
+que no tiene el tipo de \cod{dilema}.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Corriendo el código}
+\begin{llenar}{10.572cm} %WMIN=8.0
+\begin{ventana}{Lentes.hs (al final del archivo)}
+\begin{haskell}
+@Hc[-- corre el paso hacia atrás]
+@Hc[-- y lee los coparámetros]
+jugar :: (@Ht[Accion], @Ht[Accion]) -> (@Ht[Double], @Ht[Double])
+jugar a = @Hk[case] dilema @Hk[of]
+  @Ht[MkLens] _ put ->
+    fst (snd (put (a, ()) ((), ()) ()))
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{caja}{tinta}{Qué hace \cod{jugar}:}
+el \cod{case} abre el lente para sacar su put y lo corre con las estrategias
+\cod{(a, ())}, el estado \cod{((), ())} y el pago \cod{()}. Responde
+\cod{(s, (q, q\textquotesingle{}))}: \cod{snd} toma los coparámetros
+\cod{((u1, u2), ())} y \cod{fst}, los pagos.
+\end{caja}
+\vfill
+\begin{ventana}{ghci}
+\begin{haskell}
+@Hp[ghci>] jugar (@Ht[Callar], @Ht[Callar])
+(-1.0,-1.0)
+@Hp[ghci>] jugar (@Ht[Callar], @Ht[Confesar])
+(-3.0,0.0)
+@Hp[ghci>] jugar (@Ht[Confesar], @Ht[Callar])
+(0.0,-3.0)
+@Hp[ghci>] jugar (@Ht[Confesar], @Ht[Confesar])
+(-2.0,-2.0)
+\end{haskell}
+\end{ventana}
+\vfill
+\begin{caja}{acento}{¡Es la matriz de la sección~2!}
+El paso hacia atrás calcula los pagos: entran estrategias por $\tP$ y salen
+recompensas por $\tQ$.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Lo que falta: la función de selección}
+\begin{llenar}{9.935cm}
+Ya sabemos calcular los pagos de cualquier par de estrategias. Falta la otra mitad
+del juego abierto $(\cA,\varepsilon)$: \textbf{cómo eligen} los jugadores.
+\vfill
+Con $\varepsilon=\argmax$, cada jugador se pregunta: «si el otro mantiene su acción,
+¿me conviene cambiar la mía?». Subrayamos la mejor respuesta de cada uno:
+\vfill
+{\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l cc@{}}
+\toprule
+ & \textbf{$J_2$ calla} & \textbf{$J_2$ confiesa}\\
+\midrule
+\textbf{$J_1$ calla}    & $(-1,\,-1)$ & $(-3,\,\underline{0})$\\
+\textbf{$J_1$ confiesa} & $(\underline{0},\,-3)$ & \cellcolor{cS!14}$(\underline{-2},\,\underline{-2})$\\
+\bottomrule
+\end{tabular}\par}
+\vfill
+\begin{caja}{acento}{Equilibrio de Nash:}
+$(\text{confesar},\text{confesar})$ es la única casilla donde \emph{los dos} están
+jugando su mejor respuesta: ninguno gana si cambia él solo.
+\end{caja}
+\vfill
+\begin{caja}{alerta}{El dilema:}
+$(\text{callar},\text{callar})$ sería mejor para ambos, pero no es estable: a cada
+uno le conviene traicionar.
+\end{caja}
+\vfill
+\begin{caja}{tinta}{En la Parte~II:}
+reparametrizaciones y funciones de selección, para modelar cómo deciden los
+jugadores.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Hoja de referencia: construcciones}
+\begin{llenar}{10.126cm}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\linewidth}
+                >{\raggedright\arraybackslash}p{0.33\linewidth}
+                >{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+\toprule
+\textbf{Lente y tipo} & $\boldsymbol{\fget}$ \textbf{y} $\boldsymbol{\fput}$ & \textbf{Haskell}\\
+\midrule
+\textbf{parametrizado} $\cA$\newline
+  $\slens{\tX}{\tS}\to\slens{\tY}{\tR}$\newline
+  parámetros $\slens{\tP}{\tQ}$
+  & $\tP\times\tX\to\tY$\newline $\tP\times\tX\times\tR\to\tS\times\tQ$
+  & \codm{ParaLens}\newline\codm{MkLens}\\
+\midrule
+\textbf{no parametrizado}\newline
+  $\slens{\tX}{\tS}\to\slens{\tY}{\tR}$\newline
+  parámetros $\slens{\uno}{\uno}$
+  & $\tX\to\tY$\newline $\tX\times\tR\to\tS$
+  & \codm{Lens}\newline\codm{nonPara}\\
+\midrule
+\textbf{secuencial} $\cA\seq\cB$\newline
+  $\slens{\tX}{\tS}\to\slens{\tZ}{\tT}$\newline
+  parámetros $\slens{\tP\times\tPp}{\tQ\times\tQp}$
+  & $\fget'(\pvp,\fget(\pv,\xv))$\newline $\fput'$ y luego $\fput$
+  & \codm{>{}>{}>{}>}\\
+\midrule
+\textbf{paralela} $\cA\times\cB$\newline
+  $\slens{\tX\times\tXp}{\tS\times\tSp}\to\slens{\tY\times\tYp}{\tR\times\tRp}$\newline
+  parámetros $\slens{\tP\times\tPp}{\tQ\times\tQp}$
+  & los dos por componentes
+  & \codm{\#\#\#\#}\\
+\bottomrule
+\end{tabular}
+\vfill
+{\color{grafito}Recuerda: $\cA\seq\cB$ pide que la frontera derecha de $\cA$ sea la
+izquierda de $\cB$; $\cA\times\cB$ no pide nada.\par}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Hoja de referencia: lentes concretos}
+\begin{llenar}{9.8cm}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.35\linewidth}
+                >{\raggedright\arraybackslash}p{0.08\linewidth}
+                >{\raggedright\arraybackslash}p{0.17\linewidth}
+                >{\raggedright\arraybackslash}p{0.32\linewidth}@{}}
+\toprule
+\textbf{Lente y tipo} & $\boldsymbol{\fget}$ & $\boldsymbol{\fput}$ & \textbf{Haskell}\\
+\midrule
+\textbf{desde} $f:\tX\to\tS$\newline $\slens{\tX}{\tS}\to\slens{\uno}{\uno}$
+  & $\ast$ & $(f(\xv),\ast)$ & \codm{funToCostate}\\
+\midrule
+\textbf{desde} $f:\tP\to\tQ$\newline $\slens{\uno}{\uno}\to\slens{\uno}{\uno}$,
+  parámetros $\slens{\tP}{\tQ}$
+  & $\ast$ & $(\ast,f(\pv))$ & \codm{funToParaState}\\
+\midrule
+\textbf{escalar} $\tilde{\yv}\in\tY$\newline $\slens{\uno}{\uno}\to\slens{\tY}{\tR}$
+  & $\tilde{\yv}$ & $(\ast,\ast)$ & \codm{scalarToState}\\
+\midrule
+\textbf{identidad}\newline $\slens{\tX}{\tS}\to\slens{\tX}{\tS}$
+  & $\xv$ & $(\sv,\ast)$ & \codm{idLens}\\
+\midrule
+\textbf{esquina}\newline $\slens{\uno}{\uno}\to\slens{\tY}{\tR}$,
+  parámetros $\slens{\tY}{\tR}$
+  & $\yv$ & $(\ast,\rv)$ & \codm{corner}\\
+\bottomrule
+\end{tabular}
+\vfill
+{\color{grafito}Si no se indican parámetros, son $\slens{\uno}{\uno}$. En el código,
+$\ast$ es \cod{()}.\par}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Más allá de los juegos}
+\begin{llenar}{11.22cm}
+Los lentes parametrizados son la base de un marco categórico general para sistemas
+multiagente, la \textbf{cibernética categórica} (Capucci, Gavranović, Hedges y
+Rischel, 2021). Con las mismas piezas se describen:
+\vfill
+\dibujo{1}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \c/\t/\d [count=\i from 0] in {
+    cX/{Aprendizaje con gradientes}/{Cruttwell et al.\ (2021); Gavranović (2024)},
+    cY/{Programación dinámica}/{Hedges y Rodríguez Sakamoto (2022)},
+    cR/{Aprendizaje por refuerzo}/{Hedges y Rodríguez Sakamoto (2024)},
+    cS/{Inferencia bayesiana}/{Braithwaite, Hedges y Smithe (2023)},
+    cP/{Servidores}/{Videla y Capucci (2022)},
+    cQ/{Juegos en forma extensiva}/{Capucci et al.\ (2021)}} {
+    \pgfmathsetmacro{\cx}{mod(\i,2)*4.3}
+    \pgfmathsetmacro{\cy}{-floor(\i/2)*1.9}
+    \fill[niebla,rounded corners=3pt] (\cx,\cy) rectangle ++(4.1,-1.75);
+    \fill[\c] (\cx,{\cy-0.15}) rectangle ++(0.09,-1.45);
+    \node[anchor=north west,inner sep=0,text width=3.6cm,align=left,
+      execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000},
+      font=\bfseries\small] (t\i) at ({\cx+0.28},{\cy-0.2}) {\t};
+    \node[anchor=north west,inner sep=0,text width=3.6cm,align=left,text=grafito,
+      execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000},
+      font=\scriptsize] at ($(t\i.south west)+(0,-0.12)$) {\d};
+  }
+\end{tikzpicture}}
+\vfill
+\begin{caja}{acento}{}
+El CyberCat Institute, donde se escribió el bootcamp en el que se basan estas
+diapositivas, trabaja en este programa de investigación.
+\end{caja}
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Referencias}
+\begin{llenar}{12.888cm}
+\setlength{\parskip}{3pt}
+\textbf{Fuente principal}\par
+D.~Palombi. \emph{Build Your Own Open Games Engine Bootcamp — Part~I: Lenses}.
+CyberCat Institute, 22 de abril de 2024.
+{\small\texttt{cybercat.institute/\allowbreak 2024/04/22/\allowbreak open-games-bootcamp-i/}}\par
+\vfill
+\textbf{Para seguir leyendo}\par
+M.~Capucci, B.~Gavranović, J.~Hedges, E.~F.~Rischel. \emph{Towards Foundations of
+Categorical Cybernetics}. arXiv:2105.06332 (2021).\par
+G.~S.~H.~Cruttwell, B.~Gavranović, N.~Ghani, P.~Wilson, F.~Zanasi. \emph{Categorical
+Foundations of Gradient-Based Learning}. arXiv:2103.01931 (2021).\par
+B.~Gavranović. \emph{Fundamental Components of Deep Learning: A category-theoretic
+approach}. Tesis doctoral, University of Strathclyde. arXiv:2403.13001 (2024).\par
+J.~Hedges, R.~Rodríguez Sakamoto. \emph{Value Iteration is Optic Composition}.
+arXiv:2206.04547 (2022).\par
+J.~Hedges, R.~Rodríguez Sakamoto. \emph{Reinforcement Learning in Categorical
+Cybernetics}. arXiv:2404.02688 (2024).\par
+D.~Braithwaite, J.~Hedges, T.~St~Clere~Smithe. \emph{The Compositional Structure of
+Bayesian Inference}. arXiv:2305.06112 (2023).\par
+A.~Videla, M.~Capucci. \emph{Lenses for Composable Servers}. arXiv:2203.15633 (2022).\par
+M.~Capucci, N.~Ghani, J.~Ledent, F.~Nordvall Forsberg. \emph{Translating Extensive
+Form Games to Open Games with Agency}. arXiv:2105.06763 (2021).\par
+\end{llenar}
+\end{frame}
+
+% ----------------------------------------------------------------------
+%  CIERRE
+% ----------------------------------------------------------------------
+{\setbeamertemplate{background canvas}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \useasboundingbox (0,0) rectangle (9.6,9.6);
+  \fill[tinta] (0,0) rectangle (9.6,9.6);
+  \foreach \c [count=\i from 0] in {cX,cY,cR,cS,cP,cQ}
+    \fill[\c] ({\i*1.6},0) rectangle ++(1.6,0.13);
+  % lente
+  \begin{scope}[shift={(4.8,6.75)}]
+    \draw[kX,line width=1.6pt,->] (-2.2,0.4) -- (-0.9,0.4);
+    \draw[kS,line width=1.6pt,->] (-0.9,-0.4) -- (-2.2,-0.4);
+    \draw[kY,line width=1.6pt,->] (0.9,0.4) -- (2.2,0.4);
+    \draw[kR,line width=1.6pt,->] (2.2,-0.4) -- (0.9,-0.4);
+    \draw[kP,line width=1.6pt,->] (-0.4,2.1) -- (-0.4,0.9);
+    \draw[kQ,line width=1.6pt,->] (0.4,0.9) -- (0.4,2.1);
+    \draw[white,line width=1.2pt,fill=tinta!80!white,rounded corners=4pt]
+      (-0.9,-0.9) rectangle (0.9,0.9);
+    \node[text=white,font=\fontsize{26}{26}\selectfont] at (0,0) {$\cA$};
+  \end{scope}
+  \node[anchor=base west,inner sep=0,text=white,
+    font=\rmfamily\bfseries\fontsize{44}{44}\selectfont] at (0.6,3.55) {¡Gracias!};
+  \foreach \c [count=\i from 0] in {cX,cY,cR,cS,cP,cQ}
+    \fill[\c] ({0.65+0.5*\i},3.05) rectangle ++(0.5,0.09);
+  \node[anchor=north west,inner sep=0,text width=8.3cm,align=left,text=white!75!tinta,
+    font=\sffamily\fontsize{12.5}{16}\selectfont] at (0.65,2.7)
+    {Próxima sesión, Parte~II: reparametrizaciones y funciones de selección.};
+  \node[anchor=base west,inner sep=0,text=white,
+    font=\sffamily\bfseries\fontsize{12}{14}\selectfont] at (0.65,0.6) {NeoCats};
+  \node[anchor=base east,inner sep=0,text=white!55!tinta,
+    font=\sffamily\fontsize{6.5}{8}\selectfont] at (9.0,0.6) {JUEGOS ABIERTOS DESDE CERO};
+\end{tikzpicture}}%
+\begin{frame}[plain]\end{frame}}
+
+\end{document}
