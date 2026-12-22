@@ -755,11 +755,361 @@ const enfoque=escena({
 
 return {cables,interior,curry,etiquetas,enfoque};
 })();
+const m_escenas_composicion_js=(()=>{
+// Capítulo 4. Conectar lentes: en secuencia y en paralelo.
+const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,caligrafica,funcion,codigo,marco,marca,op,fase,pulso,cual,uno,mezcla,rect,punto,copia,valor,barra,elige,cifra,pesos,flecha,linea,ancho,entre,mover,ficha,llave,trazo}=m_dibujo_js;
+const {escena}=m_guion_js;
+const {demanda}=m_escenas_comun_js;
+const {ventana}=m_colores_js;
+
+const cadena=(p,p2,x)=>{const y=x+p,z=y+p2,t=demanda(z);return {p,p2,x,y,z,t,r:t,q2:p2*t,s:t,q:p*t}};
+// ---------- 4.1 El diagrama de cuerdas ----------
+const K=(x,y)=>[44+x*52.4,62+(6.1-y)*58];
+const k=(...ps)=>ps.map(([x,y])=>K(x,y));
+const cuerdas=escena({
+ tam:[680,470],
+ controles:[barra('p','Margen de 𝒜 <span class="tP">p</span>',0,10,1,'P',pesos),barra('p2','Margen de ℬ <span class="tP">p′</span>',0,10,1,'P',pesos),barra('x','Costo <span class="tX">x</span>',0,6,1,'X',pesos)],
+ inicio:{t:0,p:4,p2:4,x:2,mitad:0,cierra:0},libre:{t:8.8,mitad:0,cierra:0},cartel:5,
+ accion:{nombre:'Correr todo el recorrido',clave:'t',de:0,hasta:8.8,ms:9000,sola:false},
+ pasos:[
+  {ms:1300,a:{mitad:1}},
+  {ms:4200,a:{t:3.4,mitad:0},ventana:{mitad:[0,.2]}},
+  {ms:1300,a:{t:4.4}},
+  {ms:2500,a:{t:6.3}},
+  {ms:1900,a:{t:7.5}},
+  {ms:1900,a:{t:8.8}},
+  {ms:1700,a:{cierra:1}}
+ ],
+ dibuja({t,p,p2,x,mitad,cierra}){
+  const v=cadena(Math.round(p),Math.round(p2),Math.round(x));
+  const [gAx,gAy]=K(2.7,4.3),[gBx,gBy]=K(8.3,4.3),[gCx,gCy]=K(5.7,2.5),[uAx,uAy]=K(3.3,.55),[uBx,uBy]=K(9.05,.55),g=33,h=20,a=66,b=75;
+  const O=(x,y)=>[x,y];
+  const cs=[
+   {T:'X',ps:[K(0,4.3),O(gAx-g,gAy)],a:0,b:1,v:pesos(v.x)},
+   {T:'P',ps:[K(2.7,6.1),O(gAx,gAy-h)],a:0,b:1,v:pesos(v.p)},
+   {T:'P',ps:[K(8.3,6.1),O(gBx,gBy-h)],a:1.2,b:2.2,v:pesos(v.p2)},
+   {T:'X',ps:[K(.9,4.3),K(.9,1.45),K(2.45,1.45),O(K(2.45,0)[0],uAy-h)],a:.4,b:1.6,v:pesos(v.x)},
+   {T:'Y',ps:[O(gAx+g,gAy),O(gBx-g,gBy)],a:1.2,b:2.2,v:pesos(v.y)},
+   {T:'Z',ps:[O(gBx+g,gBy),K(11.3,4.3)],a:2.45,b:3.35,v:pesos(v.z)},
+   {T:'P',ps:[K(2.7,5.45),K(4.2,5.45),O(K(4.2,0)[0],uAy-h)],a:.4,b:1.6,v:pesos(v.p),halo:true},
+   {T:'P',ps:[K(8.3,5.45),K(9.6,5.45),O(K(9.6,0)[0],uBy-h)],a:1.6,b:2.8,v:pesos(v.p2),halo:true},
+   {T:'T',ps:[K(11.3,.55),O(uBx+b,uBy)],a:3.6,b:4.4,v:v.t},
+   {T:'X',ps:[K(.9,2.5),O(gCx-g,gCy)],a:4.5,b:5.2,v:pesos(v.x)},
+   {T:'P',ps:[K(4.2,3.3),K(5.7,3.3),O(gCx,gCy-h)],a:4.5,b:5.2,v:pesos(v.p)},
+   {T:'Y',ps:[O(gCx+g,gCy),K(7.95,2.5),O(K(7.95,0)[0],uBy-h)],a:5.4,b:6.3,v:pesos(v.y)},
+   {T:'R',ps:[O(uBx-b,uBy),O(uAx+a,uAy)],a:6.55,b:7.45,v:v.r},
+   {T:'Q',ps:[O(K(10.2,0)[0],uBy-h),K(10.2,6.1)],a:6.55,b:7.5,v:pesos(v.q2),halo:true},
+   {T:'S',ps:[O(uAx-a,uAy),K(0,.55)],a:7.75,b:8.8,v:v.s},
+   {T:'Q',ps:[O(K(3.75,0)[0],uAy-h),K(3.75,6.1)],a:7.75,b:8.8,v:pesos(v.q),halo:true}].map(c=>({...c,t:15}));
+  const [ab,ar]=corriente(t,cs);
+  let s=caja(gAx-g,gAy-h,2*g,2*h,{nombre:'get',t:19,brillo:pulso(t,1,1.3),color:'Y'})+caja(gBx-g,gBy-h,2*g,2*h,{nombre:'get′',t:19,gris:true,brillo:pulso(t,2.2,2.55),color:'Z'})
+   +caja(gCx-g,gCy-h,2*g,2*h,{nombre:'get',t:19,brillo:pulso(t,5.1,5.5),color:'Y'})+caja(uAx-a,uAy-h,2*a,2*h,{nombre:'put',t:19,brillo:pulso(t,7.4,7.9),color:'S'})+caja(uBx-b,uBy-h,2*b,2*h,{nombre:'put′',t:19,gris:true,brillo:pulso(t,6.2,6.7),color:'R'});
+  s+=ab;
+  for(const [x,y,T] of [[.9,4.3,'X'],[.9,2.5,'X'],[2.7,5.45,'P'],[4.2,3.3,'P'],[8.3,5.45,'P']]){const [X,Y]=K(x,y);s+=copia(X,Y,T)}
+  const et=(T,l,px,py,dx,dy,val,o)=>{const [A,B]=K(px,py);return letra(A+dx,B+dy,l,C[T],24)+op(o,valor(A+dx,B+dy-31,val,T,{t:14}))};
+  s+=et('X','x',0,4.3,-20,7,pesos(v.x),1)+et('S','s',0,.55,-20,7,v.s,fase(t,8.7,8.8))+et('Z','z',11.3,4.3,20,7,pesos(v.z),fase(t,3.3,3.4))+et('T','t',11.3,.55,20,7,v.t,fase(t,3.5,3.6));
+  s+=et('P','p',2.7,6.1,0,-8,pesos(v.p),1)+et('Q','q',3.75,6.1,2,-8,pesos(v.q),fase(t,8.7,8.8))+et('P','p′',8.3,6.1,0,-8,pesos(v.p2),1)+et('Q','q′',10.2,6.1,2,-8,pesos(v.q2),fase(t,7.4,7.5));
+  const [yx,yy]=K(6.1,4.3),[y2x,y2y]=K(6.95,2.5),[rx,ry]=K(6.05,.55);
+  s+=letraBorde(yx,yy-10,'y',C.Y,22)+letraBorde(y2x+6,y2y-10,'y',C.Y,22)+letraBorde(rx,ry+24,'r',C.R,22);
+  s+=marca(gCx,gCy+34,1,{o:fase(t,4.4,4.6),e:1+.25*pulso(t,4.4,5.2)})+marca(uBx+b-6,uBy+34,2,{o:fase(t,6.3,6.5),e:1+.25*pulso(t,6.3,7.1)})+marca(uAx-a+6,uAy+34,3,{o:fase(t,7.5,7.7),e:1+.25*pulso(t,7.5,8.3)});
+  s+=op(mitad,linea([O(gAx+g+4,gAy),O(gBx-g-12,gBy)],C.Y,15,'none','opacity=".28"')+linea([O(uBx-b-4,uBy),O(uAx+a+12,uAy)],C.R,15,'none','opacity=".28"')+rotulo(yx,yy-38,'lo que 𝒜 entrega, ℬ lo observa',C.Yt,15)+rotulo(rx,ry-30,'lo que ℬ devuelve, 𝒜 lo recibe',C.Rt,15));
+  // Desde afuera vuelve a ser un lente con seis cables.
+  const m=340,n=236;
+  const uno_=caja(m-95,n-75,190,150,{brillo:.7,color:'R'})+`<g>${caligrafica(m-34,n+18,'A',C.tinta,52)}${fuerte(m+2,n+14,';',C.tinta,34)}${caligrafica(m+38,n+18,'B',C.tinta,52)}</g>`
+   +cable('X',[[110,n-36],[m-95,n-36]])+cable('S',[[m-95,n+36],[110,n+36]])+cable('Z',[[m+95,n-36],[570,n-36]])+cable('T',[[570,n+36],[m+95,n+36]])+cable('P',[[m-36,84],[m-36,n-75]])+cable('Q',[[m+36,n-75],[m+36,84]])
+   +letra(88,n-28,'x',C.X,26)+letra(88,n+44,'s',C.S,26)+letra(592,n-28,'z',C.Z,26)+letra(592,n+44,'t',C.T,26)+codigo(m-46,70,"(p, p')",C.Pt,18,'end')+codigo(m+46,70,"(q, q')",C.Qt,18,'start');
+  return [lamina('',op(1-cierra,s+ar)+op(cierra,uno_),{w:680,h:470,desc:'Diagrama de cuerdas de la composición en secuencia de dos lentes'})];
+ },
+ lee({p,p2,x}){const v=cadena(Math.round(p),Math.round(p2),Math.round(x));return `La taza llega al público a <b class="tZ">${pesos(v.z)}</b> y se venden <b class="tT">${v.t}</b>. 𝒜 gana <b class="tQ">${pesos(v.q)}</b> y ℬ gana <b class="tQ">${pesos(v.q2)}</b>.`},
+ meta:({p,p2,x})=>Math.round(p)===3&&Math.round(p2)===3&&Math.round(x)===2
+});
+
+// ---------- 4.2 Renglón por renglón ----------
+const SEQ="(MkLens get put) >>>> (MkLens get' put') =\n  MkLens\n    (\\(p, p') x -> get' p' (get p x))\n    (\\(p, p') x t ->\n       let (r, q') = put' p' (get p x) t\n           (s, q)  = put  p  x r\n       in  (s, (q, q')))";
+const renglon=escena({
+ forma:'con-codigo',tam:[[470,330],[470,330]],
+ controles:[barra('p','<span class="tP">p</span>',0,8,1,'P'),barra('p2','<span class="tP">p′</span>',0,8,1,'P')],
+ inicio:{f:[0,0,0,0,0,0,0],v:[0,0,0,0,0],p:4,p2:4,dep:0,t:0},libre:{f:[0,0,0,0,0,0,0],v:[1,1,1,1,1],dep:0,t:6},cartel:4,ajuste:{f:[0,0,0,0,0,0,0],v:[1,1,1,1,1],t:6},
+ pasos:[
+  {ms:1200,a:{f:[1,0,0,0,0,0,0]}},
+  {ms:2600,a:{f:[0,0,1,0,0,0,0],v:[1,1,0,0,0],t:2},ventana:{f:[0,.15],v:[.15,1]}},
+  {ms:2200,a:{f:[0,0,0,1,1,0,0],v:[1,1,1,0,0],t:3.6},ventana:{f:[0,.15],v:[.3,1]}},
+  {ms:2000,a:{f:[0,0,0,0,0,1,0],v:[1,1,1,1,0],t:5},ventana:{f:[0,.15],v:[.3,1]}},
+  {ms:1700,a:{f:[0,0,0,0,0,0,1],v:[1,1,1,1,1],t:6},ventana:{f:[0,.15],v:[.2,1]}},
+  {ms:1300,a:{f:[0,0,0,0,1,1,0],dep:1}}
+ ],
+ dibuja({f,v,p,p2,dep,t}){
+  const c=cadena(Math.round(p),Math.round(p2),2),A=[118,34],B=[272,34],w=80,h=66;
+  const [ab,ar]=corriente(t,[
+   {T:'X',ps:[[40,52],[A[0],52]],a:0,b:.7,v:2},{T:'Y',ps:[[A[0]+w,52],[B[0],52]],a:.8,b:1.4,v:c.y},{T:'Z',ps:[[B[0]+w,52],[430,52]],a:1.5,b:2,v:c.z},
+   {T:'T',ps:[[430,84],[B[0]+w,84]],a:2.1,b:2.7,v:c.t},{T:'R',ps:[[B[0],84],[A[0]+w,84]],a:2.9,b:3.6,v:c.r},{T:'S',ps:[[A[0],84],[40,84]],a:4.1,b:5,v:c.s}].map(q=>({...q,t:14})),{g:2.6});
+  let s=caja(A[0],A[1],w,h,{letra:'A',t:34,brillo:Math.max(pulso(t,.65,.95),pulso(t,3.5,4.2)),color:'S'})+caja(B[0],B[1],w,h,{letra:'B',t:34,gris:true,brillo:Math.max(pulso(t,1.35,1.65),pulso(t,2.6,3)),color:'R'})+ab;
+  // Cada renglón del código deja una igualdad resuelta.
+  const fila=(i,y,ps)=>{let x=30,q='';for(const [z,T,tipo] of ps){if(tipo==='f'){const W=Math.max(26,ancho(z,15)+15);q+=ficha(x+W/2,y-5,z,T,{t:15,sombra:false});x+=W+5}else{q+=codigo(x,y,z,T?C[T+'t']:C.tinta,16,'start');x+=z.length*9.62+3}}return op(v[i],mover(0,(1-v[i])*10,q))};
+  s+=fila(0,146,[['get p x =',''],[c.y,'Y','f'],['   de ida, 𝒜','N']]);
+  s+=fila(1,182,[["get' p' "+c.y+' =',''],[c.z,'Z','f'],['   de ida, ℬ','N']]);
+  s+=fila(2,226,[["put' p' "+c.y+' '+c.t+' =',''],['(',''],[c.r,'R','f'],[',',''],[c.q2,'Q','f'],[')','']]);
+  s+=fila(3,262,[['put p 2 '+c.r+' =',''],['(',''],[c.s,'S','f'],[',',''],[c.q,'Q','f'],[')','']]);
+  s+=op(v[4],linea([[30,282],[440,282]],C.linea,1.4))+fila(4,310,[['(',''],[c.s,'S','f'],[', (',''],[c.q,'Q','f'],[',',''],[c.q2,'Q','f'],['))','']]);
+  s+=op(dep,cable('R',[[262,232],[262,244],[116,244],[116,248]],{g:2.6,r:6}));
+  return [lamina('',s,{w:470,h:330,desc:'Las igualdades que calcula cada renglón'}),`<div class="${dep>.5?'foco-r':''}">${ventana(SEQ,{titulo:'Arena.hs',activa:f.map((q,i)=>q>.5?i+1:0).filter(Boolean),tenue:true})}</div>`];
+ },
+ lee({p,p2}){const c=cadena(Math.round(p),Math.round(p2),2);return `Con costo 2 y <code>t</code> = ${c.t}, el lente compuesto responde <b>(${c.s}, (${c.q}, ${c.q2}))</b>.`},
+ meta:({p,p2})=>demanda(2+Math.round(p)+Math.round(p2))===1
+});
+
+// ---------- 4.3 Los paréntesis se mueven ----------
+const parentesis=escena({
+ tam:[600,350],
+ controles:[elige('g','Agrupa primero',['𝒜 con ℬ','ℬ con 𝒞'],'N'),barra('p3','Tercer margen <span class="tP">p″</span>',0,6,1,'P')],
+ inicio:{g:[1,0],marcos:0,pares:0,p3:3,iguales:0,t:0},libre:{marcos:1,pares:1,iguales:1,t:4},cartel:3,
+ pasos:[
+  {ms:2600,a:{t:u=>4*u}},
+  {ms:1300,a:{marcos:1,pares:1,g:()=>[1,0]}},
+  {ms:1700,a:{g:[0,1]}},
+  {ms:1300,a:{iguales:1}},
+  {ms:3200,a:{g:u=>{const m=Math.abs(Math.cos(Math.PI*u));return [1-m,m]}}}
+ ],
+ dibuja({g,marcos,pares,p3,iguales,t}){
+  const d=g[1],P=[1,2,Math.round(p3)],X=[86,254,422],w=92,y=60,h=70,pr=[2,3,5,5+P[2]],n=Math.max(0,29-2*pr[3]);
+  const [ab,ar]=corriente(t,[[24,X[0]],[X[0]+w,X[1]],[X[1]+w,X[2]],[X[2]+w,576]].map(([a,b],i)=>({T:'XYZN'[i],ps:[[a,y+h/2],[b,y+h/2]],a:i,b:i+.9,v:pesos(pr[i])})));
+  let s=['A','B','C'].map((l,i)=>caja(X[i],y,w,h,{letra:l,t:38,gris:i===1})).join('')+ab;
+  const fx=mezcla(X[0]-18,X[1]-18,d),fw=X[1]+w-X[0]+36;
+  s+=op(marcos,marco(fx,y-16,fw,h+32,{color:C.R})+marco(56,y-30,490,h+60,{color:C.tinta}));
+  // Los parámetros se agrupan igual que las cajas.
+  const L=[184,300,416],yp=226,ps=['p','p′','p″'];
+  s+=op(pares,ps.map((q,i)=>ficha(L[i],yp,P[i],'P',{t:17,sombra:false})+letra(L[i]+27,yp+8,q,C.P,22)).join(''));
+  const arco=(a,b,Y,col)=>trazo(`M${a} ${Y-8}v2a8 8 0 0 0 8 8H${b-8}a8 8 0 0 0 8-8v-2`,col,2.6);
+  s+=op(pares,arco(mezcla(L[0]-20,L[1]-20,d),mezcla(L[1]+44,L[2]+48,d),yp+30,C.R)+arco(L[0]-26,L[2]+54,yp+46,C.tinta));
+  s+=op(pares*(1-d),codigo(300,306,"((p, p'), p'')",C.tinta,18))+op(pares*d,codigo(300,306,"(p, (p', p''))",C.tinta,18));
+  s+=op(iguales,texto(300,336,`Los dos entregan ${pesos(pr[3])} y pagan ${P.map(q=>pesos(q*n)).join(', ')}`,C.St,16,'middle','font-weight="600"'));
+  return [lamina('',s+ar,{w:600,h:350,desc:'Tres lentes en fila con dos maneras de agruparlos'})];
+ },
+ lee({g,p3}){const n=Math.max(0,29-2*(5+Math.round(p3)));return `${g[1]>.5?"Así lo lee Haskell cuando escribes <code>a &gt;&gt;&gt;&gt; b &gt;&gt;&gt;&gt; c</code>.":"Para obtener este hay que escribir los paréntesis: <code>(a &gt;&gt;&gt;&gt; b) &gt;&gt;&gt;&gt; c</code>."} Los pagos son <b class="tQ">${n}, ${2*n} y ${Math.round(p3)*n}</b> de las dos formas.`},
+ meta:({g})=>g[1]>.5
+});
+
+// ---------- 4.4 Lado a lado ----------
+const paralelo=escena({
+ tam:[640,430],
+ controles:[barra('p','Margen de 𝒜 <span class="tP">p</span>',0,10,1,'P',pesos),barra('p2','Margen de ℬ <span class="tP">p′</span>',0,10,1,'P',pesos)],
+ inicio:{t:0,p:4,p2:3,pares:0,solo:0},libre:{t:4.8,pares:1,solo:0},cartel:3,
+ accion:{nombre:'Correr los dos',clave:'t',de:0,hasta:4.8,ms:4600,sola:true},
+ pasos:[
+  {ms:1100,a:{t:.02}},
+  {ms:2300,a:{t:2.3}},
+  {ms:2300,a:{t:4.8}},
+  {ms:1400,a:{pares:1}},
+  {ms:3200,a:{p:u=>4+4*Math.sin(Math.PI*u),solo:u=>Math.sin(Math.PI*u)}}
+ ],
+ dibuja({t,p,p2,pares,solo}){
+  const P=Math.round(p),Q=Math.round(p2),x=2,x2=5,y=x+P,y2=x2+Q,r=demanda(y),r2=demanda(y2,25),L=250,w=124,A=96,B=262,h=96,I=96,D=560;
+  const cs=[
+   {T:'X',ps:[[I,A+26],[L,A+26]],a:0,b:1,v:pesos(x)},{T:'P',ps:[[L+34,28],[L+34,A]],a:0,b:1,v:pesos(P)},
+   {T:'Y',ps:[[L+w,A+26],[D,A+26]],a:1.2,b:2.2,v:pesos(y)},{T:'R',ps:[[D,A+70],[L+w,A+70]],a:2.5,b:3.4,v:r},
+   {T:'S',ps:[[L,A+70],[I,A+70]],a:3.7,b:4.7,v:r},{T:'Q',ps:[[L+w-34,A],[L+w-34,28]],a:3.7,b:4.7,v:pesos(P*r)},
+   {T:'X',ps:[[I,B+26],[L,B+26]],a:0,b:1,v:pesos(x2)},{T:'P',ps:[[428,28],[428,238],[L+34,238],[L+34,B]],a:0,b:1,v:pesos(Q),halo:true},
+   {T:'Y',ps:[[L+w,B+26],[D,B+26]],a:1.2,b:2.2,v:pesos(y2)},{T:'R',ps:[[D,B+70],[L+w,B+70]],a:2.5,b:3.4,v:r2},
+   {T:'S',ps:[[L,B+70],[I,B+70]],a:3.7,b:4.7,v:r2},{T:'Q',ps:[[L+w-34,B],[L+w-34,218],[478,218],[478,28]],a:3.7,b:4.7,v:pesos(Q*r2),halo:true}].map(c=>({...c,t:15}));
+  const [ab,ar]=corriente(t,cs);
+  let s=caja(L,A,w,h,{letra:'A',t:44,brillo:Math.max(pulso(t,.95,1.3),pulso(t,3.3,3.8),solo*.8),color:'Y'})+caja(L,B,w,h,{letra:'B',t:44,gris:true,brillo:Math.max(pulso(t,.95,1.3),pulso(t,3.3,3.8)),color:'Y'})+ab;
+  const e=(T,l,X,Y,an,v,o)=>letra(X,Y+8,l,C[T],23,'middle')+op(o,valor(X+(an==='i'?-34:34)*0,Y-22,v,T,{t:13}));
+  s+=e('X','x',I-22,A+26,'i',pesos(x),0)+e('S','s',I-22,A+70,'i',r,0)+e('Y','y',D+22,A+26,'d',pesos(y),0)+e('R','r',D+22,A+70,'d',r,0);
+  s+=e('X','x′',I-22,B+26,'i',pesos(x2),0)+e('S','s′',I-22,B+70,'i',r2,0)+e('Y','y′',D+22,B+26,'d',pesos(y2),0)+e('R','r′',D+22,B+70,'d',r2,0);
+  s+=letra(L+6,44,'p',C.P,23)+letra(L+w-12,44,'q',C.Q,23)+letra(400,44,'p′',C.P,23)+letra(504,44,'q′',C.Q,23);
+  const v=(T,X,Y,z,o)=>op(o,valor(X,Y,z,T,{t:13.5}));
+  s+=v('Y',500,A+8,pesos(y),fase(t,2.1,2.3))+v('R',500,A+88,r,fase(t,2.4,2.6))+v('S',150,A+88,r,fase(t,4.6,4.8))+v('Y',500,B+8,pesos(y2),fase(t,2.1,2.3))+v('R',500,B+88,r2,fase(t,2.4,2.6))+v('S',150,B+88,r2,fase(t,4.6,4.8))+v('X',150,A+8,pesos(x),1)+v('X',150,B+8,pesos(x2),1);
+  s+=op(pares,marco(L-28,A-22,w+56,B+h-A+44)+codigo(74,404,"(x, x')",C.Xt,16)+codigo(172,404,"(s, s')",C.St,16)+codigo(470,404,"(y, y')",C.Yt,16)+codigo(566,404,"(r, r')",C.Rt,16)+`<g>${caligrafica(290,410,'A',C.tinta,28)}${fuerte(312,406,'×',C.tinta,20)}${caligrafica(336,410,'B',C.tinta,28)}</g>`);
+  return [lamina('',s+ar,{w:640,h:430,desc:'Dos lentes en paralelo, sin cables entre ellos'})];
+ },
+ lee({p,p2}){const P=Math.round(p),Q=Math.round(p2),r=demanda(2+P),r2=demanda(5+Q,25);return `𝒜 vende a <b class="tY">${pesos(2+P)}</b> y gana <b class="tQ">${pesos(P*r)}</b>. ℬ vende a <b class="tY">${pesos(5+Q)}</b> y gana <b class="tQ">${pesos(Q*r2)}</b>. Mover un margen no toca al otro lente.`},
+ meta:({p,p2})=>Math.round(p)===8&&Math.round(p2)===5
+});
+
+return {cuerdas,renglon,parentesis,paralelo};
+})();
+const m_escenas_concretos_js=(()=>{
+// Capítulos 5 y 6. Lentes concretos y el dilema armado.
+const {C,lamina,caja,puntaDer,puntaIzq,dosPuntas,borrar,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,codigo,marco,op,fase,pulso,cual,uno,mezcla,rect,punto,valor,barra,elige,cifra,pesos,flecha,linea,entre,mover,ficha,si,no,ancho}=m_dibujo_js;
+const {escena}=m_guion_js;
+const {demanda,DILEMA,ACC,quietos}=m_escenas_comun_js;
+const {ventana}=m_colores_js;
+
+const circ=(x,y,l='f',r=17)=>punto(x,y,r,C.caja,C.borde,2)+letra(x,y+7,l,C.tinta,21);
+// ---------- 5.1 Cerrar un lado ----------
+const puntas=escena({
+ tam:[640,390],
+ controles:[barra('y','Precio fijo <span class="tY">y</span>',0,15,1,'Y',pesos)],
+ inicio:{t:0,y:6,j:0,e:0,te:0,k:.1},libre:{t:3.6,j:1,e:1,te:2.4,k:1},cartel:4,
+ accion:{nombre:'Correr otra vez',clave:'t',de:0,hasta:3.6,ms:3600,sola:true},
+ pasos:[
+  {ms:1600,a:{t:1.2}},
+  {ms:1300,a:{k:1}},
+  {ms:1600,a:{j:1,t:()=>0},ventana:{j:[.1,1]}},
+  {ms:3200,a:{t:3.6}},
+  {ms:2600,a:{e:1,te:2.4},ventana:{e:[0,.3],te:[.3,1]}}
+ ],
+ dibuja({t,y,j,e,te,k}){
+  const Y=Math.round(y),r=demanda(Y),d=(1-j)*96,ex=96-d*.5,cx=392+d*.5,a=96,b=164;
+  // Estado a la izquierda, coestado a la derecha.
+  const [ab,ar]=corriente(t,[
+   {T:'Y',ps:[[ex+88,a],[cx,a]],a:0,b:1,v:pesos(Y)},
+   {T:'R',ps:[[cx,b],[ex+66,b]],a:2,b:3,v:r,flecha:false}]);
+  let s=op(1,marco(ex-22,46,140,152)+puntaIzq(ex-8,64,96,64,{brillo:pulso(t,0,.35),color:'Y'})+letra(ex+58,a+9,'y',C.Y,26));
+  s+=op(k,puntaDer(cx,58,132,144,38,{brillo:pulso(t,1.05,1.6),color:'R'})+cable('Y',[[cx,a],[cx+58,a],[cx+58,113]],{g:2.4,r:8})+cable('R',[[cx+58,147],[cx+58,b],[cx,b]],{g:2.4,r:8})+circ(cx+58,130));
+  s+=ab+borrar(ex+66,b);
+  s+=texto(ex+48,228,'estado',C.tinta,17,'middle','font-weight="650"')+texto(ex+48,249,'cerrado por la izquierda',C.grafito,14)+op(k,texto(cx+58,228,'coestado',C.tinta,17,'middle','font-weight="650"')+texto(cx+58,249,'cerrado por la derecha',C.grafito,14));
+  s+=op(fase(t,.95,1.1),valor((ex+88+cx)/2,a-20,pesos(Y),'Y'))+op(fase(t,1.9,2),valor((ex+88+cx)/2,b+20,r,'R'));
+  // Escalar: solo quedan los cables de arriba.
+  const [eb,er]=corriente(te,[{T:'P',ps:[[288,268],[288,316]],a:0,b:.7,v:'p'},{T:'Q',ps:[[352,316],[352,268]],a:1.4,b:2.2,v:'q'}].map(c=>({...c,t:14})));
+  s+=op(e,dosPuntas(222,316,196,58,34,{brillo:pulso(te,.65,1.4),color:'Q'})+cable('P',[[288,316],[288,345],[302,345]],{g:2.2,r:6})+cable('Q',[[338,345],[352,345],[352,316]],{g:2.2,r:6})+circ(320,345,'f',15)+eb+er+letra(266,284,'P',C.P,21)+letra(374,284,'Q',C.Q,21)+texto(434,340,'escalar',C.tinta,17,'start','font-weight="650"')+texto(434,361,'cerrado por los dos lados',C.grafito,14,'start'));
+  return [lamina('',s+ar,{w:640,h:390,desc:'Un estado, un coestado y un escalar'})];
+ },
+ lee({y}){const Y=Math.round(y);return `El estado anuncia <b class="tY">${pesos(Y)}</b>. El coestado responde <b class="tR">${demanda(Y)}</b> tazas, y el estado borra esa respuesta porque a su izquierda no hay nadie.`},
+ meta:({y})=>demanda(Math.round(y))===5
+});
+
+// ---------- 5.2 La identidad ----------
+const TRAS=[
+ {n:'Dos cables rectos',g:y=>y,p:(y,r)=>r},
+ {n:'Olvida el pago',g:y=>y,p:()=>0},
+ {n:'Cobra $1 más',g:y=>y+1,p:(y,r)=>r}];
+const identidad=escena({
+ tam:[640,350],
+ controles:[elige('b','Después de 𝒜',TRAS.map(t=>t.n),'S')],
+ inicio:{t:0,b:[1,0,0],lado:0,jala:0},libre:{t:5,lado:1,jala:0},cartel:2,
+ accion:{nombre:'Comparar',clave:'t',de:0,hasta:5,ms:4200,sola:true},
+ pasos:[
+  {ms:1200,a:{t:.01}},
+  {ms:4200,a:{t:5}},
+  {ms:1400,a:{lado:1}},
+  {ms:2600,a:{jala:1}},
+  {ms:4200,a:{jala:0,b:[0,1,0],t:u=>u<.2?0:5*(u-.2)/.8},ventana:{jala:[0,.15],b:[0,.15]}}
+ ],
+ dibuja({t,b,lado,jala}){
+  const B=TRAS[cual(b)],y1=6,z=B.g(y1),t1=demanda(z),r=B.p(y1,t1),r0=demanda(y1),a=84,c=136,wx=(1-jala)*150,A=[150,56,104,108],bx=300,D=mezcla(560,410,jala);
+  const cs=[{T:'X',ps:[[52,a],[A[0],a]],a:0,b:.8,v:'$2'},{T:'Y',ps:[[A[0]+A[2],a],[bx,a]],a:1,b:1.5,v:pesos(y1),flecha:false},{T:'Y',ps:[[bx,a],[bx+wx,a]],a:1.5,b:2.1,v:pesos(y1),flecha:false},{T:'Y',ps:[[bx+wx,a],[D,a]],a:2.1,b:2.6,v:pesos(z)},
+   {T:'R',ps:[[D,c],[bx+wx,c]],a:2.8,b:3.3,v:t1,flecha:false},{T:'R',ps:[[bx+wx,c],[bx,c]],a:3.3,b:3.8,v:t1,flecha:false},{T:'R',ps:[[bx,c],[A[0]+A[2],c]],a:3.8,b:4.2,v:r},{T:'S',ps:[[A[0],c],[52,c]],a:4.3,b:5,v:r}].filter(q=>q.ps[0][0]!==q.ps[1][0]);
+  const [ab,ar]=corriente(t,cs);
+  let s=caja(...A,{letra:'A',t:48})+(jala<.98?marco(bx,50,wx,120):'')+ab;
+  s+=op((1-jala),TRAS.map((q,i)=>op(b[i],texto(bx+wx/2,196,q.n,C.tinta,16,'middle','font-weight="620"')+(i===1?linea([[bx+wx/2-9,c-9],[bx+wx/2+9,c+9]],C.Q,3)+linea([[bx+wx/2+9,c-9],[bx+wx/2-9,c+9]],C.Q,3):i===2?fuerte(bx+wx/2,a-12,'+1',C.Zt,17):''))).join(''));
+  const fin=fase(t,4.9,5);
+  s+=op(fase(t,2.5,2.6),valor(D+34,a,pesos(z),'Y'))+op(fin,valor(26,c,r,'S'))+valor(26,a,'$2','X')+op(fase(t,2.6,2.8),valor(D+34,c,t1,'R'));
+  // Abajo, 𝒜 sola como patrón de comparación.
+  const Y=264,q=(n,m)=>cable(n,m,{g:2.8});
+  s+=op(lado,q('X',[[52,Y],[A[0],Y]])+q('S',[[A[0],Y+46],[52,Y+46]])+q('Y',[[A[0]+A[2],Y],[410,Y]])+q('R',[[410,Y+46],[A[0]+A[2],Y+46]])+caja(A[0],Y-24,A[2],94,{letra:'A',t:44})+valor(26,Y,'$2','X')+valor(26,Y+46,r0,'S')+valor(444,Y,pesos(y1),'Y')+valor(444,Y+46,r0,'R'));
+  const igual=z===y1&&r===r0;
+  s+=op(lado*fin,(igual?si(556,Y+22,15):no(556,Y+22,15))+texto(556,Y+58,igual?'hacen lo mismo':'ya no es igual',igual?C.St:C.Qt,16,'middle','font-weight="620"'));
+  return [lamina('',s+ar,{w:640,h:350,desc:'Un lente seguido de otro que debería no cambiar nada'})];
+ },
+ lee({b}){const i=cual(b);return ['Lo que entra hacia adelante sale igual, y lo que regresa también. 𝒜 ni se entera de que hay algo conectado.','De ida no cambia nada, pero de regreso borra lo vendido. 𝒜 cree que no vendió ninguna taza.','De ida encarece la taza. Los clientes compran menos y 𝒜 lo resiente.'][i]},
+ meta:({b})=>b[2]>.5
+});
+
+// ---------- 5.3 La esquina ----------
+const esquina=escena({
+ tam:[560,360],
+ controles:[elige('a','Su estrategia',ACC,'Y'),barra('r','Pago que llega <span class="tR">r</span>',-3,0,1,'R')],
+ inicio:{t:0,a:[1,0],r:-1,quien:0},libre:{t:4.4,quien:1},cartel:4,
+ accion:{nombre:'Correr otra vez',clave:'t',de:0,hasta:4.4,ms:3800,sola:true},
+ pasos:[
+  {ms:1400,a:{t:.95}},
+  {ms:1300,a:{t:2}},
+  {ms:1300,a:{t:3.2}},
+  {ms:1500,a:{t:4.4}},
+  {ms:1200,a:{quien:1}}
+ ],
+ dibuja({t,a,r,quien}){
+  const x1=216,x2=300,yt=74,ya=196,yb=260,D=474,v=Math.round(r),A=ACC[cual(a)];
+  const [ab,ar]=corriente(t,[{T:'Y',ps:[[x1,yt],[x1,ya],[D,ya]],a:0,b:2,v:A,r:26},{T:'R',ps:[[D,yb],[x2,yb],[x2,yt]],a:2.2,b:4.3,v:cifra(v),r:26,halo:true}],{g:3.6});
+  let s=marco(160,130,200,182)+ab+letra(x1-30,yt+18,'Y',C.Y,28)+letra(x2+30,yt+18,'R',C.R,28)+letra(D+24,ya+9,'Y',C.Y,28)+letra(D+24,yb+9,'R',C.R,28);
+  s+=op(quien,texto(x1-52,yt+8,'su estrategia',C.grafito,15,'end')+texto(x1-52,yt+27,'es su acción',C.grafito,15,'end')+texto(x2+52,yt+8,'su recompensa',C.grafito,15,'start')+texto(x2+52,yt+27,'es el pago',C.grafito,15,'start')+texto(260,340,'un jugador que solo decide',C.tinta,17,'middle','font-weight="620"'));
+  s+=op(fase(t,1.9,2),valor(424,ya-20,A,'Y'))+op(fase(t,4.2,4.3),valor(x2,yt-20,cifra(v),'R'))+valor(x1,yt-20,A,'Y');
+  return [lamina('',s+ar,{w:560,h:360,desc:'Dos cables que bajan y se doblan hacia la derecha'})];
+ },
+ lee({a,r}){return `<code>get</code> deja pasar «${ACC[cual(a)]}» tal cual. <code>put</code> sube el pago <b class="tR">${cifra(Math.round(r))}</b> sin tocarlo.`},
+ meta:({a,r})=>a[0]>.5&&Math.round(r)===-3
+});
+
+// ---------- 6.1 El dilema armado ----------
+const E=(x,y)=>[36+(x+.12)*84,54+(4.2-y)*82];
+const e=(...ps)=>ps.map(([x,y])=>E(x,y));
+const DIL='dilema = (corner #### corner)\n         >>>> funToCostate pagos';
+const ensamble=escena({
+ forma:'con-codigo',tam:[[540,440],[440,300]],
+ controles:[elige('a1','J<sub>1</sub>',ACC,'Y'),elige('a2','J<sub>2</sub>',ACC,'Y')],
+ inicio:{t:0,a1:[0,1],a2:[1,0],j:0,u:0,c:0,f:[0,0]},libre:{t:3.6,j:1,u:1,c:1,f:[0,0]},cartel:5,ajuste:{f:[0,0]},
+ accion:{nombre:'Jugar otra vez',clave:'t',de:0,hasta:3.6,ms:3600,sola:true},
+ pasos:[
+  {ms:1200,a:{j:1,f:[1,0]}},
+  {ms:1300,a:{u:1,f:[0,1]}},
+  {ms:1900,a:{t:1.6}},
+  {ms:1900,a:{t:3.6}},
+  {ms:1300,a:{c:1,f:[1,1]}},
+  {ms:4400,a:{f:[0,0],a1:()=>[0,1],a2:()=>[0,1],t:u=>3.6*u}}
+ ],
+ dibuja({t,a1,a2,j,u,c,f}){
+  const i=cual(a1),k=cual(a2),[p,q]=DILEMA[i][k],ux=E(4.02,0)[0],hd=(1-u)*40;
+  const [ab,ar]=corriente(t,[
+   {T:'Y',ps:[E(1.6,4.2),E(1.6,2.9),[ux,E(0,2.9)[1]]],a:0,b:1.5,v:ACC[i],t:15,r:20},
+   {T:'Y',ps:[E(.4,4.2),E(.4,1),[ux,E(0,1)[1]]],a:0,b:1.5,v:ACC[k],t:15,r:20},
+   {T:'R',ps:[[ux,E(0,2.4)[1]],E(2.4,2.4),E(2.4,4.2)],a:1.9,b:3.5,v:cifra(p),halo:true,r:20},
+   {T:'R',ps:[[ux,E(0,.5)[1]],E(.95,.5),E(.95,4.2)],a:1.9,b:3.5,v:cifra(q),halo:true,r:20}]);
+  const [m1x,m1y]=E(1.28,3.3),[m1X,m1Y]=E(2.8,2.08),[m2x,m2y]=E(.1,1.36),[m2X,m2Y]=E(1.26,.18),[fx,fy]=E(-.12,3.66),[fX,fY]=E(5.72,-.06),[,uy]=E(0,3.32),[,uY]=E(0,.12);
+  let s=op(j,marco(m1x,m1y,m1X-m1x,m1Y-m1y)+marco(m2x,m2y,m2X-m2x,m2Y-m2y));
+  s+=op(u,mover(hd,0,puntaDer(ux,uy,84,uY-uy,36,{brillo:pulso(t,1.4,2),color:'R'})+`<text transform="translate(${ux+42} ${(uy+uY)/2}) rotate(-90)" text-anchor="middle" font-size="19" fill="${C.tinta}">matriz de pagos</text>`));
+  s+=op(Math.max(j,.15),ab);
+  s+=op(c,rect(fx,fy,fX-fx,fY-fy,'none',C.tinta,2,14,'stroke-dasharray="7 5"'));
+  const T=(x,l,TT)=>letra(E(x,0)[0],E(0,4.2)[1]-30,l,C[TT],23);
+  const V=(x,v,TT,o)=>op(o,valor(E(x,0)[0],E(0,4.2)[1]-10,v,TT,{t:12.5}));
+  s+=op(j,T(1.6,'a_1','Y')+T(2.4,'u_1','R')+T(.4,'a_2','Y')+T(.98,'u_2','R')+letra(E(3.3,0)[0],E(0,2.64)[1]+7,'J_1',C.grafito,21)+letra(E(2.6,0)[0],E(0,.75)[1]+7,'J_2',C.grafito,21));
+  s+=V(2.42,cifra(p),'R',fase(t,3.4,3.6))+V(1,cifra(q),'R',fase(t,3.4,3.6));
+  return [lamina('',s+ar,{w:540,h:440,desc:'Dos esquinas anidadas conectadas a la matriz de pagos'}),`<div>${ventana(DIL,{titulo:'Main.hs',activa:f.map((v,n)=>v>.5?n+1:0).filter(Boolean),tenue:true})}</div>`];
+ },
+ lee({a1,a2}){const i=cual(a1),k=cual(a2),[p,q]=DILEMA[i][k];return `Bajan las estrategias «${ACC[i]}» y «${ACC[k]}». Suben las recompensas <b class="tR">${cifra(p)}</b> y <b class="tR">${cifra(q)}</b>. Por los lados no entra ni sale nada.`},
+ meta:({a1,a2})=>a1[0]>.5&&a2[1]>.5
+});
+
+// ---------- 6.2 Pelar el resultado ----------
+const pelar=escena({
+ tam:[640,300],
+ controles:[elige('k','Hasta dónde',['put …','snd (put …)','fst (snd (put …))'],'Q'),elige('a1','J<sub>1</sub>',ACC,'Y'),elige('a2','J<sub>2</sub>',ACC,'Y')],
+ inicio:{sale:0,k:[1,0,0],a1:[0,1],a2:[0,1]},libre:{sale:1},cartel:1,
+ pasos:[
+  {ms:1500,a:{sale:1}},
+  {ms:1700,a:{k:[0,1,0]}},
+  {ms:1700,a:{k:[0,0,1]}},
+  {ms:4200,a:{a1:u=>u<.34?[1,0]:u<.67?[1,0]:[0,1],a2:u=>u<.34?[1,0]:u<.67?[0,1]:[1,0]}}
+ ],
+ dibuja({sale,k,a1,a2}){
+  const i=cual(a1),j=cual(a2),[p,q]=DILEMA[i][j],n=k[1]+2*k[2],u=entre(n),v=entre(n-1),cy=176;
+  const jug=`(${['Callar','Confesar'][i]}, ${['Callar','Confesar'][j]})`;
+  let s=codigo(320,44,`put (${jug}, ()) ((), ()) ()`,C.tinta,17)+op(fase(sale,0,.4),cable('N',[[320,58],[320,88]],{color:C.grafito}));
+  // Cajas anidadas: la de fuera es el par (s, q). La de la derecha es (pagos, ()).
+  const o=fase(sale,.3,1),x0=mezcla(70,150,u),W=mezcla(500,340,u);
+  let b=rect(x0,cy-66,W,132,C.lamina,C.suave,2,14,`opacity="${(1-u*.999).toFixed(3)}"`);
+  b+=op(1-u,mover(-u*90,0,rect(92,cy-40,150,80,C.Ss,C.S,2.2,10)+codigo(167,cy+6,'((), ())',C.St,17)+texto(167,cy+60-2,'s',C.St,15)));
+  const qx=mezcla(262,186,u),qw=290;
+  b+=op(1-v,rect(mezcla(qx,qx,v),cy-46,qw,92,C.Qs,C.Q,2.2,10)+op(1-v,mover(v*90,0,codigo(qx+242,cy+6,'()',C.Qt,18))));
+  const mx=mezcla(qx+16,235,v),mw=mezcla(180,170,v),mh=mezcla(60,72,v);
+  b+=rect(mx,cy-mh/2,mw,mh,C.Rs,C.R,2.6,10)+fuerte(mx+mw/2,cy+8,`(${cifra(p)}, ${cifra(q)})`,C.Rt,mezcla(21,27,v));
+  s+=op(o,b);
+  s+=op(o*(1-u),texto(320,272,'(lo que sale por la izquierda, las recompensas)',C.grafito,16))+op(u*(1-v),texto(320,272,'snd se queda con las recompensas y suelta lo demás',C.grafito,16))+op(v,texto(320,272,'fst suelta el () que venía de la matriz de pagos',C.grafito,16));
+  return [lamina('',s,{w:640,h:300,desc:'El resultado de put como cajas anidadas'})];
+ },
+ lee({k,a1,a2}){const [p,q]=DILEMA[cual(a1)][cual(a2)],n=cual(k),P=`(${cifra(p)}, ${cifra(q)})`;return `Queda <b>${[`(((), ()), (${P}, ()))`,`(${P}, ())`,P][n]}</b>.${n===2?' Es la casilla de la tabla.':''}`},
+ meta:({k})=>k[2]>.5
+});
+
+return {puntas,identidad,esquina,ensamble,pelar};
+})();
 const m_catalogo_js=(()=>{
 const {procesos,componer,tipos}=m_escenas_sistemas_js;
 const {dilema,crece,bidireccional,piezas}=m_escenas_juegos_js;
 const {cables,interior,curry,etiquetas,enfoque}=m_escenas_lentes_js;
-const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables,interior,curry,etiquetas,enfoque};
+const {cuerdas,renglon,parentesis,paralelo}=m_escenas_composicion_js;
+const {puntas,identidad,esquina,ensamble,pelar}=m_escenas_concretos_js;
+const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables,interior,curry,etiquetas,enfoque,cuerdas,renglon,parentesis,paralelo,puntas,identidad,esquina,ensamble,pelar};
 
 return {catalogo};
 })();
@@ -1123,13 +1473,17 @@ function explica(texto,corrido=0){
 const importa=c=>[...c.matchAll(/^import .*$/gm)].map(m=>m[0]);
 // Un solo archivo, sin módulos propios, para GHC o Play Haskell.
 function autonomo(codigo,motor){
- const quita=s=>s.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import (Arena|Juegos)\b.*\n/gm,'');
+ // Lo que el programa oculta de un módulo con hiding se quita también de la copia.
+ const ocultos=[...codigo.matchAll(/^import (?:Arena|Juegos) hiding \((.*)\)\s*$/gm)].flatMap(m=>m[1].split(',').map(x=>x.trim().replace(/^\((.+)\)$/,'$1')));
+ const literal=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const oculta=s=>ocultos.reduce((t,n)=>t.split(/\n(?=\n*-- \| )/).filter(b=>!new RegExp('^\\(?'+literal(n)+'\\)? +::','m').test(b)).join('\n').replace(/^infixr 4 .*$/m,l=>{const v=l.slice(9).split(',').map(x=>x.trim()).filter(x=>x!==n);return v.length?'infixr 4 '+v.join(', '):''}),s);
+ const quita=s=>oculta(s.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import (Arena|Juegos)\b.*\n/gm,''));
  const usa=importa(codigo),piezas=[];
  const juegos=usa.some(l=>/^import Juegos\b/.test(l)),arena=juegos||usa.some(l=>/^import Arena\b/.test(l));
  const otras=usa.filter(l=>!/^import (Arena|Juegos)\b/.test(l));
  if(arena)piezas.push(quita(motor['Arena.hs']));
  if(juegos)piezas.push(quita(motor['Juegos.hs']));
- return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+quita(codigo).replace(/^import .*\n/gm,'').trim()+'\n';
+ return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+codigo.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^import .*\n/gm,'').trim()+'\n';
 }
 
 // ---------- Editor ----------
