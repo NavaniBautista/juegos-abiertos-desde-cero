@@ -1,0 +1,1569 @@
+'use strict';
+(()=>{
+const m_dibujo_js=(()=>{
+// Biblioteca de dibujo. Todo devuelve texto SVG, así la misma función sirve al construir la página y al animarla.
+// Regla del curso: el color de un cable es su tipo. Las letras P Q X S Y R Z T son los colores del LaTeX.
+
+const dia={papel:'#ffffff',lamina:'#fbfbfd',tinta:'#1e2230',grafito:'#4b5563',suave:'#6b7280',linea:'#d1d5db',niebla:'#f3f4f6',caja:'#ffffff',borde:'#1e2230',sobre:'#ffffff',
+ P:'#eba300',Q:'#e0201b',X:'#0052cc',S:'#00a33a',Y:'#e6178a',R:'#7c3aed',Z:'#0891b2',T:'#ea580c',N:'#5b6472',
+ Pt:'#8a5a00',Qt:'#c4140f',Xt:'#0047b3',St:'#00762a',Yt:'#bd0b6e',Rt:'#6526d9',Zt:'#066a85',Tt:'#b03f04',Nt:'#374151',
+ Ps:'#fff2cc',Qs:'#fde5e4',Xs:'#e2ecfc',Ss:'#dcf4e4',Ys:'#fde4f1',Rs:'#eee6fe',Zs:'#d9f2f8',Ts:'#fee9da',Ns:'#eef0f3'};
+const noche={papel:'#12141c',lamina:'#171a25',tinta:'#eef0f6',grafito:'#b4bac8',suave:'#969db0',linea:'#3a4054',niebla:'#222737',caja:'#1f2433',borde:'#d9deea',sobre:'#12141c',
+ P:'#ffc53d',Q:'#ff6b6b',X:'#60a5fa',S:'#4ade80',Y:'#f472b6',R:'#c4a1ff',Z:'#22d3ee',T:'#fb923c',N:'#a3abbd',
+ Pt:'#ffcf5c',Qt:'#ff8f8f',Xt:'#82b8fc',St:'#6ee79a',Yt:'#f78fc6',Rt:'#d0b4ff',Zt:'#5fe0f2',Tt:'#fda55f',Nt:'#c3c9d6',
+ Ps:'#40340f',Qs:'#47201f',Xs:'#192f4f',Ss:'#143a24',Ys:'#451f35',Rs:'#33264f',Zs:'#0f3a44',Ts:'#452a13',Ns:'#262c3c'};
+const C={...dia};
+const pintar=oscuro=>Object.assign(C,oscuro?noche:dia);
+// Dibuja con otra paleta y la devuelve. La portada siempre es oscura, como en el LaTeX.
+function conPaleta(cambios,f){const antes={...C};Object.assign(C,noche,cambios);try{return f()}finally{Object.assign(C,antes)}}
+const TIPOS=['X','Y','R','S','P','Q','Z','T'];
+
+// ---------- Números y tiempo ----------
+const n2=x=>Math.round(x*100)/100;
+const entre=(x,a=0,b=1)=>x<a?a:x>b?b:x;
+const mezcla=(a,b,t)=>a+(b-a)*t;
+const suave=t=>t<=0?0:t>=1?1:t<.5?4*t*t*t:1-((2-2*t)**3)/2;
+const sale=t=>t<=0?0:t>=1?1:1-(1-t)**3;
+const fase=(t,a,b)=>suave((t-a)/(b-a));
+// Un pulso: sube al llegar a a, se queda y baja al llegar a b.
+const pulso=(t,a,b,k=.22)=>Math.min(fase(t,a,a+k),1-fase(t,b-k,b));
+const cifra=(v,n=2)=>{const r=Math.round(v*10**n)/10**n;return String(Object.is(r,-0)?0:r).replace('-','−')};
+const pesos=v=>(v<0?'−$':'$')+cifra(Math.abs(v));
+const veces=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const junta=(n,f)=>veces(n,f).join('');
+const uno=(k,n)=>veces(n,i=>i===k?1:0);
+const cual=w=>w.reduce((k,x,i)=>x>w[k]?i:k,0);
+const xml=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+
+// ---------- Texto ----------
+const texto=(x,y,s,color=C.tinta,t=16,ancla='middle',extra='')=>`<text x="${n2(x)}" y="${n2(y)}" fill="${color}" text-anchor="${ancla}" font-size="${t}"${extra?' '+extra:''}>${xml(s)}</text>`;
+const fuerte=(x,y,s,color=C.tinta,t=16,ancla='middle',extra='')=>texto(x,y,s,color,t,ancla,'font-weight="650"'+(extra?' '+extra:''));
+// Encima de un cable: con borde del color del papel.
+const rotulo=(x,y,s,color=C.tinta,t=15,ancla='middle')=>texto(x,y,s,color,t,ancla,`font-weight="600" stroke="${C.lamina}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`);
+// Letra matemática. Las primas van aparte para no romper la cursiva.
+function letra(x,y,s,color=C.tinta,t=23,ancla='middle',extra=''){
+ const m=/^([^′_]+)(?:_(\w+))?(′*)$/.exec(s),[,b,sub,pr]=m||[,s,'',''];
+ return `<text class="mi" x="${n2(x)}" y="${n2(y)}" fill="${color}" text-anchor="${ancla}" font-size="${t}"${extra?' '+extra:''}>${xml(b)}${sub?`<tspan class="mr" font-size="${n2(t*.68)}" dy="${n2(t*.2)}">${sub}</tspan>`:''}${pr?`<tspan class="mr" dx="1">${pr}</tspan>`:''}</text>`;
+}
+const letraBorde=(x,y,s,color,t=21,ancla='middle')=>letra(x,y,s,color,t,ancla,`stroke="${C.lamina}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`);
+const caligrafica=(x,y,s,color=C.tinta,t=40)=>`<text class="ms" x="${n2(x)}" y="${n2(y)}" fill="${color}" text-anchor="middle" font-size="${t}">${s}</text>`;
+const funcion=(x,y,s,color=C.tinta,t=20,ancla='middle')=>`<text class="mf" x="${n2(x)}" y="${n2(y)}" fill="${color}" text-anchor="${ancla}" font-size="${t}">${xml(s)}</text>`;
+const codigo=(x,y,s,color=C.tinta,t=15,ancla='middle',extra='')=>`<text class="mt" xml:space="preserve" x="${n2(x)}" y="${n2(y)}" fill="${color}" text-anchor="${ancla}" font-size="${t}"${extra?' '+extra:''}>${xml(s)}</text>`;
+
+// ---------- Formas ----------
+const rect=(x,y,w,h,f=C.papel,s='none',g=1,r=0,extra='')=>w<=0||h<=0?'':`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${g}"${extra?' '+extra:''}/>`;
+const punto=(x,y,r=5,f=C.tinta,s='none',g=1.5)=>r<=0?'':`<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="${f}" stroke="${s}" stroke-width="${g}"/>`;
+const trazo=(d,s=C.tinta,g=1.6,f='none',extra='')=>`<path d="${d}" stroke="${s}" stroke-width="${n2(g)}" stroke-linejoin="round" stroke-linecap="round" fill="${f}"${extra?' '+extra:''}/>`;
+const linea=(ps,s=C.tinta,g=1.6,f='none',extra='')=>ps.length<2?'':trazo('M'+ps.map(p=>n2(p[0])+' '+n2(p[1])).join('L')+(f==='none'?'':'Z'),s,g,f,extra);
+const op=(o,b)=>o<=.004||!b?'':o>=.996?b:`<g opacity="${n2(o)}">${b}</g>`;
+const mover=(x,y,b,e=1,g=0)=>`<g transform="translate(${n2(x)} ${n2(y)})${e===1?'':` scale(${Math.round(e*1000)/1000})`}${g?` rotate(${n2(g)})`:''}">${b}</g>`;
+const lazo=(x,y,b,e)=>`<g transform="translate(${n2(x)} ${n2(y)}) scale(${Math.round(e*1000)/1000}) translate(${n2(-x)} ${n2(-y)})">${b}</g>`;
+
+// ---------- Caminos con esquinas redondas ----------
+const memo=new Map();
+function camino(ps,r=14){
+ const k=r+'|'+ps.join(';');let v=memo.get(k);if(v)return v;
+ const out=[ps[0]];
+ for(let i=1;i<ps.length-1;i++){
+  const a=ps[i-1],b=ps[i],c=ps[i+1],u=Math.hypot(b[0]-a[0],b[1]-a[1])||1,w=Math.hypot(c[0]-b[0],c[1]-b[1])||1,q=Math.min(r,u/2,w/2);
+  const p=[b[0]+(a[0]-b[0])*q/u,b[1]+(a[1]-b[1])*q/u],z=[b[0]+(c[0]-b[0])*q/w,b[1]+(c[1]-b[1])*q/w];
+  for(let j=0;j<=7;j++){const t=j/7,s=1-t;out.push([s*s*p[0]+2*s*t*b[0]+t*t*z[0],s*s*p[1]+2*s*t*b[1]+t*t*z[1]])}
+ }
+ out.push(ps.at(-1));
+ const l=[0];for(let i=1;i<out.length;i++)l[i]=l[i-1]+Math.hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]);
+ v={ps:out,l,largo:l.at(-1)};
+ if(memo.size>900)memo.clear();
+ memo.set(k,v);return v;
+}
+function sobre(c,u){
+ const g=entre(u)*c.largo;let i=1;while(i<c.ps.length-1&&c.l[i]<g)i++;
+ const d=c.l[i]-c.l[i-1],t=d?(g-c.l[i-1])/d:0,a=c.ps[i-1],b=c.ps[i];
+ return [mezcla(a[0],b[0],t),mezcla(a[1],b[1],t),Math.atan2(b[1]-a[1],b[0]-a[0])];
+}
+function tramo(c,u,v){
+ if(v<=u)return [];
+ const a=u*c.largo,b=v*c.largo,p=sobre(c,u),q=sobre(c,v);
+ return [[p[0],p[1]],...c.ps.filter((_,i)=>c.l[i]>a&&c.l[i]<b),[q[0],q[1]]];
+}
+// Punta de flecha con la forma de TikZ (Stealth).
+function punta(x,y,a,color,k=12){
+ const p=(d,h)=>[x+d*Math.cos(a)-h*Math.sin(a),y+d*Math.sin(a)+h*Math.cos(a)];
+ return linea([[x,y],p(-k,k*.44),p(-k*.68,0),p(-k,-k*.44)],color,.6,color);
+}
+// Un cable de tipo T. u es la fracción encendida; el resto queda tenue.
+function cable(T,ps,{u=1,tenue=.26,g=3,r=14,flecha=true,guion='',halo=false,color}={}){
+ const c=camino(ps,r),col=color||C[T],[x,y,a]=sobre(c,1),fin=flecha?Math.max(0,1-9/c.largo):1;
+ const base=o=>op(o,linea(tramo(c,0,fin),col,g,'none',guion?`stroke-dasharray="${guion}"`:'')+(flecha?punta(x,y,a,col,4+g*2.8):''));
+ return (halo?linea(tramo(c,.03,fin-.01),C.lamina,g+7):'')+(u>=1?base(1):base(tenue)+(u>0?linea(tramo(c,0,Math.min(u,fin)),col,g):''));
+}
+const flecha=(x,y,X,Y,color=C.grafito,g=1.8,guion='')=>cable('N',[[x,y],[X,Y]],{color,g,guion});
+
+// ---------- Fichas: valores que viajan ----------
+const ancho=(s,t)=>[...String(s)].reduce((w,c)=>w+(/[ilj.,()'′:|!]/.test(c)?.3:/[mwMW]/.test(c)?.86:/[A-ZÑ−+=$→]/.test(c)?.68:.56),0)*t;
+const clara=T=>T==='P'?'#1e2230':C.sobre;
+function ficha(x,y,s,T,{t=16,e=1,sombra=true}={}){
+ const w=Math.max(t*1.75,ancho(s,t)+t*1.05),h=t*1.7;
+ return mover(x,y,(sombra?punto(0,0,Math.max(w,h)*.72,C[T]).replace('/>',' opacity=".16"/>'):'')+rect(-w/2,-h/2,w,h,C[T],C.lamina,2,h/2)+fuerte(0,t*.35,s,clara(T),t),e);
+}
+// Etiqueta quieta con el valor de un cable.
+function valor(x,y,s,T,{t=15,o=1}={}){
+ const w=ancho(s,t)+t*.95,h=t*1.55;
+ return op(o,rect(x-w/2,y-h/2,w,h,C[T+'s'],C[T],1.3,h/2)+fuerte(x,y+t*.35,s,C[T+'t'],t));
+}
+// Una lista de cables con horario. Cada uno: {T,ps,a,b,v}. La ficha viaja entre t=a y t=b.
+function corriente(t,cables,{tenue=.26,g=3}={}){
+ let abajo='',arriba='';
+ for(const c of cables){
+  if(!c)continue;
+  const u=c.a===undefined?1:entre((t-c.a)/(c.b-c.a)),e=u>=1?1:suave(u),k=camino(c.ps,c.r??14);
+  abajo+=cable(c.T,c.ps,{u:c.a===undefined||u>=1?1:e,tenue:c.tenue??tenue,g:c.g??g,r:c.r??14,flecha:c.flecha??true,halo:c.halo,guion:c.guion});
+  if(u>0&&u<1&&c.v!==undefined){
+   const [x,y]=sobre(k,e),cola=Math.min(.3,70/k.largo);
+   arriba+=op(.34,linea(tramo(k,Math.max(0,e-cola),e),C[c.T],(c.g??g)+7))+ficha(x,y,c.v,c.T,{e:Math.min(1,.55+5*u,.55+5*(1-u)),t:c.t??16});
+  }
+ }
+ return [abajo,arriba];
+}
+const copia=(x,y,T,r=5.6)=>punto(x,y,r,C[T]);
+const marca=(x,y,n,{o=1,e=1}={})=>op(o,mover(x,y,punto(0,0,11,C.tinta)+fuerte(0,5,n,C.papel,14),e));
+
+// ---------- Cajas ----------
+// letra: caligráfica (𝒜). nombre: función o palabra. gris: piezas de un segundo lente.
+function caja(x,y,w,h,{letra:l='',nombre='',sub='',gris=false,brillo=0,color='',t=0,r=9,guion='',f=''}={}){
+ const cx=x+w/2,cy=y+h/2,bc=C.borde;
+ return (brillo>.01?op(brillo*.9,rect(x-7,y-7,w+14,h+14,color?C[color+'s']:C.niebla,color?C[color]:C.suave,1.2,r+7)):'')
+  +rect(x,y,w,h,f||(gris?C.niebla:C.caja),bc,2,r,guion?`stroke-dasharray="${guion}"`:'')
+  +(brillo>.01&&color?op(brillo,rect(x,y,w,h,'none',C[color],2.4,r)):'')
+  +(l?caligrafica(cx,cy+(t||38)*.33-(sub?8:0),l,C.tinta,t||38):'')
+  +(nombre?(/^(get|put)/.test(nombre)?funcion(cx,cy+(t||20)*.33-(sub?8:0),nombre,C.tinta,t||20):fuerte(cx,cy+(t||17)*.35-(sub?9:0),nombre,C.tinta,t||17)):'')
+  +(sub?texto(cx,cy+19,sub,C.grafito,13):'');
+}
+const marco=(x,y,w,h,{o=1,color=C.suave,r=12,g=1.7}={})=>op(o,rect(x,y,w,h,'none',color,g,r,'stroke-dasharray="6 5"'));
+// Formas en punta de la tesis de Gavranović: cerrado a la derecha, a la izquierda o por los dos lados.
+function puntaDer(x,y,w,h,k,{brillo=0,color='',gris=false}={}){
+ const ps=q=>[[x-q,y-q],[x+w-k+q*.4,y-q],[x+w+q*1.2,y+h/2],[x+w-k+q*.4,y+h+q],[x-q,y+h+q]];
+ return (brillo>.01?op(brillo*.9,linea(ps(7),color?C[color]:C.suave,1.2,color?C[color+'s']:C.niebla)):'')+linea(ps(0),C.borde,2,gris?C.niebla:C.caja);
+}
+function puntaIzq(x,y,w,h,{brillo=0,color=''}={}){
+ const ps=q=>[[x-q*1.6,y+h/2],[x+w+q,y-q*1.2],[x+w+q,y+h+q*1.2]];
+ return (brillo>.01?op(brillo*.9,linea(ps(7),color?C[color]:C.suave,1.2,color?C[color+'s']:C.niebla)):'')+linea(ps(0),C.borde,2,C.caja);
+}
+function dosPuntas(x,y,w,h,k,{brillo=0,color=''}={}){
+ const ps=q=>[[x-q*1.2,y+h/2],[x+k-q*.4,y-q],[x+w-k+q*.4,y-q],[x+w+q*1.2,y+h/2],[x+w-k+q*.4,y+h+q],[x+k-q*.4,y+h+q]];
+ return (brillo>.01?op(brillo*.9,linea(ps(7),color?C[color]:C.suave,1.2,color?C[color+'s']:C.niebla)):'')+linea(ps(0),C.borde,2,C.caja);
+}
+// Borrar un cable que llega por la derecha.
+const borrar=(x,y,o=1)=>op(o,linea([[x,y-15],[x,y+15]],C.tinta,2.6)+linea([[x-7,y-9.5],[x-7,y+9.5]],C.tinta,2.6)+linea([[x-14,y-4.5],[x-14,y+4.5]],C.tinta,2.6));
+
+// ---------- Señales ----------
+const si=(x,y,r=12,o=1)=>op(o,punto(x,y,r,C.S,C.lamina,2)+trazo(`M${n2(x-r*.44)} ${n2(y+r*.02)}l${n2(r*.33)} ${n2(r*.36)} ${n2(r*.56)} ${n2(-r*.7)}`,C.sobre,r*.21));
+const no=(x,y,r=12,o=1)=>op(o,punto(x,y,r,C.Q,C.lamina,2)+trazo(`M${n2(x-r*.36)} ${n2(y-r*.36)}l${n2(r*.72)} ${n2(r*.72)}m0 ${n2(-r*.72)}l${n2(-r*.72)} ${n2(r*.72)}`,C.sobre,r*.21));
+const llave=(x,X,y,h=7,color=C.suave)=>trazo(`M${n2(x)} ${n2(y)}v${h}H${n2((x+X)/2)}v${h}v${-h}H${n2(X)}v${-h}`,color,1.5);
+
+// ---------- Láminas ----------
+const lamina=(titulo,cuerpo,{pie='',w=520,h=340,desc=''}={})=>`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${xml(titulo+(desc?'. '+desc:pie?'. '+pie:''))}" viewBox="0 0 ${w} ${h}">${titulo?fuerte(w/2,24,titulo,C.tinta,18):''}${cuerpo}${pie?texto(w/2,h-10,pie,C.grafito,16):''}</svg>`;
+function ejes({x0=0,x1=1,y0=0,y1=1,xs=[],ys=[],m=[56,48,470,280],nx='',ny='',fx=cifra,fy=cifra,rejilla=true}={}){
+ const [l,u,r,b]=m,x=v=>l+(v-x0)*(r-l)/(x1-x0),y=v=>b-(v-y0)*(b-u)/(y1-y0);
+ let a='';
+ for(const t of ys)a+=(rejilla?linea([[l,y(t)],[r,y(t)]],C.linea,1):'')+texto(l-10,y(t)+5,fy(t),C.suave,14,'end');
+ for(const t of xs)a+=linea([[x(t),b],[x(t),b+5]],C.suave,1)+texto(x(t),b+21,fx(t),C.suave,14);
+ a+=linea([[l,b],[r,b]],C.suave,1.3)+linea([[l,u],[l,b]],C.suave,1.3);
+ if(nx)a+=texto((l+r)/2,b+42,nx,C.grafito,15);
+ if(ny)a+=texto(l-44,u-14,ny,C.grafito,15,'start');
+ return {x,y,arte:a,l,u,r,b};
+}
+
+// ---------- Controles de una escena ----------
+// tipo da el color del control: mover la estrategia siempre es dorado, el estado siempre azul.
+const barra=(clave,nombre,min,max,paso,tipo='N',ver=v=>cifra(v))=>({clase:'barra',clave,nombre,min,max,paso,tipo,ver,cuenta:Math.round((max-min)/paso)});
+const elige=(clave,nombre,opciones,tipo='N')=>({clase:'elige',clave,nombre,opciones,tipo});
+const valorEn=(p,i)=>Math.round((p.min+i*p.paso)*1e9)/1e9;
+const indiceDe=(p,v)=>entre(Math.round((v-p.min)/p.paso),0,p.cuenta);
+
+return {C,pintar,conPaleta,TIPOS,n2,entre,mezcla,suave,sale,fase,pulso,cifra,pesos,veces,junta,uno,cual,xml,texto,fuerte,rotulo,letra,letraBorde,caligrafica,funcion,codigo,rect,punto,trazo,linea,op,mover,lazo,camino,sobre,tramo,punta,cable,flecha,ancho,ficha,valor,corriente,copia,marca,caja,marco,puntaDer,puntaIzq,dosPuntas,borrar,si,no,llave,lamina,ejes,barra,elige,valorEn,indiceDe};
+})();
+const m_guion_js=(()=>{
+// Una escena es una función pura del estado: ningún cuadro depende del anterior.
+// Los pasos dicen a qué estado se llega; el reproductor interpola. Así cada instante se puede imprimir y probar.
+const {mezcla,entre,suave}=m_dibujo_js;
+
+const mezclar=(a,b,t)=>Array.isArray(a)?a.map((x,i)=>mezcla(x,b[i],t)):mezcla(a,b,t);
+const igual=(a,b)=>Array.isArray(a)?a.every((x,i)=>Math.abs(x-b[i])<1e-6):Math.abs(a-b)<1e-6;
+
+function escena(def){
+ const {inicio,pasos,cartel=pasos.length-1,ajuste={},libre={},controles=[],sueltos=[]}=def;
+ const estados=[];let ultimo=inicio;
+ for(const [i,p] of pasos.entries()){
+  const sig={...ultimo};
+  for(const [k,v] of Object.entries(p.a)){
+   if(!(k in inicio))throw Error('Estado desconocido '+k+' en el paso '+i);
+   sig[k]=typeof v==='function'?v(1):v;
+  }
+  estados.push(sig);ultimo=sig;
+ }
+ for(const k of [...Object.keys(ajuste),...Object.keys(libre),...controles.map(c=>c.clave),...sueltos])if(!(k in inicio))throw Error('Falta el valor inicial de '+k);
+ const antes=i=>i>0?estados[i-1]:inicio;
+ // Estado en la fracción u del paso i. Cada variable puede ocupar solo una ventana del paso.
+ function en(i,u){
+  if(u>=1)return estados[i];
+  const {a,ventana={},parejo}=pasos[i],de=antes(i),s={...de};
+  for(const [k,v] of Object.entries(a)){
+   const [p,q]=ventana[k]||[0,1],t=entre((u-p)/(q-p));
+   s[k]=typeof v==='function'?v(t):mezclar(de[k],v,parejo||k==='t'?t:suave(t));
+  }
+  return s;
+ }
+ const quieto=i=>pasos[i].quieto===undefined?estados[i]:en(i,pasos[i].quieto);
+ const tocadas=new Set([...controles.map(c=>c.clave),...sueltos]);
+ const base={...estados[cartel],...ajuste};
+ // Al explorar, lo que no depende de un control pasa a la vista completa.
+ const abierto={};
+ for(const k of Object.keys(inicio))if(!tocadas.has(k))abierto[k]=k in libre?libre[k]:base[k];
+ return {controles,sueltos,asas:[],forma:'una',...def,estados,antes,en,quieto,base,abierto};
+}
+
+return {mezclar,igual,escena};
+})();
+const m_escenas_sistemas_js=(()=>{
+// Capítulo 1. Cajas, cables y tipos.
+const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,codigo,marco,op,fase,pulso,cual,uno,mezcla,rect,punto,si,no,valor,barra,elige,cifra,ancho,mover,flecha}=m_dibujo_js;
+const {escena}=m_guion_js;
+
+const sig=v=>typeof v==='number'?cifra(v):v;
+// ---------- 1.1 Una caja que transforma ----------
+const PROC=[['Sumar 1',n=>n+1,n=>`${sig(n)} + 1`],['Doblar',n=>2*n,n=>`2 × ${sig(n)}`],['Cambiar signo',n=>-n,n=>`−(${sig(n)})`]];
+const procesos=escena({
+ tam:[520,290],
+ controles:[barra('n','Número que entra',-10,50,1,'Z'),elige('f','Proceso',PROC.map(p=>p[0]))],
+ inicio:{t:0,n:41,f:[1,0,0],ciega:0},
+ libre:{t:2.4,ciega:0},cartel:2,
+ accion:{nombre:'Enviar otra vez',clave:'t',de:0,hasta:2.4,ms:2300,sola:true},
+ pasos:[
+  {ms:1500,a:{t:1}},
+  {ms:1100,a:{t:1.4}},
+  {ms:1400,a:{t:2.4}},
+  {ms:3000,a:{n:()=>7,t:u=>2.4*u}},
+  {ms:3400,a:{n:()=>7,f:[0,1,0],t:u=>u<.2?0:2.4*(u-.2)/.8},ventana:{f:[0,.18]}},
+  {ms:2200,a:{ciega:1}}
+ ],
+ dibuja({t,n,f,ciega}){
+  const v=Math.round(n),k=cual(f),y=mezcla(136,108,ciega),s=PROC[k][1](v),dentro=pulso(t,.98,1.46);
+  const [ab,ar]=corriente(t,[{T:'Z',ps:[[36,y],[172,y]],a:0,b:1,v:sig(v),t:18},{T:'Z',ps:[[348,y],[484,y]],a:1.4,b:2.4,v:sig(s),t:18}]);
+  const o1=1,o2=fase(t,2.3,2.4);
+  let c=caja(172,y-54,176,108,{brillo:Math.max(dentro,ciega*.5),color:'Z',f:ciega>.5?C.tinta:''});
+  c+=op(1-ciega,PROC.map((p,i)=>op(f[i],fuerte(260,y+(dentro>.05?-6:7),p[0],C.tinta,21))).join('')+op(dentro,texto(260,y+24,PROC[k][2](v),C.Zt,18)));
+  c+=op(ciega,fuerte(260,y+12,'?',C.papel,36));
+  c+=ab+rotulo(98,y-14,'número',C.Zt,15)+rotulo(422,y-14,'número',C.Zt,15);
+  c+=op((1-ciega)*o1,texto(98,y+46,sig(v),C.grafito,28))+op((1-ciega)*o2,texto(422,y+46,sig(s),C.grafito,28));
+  // Por fuera solo queda la tabla de lo que entra y lo que sale.
+  const ej=[-3,0,7,41];
+  c+=op(ciega,ej.map((e,i)=>{const x=80+i*120;return rect(x-48,206,96,58,C.niebla,'none',0,8)+texto(x,230,'entra '+sig(e),C.grafito,15)+fuerte(x,253,'sale '+sig(PROC[k][1](e)),C.Zt,16)}).join(''));
+  return [lamina('Un sistema abierto',c,{w:520,h:290,pie:ciega>.05?'':'Lo que pasa adentro importa menos que los cables'})];
+ },
+ lee({n,f}){const v=Math.round(n),k=cual(f),s=PROC[k][1](v);return `Entra <b>${sig(v)}</b> y sale <b>${sig(s)}</b>. ${v===s?'Esta vez el proceso dejó el número como estaba.':'El cable de salida no recuerda cómo se calculó.'}`},
+ meta:({n,f})=>{const v=Math.round(n);return PROC[cual(f)][1](v)===v}
+});
+
+// ---------- 1.2 Conectar ----------
+const CAJAS=[['Sumar 1',n=>n+1],['Doblar',n=>2*n],['Cambiar signo',n=>-n],['Sumar 0',n=>n]];
+const pista=(y,i,j,n,t,{junta=1,o=1,recta=0}={})=>{
+ const d=(1-junta)*46,xa=112-d,xb=322+d,F=CAJAS[i],G=CAJAS[j],a=F[1](n),b=G[1](a);
+ const [ab,ar]=corriente(t,[
+  {T:'Z',ps:[[18-d*.2,y],[xa,y]],a:0,b:.9,v:sig(n)},
+  {T:'Z',ps:[[xa+126,y],[xb,y]],a:1.05,b:1.95,v:sig(a),tenue:junta>.9?.26:.12},
+  {T:'Z',ps:[[xb+126,y],[542+d*.2,y]],a:2.1,b:3,v:sig(b)}]);
+ const una=(x,F,br)=>F[0]==='Sumar 0'&&recta>.01?op(1-recta,caja(x,y-30,126,60,{nombre:F[0],brillo:br,color:'Z'}))+op(recta,cable('Z',[[x-2,y],[x+128,y]],{flecha:false})+marco(x+6,y-24,114,48)):caja(x,y-30,126,60,{nombre:F[0],t:F[0].length>9?15:17,brillo:br,color:'Z'});
+ return op(o,una(xa,F,pulso(t,.85,1.1))+una(xb,G,pulso(t,1.9,2.15))+ab+op(fase(t,2.95,3),valor(500,y-22,sig(b),'Z',{t:17}))+ar);
+};
+const componer=escena({
+ tam:[560,322],
+ controles:[barra('n','Número que entra',-5,20,1,'Z'),elige('f','Primera caja',CAJAS.map(c=>c[0])),elige('g','Segunda caja',CAJAS.map(c=>c[0]))],
+ inicio:{t:0,n:40,f:[1,0,0,0],g:[1,0,0,0],junta:0,cierra:0,otra:0,recta:0},
+ libre:{t:3,junta:1,cierra:0,otra:1,recta:1},cartel:3,
+ accion:{nombre:'Enviar otra vez',clave:'t',de:0,hasta:3,ms:3000,sola:true},
+ pasos:[
+  {ms:1300,a:{junta:1}},
+  {ms:3300,a:{t:3}},
+  {ms:1900,a:{cierra:1}},
+  {ms:4200,a:{cierra:0,otra:1,n:()=>3,g:[0,1,0,0],t:u=>u<.2?0:3*(u-.2)/.8},ventana:{cierra:[0,.15],otra:[.05,.2],g:[0,.15]}},
+  {ms:3800,a:{f:[0,0,0,1],g:[1,0,0,0],n:()=>5,recta:1,t:u=>u<.3?0:3*(u-.3)/.7},ventana:{f:[0,.12],g:[0,.12],recta:[.12,.3]}}
+ ],
+ dibuja({t,n,f,g,junta,cierra,otra,recta}){
+  const v=Math.round(n),i=cual(f),j=cual(g),y1=92,y2=236;
+  let c=op(cierra,marco(96,y1-48,370,96,{color:C.tinta}))+pista(y1,i,j,v,t,{junta,recta});
+  c+=op(cierra,fuerte(280,172,'=',C.tinta,28)+cable('Z',[[18,y2],[206,y2]])+cable('Z',[[354,y2],[542,y2]])+caja(206,y2-34,148,68,{nombre:'Sumar 2',brillo:.6,color:'Z'}));
+  if(otra>.01){
+   const a=CAJAS[j][1](CAJAS[i][1](v)),b=CAJAS[i][1](CAJAS[j][1](v)),fin=fase(t,2.95,3);
+   c+=pista(y2,j,i,v,t,{o:otra,recta})+op(otra*fin,a===b?fuerte(500,170,'=',C.St,28):fuerte(500,170,'≠',C.Qt,28));
+  }
+  return [lamina('Primero una, luego la otra',c,{w:560,h:322,pie:otra>.5?'Arriba un orden, abajo el otro':''})];
+ },
+ lee({n,f,g}){
+  const v=Math.round(n),F=CAJAS[cual(f)],G=CAJAS[cual(g)],a=G[1](F[1](v)),b=F[1](G[1](v));
+  return `${F[0]} y luego ${G[0]} da <b>${sig(a)}</b>. En el otro orden da <b>${sig(b)}</b>.`;
+ },
+ meta:({f,g})=>[cual(f),cual(g)].sort().join()==='1,2'
+});
+
+// ---------- 1.3 Los cables tienen tipo ----------
+const F3=[
+ {n:'Contar letras',de:'T',a:'Z',f:s=>s.length},
+ {n:'Escribir',de:'Z',a:'T',f:v=>`«${v}»`},
+ {n:'Sumar 1',de:'Z',a:'Z',f:v=>v+1},
+ {n:'Gritar',de:'T',a:'T',f:s=>s.toUpperCase()+'!'}];
+const nombreTipo={T:'texto',Z:'número'};
+const enchufe=(x,y,T,macho,o=1)=>op(o,T==='Z'?punto(x,y,11,macho?C.Z:C.caja,C.Z,3):rect(x-10,y-10,20,20,macho?C.T:C.caja,C.T,3,3));
+const tipos=escena({
+ tam:[560,290],
+ controles:[elige('f','Primera caja',F3.map(c=>c.n)),elige('g','Segunda caja',F3.map(c=>c.n))],
+ inicio:{t:0,f:[1,0,0,0],g:[0,0,1,0],junta:0,auto:0},
+ libre:{t:3,junta:1,auto:0},cartel:1,
+ accion:{nombre:'Conectar',clave:'junta',de:0,hasta:1,ms:900},
+ pasos:[
+  {ms:900,a:{junta:.12}},
+  {ms:4200,a:{junta:1,t:u=>u<.25?0:3*(u-.25)/.75},ventana:{junta:[0,.25]}},
+  {ms:2600,a:{t:()=>0,g:[0,0,0,1],junta:u=>u<.35?1-u/.35:u<.7?(u-.35)/.35:1},ventana:{g:[.1,.35]}},
+  {ms:2600,a:{auto:1}},
+  {ms:4200,a:{auto:0,g:[0,1,0,0],junta:u=>u<.18?0:Math.min(1,(u-.18)/.15),t:u=>u<.36?0:3*(u-.36)/.64},ventana:{auto:[0,.12],g:[0,.15]}}
+ ],
+ dibuja({t,f,g,junta,auto}){
+  const A=F3[cual(f)],B=F3[cual(g)],va=A.de==='T'?'hola':4,bien=A.a===B.de,y=128;
+  const tope=bien?1:.82,j=Math.min(junta,tope),d=(1-j)*44,xa=88-d,xb=330+d,m=A.f(va),z=bien?B.f(m):'';
+  const tt=bien&&junta>=1?t:0;
+  const [ab,ar]=corriente(tt,[
+   {T:A.de,ps:[[8,y],[xa-10,y]],a:0,b:.9,v:sig(va),flecha:false},
+   {T:A.a,ps:[[xa+152,y],[bien&&j>=1?xb:xa+186,y]],a:1.05,b:1.95,v:sig(m),flecha:false},
+   {T:B.a,ps:[[xb+142,y],[552,y]],a:2.1,b:3,v:sig(z)}],{tenue:.9});
+  let c=caja(xa,y-34,142,68,{nombre:A.n,brillo:pulso(tt,.85,1.1),color:A.a})+caja(xb,y-34,142,68,{nombre:B.n,brillo:pulso(tt,1.9,2.15),color:B.a});
+  c+=ab+enchufe(xa,y,A.de,false)+enchufe(xa+152,y,A.a,true)+(j<1||!bien?enchufe(xb,y,B.de,false):'');
+  c+=rotulo(Math.max(34,xa-48),y-20,nombreTipo[A.de],C[A.de+'t'],15)+rotulo((xa+152+Math.max(xb,xa+216))/2+4,y-20,nombreTipo[A.a],C[A.a+'t'],15)+rotulo(xb-8,y+30,'pide '+nombreTipo[B.de],C[B.de+'t'],14,'end')+rotulo(522,y-20,nombreTipo[B.a],C[B.a+'t'],15);
+  const juicio=fase(junta,.7,1);
+  c+=op(juicio,bien?si(280,206,16):no(280,206,16))+op(juicio,fuerte(280,248,bien?'Los tipos coinciden':`Sale ${nombreTipo[A.a]}, pero la otra caja pide ${nombreTipo[B.de]}`,bien?C.St:C.Qt,17));
+  c+=op(fase(tt,2.95,3),valor(520,y+38,sig(z),B.a,{t:16}));
+  // El auto de las diapositivas: el tanque acepta más de lo que el motor soporta.
+  const au=caja(30,y-28,92,56,{nombre:'agua'})+flecha(122,y,190,y)+caja(190,y-34,150,68,{nombre:'tanque',sub:'acepta: líquido'})+flecha(340,y,408,y)+caja(408,y-34,140,68,{nombre:'motor',sub:'pide: gasolina'})+si(156,y-22,12)+no(374,y-22,12)+fuerte(280,232,'El tanque dejó pasar algo que el motor no aguanta',C.tinta,17);
+  return [lamina('',op(1-auto,c)+op(auto,au),{w:560,h:290,desc:'Dos cajas con conectores de texto y de número'})];
+ },
+ lee({f,g}){
+  const A=F3[cual(f)],B=F3[cual(g)];
+  return A.a===B.de?`Juntas forman una caja de ${nombreTipo[A.de]} a ${nombreTipo[B.a]}. Con ${A.de==='T'?'«hola»':'4'} sale <b>${sig(B.f(A.f(A.de==='T'?'hola':4)))}</b>.`:`${A.n} entrega ${nombreTipo[A.a]} y ${B.n} necesita ${nombreTipo[B.de]}. Haskell rechaza el programa antes de correrlo.`;
+ },
+ meta:({f,g})=>cual(f)===0&&cual(g)===1
+});
+
+return {procesos,componer,tipos};
+})();
+const m_escenas_comun_js=(()=>{
+// Piezas que comparten varias escenas: la tabla de pagos de dos por dos y la cafetería.
+const {C,texto,fuerte,rect,linea,cable,op,cifra,letra,punto,n2}=m_dibujo_js;
+
+const ACC=['calla','confiesa'];
+const DILEMA=[[[-1,-1],[-3,0]],[[0,-3],[-2,-2]]];
+const MULTA=[[[-1,-1],[-3,-2]],[[-2,-3],[-4,-4]]];
+const demanda=(y,D=29)=>Math.max(0,D-2*y);
+// ¿Le conviene a cada quien quedarse? Devuelve [bien1,bien2].
+const quietos=(M,i,j)=>[M[i][j][0]>=M[1-i][j][0],M[i][j][1]>=M[i][1-j][1]];
+const equilibrios=M=>[[0,0],[0,1],[1,0],[1,1]].filter(([i,j])=>quietos(M,i,j).every(Boolean));
+
+// M: pagos. sel: pesos de fila y columna. f1,f2: opacidad de las flechas de cada columna y fila.
+function tabla(M,{x=112,y=70,w=146,h=92,filas=ACC,cols=ACC,a1=[0,0],a2=[0,0],f1=[0,0],f2=[0,0],raya=0,verde=0,otra=null,oOtra=0,n1='J_1',n2:nb='J_2',color='Y',t=21}={}){
+ let s='';
+ const cx=j=>x+w*j+w/2,cy=i=>y+h*i+h/2;
+ for(let j=0;j<2;j++){const o=.55+.45*a2[j];s+=letra(cx(j)-38,y-15,nb,C.grafito,18)+op(o,texto(cx(j)-22,y-15,cols[j],a2[j]>.5?C[color+'t']:C.grafito,16,'start',a2[j]>.5?'font-weight="650"':''))}
+ for(let i=0;i<2;i++){const o=.55+.45*a1[i];s+=letra(x-88,cy(i)+5,n1,C.grafito,18,'start')+op(o,texto(x-66,cy(i)+5,filas[i],a1[i]>.5?C[color+'t']:C.grafito,16,'start',a1[i]>.5?'font-weight="650"':''))}
+ for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+  const v=a1[i]*a2[j],[p,q]=M[i][j],[b1,b2]=quietos(M,i,j),eq=b1&&b2;
+  s+=rect(x+w*j+3,y+h*i+3,w-6,h-6,eq&&verde>.01?C.Ss:C.caja,C.linea,1.4,9);
+  if(eq)s+=op(verde,rect(x+w*j+3,y+h*i+3,w-6,h-6,'none',C.S,3,9));
+  if(otra&&otra[0]===i&&otra[1]===j)s+=op(oOtra,rect(x+w*j+3,y+h*i+3,w-6,h-6,C.Ps,C.P,3,9));
+  s+=op(v,rect(x+w*j+3,y+h*i+3,w-6,h-6,'none',C[color],3.2,9));
+  const X=cx(j),Y=cy(i)+t*.36;
+  s+=fuerte(X-24,Y,cifra(p),C.Rt,t)+texto(X,Y,',',C.grafito,t)+fuerte(X+24,Y,cifra(q),C.Rt,t);
+  if(b1)s+=op(raya*Math.max(f1[j],verde),linea([[X-38,Y+7],[X-11,Y+7]],C.R,2.6));
+  if(b2)s+=op(raya*Math.max(f2[i],verde),linea([[X+11,Y+7],[X+38,Y+7]],C.R,2.6));
+ }
+ // Flechas de desviación: hacia dónde quiere moverse cada quien.
+ for(let j=0;j<2;j++){const d=M[1][j][0]-M[0][j][0];if(d&&f1[j]>.01){const X=cx(j)-w*.36,a=cy(0)+4,b=cy(1)-4;s+=op(f1[j],punto(X,d>0?a:b,4,C.Y)+cable('Y',d>0?[[X,a],[X,b]]:[[X,b],[X,a]],{g:3}))}}
+ for(let i=0;i<2;i++){const d=M[i][1][1]-M[i][0][1];if(d&&f2[i]>.01){const Y=cy(i)-h*.32,a=cx(0)+w*.18,b=cx(1)-w*.18;s+=op(f2[i],punto(d>0?a:b,Y,4,C.Y)+cable('Y',d>0?[[a,Y],[b,Y]]:[[b,Y],[a,Y]],{g:3}))}}
+ return s;
+}
+const celdas=(x,y,w,h,n=['calla','confiesa'])=>S=>[0,1,2,3].map(k=>({panel:0,x:x+w*(k%2)+3,y:y+h*(k>>1)+3,w:w-6,h:h-6,nombre:`Primera persona ${n[k>>1]}, segunda ${n[k%2]}`,puesta:S.a1[k>>1]>.5&&S.a2[k%2]>.5,parche:{a1:[1-(k>>1),k>>1],a2:[1-(k%2),k%2]}}));
+
+return {ACC,DILEMA,MULTA,demanda,quietos,equilibrios,tabla,celdas};
+})();
+const m_escenas_juegos_js=(()=>{
+// Capítulo 2. Del dilema en una tabla al dilema en piezas.
+const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,marco,op,fase,pulso,cual,mezcla,rect,punto,si,no,valor,barra,elige,cifra,pesos,puntaDer,flecha,linea,junta,veces,trazo}=m_dibujo_js;
+const {escena}=m_guion_js;
+const {tabla,celdas,DILEMA,MULTA,ACC,demanda,quietos}=m_escenas_comun_js;
+
+// ---------- 2.1 La tabla ----------
+const cual2=(M,i,j)=>{const [a,b]=quietos(M,i,j);return a&&b?'Nadie gana si cambia por su cuenta.':!a&&!b?'A las dos personas les conviene cambiar.':a?'A $J_2$ le conviene cambiar.':'A $J_1$ le conviene cambiar.'};
+const Jt=n=>`J<sub>${n}</sub>`;
+const comparacion=(x,titulo,otro,ops,k,o)=>{
+ const m=Math.min(...ops);
+ return op(o,texto(x+92,58,titulo,C.grafito,15)+texto(x+92,78,otro,C.tinta,15)+ops.map((v,i)=>{
+  const Y=104+i*82,w=v*46;
+  return rect(x,Y,184,66,k===i?C.Ys:C.caja,k===i?C.Y:C.linea,k===i?2.4:1.3,9)+texto(x+14,Y+22,ACC[i],C.tinta,15,'start')+(v?veces(v,q=>rect(x+14+q*30,Y+34,24,18,C.R,'none',0,4)).join(''):texto(x+14,Y+49,'sale libre',C.St,15,'start'))+(v===m?si(x+162,Y+22,11):'');
+ }).join(''));
+};
+const dilema=escena({
+ forma:'dos',tam:[[430,300],[430,300]],
+ controles:[elige('a1','J<sub>1</sub>',ACC,'Y'),elige('a2','J<sub>2</sub>',ACC,'Y')],
+ inicio:{a1:[1,0],a2:[1,0],f1:[0,0],f2:[0,0],verde:0,raya:0,otra:0,mira:[1,1]},
+ libre:{f1:[1,1],f2:[1,1],verde:0,raya:1,otra:0,mira:[1,1]},cartel:3,ajuste:{a1:[1,0],a2:[1,0],mira:[1,1]},
+ zonas:celdas(112,70,146,92),
+ pasos:[
+  {ms:4200,a:{mira:[.25,.25],a1:u=>u<.5?[1,0]:[0,1],a2:u=>(u%.5)<.25?[1,0]:[0,1]}},
+  {ms:2000,a:{a1:()=>[1,0],a2:()=>[1,0],mira:[1,.12],f1:[1,0],raya:1},ventana:{f1:[.45,1]}},
+  {ms:2000,a:{a2:[0,1],f1:[1,1]},ventana:{a2:[0,.35],f1:[.5,1]}},
+  {ms:2600,a:{a1:u=>u<.5?[1,0]:[0,1],a2:()=>[1,0],mira:[.12,1],f2:[1,1]}},
+  {ms:1800,a:{a1:[0,1],a2:[0,1],mira:[1,1],verde:1}},
+  {ms:1800,a:{otra:1,f1:[.25,.25],f2:[.25,.25]}}
+ ],
+ dibuja({a1,a2,f1,f2,verde,raya,otra,mira}){
+  const i=cual(a1),j=cual(a2),M=DILEMA;
+  const A=tabla(M,{a1,a2,f1,f2,raya,verde,otra:[0,0],oOtra:otra})+op(otra,texto(258,276,'−1 para cada quien era mejor que −2',C.Pt,16));
+  const B=comparacion(14,'J₁ compara',`si J₂ ${ACC[j]}`,[-M[0][j][0],-M[1][j][0]],i,mira[0])+comparacion(230,'J₂ compara',`si J₁ ${ACC[i]}`,[-M[i][0][1],-M[i][1][1]],j,mira[1]);
+  return [lamina('',A,{w:430,h:300,desc:'Tabla de pagos del dilema del prisionero'}),lamina('Años de cárcel con lo del otro fijo',B,{w:430,h:300})];
+ },
+ lee({a1,a2}){const i=cual(a1),j=cual(a2),[p,q]=DILEMA[i][j];return `${Jt(1)} recibe <b>${cifra(p)}</b> y ${Jt(2)} recibe <b>${cifra(q)}</b>. ${cual2(DILEMA,i,j).replace(/\$J_(\d)\$/g,(_,n)=>Jt(n))}`},
+ meta:({a1,a2})=>cual(a1)===1&&cual(a2)===1
+});
+
+// ---------- 2.2 La tabla crece, las piezas se repiten ----------
+const mil=n=>String(n).replace(/\B(?=(\d{3})+$)/g,',');
+const crece=escena({
+ forma:'dos',tam:[[420,310],[420,310]],
+ controles:[barra('n','Personas que juegan',2,12,1,'Y')],
+ inicio:{n:2,izq:1,der:.25},libre:{izq:1,der:1},cartel:3,ajuste:{der:1},
+ pasos:[
+  {ms:900,a:{izq:1}},
+  {ms:1500,a:{n:3}},
+  {ms:2400,a:{n:6}},
+  {ms:2600,a:{n:10}},
+  {ms:1800,a:{der:1,izq:.3}}
+ ],
+ dibuja({n,izq,der}){
+  const k=Math.max(2,Math.round(n)),c=2**Math.ceil(k/2),f=2**Math.floor(k/2),x=70,y=44,w=280,h=190,g=k<6?2:k<9?1:.55;
+  let L=rect(x,y,w,h,C.Rs,C.R,2,k<6?6:2);
+  let d='';for(let i=1;i<c;i++)d+=`M${(x+w*i/c).toFixed(2)} ${y}V${y+h}`;for(let i=1;i<f;i++)d+=`M${x} ${(y+h*i/f).toFixed(2)}H${x+w}`;
+  L+=trazo(d,C.R,g);
+  if(k===2)L+=DILEMA.flat().map(([p,q],i)=>fuerte(x+w*(i%2)/2+w/4,y+h*(i>>1)/2+h/4+7,`${cifra(p)}, ${cifra(q)}`,C.Rt,19)).join('');
+  L+=fuerte(210,264,`${mil(2**k)} casillas`,C.tinta,20)+texto(210,290,`${mil(k*2**k)} números por escribir`,C.grafito,16);
+  // Cada jugador es la misma caja. Lo único propio del juego es la caja de pagos.
+  const alto=Math.min(34,(214-(k-1)*4)/k),paso=alto+4,y0=140-(k*paso-4)/2;
+  let R=puntaDer(262,34,74,212,26);
+  for(let i=0;i<k;i++){
+   const Y=y0+i*paso,m=Y+alto/2,e=Math.min(1,alto/24);
+   R+=cable('Y',[[148,m-alto*.18],[262,m-alto*.18]],{g:1+1.6*e})+cable('R',[[262,m+alto*.2],[148,m+alto*.2]],{g:1+1.6*e})+rect(76,Y,72,alto,C.caja,C.borde,1.6,Math.min(7,alto*.3))+(alto>15?letra(112,m+6,'J_'+(i+1),C.tinta,Math.min(20,alto*.72)):'');
+  }
+  R+=letra(294,147,'U',C.tinta,30)+fuerte(210,282,`${k} cajas iguales y una de pagos`,C.tinta,18);
+  return [lamina('Todo en una tabla',op(.25+.75*izq,L),{w:420,h:310}),lamina('Todo en piezas',op(.2+.8*der,R),{w:420,h:310})];
+ },
+ lee({n}){const k=Math.round(n);return `Con ${k} personas y dos opciones cada una hay <b>${mil(2**k)}</b> finales posibles. En piezas son <b>${k+1}</b> cajas, y ${k} de ellas son la misma.`},
+ meta:({n})=>Math.round(n)===10
+});
+
+// ---------- 2.3 Una caja que habla en las dos direcciones ----------
+const bidireccional=escena({
+ tam:[560,330],
+ controles:[barra('x','Costo por taza <span class="tX">X</span>',0,8,1,'X',pesos),barra('D','Clientes de la zona <span class="tR">R</span>',12,40,1,'R')],
+ inicio:{t:0,x:2,D:29,flujo:0,falta:0},libre:{t:4.6,flujo:1,falta:0},cartel:4,
+ accion:{nombre:'Un día completo',clave:'t',de:0,hasta:4.6,ms:4600,sola:true},
+ pasos:[
+  {ms:1500,a:{t:1}},
+  {ms:1700,a:{t:2.2}},
+  {ms:1600,a:{t:3.3}},
+  {ms:1700,a:{t:4.6}},
+  {ms:1400,a:{flujo:1}},
+  {ms:1400,a:{falta:1}}
+ ],
+ dibuja({t,x,D,flujo,falta}){
+  const c=Math.round(x),y=c+4,r=demanda(y,Math.round(D)),a=124,b=196,X0=70,X1=490,L=208,R=352;
+  const [ab,ar]=corriente(t,[
+   {T:'X',ps:[[X0,a],[L,a]],a:0,b:1,v:pesos(c)},{T:'Y',ps:[[R,a],[X1,a]],a:1.25,b:2.2,v:pesos(y)},
+   {T:'R',ps:[[X1,b],[R,b]],a:2.4,b:3.3,v:r},{T:'S',ps:[[L,b],[X0,b]],a:3.6,b:4.6,v:r}]);
+  let s=caja(L,88,R-L,144,{brillo:Math.max(pulso(t,.95,1.3),pulso(t,3.25,3.65)),color:t<2.3?'Y':'S'})+letra(280,176,'G',C.tinta,50);
+  s+=ab+letra(X0-22,a+8,'X',C.X,27)+letra(X0-22,b+8,'S',C.S,27)+letra(X1+22,a+8,'Y',C.Y,27)+letra(X1+22,b+8,'R',C.R,27);
+  const v=(T,q,w,x,y,k)=>op(k,valor(x,y,w,T));
+  s+=v('X',0,'costo '+pesos(c),138,a-22,1)+v('Y',0,'precio '+pesos(y),422,a-22,fase(t,2.1,2.25))+v('R',0,r+(r===1?' taza':' tazas'),422,b+24,fase(t,2.35,2.5))+v('S',0,'pedido '+r,138,b+24,fase(t,4.5,4.6));
+  s+=op(flujo,flecha(150,50,410,50,C.suave)+texto(280,40,'hacia adelante',C.grafito,15)+flecha(410,270,150,270,C.suave)+texto(280,290,'hacia atrás',C.grafito,15)+texto(70,314,'pasado',C.grafito,15)+texto(490,314,'futuro',C.grafito,15));
+  s+=op(falta,cable('P',[[252,22],[252,88]],{guion:'7 6'})+cable('Q',[[308,88],[308,22]],{guion:'7 6'})+fuerte(280,64,'?',C.tinta,26)+letra(228,36,'P',C.P,24)+letra(332,36,'Q',C.Q,24)).replace(/^/,falta>.01?op(falta,rect(140,18,280,44,C.lamina)):'');
+  return [lamina('',s+ar,{w:560,h:330,desc:'Una cafetería como caja con dos cables hacia adelante y dos hacia atrás'})];
+ },
+ lee({x,D}){const c=Math.round(x),y=c+4,r=demanda(y,Math.round(D));return `A ${pesos(y)} la taza se venden <b>${r}</b>. ${r?`El proveedor recibe un pedido de <b>${r}</b>.`:'El proveedor se entera porque no le piden nada.'}`},
+ meta:({x,D})=>demanda(Math.round(x)+4,Math.round(D))===0
+});
+
+// ---------- 2.4 El dilema en tres piezas ----------
+const LEYES=[DILEMA,MULTA];
+const piezas=escena({
+ tam:[600,360],
+ controles:[elige('a1','J<sub>1</sub>',ACC,'Y'),elige('a2','J<sub>2</sub>',ACC,'Y'),elige('U','Pieza U',['La ley de siempre','Con multa por confesar'],'R')],
+ inicio:{t:0,j:0,par:0,a1:[0,1],a2:[1,0],U:[1,0]},libre:{t:2.8,j:1,par:1},cartel:4,
+ accion:{nombre:'Jugar otra vez',clave:'t',de:0,hasta:2.8,ms:3000,sola:true},
+ pasos:[
+  {ms:1200,a:{j:.25}},
+  {ms:1400,a:{par:1,j:.5}},
+  {ms:1200,a:{j:1}},
+  {ms:1900,a:{t:1.3}},
+  {ms:2000,a:{t:2.8}},
+  {ms:4200,a:{U:[0,1],t:u=>u<.3?2.8*(1-u/.3)*0:2.8*(u-.3)/.7},ventana:{U:[0,.3]}}
+ ],
+ dibuja({t,j,par,a1,a2,U}){
+  const i=cual(a1),k=cual(a2),M=LEYES[cual(U)],[p,q]=M[i][k],d=(1-j)*70,bx=108-d*.2,ux=402+d*.6,w=112,h=88,y1=62,y2=192;
+  const [ab,ar]=corriente(t,[
+   {T:'Y',ps:[[bx+w,y1+28],[ux,y1+28]],a:0,b:1.2,v:ACC[i],t:15},{T:'Y',ps:[[bx+w,y2+28],[ux,y2+28]],a:0,b:1.2,v:ACC[k],t:15},
+   {T:'R',ps:[[ux,y1+62],[bx+w,y1+62]],a:1.5,b:2.7,v:cifra(p)},{T:'R',ps:[[ux,y2+62],[bx+w,y2+62]],a:1.5,b:2.7,v:cifra(q)}]);
+  let s=op(par,marco(bx-24,y1-26,w+48,h*2+94))+op(par,`<g>${letra(bx+w/2-22,y2+h+52,'J_1',C.grafito,19)}${texto(bx+w/2,y2+h+51,'⊗',C.grafito,18)}${letra(bx+w/2+22,y2+h+52,'J_2',C.grafito,19)}</g>`);
+  s+=caja(bx,y1,w,h,{brillo:pulso(t,2.6,3.2),color:'R'})+letra(bx+w/2,y1+54,'J_1',C.tinta,32)+caja(bx,y2,w,h,{brillo:pulso(t,2.6,3.2),color:'R'})+letra(bx+w/2,y2+54,'J_2',C.tinta,32);
+  s+=puntaDer(ux,y1-12,132,h*2+66,34,{brillo:Math.max(pulso(t,1.1,1.6),U[1]*.35),color:'R'})+letra(ux+52,y1+34,'U',C.tinta,34);
+  // La pieza U lleva adentro su tablita.
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const X=ux+12+b*47,Y=y1+64+a*36,on=a===i&&b===k;s+=rect(X,Y,45,33,on?C.Rs:C.niebla,on?C.R:C.linea,on?2:1,5)+LEYES.map((L,z)=>op(U[z],texto(X+22.5,Y+22,L[a][b].map(v=>cifra(v)).join(','),C.Rt,13,'middle',on?'font-weight="700"':''))).join('')}
+  const m=(bx+w+ux)/2;
+  s+=ab+letraBorde(m,y1+18,'Y_1',C.Y,20)+letraBorde(m,y1+84,'R_1',C.R,20)+letraBorde(m,y2+18,'Y_2',C.Y,20)+letraBorde(m,y2+84,'R_2',C.R,20);
+  s+=op(fase(t,2.6,2.75),valor(bx+w/2,y1-10,cifra(p),'R')+valor(bx+w/2,y2-10,cifra(q),'R'));
+  return [lamina('',s+ar,{w:600,h:360,desc:'Dos jugadores en paralelo conectados a la caja de pagos'})];
+ },
+ lee({a1,a2,U}){const M=LEYES[cual(U)],i=cual(a1),k=cual(a2),[p,q]=M[i][k];return `La pieza U regresa <b>${cifra(p)}</b> a ${Jt(1)} y <b>${cifra(q)}</b> a ${Jt(2)}. ${cual2(M,i,k).replace(/\$J_(\d)\$/g,(_,n)=>Jt(n))}`},
+ meta:({a1,a2,U})=>cual(U)===1&&quietos(MULTA,cual(a1),cual(a2)).every(Boolean)
+});
+
+return {dilema,crece,bidireccional,piezas};
+})();
+const m_colores_js=(()=>{
+// Colores del código. Las variables p q x s y r z t llevan el color del cable de su tipo, igual que en el LaTeX.
+const CLAVES=new Set('case class data deriving do else if import in infixl infixr infix instance let module newtype of then type where qualified hiding as'.split(' '));
+const limpia=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const FICHAS=/(\{-[\s\S]*?(?:-\}|$)|--[^\n]*)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])')|([A-Z][\w']*)|([a-zñáéíóú_][\wñáéíóú']*)|(\d+(?:\.\d+)?)|([^\s\w"']+|\s+|.)/gu;
+function colorear(src){
+ let s='';
+ for(const [todo,nota,cadena,tipo,nombre] of src.matchAll(FICHAS)){
+  const t=limpia(todo);
+  if(nota)s+=`<i>${t}</i>`;
+  else if(cadena)s+=`<s>${t}</s>`;
+  else if(tipo)s+=`<b>${t}</b>`;
+  else if(nombre)s+=CLAVES.has(todo)?`<em>${t}</em>`:/^[pqxsyrzt]('*|\d)$/.test(todo)?`<u class="k${todo[0]}">${t}</u>`:t;
+  else s+=t;
+ }
+ return s;
+}
+// Ventana quieta. activa: renglones encendidos (desde 1). notas: {renglón: texto al margen}.
+function ventana(src,{titulo='Haskell',activa=[],tenue=false,notas={}}={}){
+ const filas=colorear(src).split('\n').map((l,i)=>`<span class="fila${activa.includes(i+1)?' activa':''}">${l||' '}${notas[i+1]?`<small>${notas[i+1]}</small>`:''}</span>`).join('');
+ return `<div class="ventana${tenue&&activa.length?' tenue':''}"><div class="cinta"><i></i><i></i><i></i><span>${titulo}</span></div><pre><code>${filas}</code></pre></div>`;
+}
+
+return {colorear,ventana};
+})();
+const m_escenas_lentes_js=(()=>{
+// Capítulo 3. El lente parametrizado: seis cables, dos pasos y un tipo de datos.
+const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,caligrafica,codigo,marco,op,fase,pulso,cual,uno,mezcla,rect,punto,copia,valor,barra,elige,cifra,pesos,flecha,linea,ancho,entre,mover,ficha}=m_dibujo_js;
+const {escena}=m_guion_js;
+const {demanda}=m_escenas_comun_js;
+const {ventana}=m_colores_js;
+
+const LETRAS=['X','Y','R','S','P','Q'];
+const PAPEL={X:'lo que observa',Y:'lo que deja hecho',R:'pago que recibe',S:'pago que devuelve',P:'su estrategia',Q:'su recompensa'};
+const LARGO={
+ X:'el estado del juego <b>antes</b> de su movimiento. Entra por la izquierda, desde el pasado.',
+ Y:'el estado del juego <b>después</b> de su movimiento. Sale por la derecha, hacia el futuro.',
+ R:'el pago que le llega después de mover. Entra por la derecha, desde el futuro.',
+ S:'el pago que manda a quienes jugaron antes. Sale por la izquierda, hacia el pasado.',
+ P:'la estrategia que adopta. Entra por arriba, desde el jugador.',
+ Q:'la recompensa de esa estrategia. Sale por arriba, hacia el jugador.'};
+// ---------- 3.1 Seis cables ----------
+const RUTA={X:[[66,206],[206,206]],Y:[[354,206],[494,206]],R:[[494,282],[354,282]],S:[[206,282],[66,282]],P:[[246,92],[246,168]],Q:[[314,168],[314,92]]};
+const SITIO={X:[136,182],Y:[424,182],R:[424,312],S:[136,312],P:[232,128,'end'],Q:[328,128,'start']};
+const ZONA={X:[66,186,140,40],Y:[354,186,140,40],R:[354,262,140,40],S:[66,262,140,40],P:[222,92,48,74],Q:[290,92,48,74]};
+const cables=escena({
+ tam:[560,370],
+ controles:[elige('w','Cable',LETRAS.map(T=>`<span class="t${T}">${T}</span>`))],
+ inicio:{w:[0,0,0,0,0,0],visto:[0,0,0,0,0,0],jug:0,t:0},libre:{visto:[1,1,1,1,1,1],jug:1,t:0},cartel:6,ajuste:{w:[0,0,0,0,1,0],t:0},
+ zonas:S=>LETRAS.map((T,i)=>{const [x,y,w,h]=ZONA[T];return {panel:0,x,y,w,h,nombre:`Cable ${T}, ${PAPEL[T]}`,puesta:S.w[i]>.5,parche:{w:uno(i,6)}}}),
+ pasos:[
+  ...LETRAS.map((_,i)=>({ms:1300,a:{w:uno(i,6),visto:LETRAS.map((_,j)=>j<=i?1:0),...(i===4?{jug:1}:{})}})),
+  {ms:3600,a:{w:[0,0,0,0,0,0],t:u=>u}}
+ ],
+ dibuja({w,visto,jug,t}){
+  let s=op(jug,caja(206,34,148,58,{gris:true})+texto(262,69,'jugador',C.tinta,17)+letra(322,70,'ε',C.tinta,24));
+  s+=caja(206,168,148,152,{letra:'A',t:62});
+  LETRAS.forEach((T,i)=>{
+   const on=w[i],o=Math.max(visto[i],on),[x,y,an='middle']=SITIO[T];
+   if(on>.01){const c=RUTA[T];s+=op(on*.35,linea(c,C[T],15))}
+   s+=op(.14+.86*o,cable(T,RUTA[T],{g:3+on*1.6}));
+   s+=op(o,rotulo(x,y,PAPEL[T],C[T+'t'],15+on,an));
+  });
+  const L={X:[44,214],Y:[516,214],R:[516,290],S:[44,290]};
+  for(const [T,[x,y]] of Object.entries(L))s+=op(.2+.8*visto[LETRAS.indexOf(T)],letra(x,y,T,C[T],29));
+  s+=op(.2+.8*visto[4],letra(228,162,'P',C.P,25))+op(.2+.8*visto[5],letra(334,162,'Q',C.Q,25));
+  // El circuito completo: observa, elige, actúa y cobra.
+  const [,ar]=corriente(t*5,[{T:'X',ps:RUTA.X,a:.1,b:1,v:'x'},{T:'P',ps:RUTA.P,a:.2,b:1,v:'p'},{T:'Y',ps:RUTA.Y,a:1.2,b:2.1,v:'y'},{T:'R',ps:RUTA.R,a:2.5,b:3.4,v:'r'},{T:'S',ps:RUTA.S,a:3.8,b:4.8,v:'s'},{T:'Q',ps:RUTA.Q,a:3.8,b:4.7,v:'q'}]);
+  return [lamina('',s+ar,{w:560,h:370,desc:'Lente parametrizado con sus seis cables y el jugador arriba'})];
+ },
+ lee({w}){const i=cual(w),T=LETRAS[i];return w[i]<.5?'Elige un cable o tócalo en el dibujo.':`<b class="t${T}">${T}</b> es ${LARGO[T]}`},
+ meta:({w})=>w[5]>.5
+});
+
+// ---------- 3.2 Por dentro ----------
+const K=(x,y)=>[74+(x+.55)*72,56+(4.6-y)*74];
+const k=(...ps)=>ps.map(([x,y])=>K(x,y));
+const interior=escena({
+ tam:[600,440],
+ controles:[barra('p','Margen <span class="tP">p</span>',0,12,1,'P',pesos),barra('x','Costo <span class="tX">x</span>',0,8,1,'X',pesos)],
+ inicio:{t:0,p:4,x:2,corta:0},libre:{t:5,corta:0},cartel:3,
+ accion:{nombre:'Correr los dos pasos',clave:'t',de:0,hasta:5,ms:5600,sola:true},
+ pasos:[
+  {ms:2200,a:{t:1.35}},
+  {ms:1900,a:{t:2.6}},
+  {ms:1500,a:{t:3.7}},
+  {ms:1900,a:{t:5}},
+  {ms:1600,a:{corta:1}}
+ ],
+ dibuja({t,p,x,corta}){
+  const P=Math.round(p),X=Math.round(x),y=P+X,r=demanda(y),q=P*r;
+  const [mx,my]=K(.2,3.95),[Mx,My]=K(4.9,0);
+  const cs=[
+   {T:'X',ps:k([-.55,2.4],[1.35,2.4]),a:0,b:1,v:pesos(X)},
+   {T:'P',ps:k([2,4.6],[2,2.75]),a:0,b:1,v:pesos(P)},
+   {T:'X',ps:k([.75,2.4],[.75,1.55],[2.3,1.55],[2.3,1]),a:.5,b:1.45,v:pesos(X),copia:1},
+   {T:'P',ps:k([2,3.45],[3.15,3.45],[3.15,1]),a:.4,b:1.45,v:pesos(P),copia:1,halo:true},
+   {T:'Y',ps:k([2.65,2.4],[5.65,2.4]),a:1.5,b:2.6,v:pesos(y)},
+   {T:'R',ps:k([5.65,.65],[4.05,.65]),a:2.8,b:3.7,v:r},
+   {T:'S',ps:k([1.95,.65],[-.55,.65]),a:3.95,b:5,v:r},
+   {T:'Q',ps:k([3.75,1],[3.75,4.6]),a:3.95,b:5,v:pesos(q),halo:true}];
+  const firmes=cs.filter(c=>!c.copia),copias=cs.filter(c=>c.copia);
+  const [a1,r1]=corriente(t,firmes),[a2,r2]=corriente(t,copias);
+  const [gx,gy]=K(2,2.4),[ux,uy]=K(3,.65);
+  let s=marco(mx,my,Mx-mx,My-my,{r:14})+caligrafica(mx+28,my+38,'A',C.suave,32);
+  s+=op(1-corta*.85,a2)+a1.replace(/$/,'');
+  s+=caja(gx-47,gy-26,94,52,{nombre:'get',brillo:pulso(t,1,1.55),color:'Y'})+caja(ux-76,uy-26,152,52,{nombre:'put',brillo:Math.max(pulso(t,3.6,4.05),corta*.8),color:corta>.5?'T':'Q'});
+  const [cx1,cy1]=K(.75,2.4),[cx2,cy2]=K(2,3.45);
+  s+=op(1-corta,copia(cx1,cy1,'X')+copia(cx2,cy2,'P'));
+  const et=(T,l,px,py,dx,dy,v,o)=>{const [a,b]=K(px,py);return letra(a+dx,b+dy+8,l,C[T],26)+op(o,valor(a+dx+(dx?Math.sign(dx)*0:0),b+dy-24,v,T))};
+  s+=et('X','x',-.55,2.4,-24,0,pesos(X),1)+et('S','s',-.55,.65,-24,0,r,fase(t,4.9,5))+et('Y','y',5.65,2.4,24,0,pesos(y),fase(t,2.5,2.6))+et('R','r',5.65,.65,24,0,r,fase(t,2.75,2.9));
+  const [pa,pb]=K(2,4.6),[qa,qb]=K(3.75,4.6);
+  s+=letra(pa-24,pb+16,'p',C.P,26)+valor(pa-2,pb-18,pesos(P),'P')+letra(qa+26,qb+16,'q',C.Q,26)+op(fase(t,4.9,5),valor(qa,qb-18,pesos(q),'Q'));
+  s+=op(corta,rotulo(ux,uy+56,'put no sabe quién es p ni quién es x',C.Tt,16));
+  return [lamina('',s+r2+r1,{w:600,h:440,desc:'Interior de un lente. get produce y. put recibe copias de p y x junto con r'})];
+ },
+ lee({p,x}){const P=Math.round(p),X=Math.round(x),y=P+X,r=demanda(y);return `De ida, <code>get</code> da <b class="tY">${pesos(y)}</b>. De vuelta, con <b class="tR">${r}</b> tazas, <code>put</code> da el pedido <b class="tS">${r}</b> y la ganancia ${pesos(P)} × ${r} = <b class="tQ">${pesos(P*r)}</b>.`},
+ meta:({p,x})=>Math.round(p)===6&&Math.round(x)===2
+});
+
+// ---------- 3.3 Una función que recibe de uno en uno ----------
+const TROZOS=[['p','P'],['x','X'],['r','R']];
+const curry=escena({
+ tam:[580,340],
+ controles:[elige('k','Argumentos',['Ninguno','Uno','Dos','Tres'],'N'),barra('p','Margen <span class="tP">p</span>',0,12,1,'P'),barra('r','Tazas <span class="tR">r</span>',0,20,1,'R')],
+ inicio:{k:[1,0,0,0],p:4,r:17,parte:0},libre:{parte:0},cartel:3,
+ pasos:[
+  {ms:1200,a:{k:()=>[1,0,0,0]}},
+  {ms:1500,a:{k:[0,1,0,0]}},
+  {ms:1500,a:{k:[0,0,1,0]}},
+  {ms:1700,a:{k:[0,0,0,1]}},
+  {ms:1700,a:{parte:1}}
+ ],
+ dibuja({k,p,r,parte}){
+  const n=k[1]+2*k[2]+3*k[3],P=Math.round(p),R=Math.round(r),v=[P,2,R],m=8.9,t=17;
+  // La firma: lo que ya se entregó se apaga.
+  let x0=104,s=codigo(x0,58,'put ::',C.tinta,t,'start');x0+=7*10.2;
+  const partes=[['p','P',0],[' -> ','',0],['x','X',1],[' -> ','',1],['r','R',2],[' -> ','',2]];
+  for(const [z,T,i] of partes){const o=1-.8*entre(n-i);s+=op(o,codigo(x0,58,z,T?C[T+'t']:C.tinta,t,'start',T?'font-weight="700"':''));x0+=z.length*10.2}
+  s+=codigo(x0,58,'(',C.tinta,t,'start')+codigo(x0+10.2,58,'s',C.St,t,'start','font-weight="700"')+codigo(x0+20.4,58,', ',C.tinta,t,'start')+codigo(x0+40.8,58,'q',C.Qt,t,'start','font-weight="700"')+codigo(x0+51,58,')',C.tinta,t,'start');
+  // La máquina con tres huecos.
+  s+=caja(120,150,262,88,{brillo:entre(n-2.3),color:'Q'})+texto(251,226,'put',C.tinta,20,'middle','class="mf"');
+  TROZOS.forEach(([l,T],i)=>{
+   const x=164+i*87,u=entre(n-i),y=mezcla(96,176,u);
+   s+=rect(x-29,160,58,32,C.niebla,C[T],2,16,'stroke-dasharray="5 4"');
+   s+=op(entre(1.6*u+(i<=n?.0:0)),ficha(x,y,(l==='r'?'':'$')+v[i],T,{t:16}))+op(1-u,letra(x,183,l,C[T],22));
+  });
+  // Lo que queda por entregar.
+  const quedan=['espera p, x y r','espera x y r','solo espera r','ya respondió'];
+  s+=quedan.map((q,i)=>op(entre(1-Math.abs(n-i)*1.6),texto(251,268,q,C.grafito,17))).join('');
+  const o=entre(n-2)*1,sx=mezcla(440,440,parte),d=parte*42;
+  s+=op(o,cable('N',[[384,194],[424,194]],{color:C.grafito})+op(1-parte*.65,fuerte(434,202,'(',C.tinta,26,'start')+fuerte(556,202,')',C.tinta,26,'end')+fuerte(490,204,',',C.tinta,22))+ficha(466,194-d,R,'S')+ficha(524,194+d,pesos(P*R),'Q'));
+  s+=op(parte,codigo(466,194-d-28,'fst',C.St,16)+codigo(524,194+d+38,'snd',C.Qt,16));
+  return [lamina('',s,{w:580,h:300,desc:'La función put recibe sus argumentos uno por uno'})];
+ },
+ lee({k,p,r}){const n=cual(k),P=Math.round(p),R=Math.round(r),h=['put','put '+P,`put ${P} 2`,`put ${P} 2 ${R}`][n],t=['p -> x -> r -> (s, q)','x -> r -> (s, q)','r -> (s, q)','(s, q)'][n].replaceAll('>','&gt;');return `<code>${h}</code> es de tipo <code>${t}</code>. ${n===3?`Vale <b>(${R}, ${P*R})</b>.`:n?'Todavía es una función.':'Es la función completa.'}`},
+ meta:({k})=>k[2]>.5
+});
+curry.tam[1]=300;
+
+// ---------- 3.4 El tipo de datos ----------
+const DEF='data ParaLens p q x s y r where\n  MkLens :: (p -> x -> y)\n         -> (p -> x -> r -> (s, q))\n         -> ParaLens p q x s y r';
+const mini=(w,o)=>{
+ const R={X:[[30,140],[150,140]],Y:[[290,140],[410,140]],R:[[410,212],[290,212]],S:[[150,212],[30,212]],P:[[184,28],[184,104]],Q:[[256,104],[256,28]]},L={X:[16,130],Y:[424,130],R:[424,240],S:[16,240],P:[162,44],Q:[280,44]};
+ return caja(150,104,140,144,{letra:'A',t:56})+LETRAS.map((T,i)=>{const e=Math.max(w[i],o[i]);return (w[i]>.01?op(w[i]*.35,linea(R[T],C[T],15)):'')+op(.2+.8*e,cable(T,R[T],{g:3+w[i]*1.6})+letra(L[T][0],L[T][1],T.toLowerCase(),C[T],27))}).join('');
+};
+const etiquetas=escena({
+ forma:'con-codigo',tam:[[440,280],[440,280]],
+ controles:[elige('w','Letra',LETRAS.map(T=>`<span class="t${T}">${T.toLowerCase()}</span>`))],
+ inicio:{w:[0,0,0,0,0,0],o:[1,1,1,1,1,1],f:[0,0,0,0]},libre:{o:[1,1,1,1,1,1],f:[0,0,0,0]},cartel:0,ajuste:{w:[1,0,0,0,0,0],f:[0,0,0,0]},
+ pasos:[
+  {ms:2600,a:{w:u=>uno(Math.min(5,Math.floor(u*6)),6),f:[1,0,0,0]}},
+  {ms:1300,a:{w:()=>[0,0,0,0,0,0],o:[1,1,0,0,1,0],f:[0,1,0,0]}},
+  {ms:1300,a:{o:[1,0,1,1,1,1],f:[0,0,1,0]}},
+  {ms:1300,a:{o:[1,1,1,1,1,1],f:[0,1,1,1]}},
+  {ms:3000,a:{f:[1,0,0,1],w:u=>u<.34?[0,0,0,0,1,1]:u<.67?[1,0,0,1,0,0]:u<.99?[0,1,1,0,0,0]:[0,0,0,0,0,0]}}
+ ],
+ dibuja({w,o,f}){
+  const i=cual(w),foco=LETRAS.filter((_,j)=>w[j]>.5).map(T=>'foco-'+T.toLowerCase()).join(' ');
+  return [lamina('',mini(w,o),{w:440,h:280,desc:'Lente con sus seis letras'}),`<div class="${foco}">${ventana(DEF,{titulo:'Arena.hs',activa:[1,2,3,4].filter(j=>f[j-1]>.5),tenue:true})}</div>`];
+ },
+ lee({w}){const i=cual(w);if(w[i]<.5)return 'Elige una letra para encontrarla en el dibujo y en el código.';
+  const T=LETRAS[i],d={X:'Aparece en <code>get</code> y en <code>put</code>. Los dos pasos necesitan saber qué se observó.',Y:'Es lo único que entrega <code>get</code>.',R:'Solo la recibe <code>put</code>, porque llega desde el futuro.',S:'Es la primera mitad de lo que entrega <code>put</code>.',P:'Aparece en <code>get</code> y en <code>put</code>. Los dos pasos necesitan la estrategia.',Q:'Es la segunda mitad de lo que entrega <code>put</code>.'};
+  return `<b class="t${T}">${T.toLowerCase()}</b> es ${LARGO[T].split('. ')[0].replace(/<\/?b>/g,'')}. ${d[T]}`},
+ meta:({w})=>w[2]>.5
+});
+
+// ---------- 3.5 Lentes sin parámetros ----------
+const enfoque=escena({
+ forma:'dos',tam:[[430,310],[430,310]],
+ controles:[barra('e','Edad nueva <span class="tR">r</span>',10,40,1,'R')],
+ inicio:{k:0,t:0,e:21},libre:{k:1,t:3},cartel:3,
+ accion:{nombre:'Mirar y reemplazar',clave:'t',de:0,hasta:3,ms:3200,sola:true},
+ pasos:[
+  {ms:1300,a:{k:.02}},
+  {ms:1500,a:{k:1}},
+  {ms:1500,a:{t:1.2}},
+  {ms:2000,a:{t:3}},
+  {ms:3400,a:{t:u=>3*u}}
+ ],
+ dibuja({k,t,e}){
+  const E=Math.round(e);
+  // Izquierda: los cables de tipo 1 se borran.
+  let a=caja(150,130,130,124,{letra:'A',t:54})+cable('X',[[40,166],[150,166]])+cable('S',[[150,218],[40,218]])+cable('Y',[[280,166],[390,166]])+cable('R',[[390,218],[280,218]]);
+  a+=letra(22,174,'X',C.X,26)+letra(22,226,'S',C.S,26)+letra(408,174,'Y',C.Y,26)+letra(408,226,'R',C.R,26);
+  a+=op(1-k,cable('N',[[188,62],[188,130]],{color:C.suave,guion:'6 5'})+cable('N',[[242,130],[242,62]],{color:C.suave,guion:'6 5'})+fuerte(188,52,'1',C.grafito,20)+fuerte(242,52,'1',C.grafito,20));
+  a+=op(k,texto(215,76,'Los cables de tipo 1',C.grafito,16)+texto(215,98,'no llevan información',C.grafito,16));
+  // Derecha: una ficha con dos campos. El lente enfoca la edad.
+  const ficha_=(x,y,edad,o,nuevo)=>op(o,rect(x,y,150,108,C.caja,nuevo?C.S:C.X,2.4,10)+texto(x+14,y+30,'nombre',C.suave,14,'start')+fuerte(x+136,y+30,'Ana',C.tinta,17,'end')+linea([[x+10,y+46],[x+140,y+46]],C.linea,1.4)+texto(x+14,y+78,'edad',C.suave,14,'start')+(edad===null?'':fuerte(x+136,y+79,edad,nuevo?C.St:C.tinta,19,'end')));
+  const g=t<.02?0:1,mira=Math.min(1,t/1.2),rep=entre((t-1.5)/1.5);
+  let b=ficha_(16,54,17,1,false)+letra(91,46,'x',C.X,24)+rect(24,106,134,48,'none',C.Y,2.6,8,'stroke-dasharray="6 5"');
+  b+=op(g,corriente(mira,[{T:'Y',ps:[[166,130],[300,130]],a:0,b:1,v:17}]).join('')+op(fase(mira,.95,1),ficha(330,130,17,'Y')+letra(366,138,'y',C.Y,24)));
+  b+=op(entre((t-1.3)*5),letra(376,238,'r',C.R,24)+(rep<.02?ficha(338,230,E,'R'):valor(340,230,E,'R'))+corriente(rep,[{T:'R',ps:[[316,230],[248,230]],a:0,b:.45,v:E}]).join('')+caja(196,208,52,44,{nombre:'put',t:17,brillo:pulso(rep,.42,.62),color:'S'}));
+  b+=op(fase(rep,.5,.7),cable('S',[[196,230],[168,230]],{g:3})+ficha_(16,176,E,1,true)+letra(91,302,'s',C.S,24));
+  b+=op(fase(t,.05,.4),texto(233,122,'get',C.tinta,17,'middle','class="mf"'));
+  return [lamina('Un parámetro con un solo valor',a,{w:430,h:310}),lamina('Mirar y reemplazar',b,{w:430,h:310})];
+ },
+ lee({e}){const E=Math.round(e);return `<code>get</code> mira la ficha y entrega <b class="tY">17</b>. <code>put</code> recibe la ficha y <b class="tR">${E}</b>, y entrega una ficha <b class="tS">nueva</b> con esa edad. El nombre no se toca.`},
+ meta:({e})=>Math.round(e)===18
+});
+
+return {cables,interior,curry,etiquetas,enfoque};
+})();
+const m_catalogo_js=(()=>{
+const {procesos,componer,tipos}=m_escenas_sistemas_js;
+const {dilema,crece,bidireccional,piezas}=m_escenas_juegos_js;
+const {cables,interior,curry,etiquetas,enfoque}=m_escenas_lentes_js;
+const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables,interior,curry,etiquetas,enfoque};
+
+return {catalogo};
+})();
+const m_figuras_js=(()=>{
+// Reproductor de escenas: explicación por pasos, controles que siempre responden y un reto que se comprueba solo.
+const {xml,entre,suave,valorEn,indiceDe,cual,uno}=m_dibujo_js;
+const {mezclar,igual}=m_guion_js;
+
+const quietud=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+const espera=ms=>Math.max(1700,900+ms);
+const medidas=e=>e.tam||[520,340];
+const panelTam=(e,i)=>Array.isArray(medidas(e)[0])?medidas(e)[i]:medidas(e);
+
+const mando=(nombre,p,S)=>{
+ const id='mando-'+nombre+'-'+p.clave,color=`style="--c:var(--${p.tipo});--ct:var(--${p.tipo}t);--cs:var(--${p.tipo}s)`;
+ if(p.clase==='barra'){
+  const i=indiceDe(p,S[p.clave]);
+  return `<div class="barra" ${color}"><label for="${id}">${p.nombre}</label><input id="${id}" data-clave="${p.clave}" type="range" min="0" max="${p.cuenta}" step="1" value="${i}" aria-valuetext="${xml(p.ver(S[p.clave]))}" style="--lleno:${100*i/p.cuenta}%"><output for="${id}">${xml(p.ver(S[p.clave]))}</output></div>`;
+ }
+ const k=cual(S[p.clave]);
+ return `<div class="elige" role="group" aria-label="${xml(p.nombre.replace(/<[^>]+>/g,''))}" ${color}"><span>${p.nombre}</span><div>${p.opciones.map((o,i)=>`<button type="button" data-clave="${p.clave}" data-i="${i}" aria-pressed="${i===k}">${o}</button>`).join('')}</div></div>`;
+};
+
+// HTML inicial: muestra el paso más representativo y todo el relato se puede leer sin JavaScript.
+function panelInicial(nombre,e,{iconos,pregunta,relato,reto}){
+ const S=e.base,n=relato.length;
+ const arte=e.dibuja(S).map((p,i)=>{const [w,h]=panelTam(e,i);return p.startsWith('<svg')?`<div class="panel"><div class="tinta" style="aspect-ratio:${w}/${h}">${p}</div></div>`:`<div class="panel texto"><div class="tinta libre">${p}</div></div>`}).join('');
+ const marcas=relato.map(({titulo},i)=>`<button type="button" class="tramo" aria-label="Paso ${i+1} de ${n}. ${titulo.llano}" title="${titulo.llano}"><i></i></button>`).join('');
+ const dicho=relato.map(({titulo,texto,voz})=>`<li data-voz="${xml(voz)}"><strong>${titulo.html}</strong><span>${texto}</span></li>`).join('');
+ const mandos=e.controles.map(p=>mando(nombre,p,S)).join('');
+ const accion=e.accion?`<button type="button" class="lanzar">${iconos.play}<span>${xml(e.accion.nombre)}</span></button>`:'';
+ return `<div class="lab"><div class="arte ${e.forma}">${arte}</div>
+<div class="guion"><div class="mando"><button type="button" class="redondo antes" aria-label="Paso anterior">${iconos.izq}</button><button type="button" class="toca" aria-label="Reproducir la explicación">${iconos.pausa}${iconos.play}${iconos.otra}</button><button type="button" class="redondo despues" aria-label="Paso siguiente">${iconos.der}</button></div>
+<div class="relato"><div class="tramos" role="group" aria-label="Pasos de la explicación">${marcas}</div><ol aria-live="polite"><li class="pregunta activo"><strong>${pregunta}</strong><span>Pulsa ▶ para ver la explicación en ${n} pasos o avanza con las flechas a tu ritmo.</span></li>${dicho}</ol></div></div>
+<div class="explora"><h4>Explora</h4><div class="mandos">${mandos}${accion}<p class="lee" aria-live="off">${e.lee(S)}</p></div></div>
+<div class="reto"><h4>Reto</h4><p><span class="meta">${reto.texto}</span> <span class="logro" hidden>${iconos.check}${reto.listo}</span></p></div></div>`;
+}
+
+function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
+ const visor=document.getElementById('visor'),hueco=visor.querySelector('.visor-hueco');
+ const jugadores=[],ritmos=[1,1.5,.6];
+ let activo=null,abierto=null,ritmo=1,habla=false,voces=[];
+ const sinte=globalThis.speechSynthesis;
+ const calma=()=>Boolean(quietud?.matches);
+
+ function jugador(el){
+  const nombre=el.dataset.lab,e=catalogo[nombre],{estados,pasos,controles,abierto:vista,accion,asas,zonas,meta}=e;
+  const lab=el.querySelector('.lab'),n=pasos.length;
+  const tintas=[...lab.querySelectorAll('.tinta')],paneles=[...lab.querySelectorAll('.panel')];
+  const marcas=[...lab.querySelectorAll('.tramo')],dicho=[...lab.querySelectorAll('.relato li')];
+  const boton=lab.querySelector('.toca'),antes=lab.querySelector('.antes'),despues=lab.querySelector('.despues');
+  const lee=lab.querySelector('.lee'),lanza=lab.querySelector('.lanzar'),reto=lab.querySelector('.reto');
+  const barras=controles.filter(p=>p.clase==='barra').map(p=>{const caja=lab.querySelector('input[data-clave="'+p.clave+'"]');return {p,caja,sale:caja.nextElementSibling,visto:null}});
+  const eligen=controles.filter(p=>p.clase==='elige').map(p=>({p,botones:[...lab.querySelectorAll('button[data-clave="'+p.clave+'"]')],visto:null}));
+  const final=i=>calma()?e.quieto(i):estados[i];
+  let S={...e.base},k=-1,modo='reposo',tarea=null,cuadro=0,pendiente=0;
+
+  // Puntos que se arrastran y zonas que se pulsan: botones encima del dibujo.
+  const agarres=asas.map(h=>{
+   const b=document.createElement('button');b.type='button';b.className='asa';b.style.setProperty('--c',`var(--${h.tipo||'N'})`);
+   b.setAttribute('aria-label',h.nombre+'. Arrástralo o usa las flechas del teclado');
+   paneles[h.panel||0].append(b);
+   const [W,H]=panelTam(e,h.panel||0);let tomado=false;
+   const lleva=ev=>{const r=paneles[h.panel||0].querySelector('.tinta').getBoundingClientRect();explorar(ajusta(h.pon(S,(ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H)))};
+   b.addEventListener('pointerdown',ev=>{if(ev.button)return;tomado=true;b.setPointerCapture?.(ev.pointerId);b.classList.add('tomada');lleva(ev);ev.preventDefault();b.focus({preventScroll:true})});
+   b.addEventListener('pointermove',ev=>{if(tomado)lleva(ev)});
+   for(const t of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,()=>{tomado=false;b.classList.remove('tomada')});
+   b.addEventListener('keydown',ev=>{
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[ev.key];
+    if(!d||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+    ev.preventDefault();ev.stopPropagation();explorar(ajusta(h.tecla(S,...d)));
+   });
+   return {h,b};
+  });
+  const puestas=(zonas?zonas(S):[]).map((z,i)=>{
+   const b=document.createElement('button');b.type='button';b.className='zona'+(z.w?' recta':'');
+   b.addEventListener('click',()=>{const q=zonas(S)[i];if(q.parche)explorar(q.parche,q.ms??480)});
+   paneles[z.panel||0].append(b);return b;
+  });
+  const ajusta=p=>{const s={...p};for(const {p:q} of barras)if(q.clave in s)s[q.clave]=valorEn(q,indiceDe(q,s[q.clave]));return s};
+
+  function pinta(listo=false){
+   if(!listo){const a=e.dibuja(S);tintas.forEach((x,i)=>{x.innerHTML=a[i]});lee.innerHTML=e.lee(S)}
+   for(const b of barras){
+    const i=indiceDe(b.p,S[b.p.clave]),x=(S[b.p.clave]-b.p.min)/b.p.paso;
+    if(b.visto!==x){
+     b.visto=x;if(Number(b.caja.value)!==i)b.caja.value=String(i);
+     b.caja.style.setProperty('--lleno',100*entre(x/b.p.cuenta)+'%');
+     const t=b.p.ver(valorEn(b.p,i));b.sale.value=t;b.caja.setAttribute('aria-valuetext',t);
+    }
+   }
+   for(const q of eligen){const i=cual(S[q.p.clave]);if(q.visto!==i){q.visto=i;q.botones.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}}
+   for(const {h,b} of agarres){
+    const p=h.donde(S),[W,H]=panelTam(e,h.panel||0);b.hidden=!p;
+    if(p){b.style.left=p[0]/W*100+'%';b.style.top=p[1]/H*100+'%'}
+   }
+   if(zonas)zonas(S).forEach((z,i)=>{
+    const b=puestas[i],[W,H]=panelTam(e,z.panel||0),t=b.style;
+    t.left=z.x/W*100+'%';t.top=z.y/H*100+'%';
+    if(z.w){t.width=z.w/W*100+'%';t.height=z.h/H*100+'%'}else t.width=2*z.r/W*100+'%';
+    if(b.getAttribute('aria-label')!==z.nombre)b.setAttribute('aria-label',z.nombre);
+    if('puesta' in z)b.setAttribute('aria-pressed',String(Boolean(z.puesta)));
+   });
+  }
+
+  // Una tarea es una lista de tramos con duración. Solo hay una a la vez.
+  function late(ahora){
+   cuadro=0;if(!tarea)return;
+   tarea.t+=Math.min(60,ahora-(tarea.ult??ahora));tarea.ult=ahora;
+   while(tarea){
+    const p=tarea.lista[tarea.i],dura=typeof p.ms==='function'?p.ms():p.ms;
+    if(p.aguarda&&p.aguarda())tarea.t=Math.min(tarea.t,dura-1);
+    const u=dura<=0?1:entre(tarea.t/dura);
+    p.paso?.(u);
+    if(u<1)break;
+    tarea.t-=Math.max(0,dura);tarea.i++;
+    if(tarea.i>=tarea.lista.length){const f=tarea.fin;tarea=null;f?.();break}
+   }
+   if(tarea&&!cuadro)cuadro=requestAnimationFrame(late);
+  }
+  const corre=(lista,fin)=>{cancelAnimationFrame(cuadro);tarea={lista,i:0,t:0,fin};cuadro=requestAnimationFrame(late)};
+  const alto=()=>{cancelAnimationFrame(cuadro);cuadro=0;tarea=null;lanza?.classList.remove('activo')};
+  function hacia(fin,claves,ms){
+   const de=Object.fromEntries(claves.map(q=>[q,S[q]]));
+   return {ms:calma()?0:ms,paso(u){const v=suave(u);for(const q of claves)S[q]=mezclar(de[q],fin[q],v);S={...S};pinta()}};
+  }
+  const difieren=(fin,claves=Object.keys(fin))=>claves.filter(q=>!igual(S[q],fin[q]));
+
+  function muestra(i){
+   dicho.forEach((x,j)=>x.classList.toggle('activo',j===i+1));
+   marcas.forEach((x,j)=>{x.classList.toggle('hecho',j<i);if(j!==i)x.style.setProperty('--u',0);if(j===i)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});
+   antes.setAttribute('aria-disabled',String(i<=0));despues.setAttribute('aria-disabled',String(i===n-1));
+  }
+  const llena=(i,u)=>marcas[i].style.setProperty('--u',u);
+  function luz(estado){
+   boton.classList.toggle('fin',estado==='fin');boton.classList.toggle('tocando',estado==='si');lab.classList.toggle('andando',estado==='si');
+   boton.setAttribute('aria-label',estado==='si'?'Pausar la explicación':estado==='fin'?'Repetir la explicación':'Reproducir la explicación');
+  }
+  function entra(i,solo){
+   reclama();alto();modo='guion';k=i;lab.classList.add('en-guion');lab.classList.remove('libre');
+   lee.setAttribute('aria-live','off');muestra(i);luz(solo?'si':'no');
+   const b=pasos[i],falta=difieren(e.en(i,0)),largo=dicho[i+1].getAttribute('data-voz').length*42;
+   const ms=()=>calma()?0:b.ms/ritmo,pausa=()=>espera(largo)/ritmo,lista=[];
+   if(falta.length)lista.push(hacia(e.en(i,0),falta,360));
+   let dijo=false;
+   lista.push({ms,paso(u){
+    if(!dijo){dijo=true;di(dicho[i+1])}
+    S={...(u<1?e.en(i,u):final(i))};pinta();llena(i,solo?u*ms()/(ms()+pausa()):u);
+   }});
+   if(solo)lista.push({ms:pausa,aguarda:()=>habla&&sinte?.speaking,paso:u=>llena(i,(ms()+u*pausa())/(ms()+pausa()))});
+   corre(lista,()=>{llena(i,1);if(solo&&i<n-1)entra(i+1,true);else{luz(i===n-1?'fin':'no');if(activo===yo)activo=null}});
+  }
+  function pausa(){if(!tarea)return;tarea.quieta=true;cancelAnimationFrame(cuadro);cuadro=0;luz('no');sinte?.cancel()}
+  function alterna(){
+   if(modo==='guion'&&tarea&&!tarea.quieta){pausa();return}
+   if(modo==='guion'&&tarea?.quieta){reclama();tarea.quieta=false;tarea.ult=undefined;luz('si');cuadro=requestAnimationFrame(late);return}
+   entra(modo==='guion'&&k<n-1?k+1:modo==='libre'&&k>0&&k<n-1?k:0,true);
+  }
+  // Avanzar durante un movimiento lo completa. Otra pulsación pasa al paso siguiente.
+  function paso(d){
+   if(modo==='libre'){entra(Math.max(k,0),false);return}
+   if(d>0&&k>=0&&tarea&&difieren(final(k)).length){alto();sinte?.cancel();S={...final(k)};pinta();llena(k,1);luz(k===n-1?'fin':'no');return}
+   const a=k+d;if(a>=0&&a<n)entra(a,false);
+  }
+  function suelta(){
+   reclama();sinte?.cancel();
+   if(modo==='libre')return;
+   modo='libre';lab.classList.add('libre');lab.classList.remove('en-guion');lee.setAttribute('aria-live','polite');luz('no');
+   if(k>=0)llena(k,1);
+  }
+  const acaba=()=>{if(activo===yo)activo=null};
+  function explorar(parche,ms=0){
+   suelta();clearTimeout(pendiente);pendiente=setTimeout(juzga,ms+460);
+   if(!ms&&tarea?.asienta){S={...S,...parche};pinta();return}
+   alto();
+   if(ms&&!calma()){const f={...vista,...parche};corre([hacia(f,difieren(f),ms)],acaba);return}
+   S={...S,...parche};pinta();
+   const ocultas=difieren(vista).filter(q=>!(q in parche));
+   if(ocultas.length){corre([hacia(vista,ocultas,420)],acaba);tarea.asienta=true}else acaba();
+  }
+  function juzga(){if(modo!=='libre'||reto.classList.contains('logrado')||!meta(S))return;logra();almacen.reto(nombre)}
+  function logra(){reto.classList.add('logrado');reto.querySelector('.logro').hidden=false}
+  function lanzar(){
+   suelta();alto();
+   const {clave,ms,de=0,hasta=1}=accion,resto=difieren(vista).filter(q=>q!==clave),lista=[];
+   if(resto.length)lista.push(hacia(vista,resto,260));
+   lista.push({ms:calma()?0:()=>ms/ritmo,paso(u){S={...S,[clave]:de+(hasta-de)*u};pinta()}});
+   lanza.classList.add('activo');corre(lista,()=>{lanza.classList.remove('activo');acaba();juzga()});
+  }
+  function reinicia(){alto();sinte?.cancel();S={...e.base};k=-1;modo='reposo';lab.classList.remove('libre','en-guion');muestra(-1);marcas.forEach(x=>x.style.setProperty('--u',0));luz('no');pinta()}
+  function reclama(){if(activo&&activo!==yo)activo.pausa();alEmpezar();activo=yo}
+
+  boton.addEventListener('click',alterna);
+  antes.addEventListener('click',()=>paso(-1));despues.addEventListener('click',()=>paso(1));
+  marcas.forEach((x,i)=>{
+   x.addEventListener('click',()=>entra(i,false));
+   x.addEventListener('keydown',ev=>{
+    if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+    const a={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:n-1}[ev.key];
+    if(typeof a==='number'&&a>=0&&a<n){ev.preventDefault();ev.stopPropagation();entra(a,false);marcas[a].focus({preventScroll:true})}
+   });
+  });
+  for(const b of barras){
+   b.caja.addEventListener('input',()=>explorar({[b.p.clave]:valorEn(b.p,Number(b.caja.value))}));
+   if(accion?.sola)b.caja.addEventListener('change',()=>{if(!calma())lanzar()});
+  }
+  for(const q of eligen)q.botones.forEach((b,i)=>b.addEventListener('click',()=>{
+   if(accion?.sola&&!calma()){explorar({[q.p.clave]:uno(i,q.p.opciones.length)});lanzar()}
+   else explorar({[q.p.clave]:uno(i,q.p.opciones.length)},620);
+  }));
+  lanza?.addEventListener('click',lanzar);
+  const yo={el,nombre,lab,pausa,alterna,paso,reinicia,pinta,logra,estado:()=>S,explorar};
+  muestra(-1);pinta(true);
+  return yo;
+ }
+
+ // Voz del navegador, solo si hay una en español.
+ function di(li){
+  if(!habla||!sinte||!voces.length)return;
+  sinte.cancel();const u=new SpeechSynthesisUtterance(li.getAttribute('data-voz'));
+  u.voice=voces[0];u.lang=voces[0].lang;u.rate=entre(ritmo,.7,1.4);sinte.speak(u);
+ }
+ function buscaVoces(){
+  const orden=v=>/es[-_]MX/i.test(v.lang)?0:/es[-_](US|419)/i.test(v.lang)?1:2;
+  voces=(sinte?.getVoices?.()||[]).filter(v=>/^es/i.test(v.lang)).sort((a,b)=>orden(a)-orden(b));
+  for(const b of document.querySelectorAll('.voz'))b.hidden=!voces.length;
+ }
+ if(sinte){buscaVoces();sinte.addEventListener?.('voiceschanged',buscaVoces)}
+
+ const mira=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>{
+  for(const x of es)if(!visor.open&&!x.isIntersecting&&activo?.el===x.target)activo.pausa();
+ }):null;
+ for(const el of document.querySelectorAll('[data-lab]')){
+  if(!catalogo[el.dataset.lab])continue;
+  const j=jugador(el);jugadores.push(j);mira?.observe(el);
+  if(almacen.retos.has(j.nombre))j.logra();
+  el.querySelector('.ampliar').addEventListener('click',()=>abrir(j));
+ }
+ for(const b of document.querySelectorAll('.ritmo'))b.addEventListener('click',()=>{
+  ritmo=ritmos[(ritmos.indexOf(ritmo)+1)%ritmos.length];
+  for(const x of document.querySelectorAll('.ritmo')){x.textContent=String(ritmo)+'×';x.setAttribute('aria-label','Velocidad '+x.textContent+'. Cambiar')}
+ });
+ for(const b of document.querySelectorAll('.voz'))b.addEventListener('click',()=>{
+  habla=!habla;if(!habla)sinte?.cancel();
+  for(const x of document.querySelectorAll('.voz')){x.setAttribute('aria-pressed',String(habla));x.title=habla?'Silenciar la narración':'Narrar en voz alta'}
+ });
+
+ // El visor traslada la figura completa y la devuelve a su lugar.
+ function abrir(j){
+  if(visor.open)return;
+  const vacio=document.createElement('div');vacio.className='vacio';vacio.style.height=j.lab.offsetHeight+'px';
+  j.lab.replaceWith(vacio);hueco.replaceChildren(j.lab);
+  visor.style.setProperty('--cap',getComputedStyle(j.el).getPropertyValue('--cap'));
+  visor.querySelector('h2').textContent=j.el.getAttribute('aria-label');
+  visor.querySelector('.visor-numero').textContent='Figura '+j.el.dataset.numero;
+  abierto={j,vacio};visor.showModal();hueco.scrollTop=0;
+ }
+ function cerrar(){if(!abierto)return;const {j,vacio}=abierto;abierto=null;j.pausa();vacio.replaceWith(j.lab);hueco.replaceChildren()}
+ visor.addEventListener('close',cerrar);
+ visor.querySelector('.reinicia').addEventListener('click',()=>abierto?.j.reinicia());
+ visor.addEventListener('keydown',ev=>{
+  if(!abierto||ev.defaultPrevented||ev.ctrlKey||ev.metaKey||ev.altKey||ev.target.matches('input,textarea,a'))return;
+  if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();abierto.j.paso(ev.key==='ArrowLeft'?-1:1)}
+  if(ev.key===' '&&!ev.target.matches('button')){ev.preventDefault();abierto.j.alterna()}
+ });
+ const pausarTodo=()=>activo?.pausa();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pausarTodo()});
+ window.addEventListener('beforeprint',()=>{pausarTodo();if(visor.open)visor.close()});
+ quietud?.addEventListener('change',pausarTodo);
+ return {pausarTodo,repinta:()=>jugadores.forEach(j=>j.pinta()),jugadores};
+}
+
+return {quietud,panelInicial,montar};
+})();
+const m_haskell_js=(()=>{
+// Laboratorio de Haskell: editor con colores, compilador real en el navegador y retos que se comprueban solos.
+const {colorear}=m_colores_js;
+
+const $=(q,e=document)=>e.querySelector(q);
+const limpia=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const normal=s=>s.replace(/[ \t]+$/gm,'').replace(/\n+$/,'').trim();
+
+// ---------- El compilador ----------
+const LIMITE=12000;
+let modulo=null,espera=null,fuente=null;
+const local=globalThis.location?.protocol==='file:';
+const base=globalThis.document?new URL('haskell/',document.baseURI).href:'';
+function carga(){
+ return modulo??=(async()=>{
+  if(local){
+   // Sin servidor los navegadores no dejan leer archivos vecinos. Esta copia viaja como texto.
+   await new Promise((bien,mal)=>{const s=document.createElement('script');s.src=base+'mhs-local.js';s.onload=bien;s.onerror=()=>mal(Error('Falta haskell/mhs-local.js'));document.head.append(s)});
+   const {js,wasm}=globalThis.MHS_LOCAL,crudo=atob(wasm),bytes=new Uint8Array(crudo.length);
+   for(let i=0;i<crudo.length;i++)bytes[i]=crudo.charCodeAt(i);
+   fuente=js;
+   return WebAssembly.compile(bytes);
+  }
+  const r=await fetch(base+'mhs.wasm');
+  if(!r.ok)throw Error('No se pudo descargar el compilador ('+r.status+')');
+  return WebAssembly.compile(await r.arrayBuffer());
+ })().catch(e=>{modulo=null;throw e});
+}
+async function obrero(){
+ const m=await carga();
+ const w=local?new Worker(URL.createObjectURL(new Blob([OBRERO+'\n;var arranca=prepara;prepara=d=>{arranca(d);\n(0,eval)('+JSON.stringify(fuente)+')};'],{type:'text/javascript'}))):new Worker(base+'obrero.js');
+ w.postMessage({modulo:m,guion:local?'':base+'mhs.js'});
+ return w;
+}
+/* El programa del obrero se incrusta al construir, para la copia sin servidor. */
+const OBRERO=globalThis.document?.getElementById('obrero')?.textContent||'';
+// Siempre hay un obrero de reserva con el compilador ya cargado.
+const calienta=()=>{espera??=obrero().catch(e=>{espera=null;throw e});return espera};
+let turno=null;
+async function correr(archivos,{alEscribir=()=>{}}={}){
+ turno?.('otro');
+ const w=await calienta();espera=null;
+ return new Promise(bien=>{
+  let texto='',t0=performance.now();
+  const acaba=estado=>{clearTimeout(reloj);w.terminate();turno=null;setTimeout(()=>calienta().catch(()=>{}),60);bien({estado,texto,ms:performance.now()-t0})};
+  const reloj=setTimeout(()=>acaba('tiempo'),LIMITE);
+  turno=acaba;
+  w.onmessage=({data})=>{
+   if(data.texto!==undefined){texto+=data.texto;alEscribir(texto)}
+   if('fin' in data)acaba(data.fin);
+   if(data.fallo)acaba('fallo');
+  };
+  w.onerror=e=>{e.preventDefault?.();acaba('fallo')};
+  w.postMessage({archivos});
+ });
+}
+const detener=()=>turno?.('alto');
+
+// ---------- Mensajes del compilador, en español ----------
+const casos=[
+ [/type mismatch\s+expected: ([\s\S]+?)\n\s+actual:\s+([^\n]+)/,(_,a,b)=>`Los tipos no coinciden. Se esperaba <code>${a.trim()}</code> y llegó <code>${b.trim()}</code>.`],
+ [/undefined value: (\S+)/,(_,n)=>`No conozco el nombre <code>${n}</code>. Revisa cómo está escrito o si falta definirlo.`],
+ [/undefined (?:type|type constructor|class): (\S+)/,(_,n)=>`No conozco el tipo <code>${n}</code>.`],
+ [/undefined (?:constructor|pattern): (\S+)/,(_,n)=>`No conozco el constructor <code>${n}</code>.`],
+ [/no instance for \(?Show \(?(.*-&gt;.*?)\)*\s*(?:\n|$)/,(_,t)=>`Quieres mostrar una función (<code>${t}</code>). Le falta algún argumento.`],
+ [/no instance for \(Show (.+?)\)\s*(?:\n|$)/,(_,t)=>`Haskell no sabe cómo mostrar un valor de tipo <code>${t}</code>. Agrega <code>deriving Show</code> a su definición.`],
+ [/no instance for \(IsString (.+?)\)\s*(?:\n|$)/,(_,t)=>`Aquí hay un texto entre comillas, pero ${/^[a-z]\w*$/.test(t)?'se necesita otra cosa':`se necesita un <code>${t}</code>`}.`],
+ [/no instance for \((?:Num|Fractional) (.+?)\)\s*(?:\n|$)/,(_,t)=>`Aquí hay un número, pero se necesita <code>${t}</code>.`],
+ [/no instance for \((.+?)\)\s*(?:\n|$)/,(_,t)=>`Falta la instancia <code>${t}</code>.`],
+ [/error: syntax/,()=>'No pude leer el programa a partir de aquí. Revisa paréntesis, comas, flechas y sangría.'],
+ [/occurs check[^\n]*: (.+)/,(_,t)=>`Un tipo tendría que contenerse a sí mismo (<code>${t}</code>). Suele faltar o sobrar un argumento.`],
+ [/_ cannot be used as a variable/,()=>'Aquí queda un hueco <code>_</code> por completar.'],
+ [/Module not found: (\S+)/,(_,m)=>`No encuentro el módulo <code>${m}</code>.`],
+ [/(?:multiply defined|duplicate)[^\n]*?:? (\S+)/i,(_,n)=>`<code>${n}</code> está definido dos veces.`],
+ [/Non-exhaustive patterns &quot;\w+\.hs&quot;,(\d+)|Non-exhaustive patterns "\w+\.hs",(\d+)/,(_,a,b)=>`Faltó un caso. Ninguna ecuación de la línea ${a||b} cubre el valor que llegó.`],
+ [/uncaught exception: error: "[^"]*",\d+:\d+: ([^\n]+)/,(_,m)=>`El programa se detuvo: ${m}.`],
+ [/uncaught exception: ([^\n]+)/,(_,m)=>`El programa se detuvo: ${m}.`]
+];
+function explica(texto,corrido=0){
+ const crudo=limpia(texto),sitio=/(\w+)\.hs:(\d+):(\d+): error/.exec(texto)||/"(\w+)\.hs",(\d+):(\d+)/.exec(texto);
+ let dicho='';
+ for(const [r,f] of casos){const m=r.exec(crudo);if(m){dicho=f(...m);break}}
+ return {dicho:dicho||'El compilador encontró un problema.',linea:sitio?Number(sitio[2])-(sitio[1]==='Celda'?1:0)-corrido:0,columna:sitio?Number(sitio[3]):0,archivo:sitio?.[1]||'',crudo};
+}
+
+// ---------- Programas completos ----------
+const importa=c=>[...c.matchAll(/^import .*$/gm)].map(m=>m[0]);
+// Un solo archivo, sin módulos propios, para GHC o Play Haskell.
+function autonomo(codigo,motor){
+ const quita=s=>s.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import (Arena|Juegos)\b.*\n/gm,'');
+ const usa=importa(codigo),piezas=[];
+ const juegos=usa.some(l=>/^import Juegos\b/.test(l)),arena=juegos||usa.some(l=>/^import Arena\b/.test(l));
+ const otras=usa.filter(l=>!/^import (Arena|Juegos)\b/.test(l));
+ if(arena)piezas.push(quita(motor['Arena.hs']));
+ if(juegos)piezas.push(quita(motor['Juegos.hs']));
+ return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+quita(codigo).replace(/^import .*\n/gm,'').trim()+'\n';
+}
+
+// ---------- Editor ----------
+function editor(caja,{alCambiar=()=>{},alCorrer=()=>{}}={}){
+ const area=$('textarea',caja),tinta=$('pre code',caja),raya=$('.raya',caja);
+ const pinta=()=>{tinta.innerHTML=colorear(area.value)+'\n';area.style.height='auto';area.style.height=area.scrollHeight+'px'};
+ const senala=l=>{raya.hidden=!l;if(l)raya.style.setProperty('--l',l-1)};
+ const inserta=t=>{area.setRangeText(t,area.selectionStart,area.selectionEnd,'end');area.dispatchEvent(new Event('input'))};
+ area.addEventListener('input',()=>{pinta();senala(0);alCambiar(area.value)});
+ area.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();alCorrer();return}
+  if(e.key==='Escape'){area.blur();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();inserta('  ')}
+  if(e.key==='Enter'){
+   const antes=area.value.slice(0,area.selectionStart),renglon=antes.slice(antes.lastIndexOf('\n')+1),sangria=/^\s*/.exec(renglon)[0];
+   e.preventDefault();inserta('\n'+sangria+(/(\bwhere|\bdo|\bof|=|->)\s*$/.test(renglon)?'  ':''));
+  }
+ });
+ area.addEventListener('scroll',()=>{tinta.parentElement.scrollLeft=area.scrollLeft});
+ pinta();
+ return {get valor(){return area.value},pon(v){area.value=v;pinta();senala(0)},senala,pinta,area};
+}
+
+// ---------- Cada laboratorio de la página ----------
+function talleres(datos,motor,almacen){
+ const avisa=(t,s,c='')=>{const e=$('.estado',t);e.textContent=s;e.className='estado '+c};
+ const todos=[...document.querySelectorAll('[data-taller]')].map(t=>{
+  const id=t.dataset.taller,d=datos[id],guardado=almacen.codigo(id);
+  const pantalla=$('.salida',t),boton=$('.correr',t),alto=$('.alto',t),consulta=$('.consulta',t),logro=$('.logro',t);
+  let inicio=null,ocupado=false;
+  const ed=editor($('.editor',t),{alCambiar(v){almacen.guarda(id,v===inicio?null:v)},alCorrer:()=>corre()});
+  inicio=ed.valor;
+  if(guardado&&guardado!==inicio){ed.pon(guardado);avisa(t,'Recuperé lo que escribiste la última vez.')}
+  const escribe=(html,clase='')=>{pantalla.innerHTML=html;pantalla.className='salida '+clase;pantalla.hidden=false};
+  const libre=s=>{ocupado=s;boton.disabled=s;alto.hidden=!s};
+  function logra(nuevo){t.classList.add('logrado');logro.hidden=false;if(nuevo)almacen.taller(id)}
+  if(almacen.talleres.has(id))logra(false);
+  async function lanza(archivos,mira){
+   if(ocupado)return null;
+   libre(true);avisa(t,'Compilando…');
+   const lento=setTimeout(()=>avisa(t,'Descargando el compilador de Haskell. Solo pasa la primera vez…'),900);
+   let r;
+   try{
+    calienta().then(()=>{clearTimeout(lento);if(ocupado)avisa(t,'Compilando…')},()=>{});
+    r=await correr(archivos,{alEscribir:x=>{if(!/\.hs:\d+:\d+: error/.test(x))escribe(limpia(x))}});
+   }catch(e){clearTimeout(lento);libre(false);avisa(t,'');escribe('No se pudo cargar el compilador. Revisa tu conexión y vuelve a intentar.','mal');return null}
+   clearTimeout(lento);libre(false);
+   if(r.estado==='alto'||r.estado==='otro'){avisa(t,'Detenido.');return null}
+   if(r.estado==='tiempo'){avisa(t,'');escribe(limpia(r.texto)+'\n<strong>Lo detuve a los 12 segundos.</strong> Tal vez hay una recursión que nunca termina.','mal');return null}
+   if(r.estado==='mucho'){avisa(t,'');escribe(limpia(r.texto.slice(0,4000))+'\n<strong>Demasiada salida.</strong> Aquí corté.','mal');return null}
+   return mira(r);
+  }
+  function falla(r){
+   const e=explica(r.texto);
+   ed.senala(e.archivo&&e.archivo!=='Main'&&e.archivo!=='Celda'?0:e.linea);
+   avisa(t,'');
+   const corte=r.texto.search(/\n?mhs: uncaught|\w+\.hs:\d+:\d+: error/),antes=corte>0?limpia(r.texto.slice(0,corte))+'\n':'';
+   escribe(antes+`<strong>${e.linea?`Línea ${e.linea}. `:''}</strong>${e.dicho}<details><summary>Mensaje original</summary>${limpia(corte>=0?r.texto.slice(corte).trim():r.texto.trim())}</details>`,'mal');
+  }
+  function corre(){
+   ed.senala(0);
+   return lanza({...motor,'Main.hs':ed.valor},r=>{
+    if(r.estado!==0){falla(r);return false}
+    escribe(limpia(r.texto)||'<span class="nada">El programa terminó sin escribir nada.</span>');
+    const bien=normal(r.texto)===normal(d.esperado);
+    avisa(t,bien?'':`Corrió en ${(r.ms/1000).toFixed(1)} s. Compara con la salida que buscamos.`);
+    if(bien)logra(true);
+    return bien;
+   });
+  }
+  async function pregunta(expr){
+   const celda='module Celda where\n'+ed.valor.replace(/^module Main where\s*$/m,'');
+   const cabeza='module Main where\n'+importa(ed.valor).join('\n')+'\nimport Celda hiding (main)\nmain :: IO ()\nmain = ';
+   const manda=c=>({...motor,'Celda.hs':celda,'Main.hs':cabeza+c+'\n'});
+   ed.senala(0);
+   await lanza(manda('print ('+expr+')'),async r=>{
+    if(r.estado!==0&&/no instance for \(Show \(?IO/.test(r.texto))return lanza(manda(expr),q=>q.estado!==0?falla(q):(avisa(t,''),escribe(`<span class="pide">ghci&gt; ${colorear(expr)}</span>\n${limpia(q.texto)}`)));
+    if(r.estado!==0){falla(r);return}
+    avisa(t,'');escribe(`<span class="pide">ghci&gt; ${colorear(expr)}</span>\n${limpia(r.texto)}`);
+   });
+  }
+  boton.addEventListener('click',corre);alto.addEventListener('click',detener);
+  $('.otra',t).addEventListener('click',()=>{ed.pon(inicio);almacen.guarda(id,null);pantalla.hidden=true;avisa(t,'Volviste al código inicial.')});
+  $('.ver',t)?.addEventListener('click',e=>{
+   if(e.currentTarget.getAttribute('aria-pressed')==='true'){ed.pon(e.currentTarget.dataset.mio);e.currentTarget.setAttribute('aria-pressed','false');e.currentTarget.textContent='Ver solución'}
+   else{e.currentTarget.dataset.mio=ed.valor;ed.pon(d.solucion);e.currentTarget.setAttribute('aria-pressed','true');e.currentTarget.textContent='Volver a lo mío'}
+  });
+  $('.copia',t).addEventListener('click',async e=>{
+   const b=e.currentTarget;
+   try{await navigator.clipboard.writeText(ed.valor);b.textContent='Copiado'}catch{ed.area.select();b.textContent='Usa Ctrl+C'}
+   setTimeout(()=>{b.textContent='Copiar'},1600);
+  });
+  $('.baja',t).addEventListener('click',()=>{
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([autonomo(ed.valor,motor)],{type:'text/plain;charset=utf-8'}));a.download=d.archivo;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  });
+  consulta?.addEventListener('submit',e=>{e.preventDefault();const c=$('input',consulta).value.trim();if(c)pregunta(c)});
+  for(const b of t.querySelectorAll('.prueba'))b.addEventListener('click',()=>{$('input',consulta).value=b.textContent;pregunta(b.textContent)});
+  return {t,id,ed,corre,pregunta};
+ });
+ // El compilador se descarga cuando el primer laboratorio está por aparecer, no antes.
+ if('IntersectionObserver' in globalThis&&todos.length){
+  const o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){o.disconnect();calienta().catch(()=>{})}},{rootMargin:'900px'});
+  for(const {t} of todos)o.observe(t);
+ }
+ document.fonts?.ready.then(()=>todos.forEach(x=>x.ed.pinta()));
+ return todos;
+}
+
+return {calienta,correr,detener,explica,autonomo,editor,talleres};
+})();
+const m_portada_js=(()=>{
+// La portada del LaTeX, encendida: un lente con sus seis cables que hace las cuentas de una cafetería.
+const {C,conPaleta,corriente,caja,texto,fuerte,letra,pulso,fase,op,cifra,pesos,entre,ancho}=m_dibujo_js;
+
+const demanda=y=>Math.max(0,29-2*y);
+const cuentas=({p,x})=>{const y=p+x,r=demanda(y);return {p,x,y,r,s:r,q:p*r}};
+const oscuro={lamina:'#1e2230',papel:'#1e2230',caja:'#343a4c',borde:'#ffffff',tinta:'#ffffff',grafito:'#c3c8d6',suave:'#8f96ab',niebla:'#2a3042',sobre:'#141824'};
+const DURA=6.2;
+const formas={
+ ancho:{w:1200,h:404,cx:600,cy:186,m:80,x0:235,x1:965,py:34,dx:42,dy:42,l:46,f:62},
+ chico:{w:420,h:500,cx:210,cy:214,m:62,x0:14,x1:406,py:58,dx:30,dy:32,l:34,f:48}
+};
+function lenteVivo(forma,estado,t){
+ return conPaleta(oscuro,()=>{
+  const g=formas[forma],v=cuentas(estado),{cx,cy,m,dx,dy,x0,x1,py}=g,arr=cy-dy,ab=cy+dy,ch=forma==='chico',tm=ch?16:19;
+  const cables=[
+   {T:'X',ps:[[x0,arr],[cx-m,arr]],a:0,b:1.05,v:pesos(v.x)},
+   {T:'P',ps:[[cx-dx,py],[cx-dx,cy-m]],a:.15,b:1.05,v:pesos(v.p)},
+   {T:'Y',ps:[[cx+m,arr],[x1,arr]],a:1.35,b:2.4,v:pesos(v.y)},
+   {T:'R',ps:[[x1,ab],[cx+m,ab]],a:2.75,b:3.8,v:v.r},
+   {T:'S',ps:[[cx-m,ab],[x0,ab]],a:4.1,b:5.15,v:v.s},
+   {T:'Q',ps:[[cx+dx,cy-m],[cx+dx,py]],a:4.1,b:5,v:pesos(v.q)}
+  ].map(c=>({...c,t:tm,tenue:.42}));
+  const [abajo,arriba]=corriente(t,cables,{g:ch?3:3.6});
+  const visto=(T,n)=>{const c=cables.find(q=>q.T===T);return 'XPR'.includes(T)?1:fase(t,c.b-.12,c.b+.1)};
+  // Nombre del cable, su papel en la cafetería y el valor de esta vuelta.
+  const seña=(T,l,nombre,val,x,y,ancla)=>{
+   const o=visto(T),izq=ancla==='end',s=izq?-1:1;
+   if(ch){const u=nombre+' ',w=ancho(u,14)+ancho(val,17);return ancla==='middle'?texto(x,y,'',C.tinta)+`<text x="${x}" y="${y}" text-anchor="middle" font-size="14" fill="${C.grafito}">${nombre} <tspan font-size="18" font-weight="700" fill="${C[T]}" opacity="${o.toFixed(2)}">${val}</tspan></text>`:`<text x="${x}" y="${y}" text-anchor="${ancla}" font-size="14" fill="${C.grafito}">${nombre} <tspan font-size="18" font-weight="700" fill="${C[T]}" opacity="${o.toFixed(2)}">${val}</tspan></text>`}
+   return letra(x,y+9,l,C[T],31,ancla)+texto(x+s*32,y+7,nombre,C.grafito,18,ancla)+op(o,fuerte(x+s*(42+ancho(nombre,18)),y+8,val,C[T],24,ancla));
+  };
+  const arte=abajo
+   +caja(cx-m,cy-m,2*m,2*m,{letra:'A',t:g.f,r:12,brillo:Math.max(pulso(t,.98,1.5),pulso(t,3.72,4.25)),color:t<2.4?'Y':'Q'})
+   +(ch?seña('X','X','costo',pesos(v.x),x0,arr-15,'start')+seña('S','S','pedido',v.s,x0,ab+28,'start')+seña('Y','Y','precio',pesos(v.y),x1,arr-15,'end')+seña('R','R','tazas',v.r,x1,ab+28,'end')
+      +seña('P','P','margen',pesos(v.p),cx-dx-70,py-14,'middle')+seña('Q','Q','ganancia',pesos(v.q),cx+dx+66,py-14,'middle')
+     :seña('X','X','costo',pesos(v.x),x0-14,arr,'end')+seña('S','S','pedido',v.s,x0-14,ab,'end')+seña('Y','Y','precio',pesos(v.y),x1+14,arr,'start')+seña('R','R','tazas',v.r,x1+14,ab,'start')
+      +seña('P','P','margen',pesos(v.p),cx-dx-38,py+12,'end')+seña('Q','Q','ganancia',pesos(v.q),cx+dx+38,py+12,'start'))
+   +arriba;
+  // Las dos fórmulas del LaTeX con los números de la vuelta.
+  const f=(y,partes,o)=>`<text x="${cx}" y="${y}" text-anchor="middle" font-size="${ch?17:22}" fill="#fff">${partes.map(([s,T,cl])=>`<tspan${cl?` class="${cl}"`:''}${T?` fill="${C[T]}"`:''}>${s}</tspan>`).join('')}</text>`+(o||'');
+  const y1=ch?356:326,y2=ch?424:372,sep=ch?28:0;
+  const tipos=(y,fn,a,b)=>f(y,[[fn,'','mf'],[' : ','','mr'],...a.flatMap((T,i)=>i?[[' × ','','mr'],[T,T,'mi']]:[[T,T,'mi']]),[' → ','','mr'],...b.flatMap((T,i)=>i?[[' × ','','mr'],[T,T,'mi']]:[[T,T,'mi']])]);
+  const hoy=(y,partes,o)=>op(o,`<text x="${cx}" y="${y}" text-anchor="middle" font-size="${ch?15:17}" fill="${C.grafito}">${partes.map(([s,T])=>`<tspan${T?` fill="${C[T]}" font-weight="700"`:''}>${s}</tspan>`).join('')}</text>`);
+  const o1=fase(t,1.05,1.4),o2=fase(t,3.8,4.1);
+  let formulas;
+  if(ch)formulas=tipos(y1,'get',['P','X'],['Y'])+hoy(y1+sep,[[pesos(v.p),'P'],[' + '],[pesos(v.x),'X'],[' = '],[pesos(v.y),'Y']],.35+.65*o1)+tipos(y2,'put',['P','X','R'],['S','Q'])+hoy(y2+sep,[['pide '],[v.s,'S'],[' y gana '],[pesos(v.p),'P'],[' × '],[v.r,'R'],[' = '],[pesos(v.q),'Q']],.35+.65*o2);
+  else formulas=tipos(y1,'get',['P','X'],['Y']).replace(`x="${cx}"`,`x="${cx-250}"`)+hoy(y2-10,[['precio = '],[pesos(v.p),'P'],[' + '],[pesos(v.x),'X'],[' = '],[pesos(v.y),'Y']],.35+.65*o1).replace(`x="${cx}"`,`x="${cx-250}"`)
+   +tipos(y1,'put',['P','X','R'],['S','Q']).replace(`x="${cx}"`,`x="${cx+250}"`)+hoy(y2-10,[['pide '],[v.s,'S'],[' tazas y gana '],[pesos(v.p),'P'],[' × '],[v.r,'R'],[' = '],[pesos(v.q),'Q']],.35+.65*o2).replace(`x="${cx}"`,`x="${cx+250}"`);
+  return `<g>${arte}${formulas}</g>`;
+ });
+}
+const marcoPortada=(forma,estado,t)=>{const g=formas[forma];return `<svg class="lente-vivo ${forma}" viewBox="0 0 ${g.w} ${g.h}" role="img" aria-label="Un lente parametrizado que calcula la ganancia de una cafetería. Entran el costo y el margen, sale el precio, regresan las tazas vendidas y salen el pedido y la ganancia.">${lenteVivo(forma,estado,t)}</svg>`};
+
+function encender(){
+ const dibujos=['ancho','chico'].map(f=>({f,el:document.querySelector('.lente-vivo.'+f)})),toca=document.querySelector('.portada .toca');
+ const [bp,bx]=['portada-p','portada-x'].map(i=>document.getElementById(i));
+ const quieto=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,vueltas=[4,6,9,2,7,5];
+ let S={p:Number(bp.value),x:Number(bx.value)},t=DURA,ult=0,anda=false,req=0,suya=false,k=0,visible=true;
+ const pinta=()=>{for(const {f,el} of dibujos)if(el.getClientRects().length)el.innerHTML=lenteVivo(f,S,t)};
+ const pon=()=>{for(const [b,v] of [[bp,S.p],[bx,S.x]]){b.value=v;b.style.setProperty('--lleno',100*(v-b.min)/(b.max-b.min)+'%');b.nextElementSibling.value='$'+v;b.setAttribute('aria-valuetext',v+' pesos')}};
+ const luz=()=>{toca.classList.toggle('tocando',anda);toca.setAttribute('aria-label',anda?'Pausar la portada':'Animar la portada')};
+ function late(a){
+  req=0;if(!anda)return;
+  t+=Math.min(60,a-(ult||a))/1000;ult=a;
+  if(t>=DURA+1.1){t=0;if(!suya){k=(k+1)%vueltas.length;S={...S,p:vueltas[k]};pon()}}
+  pinta();req=requestAnimationFrame(late);
+ }
+ const sigue=()=>{if(anda&&visible&&!req){ult=0;req=requestAnimationFrame(late)}};
+ const para=()=>{anda=false;cancelAnimationFrame(req);req=0;luz()};
+ const anima=()=>{anda=true;if(t>=DURA)t=0;luz();sigue()};
+ toca.addEventListener('click',()=>anda?para():anima());
+ const mueve=()=>{suya=true;S={p:Number(bp.value),x:Number(bx.value)};pon();if(!anda){t=DURA}pinta()};
+ for(const b of [bp,bx]){b.addEventListener('input',mueve);b.addEventListener('change',()=>{if(!quieto){t=0;anima()}})}
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible){cancelAnimationFrame(req);req=0}else sigue()}).observe(document.querySelector('.portada'));
+ globalThis.matchMedia?.('(max-width:44rem)').addEventListener?.('change',pinta);
+ pon();pinta();
+ if(!quieto)setTimeout(anima,500);
+ return {para};
+}
+
+return {cuentas,DURA,lenteVivo,marcoPortada,encender};
+})();
+const m_juega_js=(()=>{
+// Juega primero: el dilema del prisionero contra alguien que decide al azar.
+// Después de cada ronda se compara con lo que habría pasado al elegir lo otro. Esa diferencia siempre es un año.
+const {C,texto,fuerte,rect,punto,trazo,op,linea,fase,suave}=m_dibujo_js;
+const PAGO=[[-1,-3],[0,-2]];           // PAGO[mía][suya], en años negativos
+const DICE=['callar','confesar'];
+const anos=n=>n===1?'1 año':n===0?'libre':n+' años';
+const persona=(x,y,o=1)=>op(o,punto(x,y-34,15,C.tinta)+trazo(`M${x-27} ${y+22}v-8a20 20 0 0 1 20-20h14a20 20 0 0 1 20 20v8z`,C.tinta,1,C.tinta));
+function globo(x,y,j,u){
+ if(j<0||u<=0)return '';
+ const w=112,e=suave(u);
+ return `<g transform="translate(${x} ${y}) scale(${e.toFixed(3)})">${rect(-w/2,-34,w,34,C.Y,'none',0,9)}${trazo('M-7 0l7 9 7-9z',C.Y,1,C.Y)}${fuerte(0,-11,j===0?'Calla':'Confiesa',C.sobre==='#ffffff'?'#fff':C.sobre,17)}</g>`;
+}
+const barras=(x,n,ancla)=>{let s='';for(let i=0;i<Math.min(n,18);i++)s+=rect(ancla==='i'?x+i*9:x-6-i*9,214,6,16,C.R,'none',0,2);return s};
+function sala({mia=-1,suya=-1,u=0,tot=[0,0],w=0}={}){
+ return `<svg viewBox="0 0 460 246" role="img" aria-label="Dos prisioneros en cuartos separados">${rect(6,26,218,166,C.niebla,C.linea,1.5,10)}${rect(236,26,218,166,C.niebla,C.linea,1.5,10)}${texto(115,17,'Tú',C.grafito,15)}${texto(345,17,'La otra persona',C.grafito,15)}${persona(115,168)}${persona(345,168)}${globo(115,102,mia,u)}${suya>=0&&u<1?texto(345,96,'…',C.suave,30):''}${globo(345,102,suya,w)}${barras(8,tot[0],'i')}${barras(452,tot[1],'d')}${texto(8,244,anos(tot[0])==='libre'?'0 años':anos(tot[0]),C.Rt,14,'start')}${texto(452,244,anos(tot[1])==='libre'?'0 años':anos(tot[1]),C.Rt,14,'end')}</svg>`;
+}
+const marcoJuego=i=>`<div class="juego" id="juego"><div class="sala">${sala()}</div><div><h3>Te interrogan. ¿Qué haces?</h3><div class="dicho" role="status"><p>A cada quien le hacen la misma oferta, en cuartos separados. Si los dos callan, un año de cárcel para cada uno. Si solo uno confiesa, sale libre y el otro pasa tres años adentro. Si los dos confiesan, dos años cada uno.</p></div><div class="jugadas"><button type="button" class="boton" data-j="0">Callar</button><button type="button" class="boton" data-j="1">Confesar</button><button type="button" class="linea-boton" data-otra hidden>${i.otra}Desde cero</button></div></div></div>`;
+function jugar(){
+ const el=document.getElementById('juego');if(!el)return {repinta(){}};
+ const sala_=el.querySelector('.sala'),dicho=el.querySelector('.dicho'),otra=el.querySelector('[data-otra]'),bs=[...el.querySelectorAll('[data-j]')];
+ let E={tot:[0,0]},n=0,contra=[0,0],req=0;
+ const pinta=()=>{sala_.innerHTML=sala(E)};
+ const quieto=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ function ronda(m){
+  const s=Math.random()<.5?0:1,mio=-PAGO[m][s],suyo=-PAGO[s][m],antes=E.tot,si=-PAGO[1-m][s];
+  n++;contra[0]+=mio;contra[1]+=-PAGO[1][s];
+  cancelAnimationFrame(req);bs.forEach(b=>b.disabled=true);
+  const t0=performance.now();
+  const fin=()=>{
+   E={mia:m,suya:s,u:1,w:1,tot:[antes[0]+mio,antes[1]+suyo]};pinta();bs.forEach(b=>b.disabled=false);otra.hidden=false;
+   const cuanto=mio===0?'Sales libre':`Te tocan ${anos(mio)}`,dif=mio-si;
+   dicho.innerHTML=`<p>${s?'La otra persona confesó':'La otra persona calló'}. ${cuanto}. Con la otra opción te habría ido <strong>un año ${dif>0?'mejor':'peor'}</strong>.</p>`+(n>=3?`<p>Llevas ${n} rondas y ${E.tot[0]===1?'1 año':E.tot[0]+' años'}. ${contra[0]===contra[1]?'Confesar siempre fue lo que más te convenía contra lo que hizo la otra persona.':`Confesando siempre llevarías ${contra[1]===1?'1':contra[1]}.`} Aun así, si las dos personas razonan igual, terminan con dos años cada una en vez de uno.</p>`:'');
+  };
+  if(quieto){fin();return}
+  (function late(a){const t=(a-t0)/1000;E={mia:m,suya:s,u:fase(t,0,.35),w:fase(t,.75,1.1),tot:antes};pinta();if(t<1.25)req=requestAnimationFrame(late);else fin()})(t0);
+ }
+ bs.forEach(b=>b.addEventListener('click',()=>ronda(Number(b.dataset.j))));
+ otra.addEventListener('click',()=>{E={tot:[0,0]};n=0;contra=[0,0];otra.hidden=true;dicho.innerHTML='<p>Empieza de nuevo. Prueba una regla fija y fíjate en qué pasa contra cada respuesta.</p>';pinta()});
+ return {repinta:pinta};
+}
+
+return {sala,marcoJuego,jugar};
+})();
+const m_mapa_js=(()=>{
+// Rutas de estudio y avance en el mapa.
+const RUTAS=[
+ {id:'todo',nombre:'De principio a fin',texto:'Todo el curso, en el orden de las diapositivas y con los dos capítulos nuevos al final.',paradas:null},
+ {id:'codigo',nombre:'Quiero programar',texto:'Lo justo de teoría para escribir el motor. Empieza con funciones y termina con un buscador de equilibrios.',paradas:['1.1','1.2','1.3','3.2','3.3','3.4','4.1','4.2','4.4','5.1','5.3','6.1','6.2','7.1','7.3','7.4']},
+ {id:'juegos',nombre:'Quiero teoría de juegos',texto:'Del dilema a los juegos con observación, casi sin código.',paradas:['2.1','2.2','2.3','2.4','3.1','3.2','5.3','6.1','7.1','7.3','8.1','8.2','8.3']},
+ {id:'categorias',nombre:'Ya sé categorías',texto:'La estructura: composición, identidades, producto tensorial, puntas y reparametrizaciones.',paradas:['3.1','3.2','4.1','4.3','4.4','5.1','5.2','5.3','7.2','7.3','8.4']}
+];
+function mapa(resueltas){
+ const el=document.getElementById('mapa');if(!el)return ()=>{};
+ const plano=el.querySelector('.plano'),nota=el.querySelector('.mapa-nota'),base=nota.textContent;
+ const paradas=[...plano.querySelectorAll('[data-parada]')],botones=[...el.querySelectorAll('[data-ruta]')];
+ for(const b of botones)b.addEventListener('click',()=>{
+  const ya=b.getAttribute('aria-pressed')==='true',r=RUTAS.find(x=>x.id===b.dataset.ruta);
+  botones.forEach(x=>x.setAttribute('aria-pressed',String(!ya&&x===b)));
+  plano.classList.toggle('con-ruta',!ya);
+  for(const p of paradas)p.classList.toggle('en-ruta',!ya&&(!r.paradas||r.paradas.includes(p.dataset.parada)));
+  if(ya){nota.textContent=base;return}
+  const primera=paradas.find(p=>p.classList.contains('en-ruta')&&!p.classList.contains('hecha'))||paradas.find(p=>p.classList.contains('en-ruta'));
+  nota.textContent=r.texto+' ';
+  const a=document.createElement('a');a.href=primera.hash;a.textContent=`Ir a ${primera.getAttribute('aria-label')}`;nota.append(a);
+ });
+ return ()=>paradas.forEach(p=>p.classList.toggle('hecha',resueltas.has('ej-'+p.dataset.leccion)));
+}
+
+return {RUTAS,mapa};
+})();
+const m_curso_js=(()=>{
+const {pintar}=m_dibujo_js;
+const {catalogo}=m_catalogo_js;
+const {montar}=m_figuras_js;
+const {talleres}=m_haskell_js;
+const {encender}=m_portada_js;
+const {jugar}=m_juega_js;
+const {mapa}=m_mapa_js;
+
+const id=x=>document.getElementById(x),todos=(q,e=document)=>[...e.querySelectorAll(q)];
+const CLAVE='juegos-abiertos:';
+const guarda=(k,v)=>{try{v===null?localStorage.removeItem(CLAVE+k):localStorage.setItem(CLAVE+k,v)}catch{}};
+const lee=k=>{try{return localStorage.getItem(CLAVE+k)}catch{return null}};
+const lista=k=>{try{const v=JSON.parse(lee(k));return Array.isArray(v)?v:[]}catch{return []}};
+const datos=q=>JSON.parse(id(q).textContent);
+
+const indice=id('indice'),buscar=id('buscar'),campo=id('q'),hallazgos=id('hallazgos');
+const formas=todos('form.ejercicio'),temario=todos('.temario a'),arriba=todos('.capitulos a'),metas=temario.map(a=>id(a.hash.slice(1)));
+const resueltas=new Set(),retos=new Set(lista('retos')),hechos=new Set(lista('talleres'));
+let marca=lee('leccion')||'',ultimo='',pedido=0;
+
+// ---------- Avance ----------
+function avance(){
+ id('cuenta').textContent=`${resueltas.size} de ${formas.length} ejercicios, ${retos.size} de ${todos('.reto').length} retos y ${hechos.size} de ${todos('.taller').length} programas`;
+ pintaMapa?.();
+}
+let pintaMapa=null;
+const almacen={retos,talleres:hechos,
+ reto(n){retos.add(n);guarda('retos',JSON.stringify([...retos]));avance()},
+ taller(n){hechos.add(n);guarda('talleres',JSON.stringify([...hechos]));avance()},
+ codigo:n=>lee('codigo:'+n),guarda:(n,v)=>guarda('codigo:'+n,v)};
+function anota(f,graba){
+ resueltas.add(f.id);f.classList.add('resuelto');
+ indice.querySelector(`[data-leccion="${f.closest('.leccion').id}"]`)?.classList.add('resuelto');
+ if(graba)guarda('ejercicios',JSON.stringify([...resueltas]));
+ avance();
+}
+function ejercicios(){
+ const antes=lista('ejercicios');
+ for(const f of formas){
+  const dice=f.querySelector('small'),bp=f.querySelector('.pide-pista'),bs=f.querySelector('.pide-solucion'),pista=f.querySelector('.pista'),por=f.querySelector('.porque');
+  const verPista=v=>{pista.hidden=!v;bp.setAttribute('aria-expanded',String(v));bp.textContent=v?'Ocultar pista':'Pista'};
+  const verSol=v=>{por.hidden=!v;bs.setAttribute('aria-expanded',String(v));bs.textContent=v?'Ocultar solución':'Ver solución';if(v)verPista(false)};
+  const limpia=()=>{dice.textContent='';todos('.opciones label',f).forEach(x=>x.classList.remove('bien','mal'))};
+  bp.addEventListener('click',()=>{if(pista.hidden)verSol(false);verPista(pista.hidden)});
+  bs.addEventListener('click',()=>verSol(por.hidden));
+  f.addEventListener('change',()=>{limpia();verSol(false)});
+  f.addEventListener('submit',e=>{
+   e.preventDefault();limpia();
+   const x=f.querySelector('input:checked');
+   if(!x){dice.textContent='Elige una opción antes de comprobar.';f.querySelector('input').focus();return}
+   const bien=x.value===f.dataset.respuesta;
+   x.closest('label').classList.add(bien?'bien':'mal');dice.textContent=bien?'Correcto.':'Todavía no. Vuelve a intentar.';
+   if(bien){anota(f,true);verSol(true)}
+  });
+  if(antes.includes(f.id))anota(f,false);
+ }
+}
+// ---------- Lugar en la página ----------
+function lugar(){
+ pedido=0;
+ const max=document.documentElement.scrollHeight-innerHeight;
+ document.querySelector('.avance').style.setProperty('--v',Math.min(1,Math.max(0,scrollY/Math.max(1,max))).toFixed(4));
+ const corte=Math.min(innerHeight*.3,220);let k=0;
+ for(let j=1;j<metas.length;j++){if(metas[j].getBoundingClientRect().top>corte)break;k=j}
+ if(max>0&&scrollY>=max-4)k=metas.length-1;
+ const a=metas[k];if(ultimo===a.id)return;ultimo=a.id;
+ if(a.matches('.leccion')&&marca!==ultimo){marca=ultimo;guarda('leccion',marca)}
+ const cap=a.closest('.capitulo')?.id;
+ for(const e of [...temario,...arriba]){
+  if(e.hash.slice(1)===(e.closest('.temario')?ultimo:cap))e.setAttribute('aria-current','location');else e.removeAttribute('aria-current');
+ }
+}
+const pide=()=>{if(!pedido)pedido=requestAnimationFrame(lugar)};
+function lleva(hash=location.hash,foco=false){
+ if(!hash||hash.length>90)return;
+ const n=id(decodeURIComponent(hash.slice(1)));if(!n||n.closest('dialog'))return;
+ for(let p=n;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+ if(foco){const h=n.matches('section')?n.querySelector('h2,h3,h4')||n:n;h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
+ if(n.id==='inicio')scrollTo(0,0);else n.scrollIntoView({block:'start',behavior:'instant'});
+ pide();
+}
+// ---------- Búsqueda ----------
+let fichas=null,filtro='todo';
+const llano=n=>{const c=n.cloneNode(true);todos('.katex-mathml,svg,.enlace-seccion,.laminas,.arte,.mandos,.guion,.reto,textarea,.editor,.consola,.acciones,.meta-salida,noscript,.ejercicio,.sigue,.herramientas',c).forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()};
+const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+function junta(){
+ const r=[];
+ for(const n of todos('.leccion,.capitulo>header,[data-lab],.taller')){
+  const lec=n.closest('.leccion'),en=lec?llano(lec.querySelector('h3')):'';
+  if(n.matches('[data-lab]')){const t='Figura '+n.dataset.numero+'. '+n.getAttribute('aria-label');r.push({a:'fig-'+n.dataset.lab,t,d:en,tipo:'figuras',x:normal(t+' '+en+' '+todos('.relato li',n).map(q=>q.textContent).join(' '))});continue}
+  if(n.matches('.taller')){const t=n.getAttribute('aria-label');r.push({a:n.id,t,d:en,tipo:'programas',x:normal(t+' '+llano(n.querySelector('header'))+' '+n.querySelector('textarea').value)});continue}
+  if(n.matches('header')){const t=llano(n.querySelector('h2'));r.push({a:n.parentElement.id,t,d:'Capítulo',tipo:'lecciones',x:normal(n.textContent)});continue}
+  r.push({a:n.id,t:en,d:'Lección',tipo:'lecciones',x:normal(llano(n))});
+ }
+ return r;
+}
+function halla(){
+ fichas??=junta();
+ const t=normal(campo.value),ps=t.split(' '),v=fichas.filter(x=>(filtro==='todo'||filtro===x.tipo)&&ps.every(p=>x.x.includes(p)));
+ if(t)v.sort((a,b)=>normal(b.t).includes(t)-normal(a.t).includes(t));
+ id('cuantos').textContent=v.length===1?'1 resultado':v.length+' resultados';
+ const f=document.createDocumentFragment();
+ for(const x of v){const a=document.createElement('a'),s=document.createElement('small'),b=document.createElement('span');a.href='#'+x.a;s.textContent=x.d;b.textContent=x.t;a.append(s,b);f.append(a)}
+ if(!v.length){const p=document.createElement('p');p.textContent='Nada con esas palabras. Prueba con «corner», «Nash» o «identidad».';f.append(p)}
+ hallazgos.replaceChildren(f);hallazgos.scrollTop=0;
+}
+const filtra=t=>{filtro=t;for(const b of todos('[data-filtro]'))b.setAttribute('aria-pressed',String(b.dataset.filtro===t));halla()};
+function abreBuscar(){figuras.pausarTodo();if(indice.open)indice.close();if(!buscar.open)buscar.showModal();campo.focus();campo.select();filtra(filtro)}
+function abreIndice(){
+ figuras.pausarTodo();
+ const r=id('continuar'),n=metas.find(x=>x.id===marca&&x.matches('.leccion'));r.hidden=!n;
+ if(n){r.href='#'+n.id;r.textContent='Seguir en la lección '+llano(n.querySelector('h3'))}
+ indice.showModal();
+ const c=indice.querySelector('[aria-current]');
+ if(c){const l=indice.querySelector('.temario'),a=c.getBoundingClientRect(),b=l.getBoundingClientRect();l.scrollTop+=a.top-b.top-(b.height-a.height)/2}
+}
+function navegacion(){
+ id('menuBtn').addEventListener('click',abreIndice);document.querySelector('[data-menu]').addEventListener('click',abreIndice);
+ id('buscarBtn').addEventListener('click',abreBuscar);
+ for(const d of todos('dialog')){
+  d.querySelector('.cierra').addEventListener('click',()=>d.close());
+  d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+ }
+ campo.addEventListener('input',halla);
+ campo.addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='Enter'){e.preventDefault();hallazgos.querySelector('a')?.click()}
+  if(e.key==='ArrowDown'){e.preventDefault();hallazgos.querySelector('a')?.focus()}
+ });
+ hallazgos.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();e.target.nextElementSibling?.focus()}
+  if(e.key==='ArrowUp'){e.preventDefault();(e.target.previousElementSibling||campo).focus()}
+ });
+ for(const b of todos('[data-filtro]'))b.addEventListener('click',()=>filtra(b.dataset.filtro));
+ document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.matches('input,textarea,[contenteditable=true]')&&!id('visor').open){e.preventDefault();abreBuscar()}});
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(!a||e.defaultPrevented||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button||!id(a.hash.slice(1)))return;
+  e.preventDefault();const d=a.closest('dialog');if(d)d.close();
+  if(location.hash!==a.hash){try{history.pushState(null,'',a.hash)}catch{location.hash=a.hash}}
+  lleva(a.hash,Boolean(d)||e.detail===0);
+ });
+ addEventListener('hashchange',()=>lleva());addEventListener('popstate',()=>lleva());
+ addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide);
+ if('ResizeObserver' in window)new ResizeObserver(pide).observe(document.body);
+}
+// ---------- Modo noche ----------
+function tema(){
+ const b=id('temaBtn'),raiz=document.documentElement;
+ const aplica=primera=>{
+  const n=raiz.dataset.tema==='noche';pintar(n);b.setAttribute('aria-pressed',String(n));b.title=n?'Modo claro':'Modo noche';
+  if(!primera||n){figuras.repinta();juego.repinta()}
+ };
+ b.addEventListener('click',()=>{const n=raiz.dataset.tema!=='noche';if(n)raiz.dataset.tema='noche';else delete raiz.dataset.tema;guarda('tema',n?'noche':'claro');aplica()});
+ aplica(true);
+ let papel=false;
+ addEventListener('beforeprint',()=>{if(raiz.dataset.tema==='noche'){papel=true;delete raiz.dataset.tema;aplica()}});
+ addEventListener('afterprint',()=>{if(papel){papel=false;raiz.dataset.tema='noche';aplica()}});
+}
+for(const r of [...retos])if(!(r in catalogo))retos.delete(r);
+const juego=jugar(),figuras=montar(catalogo,almacen);
+pintaMapa=mapa(resueltas);
+encender();
+const programas=talleres(datos('datos-talleres'),datos('datos-motor'),almacen);
+for(const t of [...hechos])if(!programas.some(p=>p.id===t))hechos.delete(t);
+tema();navegacion();ejercicios();avance();
+const llegada=location.hash;lleva();pide();
+document.fonts.ready.then(()=>{pide();if(llegada&&location.hash===llegada&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')lleva()});
+
+return {};
+})();
+})();
