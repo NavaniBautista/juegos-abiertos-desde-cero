@@ -86,13 +86,17 @@ export function explica(texto,corrido=0){
 const importa=c=>[...c.matchAll(/^import .*$/gm)].map(m=>m[0]);
 // Un solo archivo, sin módulos propios, para GHC o Play Haskell.
 export function autonomo(codigo,motor){
- const quita=s=>s.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import (Arena|Juegos)\b.*\n/gm,'');
+ // Lo que el programa oculta de un módulo con hiding se quita también de la copia.
+ const ocultos=[...codigo.matchAll(/^import (?:Arena|Juegos) hiding \((.*)\)\s*$/gm)].flatMap(m=>m[1].split(',').map(x=>x.trim().replace(/^\((.+)\)$/,'$1')));
+ const literal=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const oculta=s=>ocultos.reduce((t,n)=>t.split(/\n(?=\n*-- \| )/).filter(b=>!new RegExp('^\\(?'+literal(n)+'\\)? +::','m').test(b)).join('\n').replace(/^infixr 4 .*$/m,l=>{const v=l.slice(9).split(',').map(x=>x.trim()).filter(x=>x!==n);return v.length?'infixr 4 '+v.join(', '):''}),s);
+ const quita=s=>oculta(s.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import (Arena|Juegos)\b.*\n/gm,''));
  const usa=importa(codigo),piezas=[];
  const juegos=usa.some(l=>/^import Juegos\b/.test(l)),arena=juegos||usa.some(l=>/^import Arena\b/.test(l));
  const otras=usa.filter(l=>!/^import (Arena|Juegos)\b/.test(l));
  if(arena)piezas.push(quita(motor['Arena.hs']));
  if(juegos)piezas.push(quita(motor['Juegos.hs']));
- return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+quita(codigo).replace(/^import .*\n/gm,'').trim()+'\n';
+ return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+codigo.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^import .*\n/gm,'').trim()+'\n';
 }
 
 // ---------- Editor ----------

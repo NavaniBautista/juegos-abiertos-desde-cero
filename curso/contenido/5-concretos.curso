@@ -1,0 +1,63 @@
+# concretos | 5 | Lentes concretos | Piezas | S | Un catálogo corto de piezas. Con cuatro de ellas se arma el dilema.
+~ Ya sabes conectar lentes. Falta tener lentes que valga la pena conectar. Estos son los más sencillos, y casi todos salen de una función o de un valor.
+
+## cerrados | Cerrar un lado | Puntas | 29-31, 34
+En la cafetería, los clientes reciben un precio y responden con un número de tazas. A su derecha no hay nada más. Todo lo que sale de ellos va de regreso. Un lente así está **cerrado por la derecha** y se dibuja en punta. También los hay cerrados por la izquierda, y por los dos lados.
+% puntas | Estados, coestados y escalares | El lado cerrado solo tiene cables de tipo $\uno$, que no se dibujan. | ¿Qué queda cuando cierras los dos lados?
+- Un estado habla y no escucha | Anuncia un valor hacia la derecha. El símbolo de abajo **borra** lo que le contesten.
+- Un coestado escucha y contesta | Recibe un valor, le aplica una función $f$ y manda la respuesta de regreso.
+- Conéctalos | La frontera derecha de uno es la izquierda del otro. Encajan.
+- Ya no queda nada suelto | El precio llega a los clientes, vuelven 17 tazas y el estado las borra. El conjunto está cerrado por los dos lados.
+- Un escalar | También está cerrado por los dos lados, pero conserva los cables de arriba. Equivale a una función de $\tP$ a $\tQ$. **Todo juego terminado tiene esta forma.**
++ ¿Con qué precio responden los clientes 5 tazas? | $29-2\cdot 12=5$. Un coestado es una función vista como lente.
+@ Coestado. | Para cada función $f:\tX\to\tS$ hay un lente $\cF_f:\slens{\tX}{\tS}\to\slens{\uno}{\uno}$ con
+= \fget(\ast,\xv)=\ast\qquad \fput(\ast,\xv,\ast)=\bigl(f(\xv),\ast\bigr)
+Y al revés, de cada lente con esa forma sale una única función. Son dos maneras de escribir lo mismo.
+@/
+| Pieza | Equivale a | Haskell |
+| **Estado**, $\slens{\uno}{\uno}\to\slens{\tY}{\tR}$ | un valor de $\tY$ | `scalarToState` |
+| **Coestado**, $\slens{\tX}{\tS}\to\slens{\uno}{\uno}$ | una función $\tX\to\tS$ | `funToCostate` |
+| **Escalar**, parámetros $\slens{\tP}{\tQ}$ y nada más | una función $\tP\to\tQ$ | `funToParaState` |
+!! Una palabra, dos usos | En el texto original y en el código, `scalarToState` convierte un *valor* en un estado. En la tesis de Gavranović, *escalar* es un lente cerrado por los dos lados. Aquí usamos la segunda.
+$ 51-puntas | Clientes como coestado | Convierte la función `clientes` en un lente. Después conéctala con una cafetería y con un costo fijo, y no quedará ningún cable suelto a los lados.
+λ costateToFun demanda 6
+λ costateToFun (funToCostate length) "teoría"
+λ snd (putL negocio ((), (6, ())) () ())
+? ¿Qué forma tiene la composición de un estado con un coestado, si ninguno tiene parámetros? | Un estado | Un lente cerrado por los dos lados y sin cables de arriba | Una identidad | 1 | El estado cierra la izquierda y el coestado cierra la derecha. Como tampoco hay parámetros, no queda ningún cable. | Cuenta los cables que sobreviven en cada lado.
+
+## identidad | Dos cables rectos | Identidad | 32
+«Sumar 0» era la caja que no hacía nada. Un lente que no haga nada tiene que lograrlo **en las dos direcciones**. De ida entrega lo que recibió. De vuelta, también.
+% identidad | ¿Cuál no cambia nada? | Arriba, la cafetería con otro lente conectado. Abajo, la cafetería sola. | ¿Basta con no cambiar nada de ida?
+- Dos cables rectos | Este lente no tiene cajas adentro. Un cable va y el otro viene.
+- Todo pasa igual | El precio sale como entró y las tazas regresan como llegaron.
+- Compara | La cafetería sola da los mismos cuatro números.
+- Jala los cables | Como el lente no hace nada, puedes acortarlo hasta que desaparezca.
+- Uno que hace trampa | Este deja pasar el precio, pero de regreso borra las tazas. La cafetería cree que no vendió. No es una identidad.
++ Prueba el lente que cobra $1 de más y mira qué le pasa a la cafetería. | La taza llega más cara, se venden menos y la cafetería recibe menos pedidos. Un cambio de ida se nota de vuelta.
+@ Lente identidad. | Es $\idm:\slens{\tX}{\tS}\to\slens{\tX}{\tS}$ con
+= \fget(\ast,\xv)=\xv\qquad \fput(\ast,\xv,\sv)=(\sv,\ast)
+Conectarlo antes o después de $\cA$ devuelve $\cA$, salvo por un `()` de más en los parámetros,
+= \idm\seq\cA\;\cong\;\cA\;\cong\;\cA\seq\idm
+@/
+$ 52-identidad | Repara la identidad | `recto` deja pasar el estado, pero de regreso entrega lo que no es. Corrígelo hasta que las dos pruebas digan `True`.
+λ getL recto () 6
+λ putL recto () 6 17
+? El lente identidad recibe `x = 6` y luego le llega `s = 17`. ¿Qué sale por la izquierda? | 6 | 17 | 0 | 1 | Lo que regresa por la derecha sale igual por la izquierda. El 6 ya siguió su camino hacia adelante. | Hay dos cables. ¿Cuál termina en la izquierda?
+
+## esquinas | El jugador que solo decide | Esquinas | 33
+Una persona interrogada no observa nada antes de decidir y no le debe nada a nadie. Solo **elige y espera su resultado**. ¿Qué lente es ese? Su estrategia baja y se convierte, sin cambios, en su jugada. El pago llega y sube, sin cambios, como su recompensa.
+% esquina | Dos cables que se doblan | Lo que entra por arriba sale por la derecha. Lo que entra por la derecha sale por arriba. | ¿Cuánto trabaja este lente?
+- Baja la decisión | La estrategia entra por arriba, desde el jugador.
+- Se dobla y sale | $\fget(\yv,\ast)=\yv$. Lo que decidió es lo que hace.
+- Llega el pago | Entra por la derecha, desde el resto del juego.
+- Se dobla y sube | $\fput(\yv,\ast,\rv)=(\ast,\rv)$. Todo el pago es para quien decidió.
+- Un jugador es una esquina | Este lente no calcula nada. Solo dobla dos cables, y eso basta para representar a una persona que decide.
++ Haz que a quien calló le llegue el peor pago de la tabla. | Quien calla mientras la otra persona confiesa recibe −3. La esquina se lo entrega tal cual.
+@ Esquina. | Es el lente $\slens{\uno}{\uno}\to\slens{\tY}{\tR}$ con parámetros $\slens{\tY}{\tR}$ dado por
+= \fget(\yv,\ast)=\yv\qquad \fput(\yv,\ast,\rv)=(\ast,\rv)
+Está cerrado por la izquierda. Es un estado cuyo valor lo decide alguien más.
+@/
+$ 53-esquina | Dobla los cables | `esquina` tiene que subir el pago que llega. Con esa firma solo hay una manera de completar el hueco. ¿Ves por qué?
+λ getL esquina "confesar" ()
+λ putL esquina "confesar" () (-2)
+? El tipo de la esquina es `ParaLens y r () () y r`. ¿Cuántas funciones `put` distintas se le pueden escribir, sin errores ni ciclos? | Ninguna | Una | Tantas como valores tenga `r` | 1 | `put` recibe un `y`, un `()` y un `r`, y debe entregar un `()` y un `r`. Como no sabe nada del tipo `r`, el único que puede entregar es el que le dieron. El tipo ya dice qué hace la función. | Pregúntate de dónde podría sacar un valor de tipo `r`.

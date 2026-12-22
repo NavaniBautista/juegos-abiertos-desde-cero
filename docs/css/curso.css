@@ -149,6 +149,8 @@ p strong,li strong{font-weight:700}
 .caja>b:first-child{color:var(--acento)}
 .caja.ojo{background:var(--alerta-s);border-color:var(--alerta-c)}
 .caja.ojo>b:first-child{color:var(--alerta)}
+.marca{display:inline-grid;place-items:center;min-width:1.35em;height:1.35em;border-radius:50%;background:var(--tinta);color:var(--papel);font:680 .82em/1 var(--sf);vertical-align:.08em}
+.katex .marca .mord{font-family:var(--sf)}
 .laminas{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;font-size:.97rem;color:var(--suave);margin:-.4rem 0 1.4rem}
 .laminas a{color:var(--grafito);text-decoration-color:var(--raya)}
 .tabla{overflow-x:auto;margin:1.5rem 0;scrollbar-width:thin}

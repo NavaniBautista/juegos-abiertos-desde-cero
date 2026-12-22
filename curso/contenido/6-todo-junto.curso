@@ -1,0 +1,34 @@
+# todo-junto | 6 | Todo junto | El dilema | Q | El dilema del prisionero en dos renglones de Haskell.
+~ Con dos esquinas, un coestado y los dos operadores ya se puede escribir el dilema completo. Son dos renglones, y dicen lo mismo que el dibujo del capítulo 2.
+
+## dilema-lente | El dilema, armado con tus piezas | Armar | 35-36
+Cada persona es una **esquina**. La tabla de pagos es el **coestado** de la función `pagos`. Las dos esquinas van en paralelo y, después, el coestado.
+= \text{dilema}=(\text{esquina}\times\text{esquina})\seq\cF_{\text{pagos}}
+% ensamble | Del renglón al dibujo | Los cables de cada persona se doblan hacia la matriz. Por los lados no entra ni sale nada. | ¿Qué parte del código dibuja cada parte de la figura?
+- Dos esquinas en paralelo | Cuatro cables que bajan o suben y se doblan hacia la derecha. Ninguno va de una persona a la otra.
+- La matriz de pagos | Un coestado. Recibe las dos jugadas y contesta con los dos pagos.
+- Bajan las estrategias | Cada una entra por arriba y llega a la matriz sin cambios.
+- Suben los pagos | La matriz encuentra la casilla y devuelve cada número por su cable.
+- Un juego cerrado | Solo quedan los cables de arriba. Entran dos estrategias y salen dos recompensas. Es un **escalar**.
+- Otra jugada | Si las dos personas confiesan, suben −2 y −2.
++ Consigue que suban −3 para $J_1$ y 0 para $J_2$. | $J_1$ calló y $J_2$ confesó. El dibujo contesta lo mismo que la tabla.
+$ 61-dilema | Dos renglones | El programa no compila. Lee el mensaje, compáralo con la figura y agrega los paréntesis que faltan.
+λ getL dilema ((Callar, Callar), ()) ((), ())
+λ putL dilema ((Confesar, Callar), ()) ((), ()) ()
+! Los `()` de más | Los parámetros son `((a1, a2), ())`. El `()` del final viene del coestado, que no tiene jugador. En la lección 7.2 aprenderás a quitarlo.
+? En `(corner #### corner) >>>> funToCostate pagos`, ¿qué hacen los paréntesis? | Solo mejoran la lectura | Juntan a las dos personas antes de conectarlas con la matriz | Le dan prioridad a la matriz | 1 | Sin ellos se leería `corner #### (corner >>>> funToCostate pagos)`. Ahí la matriz recibiría la jugada de una sola persona, y `pagos` necesita dos. | Los dos operadores agrupan hacia la derecha.
+
+## jugar | Correr el juego | Jugar | 37-38
+Para jugar hay que correr el lente y leer lo que sale por arriba. El paso de vuelta calcula los pagos, así que se usa `put`. Como estado se le da `((), ())` y como pago final `()`, porque a los lados no hay nada. La respuesta llega envuelta en pares.
+% pelar | Abrir el resultado | Cada función quita una capa. | ¿Dónde quedaron los dos números que importan?
+- La respuesta completa | `put` devuelve `(s, q)`. A la izquierda, lo que saldría hacia el pasado. A la derecha, las recompensas.
+- `snd` se queda con la derecha | Lo que salía hacia el pasado era puro `()`.
+- `fst` quita el último `()` | Ese venía de la matriz, que no tiene recompensa propia.
+- Las cuatro jugadas | Cambia las decisiones y aparece la casilla correspondiente. El lente reproduce la tabla completa.
++ Deja a la vista solo los dos pagos. | `fst (snd (put …))`. Con eso ya se puede jugar.
+Lo que sigue es la otra mitad del juego. Hasta aquí el lente dice **cuánto** gana cada quien con cada jugada. Para saber qué van a elegir hay que comparar. En este programa la comparación está escrita a mano en `nash`. El capítulo 7 la convierte en una pieza.
+$ 62-jugar | Juega las cuatro casillas | Escribe `jugar` abriendo el resultado de `put` con `snd` y `fst`. `nash` la usa para buscar la casilla de la que nadie quiere salir.
+λ jugar (Callar, Confesar)
+λ [ jugar (a, Callar) | a <- [Callar, Confesar] ]
+λ nash
+? `jugar` corre `put` y no `get`. ¿Por qué? | Porque `get` da un error en un juego cerrado | Porque las recompensas se calculan en el paso de vuelta | Porque `put` es más rápida | 1 | `get` de un juego cerrado solo entrega `()`. Todo lo interesante de un escalar sucede de regreso. | ¿Cuál de las dos funciones entrega un valor de tipo `q`?

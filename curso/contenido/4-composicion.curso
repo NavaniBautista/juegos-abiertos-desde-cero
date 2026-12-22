@@ -1,0 +1,101 @@
+# composicion | 4 | Composición | Composición | R | Dos lentes conectados forman otro lente. Dos maneras de hacerlo y un operador para cada una.
+~ Esta es la parte que le da nombre a la teoría. Un lente se conecta con otro y el resultado **vuelve a ser un lente**, con sus seis cables. Por eso los juegos grandes se pueden armar con los chicos.
+
+## secuencia | Uno después del otro | En secuencia | 20-24
+Un tostador compra el grano, le suma su margen y se lo vende a una cafetería. La cafetería le suma el suyo y pone el precio al público. El precio que cobra el tostador **es** el costo que ve la cafetería, y el pedido que hace la cafetería **es** lo que vende el tostador. Los cables de en medio coinciden, así que se pueden unir.
+= \cA:\slens{\tX}{\tS}\to\slens{\tY}{\tR}\qquad \cB:\slens{\tY}{\tR}\to\slens{\tZ}{\tT}\qquad \cA\seq\cB:\slens{\tX}{\tS}\to\slens{\tZ}{\tT}
+Desde afuera solo queda la frontera izquierda del primero y la derecha del segundo. Los parámetros de los dos se juntan en pares, $\slens{\tP\times\tPp}{\tQ\times\tQp}$. Adentro pasa esto.
+% cuerdas | El diagrama de cuerdas de 𝒜 ; ℬ | Las cajas blancas son las funciones de $\cA$ y las grises, las de $\cB$. Los puntos copian un cable. | ¿Por qué el primer get aparece dos veces?
+- La frontera coincide | De ida, $\cB$ observa lo que $\cA$ entrega. De vuelta, $\cA$ recibe lo que $\cB$ devuelve.
+- De ida, primero $\cA$ | El costo de $2 pasa a $6 y luego a $10. De paso, cada $\fput$ recibe una copia de su margen.
+- El futuro contesta | A $10 la taza, los clientes compran 9.
+- ❶ Se vuelve a calcular | $\fput'$ necesita saber cuánto le costó la taza a $\cB$. Ese $6 ya se había calculado, pero nadie lo guardó. Hay que correr $\fget$ otra vez.
+- ❷ $\cB$ reparte primero | Con las 9 tazas, $\cB$ se queda con $36 y le pasa el pedido a $\cA$.
+- ❸ Luego reparte $\cA$ | Hasta ahora $\cA$ conoce su pago. Se queda con $36 y pasa el pedido hacia la izquierda.
+- Desde afuera | Seis cables otra vez. Lo único distinto es que por arriba bajan dos estrategias y suben dos recompensas.
++ Con un costo de $2, encuentra márgenes iguales con los que cada negocio gane $39. | Con $3 cada uno la taza cuesta $8 y se venden 13. Los dos ganan más que con $4. En el capítulo 8 veremos por qué les cuesta tanto quedarse ahí.
+@ Composición en secuencia. | De ida se encadenan los dos $\fget$,
+= \fget_{\cA\seq\cB}\bigl((\pv,\pvp),\xv\bigr)=\fget_\cB\bigl(\pvp,\ \fget_\cA(\pv,\xv)\bigr)
+y de vuelta $\fput_{\cA\seq\cB}\bigl((\pv,\pvp),\xv,\tv\bigr)=\bigl(\sv,(\qv,\qvp)\bigr)$, donde
+= \begin{aligned}\yv&=\fget_\cA(\pv,\xv)&&\mk{1}\ \text{se vuelve a calcular}\\(\rv,\qvp)&=\fput_\cB(\pvp,\yv,\tv)&&\mk{2}\ \text{reparte }\cB\\(\sv,\qv)&=\fput_\cA(\pv,\xv,\rv)&&\mk{3}\ \text{reparte }\cA\end{aligned}
+@/
+! El orden se invierte | De ida va primero $\cA$. De vuelta va primero $\cB$, porque los pagos vienen del futuro.
+> La misma receta sin nombrar elementos
++ De ida
+Se deja pasar $\tPp$, se corre $\fget$ y luego $\fget'$.
+= \tPp\times\tP\times\tX\xrightarrow{\ \idm\times\fget\ }\tPp\times\tY\xrightarrow{\ \fget'\ }\tZ
++ De vuelta, copiar
+Hacen falta dos ejemplares de $\pv$ y de $\xv$. El punto del diagrama es la función $\Delta(x)=(x,x)$.
+= \tPp\times\tP\times\tX\times\tT\xrightarrow{\ \idm\times\Delta_{\tP}\times\Delta_{\tX}\times\idm\ }\tPp\times\tP\times\tP\times\tX\times\tX\times\tT
++ De vuelta, recalcular y repartir
+Un ejemplar de cada uno produce $\yv$. Con él, $\fput'$ entrega $\rv$ y $\qvp$. La función $\sym(x,y)=(y,x)$ solo cambia el orden de los cables.
+= \cdots\xrightarrow{\ \sym\times\fget\times\sym\ }\tP\times\tPp\times\tY\times\tT\times\tX\xrightarrow{\ \idm\times\fput'\times\idm\ }\tP\times\tR\times\tQp\times\tX
++ De vuelta, el último paso
+Se acomodan los cables y corre $\fput$ con los ejemplares que quedaban.
+= \cdots\xrightarrow{\ \text{acomodar}\ }\tP\times\tX\times\tR\times\tQp\xrightarrow{\ \fput\times\idm\ }\tS\times\tQ\times\tQp
+Aquí las estrategias van en el orden $\tPp\times\tP$, como en el texto original. En el código usamos `(p, p')`. La diferencia es un $\sym$.
+>/
+$ 41-cadena | Compón a mano | `regreso` sigue los pasos ❶, ❷ y ❸ para esta cadena. Los dos primeros ya están. Escribe el tercero, que usa el `r` que acaba de calcular ❷.
+λ ida 4 4 2
+λ regreso 3 3 2 13
+λ [ regreso p p 2 (clientes (ida p p 2)) | p <- [2 .. 5] ]
+? ¿Por qué $\cA$ no puede repartir antes que $\cB$? | Porque $\cA$ no conoce su $\rv$ hasta que $\cB$ lo devuelve | Porque $\cB$ tiene más parámetros | Porque $\fget_\cA$ corre dos veces | 0 | El tercer renglón usa $\rv$, y $\rv$ sale del segundo. Es la misma dependencia que obliga a esperar la venta antes de saber cuánto se encarga. | Busca de dónde sale cada variable del último renglón.
+
+## operador | El operador `>>>>` | `>>>>` | 25
+Componer a mano sirve una vez. Lo que queremos es una función que reciba **cualquier** par de lentes que encajen y devuelva su composición. En Haskell se puede inventar un operador, y su firma repite la definición que acabas de leer.
+```Arena.hs
+infixr 4 >>>>
+(>>>>) :: ParaLens p  q  x s y r            -- A
+       -> ParaLens p' q' y r z t            -- B
+       -> ParaLens (p, p') (q, q') x s z t  -- A ; B
+```
+Las letras `y r` aparecen a la derecha del primero y a la izquierda del segundo. Si no coinciden, el programa no compila. Esa es la regla de «solo se unen cables del mismo tipo», y la revisa el compilador.
+% renglon | El código, renglón por renglón | Cada renglón encendido produce una igualdad del lado izquierdo. | ¿Qué renglón necesita a cuál?
+- Abre los dos lentes | Los patrones ponen nombre a las cuatro funciones. Las del segundo llevan prima.
+- El get compuesto | `get p x` da el costo que ve $\cB$, y con ese valor corre `get'`.
+- Reparte $\cB$ | Aquí están juntos ❶ y ❷. El `get p x` de adentro es el que se vuelve a calcular.
+- Reparte $\cA$ | Con el `r` del renglón anterior ya se puede correr `put`. Es ❸.
+- Junta las recompensas | Hacia la izquierda sale `s` y hacia arriba, el par `(q, q')`.
+- Una flecha del renglón de arriba al de abajo | `r` nace en uno y se usa en el otro. En un `let` el orden de los renglones no importa. Haskell sigue las dependencias.
++ Elige márgenes con los que los clientes compren una sola taza. | Hace falta que los dos márgenes sumen 12. Da igual cómo se repartan, porque a los clientes solo les importa el precio final.
+$ 42-operador | Escribe `>>>>` | Este es el corazón del motor. Falta el paso de vuelta. Las tres variables que tienes que producir son `s`, `q` y `q'`. // `import Arena hiding` trae todo menos el operador, para que lo escribas tú.
+λ putL (tostador >>>> cafe) (4, 4) 2 9
+λ getL (tostador >>>> cafe >>>> cafe) (1, (2, 3)) 2
+? ¿Qué pasa si conectas un lente cuya frontera derecha es `(Int, Int)` con otro cuya frontera izquierda es `(String, Int)`? | El programa falla al correr | El programa no compila | Haskell convierte el número en texto | 1 | En la firma, la misma letra `y` debe representar `Int` y `String` a la vez. Eso es imposible y el compilador lo dice antes de correr nada. | ¿Qué tendría que valer la letra `y`?
+
+## asociativa | Tres en fila | Asociativa | 26
+Agreguemos un productor antes del tostador. Con tres lentes hay dos maneras de poner los paréntesis. En el capítulo 1 daba lo mismo. Aquí **casi** da lo mismo, y vale la pena ver qué cambia.
+% parentesis | Los paréntesis se mueven, los números no | Arriba se agrupan las cajas. Abajo se agrupan sus estrategias de la misma forma. | ¿En qué se distinguen las dos agrupaciones?
+- Tres lentes | Cada uno suma su margen. Una taza que costaba $2 llega al público a $8.
+- Primero los dos de la izquierda | Las estrategias quedan como `((p, p'), p'')`. El par de los primeros dos va adentro.
+- Primero los dos de la derecha | Ahora quedan como `(p, (p', p''))`. Los valores son los mismos y los paréntesis cambiaron de lugar.
+- El resultado es igual | Las dos composiciones entregan el mismo precio y reparten las mismas ganancias.
+- De ida y vuelta | Se puede pasar de una forma a la otra sin perder nada. Las dos son **isomorfas**.
++ Deja los paréntesis como los pone Haskell cuando no los escribes. | `infixr 4` dice que el operador agrupa hacia la derecha.
+@ Asociativa salvo isomorfismo. | Los lentes $(\cA\seq\cB)\seq\cC$ y $\cA\seq(\cB\seq\cC)$ hacen las mismas cuentas, pero sus parámetros viven en conjuntos distintos,
+= \bigl((\pv,\pvp),\htmlClass{tP}{p''}\bigr)\ \longleftrightarrow\ \bigl(\pv,(\pvp,\htmlClass{tP}{p''})\bigr)
+Para que sean *iguales* hay que reacomodar los parámetros. Eso se llama **reparametrizar** y es el tema de la lección 7.2.
+@/
+$ 43-asociativa | Reacomoda los parámetros | `izquierda` y `derecha` esperan sus estrategias con distintos paréntesis. Escribe `reacomoda` para poder darles las mismas a las dos.
+λ getL izquierda ((1, 2), 3) 2
+λ reacomoda ((10, 20), 30)
+? ¿Cómo lee Haskell `a >>>> b >>>> c`? | `(a >>>> b) >>>> c` | `a >>>> (b >>>> c)` | No compila sin paréntesis | 1 | La declaración es `infixr`, con r de *right*. Agrupa hacia la derecha. | La última letra de `infixr` es la pista.
+
+## en-paralelo | Lado a lado | En paralelo | 27-28
+La otra composición es más sencilla. Dos lentes corren al mismo tiempo, cada uno con lo suyo, y **ningún cable va de uno a otro**. Las fronteras se juntan en pares.
+% paralelo | Dos cafeterías en ciudades distintas | Cada una tiene su costo, su margen y sus clientes. | ¿Qué le pasa a una si la otra cambia su margen?
+- Dos lentes sueltos | Cada uno tiene sus seis cables. Los del segundo llevan prima.
+- De ida, cada quien lo suyo | Los dos $\fget$ corren sin esperarse.
+- De vuelta también | Cada $\fput$ recibe solo su propio pago. Aquí no hay un «primero» y un «después».
+- Los cables se juntan en pares | Para que el conjunto sea **un** lente, `x` y `x'` viajan juntas como `(x, x')`, y lo mismo pasa con las demás.
+- Independientes | Mueve el margen de la primera. En la segunda no cambia ningún número.
++ Haz que las dos cafeterías vendan a $10. | Los márgenes son distintos porque los costos lo son. Cada lente resuelve su propia cuenta.
+@ Composición en paralelo. | Si $\cA$ y $\cB$ son dos lentes cualesquiera, $\cA\times\cB$ tiene como fronteras y parámetros los pares, y
+= \begin{aligned}\fget\bigl((\pv,\pvp),(\xv,\xvp)\bigr)&=\bigl(\fget_\cA(\pv,\xv),\ \fget_\cB(\pvp,\xvp)\bigr)\\ \fput\bigl((\pv,\pvp),(\xv,\xvp),(\rv,\rvp)\bigr)&=\bigl((\sv,\svp),(\qv,\qvp)\bigr)\end{aligned}
+con $(\sv,\qv)=\fput_\cA(\pv,\xv,\rv)$ y $(\svp,\qvp)=\fput_\cB(\pvp,\xvp,\rvp)$. No se pide nada sobre los tipos, porque no se une ningún cable.
+@/
+En Haskell el operador es `####`. También es `infixr 4`, así que al mezclarlo con `>>>>` conviene escribir los paréntesis.
+$ 44-paralelo | Escribe `####` | Aquí nadie le pasa nada a nadie. Cada `put` usa su mitad de cada par. Falta la parte del segundo lente.
+λ getL (sur #### norte) (4, 3) (2, 5)
+λ putL (sur #### norte) (4, 3) (2, 5) (17, 9)
+? ¿Cómo lee Haskell `a #### b >>>> c`? | `(a #### b) >>>> c` | `a #### (b >>>> c)` | Es ambiguo y no compila | 1 | Los dos operadores tienen la misma precedencia y agrupan hacia la derecha. Para poner primero el paralelo hay que escribir los paréntesis. En el capítulo 6 vas a necesitarlos. | Los dos operadores son `infixr 4`.
