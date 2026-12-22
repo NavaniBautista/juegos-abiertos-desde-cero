@@ -6,3 +6,5 @@
 *.toc
 *.vrb
 *.synctex.gz
+node_modules/
+__pycache__/

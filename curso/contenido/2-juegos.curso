@@ -1,0 +1,80 @@
+# juegos | 2 | Teoría de juegos por piezas | Juegos | Y | Del dilema en una tabla al dilema en tres cajas conectadas.
+~ Un juego es una situación en la que lo que te pasa depende de lo que hacen otros. Aquí empezamos con el más famoso y vemos por qué conviene partirlo en piezas.
+
+## prisionero | Dos personas, cuatro finales | El dilema | 10
+Llamemos $J_1$ y $J_2$ a las dos personas interrogadas. Cada una elige entre **callar** y **confesar** sin saber qué eligió la otra. La tabla guarda lo que le toca a cada quien en los cuatro finales posibles. Primero va el pago de $J_1$ y luego el de $J_2$. Como son años de cárcel, los escribimos en negativo, y así **más alto siempre es mejor**.
+% dilema | La tabla y las comparaciones | Las flechas dicen hacia dónde quiere moverse cada persona si la otra se queda quieta. | ¿De qué casilla no querría salirse nadie?
+- Cuatro finales | Dos opciones para cada quien dan cuatro casillas. Ninguna de las dos personas controla sola en cuál caen.
+- Supón que la otra calla | $J_1$ compara un año contra salir libre. Le conviene confesar.
+- Supón que la otra confiesa | Ahora compara tres años contra dos. También le conviene confesar. Pase lo que pase, confesar le ahorra un año.
+- La otra persona razona igual | La tabla es simétrica. $J_2$ también mejora al confesar, sin importar la fila.
+- Una casilla sin salida | En (confesar, confesar) ninguna flecha apunta hacia afuera. Es un **equilibrio de Nash**.
+- Y aun así | En la casilla de arriba a la izquierda las dos personas estarían mejor. El problema es que cada una tiene un motivo para salirse de ahí.
++ Encuentra la casilla de la que nadie quiere salir por su cuenta. | Quien cambie desde ahí pasa de dos años a tres.
+@ Equilibrio de Nash. | Es una elección para cada jugador en la que **nadie mejora si cambia solo él**, mientras los demás se quedan como están. Cada quien está dando su **mejor respuesta** a lo que hacen los otros.
+@/
+En Haskell las opciones se declaran con `data` y la tabla es una función con una ecuación por casilla. Los números subrayados en la figura son los que gana `ventaja`.
+$ 21-dilema | La tabla como función | Una casilla está mal copiada. Corrígela para que la lista del final muestre cuánto gana $J_1$ al pasar de callar a confesar en cada caso.
+λ pagos (Callar, Callar)
+λ ventaja Confesar
+λ [ (a, b, pagos (a, b)) | a <- [Callar, Confesar], b <- [Callar, Confesar] ]
+? ¿Por qué (callar, callar) no es un equilibrio? | Porque los pagos son negativos | Porque cualquiera de los dos mejora si cambia solo él | Porque los dos mejoran si cambian juntos | 1 | Desde (callar, callar) quien confiesa pasa de −1 a 0. Que cambiar juntos sea malo no importa para la definición, porque un equilibrio solo mira cambios de una persona a la vez. | Fíjate en las flechas que salen de esa casilla.
+
+## escala | Cuando la tabla deja de caber | Escala | 6
+Con dos personas la tabla tiene cuatro casillas. Con tres ya son ocho y hace falta más de una hoja para dibujarla. Cada persona que se suma **duplica** la tabla completa, y además hay que escribir un pago más en cada casilla.
+% crece | El mismo juego, de dos maneras | A la izquierda, todos los finales posibles. A la derecha, una caja por persona y una sola caja de pagos. | ¿Qué crece más rápido, la tabla o el dibujo?
+- Dos personas | Cuatro casillas con dos números cada una. Se lee de un vistazo.
+- Tres personas | Ocho casillas. Para dibujarlas en papel ya necesitas dos tablas.
+- Seis personas | Son 64 casillas y 384 números. Nadie quiere llenar eso a mano.
+- Diez personas | Pasamos de mil casillas y de diez mil números.
+- El mismo juego en piezas | Aquí hay diez copias de una caja y una caja de pagos. Agregar a alguien es agregar una caja.
++ ¿Con cuántas personas la tabla pasa por primera vez de mil casillas? | $2^{10}=1024$. Con diez decisiones de sí o no ya hay más de mil finales.
+El enfoque clásico escribe el juego completo, como tabla o como árbol. Funciona muy bien en juegos pequeños. El enfoque **composicional** trata cada juego como un proceso abierto y arma los grandes con los chicos. Si cambia una parte, se cambia solo esa caja, siempre que sus cables sigan siendo del mismo tipo.
+! Para qué sirve | Las preguntas sobre un mercado o un protocolo suelen ser de este estilo. ¿Qué incentivos crea? ¿Qué pasa si cambio una regla? Con piezas se puede cambiar la regla y volver a preguntar.
+$ 22-crece | Cuenta los finales | `replicateM n` arma todas las listas de `n` decisiones. La función `numeros` debe decir cuántos pagos hay que escribir, y en cada casilla va uno **por persona**.
+λ finales 2
+λ length (finales 12)
+λ numeros 6
+? Cinco personas eligen entre tres opciones cada una. ¿Cuántas casillas tiene la tabla? | 15 | 125 | 243 | 2 | Son $3^5=243$. Cada persona multiplica por tres el número de casillas. | Cuenta primero con una persona, luego con dos.
+
+## ida-y-vuelta | Hacia adelante la jugada, hacia atrás el pago | Dos sentidos | 7
+Las cajas del capítulo 1 trabajan en una sola dirección. A un jugador no le alcanza. Primero observa y actúa, y después le llegan las consecuencias de lo que hizo. Hacen falta cables que vengan **de regreso**.
+Volvamos a la cafetería de la portada. Le llega el costo de cada taza, le suma $4 y anuncia un precio. Los clientes responden comprando cierto número de tazas, y con esa respuesta la cafetería le hace su pedido al proveedor.
+% bidireccional | Un día en la cafetería | Arriba viaja lo que la caja sabe y hace. Abajo regresa lo que el mundo le contesta. | ¿Cómo se entera el proveedor de que el café está caro?
+- Observa | Por $\tX$ llega lo que pasó antes. Aquí es el costo de la taza.
+- Actúa | Por $\tY$ sale lo que la caja deja hecho. Aquí es el precio.
+- El futuro responde | Por $\tR$ regresa la consecuencia. A $6 la taza, los clientes compran 17.
+- Devuelve | Por $\tS$ sale lo que le toca a quien estuvo antes. El proveedor recibe un pedido de 17.
+- Dos corrientes | La información va del pasado al futuro. Las consecuencias van del futuro al pasado.
+- Falta alguien | El margen de $4 está fijo. ¿Quién lo decidió, y qué gana con eso? Para responder hacen falta dos cables más, que entran por arriba.
++ Haz que nadie compre café. | El precio espanta a todos y el pedido al proveedor queda en cero. La mala noticia viajó hacia atrás.
+| Cable | Qué lleva | En la cafetería |
+| $\tX$ | El estado del juego antes de actuar | El costo de cada taza |
+| $\tY$ | El estado del juego después de actuar | El precio al público |
+| $\tR$ | Lo que se recibe del futuro | Las tazas vendidas |
+| $\tS$ | Lo que se entrega al pasado | El pedido al proveedor |
+$ 23-cafe | De ida y de vuelta | `precio` y `clientes` ya están. Falta `pedido`, que convierte lo vendido en lo que se le encarga al proveedor. Encarga exactamente lo que vendas.
+λ precio 2
+λ clientes (precio 2)
+λ [ (x, dia x) | x <- [0 .. 5] ]
+? El proveedor sube el costo. ¿Por qué cables se nota? | Solo por $\tX$ y $\tY$ | Por $\tX$ y $\tY$ de ida, y luego por $\tR$ y $\tS$ de regreso | Solo por $\tR$ | 1 | El costo sube el precio. Con otro precio cambia lo que compran los clientes, y con eso cambia el pedido. El efecto da la vuelta completa. | Sigue el recorrido de la figura desde el primer cable.
+
+## piezas-dilema | El dilema en tres piezas | Tres piezas | 8-9, 11
+Hay dos maneras de juntar cajas de dos sentidos. **En secuencia**, $G\seq H$, lo que $G$ hace es lo que $H$ observa, y los pagos que $H$ devuelve son los que $G$ recibe. **En paralelo**, $G_1\otimes G_2$, las dos trabajan lado a lado sin hablarse.
+Con eso alcanza para el dilema. Las dos personas deciden por separado, así que van en paralelo. Después las dos jugadas llegan a la ley, que dicta sentencia.
+% piezas | Dos jugadores y una ley | Las jugadas van hacia la derecha por $\tY$ y las sentencias regresan por $\tR$. | ¿Qué hay que cambiar si cambia la ley?
+- Tres piezas sueltas | Dos jugadores iguales y una caja $U$ que guarda la tabla de pagos.
+- En paralelo | Ningún cable va de $J_1$ a $J_2$. Eso dice el dibujo de los cuartos separados.
+- En secuencia con la ley | Los cables de la derecha de los jugadores son los de la izquierda de $U$. Encajan.
+- Van las jugadas | Cada quien manda su decisión. $U$ necesita las dos para encontrar la casilla.
+- Regresan las sentencias | $U$ devuelve a cada quien su pago. De $U$ hacia la derecha no sale nada, y por eso se dibuja en punta.
+- Cambia solo la ley | Ahora confesar cuesta dos años más. Las otras dos piezas ni se enteran.
++ Con la multa puesta, encuentra la casilla de la que nadie quiere salir. | Con la multa, callar es la mejor respuesta a cualquier cosa. Bastó cambiar una pieza.
+@ El juego completo. | Es la composición
+= (J_1\otimes J_2)\seq U
+En los capítulos 3 a 6 vamos a definir con cuidado qué es cada letra y cada signo, y cada uno tendrá su línea de Haskell.
+@/
+$ 24-piezas | Cambia una sola pieza | `jugar` recibe la ley como argumento, así que sirve para cualquiera. Escribe `multa` a partir de `siempre`, restándole a cada quien su `castigo`.
+λ jugar siempre (Confesar, Confesar)
+λ jugar multa (Callar, Confesar)
+? Queremos estudiar el efecto de una multa por confesar. ¿Qué parte del dibujo cambia? | Las cajas $J_1$ y $J_2$ | Los cables y sus tipos | Solo la caja $U$ | 2 | Los jugadores siguen mandando una jugada y recibiendo un número. Lo distinto es la regla que convierte jugadas en números, y esa vive en $U$. | ¿Quién guarda la tabla de pagos?

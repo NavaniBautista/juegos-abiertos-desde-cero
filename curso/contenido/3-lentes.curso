@@ -1,0 +1,117 @@
+# lentes | 3 | Lentes parametrizados | Lentes | P | La arena de un juego. Seis cables, dos funciones y un tipo de datos.
+~ La cafetería del capítulo anterior tenía un margen fijo. Ahora alguien va a decidirlo. Con esa persona llegan los últimos dos cables, y la caja queda completa.
+
+## seis-cables | Seis cables y un jugador | Seis cables | 12-14
+Una caja de juego tiene tres lados. El izquierdo mira al **pasado**, el derecho mira al **futuro** y el de arriba conecta con **quien decide**. Cada lado tiene dos cables, uno de ida y uno de vuelta.
+% cables | La arena y quien juega en ella | Toca un cable para ver qué lleva. Las flechas indican el sentido en que viaja. | ¿Por dónde entra una decisión y por dónde sale lo que se gana con ella?
+- $\tX$, lo que observa | El jugador mira cómo está el juego antes de moverse.
+- $\tY$, lo que deja hecho | Su movimiento cambia el estado del juego. Quien venga después lo verá así.
+- $\tR$, el pago que recibe | Cuando todos terminaron, llega el resultado desde el futuro.
+- $\tS$, el pago que devuelve | Parte de ese resultado les toca a quienes jugaron antes, y hay que pasarlo.
+- $\tP$, su estrategia | Aquí entra la decisión. Arriba está el jugador, que la elige entre varias.
+- $\tQ$, su recompensa | Por aquí se entera de qué tan buena fue. Con ese número compara sus opciones.
+- El circuito completo | Observa y decide, actúa, recibe, y por último reparte. Cada ronda de un juego recorre los seis cables.
++ Señala el cable por el que el jugador se entera de su recompensa. | $\tQ$ sube hacia el jugador. $\tR$ también lleva pagos, pero llega desde el futuro y todavía hay que repartirlo.
+@ Lente parametrizado. | Un lente parametrizado $\cA:\slens{\tX}{\tS}\to\slens{\tY}{\tR}$ con parámetros $\slens{\tP}{\tQ}$ es un par de funciones
+= \begin{aligned}\fget&:\tP\times\tX\to\tY\\ \fput&:\tP\times\tX\times\tR\to\tS\times\tQ\end{aligned}
+En cada par, arriba va lo que viaja hacia adelante y abajo lo que regresa.
+@/
+@ Juego abierto. | Es una pareja $(\cA,\eps)$. El lente $\cA$ es la **arena**, donde sucede todo. La **función de selección** $\eps$ describe cómo decide el jugador, es decir, qué estrategias le parecen aceptables cuando sabe cuánto gana con cada una.
+@/
+Hasta el capítulo 6 trabajamos solo con la arena. La función de selección llega en el capítulo 7.
+? Un jugador recibe $\tR=10$, se queda con 6 y le pasa 4 a quien jugó antes. ¿Por dónde salen esos números? | El 6 por $\tQ$ y el 4 por $\tS$ | El 6 por $\tS$ y el 4 por $\tQ$ | Los dos por $\tS$ | 0 | $\tQ$ es la recompensa del propio jugador y $\tS$ es lo que se devuelve al pasado. | Uno de los dos números le interesa a quien está arriba y el otro, a quien está a la izquierda.
+
+## dos-pasos | Por dentro hay dos pasos | get y put | 15
+La definición dice que un lente son dos funciones. La primera, $\fget$, corre de ida. La segunda, $\fput$, corre de vuelta, cuando ya se sabe qué pasó en el futuro. Un lente **no guarda memoria** entre los dos pasos, así que todo lo que $\fput$ necesite tiene que llegarle por un cable.
+% interior | get de ida, put de vuelta | Los puntos copian un cable. El mismo valor sigue por dos caminos. | ¿Por qué put vuelve a pedir la estrategia y el costo?
+- Entran la estrategia y el costo | Cada uno se copia en un punto. Una copia va a $\fget$ y la otra baja a esperar a $\fput$.
+- El paso de ida | $\fget$ suma el costo y el margen. Sale el precio, $\yv=\fget(\pv,\xv)$.
+- El futuro contesta | A ese precio los clientes compran 17 tazas. El número entra por la derecha.
+- El paso de vuelta | $\fput$ junta lo que le guardaron con lo que acaba de llegar y entrega dos cosas, $(\sv,\qv)=\fput(\pv,\xv,\rv)$.
+- ¿Y sin las copias? | Si no se copiaran $\pv$ y $\xv$, $\fput$ solo tendría el 17. No podría calcular la ganancia porque nadie le dijo cuál fue el margen.
++ Con un costo de $2, encuentra el margen que deja la mayor ganancia. | Con $6 de margen se venden 13 tazas y se ganan $78. Un margen más alto espanta clientes y uno más bajo regala ganancia.
+Para la cafetería, las dos funciones son
+= \fget(\pv,\xv)=\xv+\pv\qquad \fput(\pv,\xv,\rv)=(\rv,\ \pv\cdot\rv)
+El pedido $\sv$ es igual a lo vendido y la ganancia $\qv$ es el margen por taza multiplicado por las tazas.
+$ 32-put | Los dos pasos de la cafetería | `get` ya calcula el precio. Falta que `put` entregue la ganancia. // La lista del final prueba todos los márgenes de $0 a $12. Ahí está la respuesta del reto.
+λ get 4 2
+λ put 4 2 17
+λ maximum [ snd (dia p 2) | p <- [0 .. 12] ]
+? En la fórmula $\fput(\pv,\xv,\rv)=(\rv,\pv\cdot\rv)$ no se usa $\xv$. ¿Se puede quitar de la firma? | Sí, porque sobra | No, la firma es la misma para todos los lentes y otros sí lo usan | No, porque $\fput$ lo devuelve | 1 | El tipo describe a cualquier lente. Este no necesita el costo, pero un impuesto sobre la compra sí lo necesitaría. Un cable que llega se puede ignorar. Uno que falta no se puede inventar. | Piensa en una cafetería que pague un impuesto según el costo.
+
+## haskell | Haskell en un minuto | Haskell | 16
+En las fórmulas $\fput$ recibe una terna. En Haskell se escribe `put :: p -> x -> r -> (s, q)`, con flechas en vez de comas. Una función así recibe sus argumentos **de uno en uno**, y después de cada uno queda otra función que espera los que faltan. A esa forma de escribir se le llama *currificada*, por el lógico Haskell Curry, de quien también viene el nombre del lenguaje.
+% curry | Una función que se va llenando | Cada argumento que entregas borra una flecha de la firma. | ¿Qué es `put 4 2`, si todavía le falta un dato?
+- Tres flechas, tres entradas | Lo que está a la derecha de la última flecha es el resultado. Todo lo anterior son entradas.
+- Entrega el margen | `put 4` ya es una función más chica. Espera el costo y las tazas.
+- Entrega el costo | `put 4 2` es una cafetería concreta que solo espera saber cuántas tazas vendió.
+- Entrega las tazas | Ya no queda nada por esperar y sale el par.
+- Abre el par | `fst` saca el primer componente y `snd`, el segundo.
++ Deja la función esperando solo el pago `r`. | Con dos argumentos queda una función de `r` a `(s, q)`. Es justo el paso de vuelta de una cafetería que ya decidió.
+| Haskell | Se lee | En matemáticas |
+| `f :: a -> b` | `f` recibe un `a` y devuelve un `b` | $f:A\to B$ |
+| `p -> x -> y` | recibe `p` y devuelve una función de `x` a `y` | $\tP\times\tX\to\tY$ |
+| `(s, q)` | un par | $(\sv,\qv)\in\tS\times\tQ$ |
+| `()` | el tipo con un solo valor, que se escribe igual | $\uno=\{\ast\}$ |
+| `\x -> e` | una función sin nombre | $x\mapsto e$ |
+| `_` | un argumento que no se va a usar | |
+| `let a = … in …` | nombres que solo valen ahí | |
+| `id` y `const a` | la identidad y la función que siempre responde `a` | |
+! Minúsculas | En una firma, `p`, `x` o `y` son **variables de tipo**. La misma función sirve para números, textos o lo que haga falta.
+$ 33-curry | Llena una función | `cafeteria` es `put` con dos argumentos ya puestos. Corrige `ganancia` para que se quede con el **segundo** componente del par.
+λ put 4 2 17
+λ map cafeteria [1, 2, 3]
+λ (\x -> x * x) 12
+? Si `put :: p -> x -> r -> (s, q)`, ¿de qué tipo es `put 4`? | `(s, q)` | `x -> r -> (s, q)` | `p -> r -> (s, q)` | 1 | Al entregar el primer argumento desaparece la primera flecha y queda lo demás. | Tacha lo que ya entregaste, empezando por la izquierda.
+
+## tipo-lente | El lente se vuelve un tipo de datos | ParaLens | 17
+Ya tienes las dos funciones. Falta guardarlas **juntas** en un solo dato para poder conectarlas, copiarlas y pasárselas a otras funciones. Esta es la definición central del curso.
+```Arena.hs
+{-# LANGUAGE GADTs #-}
+
+-- Lente parametrizado de (x, s) a (y, r)
+-- con parámetros (p, q)
+data ParaLens p q x s y r where
+  MkLens :: (p -> x -> y)            -- get
+         -> (p -> x -> r -> (s, q))  -- put
+         -> ParaLens p q x s y r
+```
+% etiquetas | La definición y el dibujo son lo mismo | Elige una letra. Se enciende su cable y cada lugar del código donde aparece. | ¿Dónde está cada cable dentro del código?
+- Seis letras, seis cables | `ParaLens` lleva una variable de tipo por cada cable.
+- El primer campo es get | Recibe `p` y `x`, y entrega `y`. En el dibujo son dos cables que entran y uno que sale.
+- El segundo campo es put | Recibe `p`, `x` y `r`. Entrega el par `(s, q)`.
+- MkLens los empaqueta | Es el **constructor**. Recibe las dos funciones y con ellas arma el lente.
+- El orden de las letras | Van por parejas. Primero los parámetros `p q`, luego la frontera izquierda `x s` y al final la derecha `y r`.
++ Elige la letra que entra en `put` y no entra en `get`. | El pago `r` llega del futuro. Cuando corre `get` todavía no existe.
+Para usar lo que hay adentro se **abre** el lente con un patrón. Si escribes `(MkLens get put)` del lado izquierdo de una ecuación, Haskell le pone esos nombres a las dos funciones guardadas.
+$ 34-paralens | Arma un lente y ábrelo | Aquí está la definición completa. `getL` ya abre el lente y saca la primera función. Escribe `putL`, que saca la segunda.
+λ getL etapa 6 2
+λ putL etapa 6 2 13
+λ [ snd (putL etapa p 2 10) | p <- [1 .. 5] ]
+? ¿Qué describe el tipo `ParaLens Int Int () () Int Int`? | Un lente que no observa nada y nada devuelve al pasado | Un lente sin estrategias | Un lente que no recibe pagos | 0 | Las letras van en el orden `p q x s y r`. Los dos `()` ocupan los lugares de `x` y de `s`, que son la frontera izquierda. | Escribe encima de cada tipo la letra que le toca.
+
+## sin-parametros | Cuando nadie decide | Sin parámetros | 18-19
+La ley que dicta sentencia o los clientes que compran café también son cajas de dos sentidos, pero adentro no hay nadie eligiendo. Son lentes cuyos parámetros tienen **un solo valor posible**. En matemáticas ese conjunto es $\uno=\{\ast\}$ y en Haskell es `()`.
+% enfoque | Dos cables que no dicen nada | A la izquierda desaparecen los parámetros. A la derecha está el uso que le dio nombre a los lentes. | ¿Por qué se llama lente?
+- Una estrategia sin opciones | Si $\tP=\uno$, siempre se «elige» lo mismo. Por ese cable no puede llegar ninguna noticia.
+- No se dibujan | Los cables de tipo $\uno$ se borran del dibujo. En el código siguen ahí, escritos como `()`.
+- Mirar | Los programadores usan lentes para enfocar una parte de un dato. `get` recibe la ficha completa y entrega solo la edad.
+- Reemplazar | `put` recibe la ficha y una edad nueva. Devuelve la ficha con ese único cambio.
+- Ida y vuelta | Primero acercas la vista a una parte y luego regresas al conjunto. De ahí viene la palabra **lente**.
++ Haz que la ficha nueva diga 18. | `put` no modifica la ficha original. Entrega otra, con la edad cambiada.
+@ Lente sin parámetros. | Es un lente parametrizado con parámetros $\slens{\uno}{\uno}$. Como $\uno\times A\cong A$, sus dos funciones quedan
+= \fget:\tX\to\tY\qquad \fput:\tX\times\tR\to\tS
+@/
+`nonPara` construye uno de estos a partir de las dos funciones. Por dentro ignora el parámetro con `_` y devuelve `()` como recompensa.
+```Arena.hs
+type Lens = ParaLens () ()
+
+nonPara :: (x -> y) -> (x -> r -> s) -> Lens x s y r
+nonPara get put =
+  MkLens (\_ x -> get x)
+         (\_ x r -> (put x r, ()))
+```
+$ 35-enfoque | Enfoca una parte | A partir de aquí `import Arena` trae las definiciones que ya vimos. Completa `edad` para que `put` cambie la edad y conserve el nombre.
+λ getL edad () ("Ana", 17)
+λ putL edad () ("Luis", 30) 31
+? ¿Qué sale por el cable $\tQ$ de un lente hecho con `nonPara`? | El mismo pago que entró | Siempre `()` | Nada, porque el cable no existe | 1 | El cable existe en el tipo, pero su único valor posible es `()`. Por eso no lo dibujamos. | Mira qué devuelve la segunda función de `nonPara`.

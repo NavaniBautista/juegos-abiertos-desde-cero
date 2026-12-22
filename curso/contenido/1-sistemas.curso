@@ -1,0 +1,57 @@
+# sistemas | 1 | Sistemas abiertos | Sistemas | X | Procesos con cables. Qué entra, qué sale y qué se puede conectar.
+~ Antes de los juegos hace falta un dibujo. Una caja, unos cables a la izquierda y otros a la derecha. Casi todo lo que sigue consiste en conectar cajas como esa.
+
+## procesos | Una caja que transforma | Cajas | 3
+Piensa en una caja que recibe un número y entrega el que sigue. Recibe 41 y entrega 42. Si te preguntan qué es esa caja, tienes dos respuestas posibles. Puedes abrirla y describir su mecanismo, o puedes describir **qué entrega para cada cosa que recibe**. La segunda respuesta basta para usarla.
+% procesos | Un número entra y otro sale | El cable de la izquierda es la entrada y el de la derecha, la salida. Cambia el número y el proceso. | ¿Qué necesitas saber de una caja para poder usarla?
+- Entra un número | El 41 viaja por el cable de la izquierda. Todavía no ha pasado nada.
+- La caja trabaja | Adentro se calcula $41+1$. Esa parte es el **proceso**.
+- Sale otro número | El 42 deja la caja por la derecha y queda listo para que alguien más lo use.
+- La misma caja, otro número | Con 7 sale 8. Un proceso responde para cualquier entrada de su tipo, no solo para una.
+- Otra caja | Si el proceso es doblar, el mismo 7 sale convertido en 14.
+- Lo que se ve desde afuera | Tapa la caja. Lo único que te queda es la lista de lo que entra y lo que sale. Dos cajas con la misma lista son intercambiables.
++ Consigue que salga el mismo número que entró. | El cero es el único número que no cambia al doblarlo ni al cambiarle el signo.
+@ Sistema abierto. | Es un sistema con **cables sueltos**, es decir, puertos por los que puede conectarse con otros. Se describe por cómo interactúa con su entorno, por lo que entra y por lo que sale.
+@/
+En Haskell un proceso es una función. La primera línea, la **firma**, dice de qué tipo es cada cable. La segunda dice qué se hace con lo que llega.
+$ 11-doblar | Tu primera caja | `sumar1` ya funciona. Cambia `doblar` para que entregue el doble de lo que recibe y pulsa **Correr**.
+λ sumar1 (doblar 5)
+λ doblar 1000000
+λ map doblar [1, 2, 3]
+? Dos cajas reciben 5 y entregan 10. ¿Qué puedes asegurar? | Son el mismo proceso | Coinciden cuando entra 5 | Las dos doblan el número | 1 | Una puede sumar 5 y la otra doblar. Con la entrada 5 no se distinguen, pero con 6 entregan 11 y 12. Dos procesos son iguales cuando coinciden en **todas** las entradas. | Inventa dos cajas distintas que conviertan el 5 en 10.
+
+## componer | Conectar una caja con otra | Componer | 4
+Si lo que sale de una caja es del mismo tipo que lo que entra en otra, puedes unir los dos cables. Lo que obtienes también tiene una entrada y una salida, así que vuelve a ser una caja. A eso se le llama **componer**, y escribimos $f\seq g$ para decir «primero $f$, luego $g$».
+% componer | Dos cajas en fila | Arriba corren en un orden y abajo en el contrario. | ¿Da lo mismo cuál va primero?
+- Une los cables | La salida de la primera caja se vuelve la entrada de la segunda.
+- Un viaje completo | El 40 entra, pasa a 41 y sale como 42. El valor de en medio nunca se asoma por los extremos.
+- Todo junto es una caja | Encierra las dos en un marco. Desde afuera solo queda «Sumar 2».
+- El orden importa | Sumar 1 y luego doblar convierte el 3 en 8. Doblar y luego sumar 1 lo convierte en 7.
+- La caja que no hace nada | «Sumar 0» deja pasar el número tal cual. Por eso se dibuja como un cable recto. Es la **identidad**.
++ Encuentra dos cajas distintas, sin usar «Sumar 0», que den lo mismo en cualquier orden. | Doblar y cambiar de signo se pueden intercambiar. $-(2n)=2(-n)$ para cualquier $n$.
+@ Categoría. | Es una colección de procesos que se componen, con una identidad para cada tipo de cable y dos leyes.
+= (f\seq g)\seq h=f\seq(g\seq h)\qquad \idm\seq f=f=f\seq\idm
+La primera dice que en una fila de tres cajas no importa cuál unión hagas antes. La segunda, que un cable recto no cambia nada.
+@/
+: El orden de lectura | En muchos libros se escribe $g\circ f$, con la primera función a la derecha. Aquí usamos $f\seq g$, que se lee en el mismo sentido que el dibujo.
+$ 12-luego | Escribe la composición | `luego f g` debe ser una función nueva. Recibe `x`, se la da a `f` y le pasa el resultado a `g`. // Fíjate en la firma. La `b` aparece como salida de `f` y como entrada de `g`. Ese es el cable que se une.
+λ luego sumar1 sumar1 40
+λ luego length doblar "hola"
+λ map (luego doblar sumar1) [1, 2, 3]
+? ¿Cuánto entrega $\text{sumar1}\seq\text{doblar}\seq\text{sumar1}$ si entra un 5? | 12 | 13 | 11 | 1 | El 5 pasa a 6, luego a 12 y sale como 13. No hacen falta paréntesis porque la composición es asociativa. | Sigue el número caja por caja, de izquierda a derecha.
+
+## tipos | Los cables tienen tipo | Tipos | 5
+Un auto necesita gasolina, pero por la boca de su tanque cabe cualquier líquido. Si alguien pone agua, el tanque la acepta y el problema aparece después, en el motor. Un conector más estricto habría evitado la reparación.
+En nuestros dibujos cada cable tiene un tipo y **solo se unen cables del mismo tipo**. Aquí el color distingue números de textos. A partir del capítulo 3 distinguirá estrategias, pagos y estados del juego.
+% tipos | ¿Encajan? | El conector redondo es de número y el cuadrado, de texto. | ¿Cuándo se entera Haskell de que una conexión está mal?
+- Dos tipos en una caja | «Contar letras» recibe un texto y entrega un número. Los conectores de cada lado son distintos.
+- Del mismo tipo | Sale un número y la siguiente caja pide un número. Encajan, y «hola» termina en 5.
+- De tipos distintos | «Gritar» pide un texto y le llega un número. Los conectores no entran.
+- El tanque del auto | Aquí el conector era demasiado flexible. Aceptó el agua y el error viajó hasta el motor.
+- Pasar por otro tipo | «Escribir» convierte el número en texto. La cadena completa va de texto a texto, aunque en medio haya un número.
++ Arma una cadena que reciba un texto y entregue un texto, pasando por un número. | El tipo de en medio desaparece de la vista. Desde afuera es una caja de texto a texto.
+En Haskell el compilador revisa todos los conectores **antes** de correr el programa. Si dos cables no coinciden, el programa no compila. Suena estricto, y lo agradecerás cuando un juego tenga treinta cables.
+$ 13-tipos | Un error a propósito | Corre este programa tal como está y lee lo que responde el compilador. Después usa `length`, que va de texto a número, para que las piezas encajen. // Buscamos el número de letras de «hola» más uno.
+λ length "hola"
+λ sumar1 (length "teoría")
+? Tienes `escribir`, de número a texto, y `gritar`, de texto a texto. ¿Qué composición compila? | $\text{gritar}\seq\text{escribir}$ | $\text{escribir}\seq\text{gritar}$ | Las dos | 1 | La salida de `escribir` es un texto y `gritar` recibe un texto. En el otro orden saldría un texto hacia una caja que pide un número. | Compara la salida de la primera con la entrada de la segunda.
