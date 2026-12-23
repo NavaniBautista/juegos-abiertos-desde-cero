@@ -2,7 +2,7 @@
 
 ## 1.0.2 · 23 de diciembre de 2026
 
-* **Juega primero.** Hay un personaje en cada cuarto, en lugar de las siluetas. Los cuartos son más altos y cada globo sale sobre la cabeza de quien habla.
+* **Juega primero.** Hay un personaje en cada cuarto, en lugar de las siluetas. Las respuestas salen en un globo a la altura del pecho, sin tapar las caras.
 
 ## 1.0.1 · 23 de diciembre de 2026
 
