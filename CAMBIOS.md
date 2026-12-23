@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.0.3 · 23 de diciembre de 2026
+
+* **Velocidad.** Las figuras, la portada y el juego del principio empiezan a 1.5×. El botón de velocidad pasa a 1× y a 0.6×. Si un texto necesita más tiempo para leerse, la pausa se alarga.
+* **Fluidez.** Cada cuadro cuesta menos de la mitad que antes. Solo se tocan las piezas que se mueven, y las lecciones lejanas no se pintan. Los fundidos y los destellos son más suaves.
+* **Narración.** La voz ya no se acelera tanto como el dibujo.
+
 ## 1.0.2 · 23 de diciembre de 2026
 
 * **Juega primero.** Hay un personaje en cada cuarto, en lugar de las siluetas. Las respuestas salen en un globo a la altura del pecho, sin tapar las caras.

@@ -1,7 +1,7 @@
 // Juega primero: el dilema del prisionero contra alguien que decide al azar.
 // Después de cada ronda se compara con lo que habría pasado al elegir lo otro. Esa diferencia siempre es un año.
-import {C,texto,fuerte,rect,punto,trazo,op,fase,suave,mezcla,veces,n2} from './dibujo.js';
-import {cose} from './figuras.js';
+import {RITMOS,C,texto,fuerte,rect,punto,trazo,op,fase,suave,mezcla,veces,n2} from './dibujo.js';
+import {cose} from './cose.js';
 const PAGO=[[-1,-3],[0,-2]];           // PAGO[mía][suya], en años negativos
 const anos=n=>n===1?'1 año':n===0?'libre':n+' años',suma=n=>n===1?'1 año':n+' años';
 // Los dos cuartos van de TECHO a PISO. Abajo quedan las barras y la cuenta de los años.
@@ -20,7 +20,7 @@ const globo=(x,y,j,u)=>j<0||u<=0?'':`<g transform="translate(${x} ${y}) scale(${
 // La otra persona lo piensa: tres puntos que suben y bajan. Al contestar, ese mismo globo se ensancha, toma color y habla.
 function contesta(x,y,j,u,piensa,t){
  if(piensa<=0||u>=1)return globo(x,y,j,u);
- const w=mezcla(66,ANCHO,crece(u)),puntos=veces(3,i=>punto(i*15-15,18.5-5*Math.max(0,Math.sin(t*9-i*.9)),4,C.suave)).join('');
+ const w=mezcla(66,ANCHO,crece(u)),puntos=veces(3,i=>punto(i*15-15,18.5-5*Math.max(0,Math.sin(t*7-i*.9)),4,C.suave)).join('');
  return op(piensa,`<g transform="translate(${x} ${y})">${nube(w,C.linea,C.caja)}${op(u*2.5,nube(w,C.lamina,C.Y))}${op(1-u*3,puntos)}${op(u*2-.8,dice(j))}</g>`);
 }
 // Una barra por año. Las de esta ronda crecen una tras otra.
@@ -38,7 +38,7 @@ export function jugar(){
  const sala_=el.querySelector('.sala'),dicho=el.querySelector('.dicho'),otra=el.querySelector('[data-otra]'),bs=[...el.querySelectorAll('[data-j]')];
  let E={tot:[0,0]},n=0,contra=[0,0],req=0;
  // Solo se cambia lo que se mueve. Así los dos dibujos se quedan puestos y no parpadean.
- const molde=document.createElement('template'),pinta=()=>{molde.innerHTML=sala(E);cose(sala_.firstElementChild,molde.content.firstElementChild)};
+ let escrito=sala();const pinta=()=>{cose(sala_,sala(E),escrito);escrito=undefined};
  const calma=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  // Lo que se lee cambia con un fundido corto. El hueco del texto no se encoge, para que los botones no se muevan.
  const di=h=>{dicho.style.minHeight=dicho.offsetHeight+'px';dicho.innerHTML=h;if(!calma?.matches)dicho.animate?.([{opacity:0},{opacity:1}],260)};
@@ -56,9 +56,9 @@ export function jugar(){
   // Se van los globos de antes, respondes, la otra persona lo piensa y contesta, y se suman los años.
   let ult=0,t=0,dijo=false;const viejo=[previo.mia??-1,previo.suya??-1],g0=previo.g??1;
   (function late(a){
-   t+=Math.min(60,a-(ult||a))/1000;ult=a;
-   const llega=t>=1.4,g=fase(t,1.4,2.1);
-   E={mia:m,suya:s,u:fase(t,.12,.46),w:Math.min(1,Math.max(0,(t-1.05)/.35)),viejo,v:1-fase(t,0,.18),piensa:fase(t,.3,.46),t,...(llega?{tot,antes:previo.tot,g}:{tot:previo.tot,antes:previo.antes??previo.tot,g:mezcla(g0,1,fase(t,0,.2))})};
+   t+=Math.min(60,a-(ult||a))/1000*RITMOS[0];ult=a;
+   const llega=t>=1.75,g=fase(t,1.75,2.55);
+   E={mia:m,suya:s,u:fase(t,.12,.5),w:Math.min(1,Math.max(0,(t-1.3)/.45)),viejo,v:1-fase(t,0,.24),piensa:fase(t,.32,.54),t,...(llega?{tot,antes:previo.tot,g}:{tot:previo.tot,antes:previo.antes??previo.tot,g:mezcla(g0,1,fase(t,0,.24))})};
    pinta();
    if(llega&&!dijo){dijo=true;cuenta()}
    if(g<1)req=requestAnimationFrame(late);else E={mia:m,suya:s,u:1,w:1,tot};
@@ -70,7 +70,7 @@ export function jugar(){
   di('<p>Empieza de nuevo. Prueba una regla fija y fíjate en qué pasa contra cada respuesta.</p>');
   if(calma?.matches){E={tot:[0,0]};pinta();return}
   let ult=0,t=0;
-  (function late(a){t+=Math.min(60,a-(ult||a))/1000;ult=a;const u=fase(t,0,.4);E=u<1?{viejo:[mia,suya],v:1-u,tot,antes:[0,0],g:1-u}:{tot:[0,0]};pinta();if(u<1)req=requestAnimationFrame(late)})(performance.now());
+  (function late(a){t+=Math.min(60,a-(ult||a))/1000*RITMOS[0];ult=a;const u=fase(t,0,.5);E=u<1?{viejo:[mia,suya],v:1-u,tot,antes:[0,0],g:1-u}:{tot:[0,0]};pinta();if(u<1)req=requestAnimationFrame(late)})(performance.now());
  });
  return {repinta:pinta};
 }

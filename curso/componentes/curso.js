@@ -1,6 +1,6 @@
 import {pintar} from './dibujo.js';
 import {catalogo} from './catalogo.js';
-import {montar} from './figuras.js';
+import {montar,muestraDialogo} from './figuras.js';
 import {talleres} from './haskell.js';
 import {encender} from './portada.js';
 import {jugar} from './juega.js';
@@ -86,6 +86,27 @@ function lleva(hash=location.hash,foco=false,desliza=false){
  }else va('instant');
  pide();
 }
+// ---------- Lo que está lejos no se pinta ----------
+// Cada vez que algo se mueve, el navegador repasa todo lo que tiene pintado, y este curso es muy largo. Las lecciones que
+// están a más de pantalla y media se saltan, y vuelven antes de que alguien llegue a ellas. Cada una guarda su alto
+// exacto, así ni la barra ni los enlaces cambian de lugar. A las cercanas no se les pone nada, porque content-visibility
+// recorta lo que se sale de su columna, como el mapa y las figuras anchas.
+const cercanas=new Set(),largas=metas.filter(x=>x.matches('.leccion,.mapa'));let anchoVisto=0;
+const salta=(l,alto)=>{l.style.containIntrinsicSize=`auto 1px auto ${alto}px`;l.style.contentVisibility='auto'};
+function aligera(){
+ if(anchoVisto||!('IntersectionObserver' in window)||!globalThis.CSS?.supports?.('content-visibility','auto'))return;
+ anchoVisto=innerWidth;
+ const mira=new IntersectionObserver(es=>{for(const {target:l,isIntersecting:v,boundingClientRect:r} of es){if(v){cercanas.add(l);l.style.contentVisibility=''}else{cercanas.delete(l);salta(l,r.height)}}},{rootMargin:'150% 0px'});
+ for(const l of largas)mira.observe(l);
+}
+// Con otro ancho las lecciones miden distinto: se vuelven a medir las que estaban saltadas.
+function remide(){
+ if(!anchoVisto||anchoVisto===innerWidth)return;
+ anchoVisto=innerWidth;const lejos=largas.filter(l=>!cercanas.has(l));
+ for(const l of lejos)l.style.contentVisibility='';
+ const altos=lejos.map(l=>l.getBoundingClientRect().height);
+ for(const [i,l] of lejos.entries())salta(l,altos[i]);
+}
 // ---------- Búsqueda ----------
 let fichas=null,filtro='todo';
 const llano=n=>{const c=n.cloneNode(true);todos('.katex-mathml,svg,.enlace-seccion,.laminas,.arte,.mandos,.guion,.reto,textarea,.editor,.consola,.acciones,.meta-salida,noscript,.ejercicio,.sigue,.herramientas',c).forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()};
@@ -112,12 +133,12 @@ function halla(){
  hallazgos.replaceChildren(f);hallazgos.scrollTop=0;
 }
 const filtra=t=>{filtro=t;for(const b of todos('[data-filtro]'))b.setAttribute('aria-pressed',String(b.dataset.filtro===t));halla()};
-function abreBuscar(){figuras.pausarTodo();if(indice.open)indice.close();if(!buscar.open)buscar.showModal();campo.focus();campo.select();filtra(filtro)}
+function abreBuscar(){figuras.pausarTodo();if(indice.open)indice.close();if(!buscar.open)muestraDialogo(buscar);campo.focus();campo.select();filtra(filtro)}
 function abreIndice(){
  figuras.pausarTodo();
  const r=id('continuar'),n=metas.find(x=>x.id===marca&&x.matches('.leccion'));r.hidden=!n;
  if(n){r.href='#'+n.id;r.textContent='Seguir en la lección '+llano(n.querySelector('h3'))}
- indice.showModal();
+ muestraDialogo(indice);
  const c=indice.querySelector('[aria-current]');
  if(c){const l=indice.querySelector('.temario'),a=c.getBoundingClientRect(),b=l.getBoundingClientRect();l.scrollTop+=a.top-b.top-(b.height-a.height)/2}
 }
@@ -172,4 +193,6 @@ const programas=talleres(datos('datos-talleres'),datos('datos-motor'),almacen);
 for(const t of [...hechos])if(!programas.some(p=>p.id===t))hechos.delete(t);
 tema();navegacion();ejercicios();avance();
 const llegada=location.hash;lleva();pide();
-document.fonts.ready.then(()=>{pide();if(llegada&&location.hash===llegada&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')lleva()});
+const enCalma=globalThis.requestIdleCallback||(f=>setTimeout(f,300));let ajuste=0;
+addEventListener('resize',()=>{clearTimeout(ajuste);ajuste=setTimeout(remide,300)});
+document.fonts.ready.then(()=>{enCalma(aligera);pide();if(llegada&&location.hash===llegada&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')lleva()});

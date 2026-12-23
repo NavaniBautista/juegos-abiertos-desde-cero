@@ -1,10 +1,11 @@
 // La portada del LaTeX, encendida: un lente con sus seis cables que hace las cuentas de una cafetería.
-import {C,conPaleta,corriente,caja,texto,fuerte,letra,pulso,fase,suave,mezcla,op,pesos,ancho} from './dibujo.js';
+import {cose} from './cose.js';
+import {RITMOS,C,conPaleta,corriente,caja,texto,fuerte,letra,pulso,fase,suave,mezcla,op,pesos,ancho} from './dibujo.js';
 
 const demanda=y=>Math.max(0,29-2*y);
 export const cuentas=({p,x})=>{const y=p+x,r=demanda(y);return {p,x,y,r,s:r,q:p*r}};
 const oscuro={lamina:'#1e2230',papel:'#1e2230',caja:'#343a4c',borde:'#ffffff',tinta:'#ffffff',grafito:'#c3c8d6',suave:'#8f96ab',niebla:'#2a3042',sobre:'#141824'};
-export const DURA=5.6,PAUSA=1.7;      // segundos que tardan las fichas, y lo que se espera antes de la siguiente vuelta
+export const DURA=5.6,PAUSA=1.9;      // lo que tardan las fichas y lo que se espera antes de la siguiente vuelta, en segundos a 1×
 const formas={
  ancho:{w:1200,h:404,cx:600,cy:186,m:80,x0:235,x1:965,py:34,dx:42,dy:42,l:46,f:62},
  chico:{w:420,h:500,cx:210,cy:214,m:62,x0:20,x1:400,py:58,dx:30,dy:32,l:34,f:48}
@@ -58,7 +59,7 @@ export function encender(){
  const calma=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'),vueltas=[4,6,9,2,7,5],DESLIZA=.5;
  // suya: la persona ya eligió los números. una: solo falta una vuelta, porque la portada estaba en pausa.
  let S={p:Number(bp.value),x:Number(bx.value)},antes=S,t=DURA,ult=0,anda=false,req=0,suya=false,una=false,k=0,visible=true;
- const pinta=()=>{for(const {f,el} of dibujos)if(el.getClientRects().length)el.innerHTML=lenteVivo(f,S,t,antes)};
+ const pinta=()=>{for(const {f,el} of dibujos)if(el.getClientRects().length)cose(el,lenteVivo(f,S,t,antes))};
  // El control se desliza hasta el número de la vuelta nueva.
  const pon=()=>{for(const [b,q] of [[bp,'p'],[bx,'x']]){
   const v=mezcla(antes[q],S[q],suave(t/DESLIZA)),n=Math.round(v);if(b.visto===v)continue;b.visto=v;
@@ -68,7 +69,7 @@ export function encender(){
  const otra=()=>{antes=S;t=0;if(!suya){k=(k+1)%vueltas.length;S={...S,p:vueltas[k]}}};
  function late(a){
   req=0;if(!anda)return;
-  t+=Math.min(60,a-(ult||a))/1000;ult=a;
+  t+=Math.min(60,a-(ult||a))/1000*RITMOS[0];ult=a;
   if(t>=DURA+(una?0:PAUSA)){if(una){t=DURA;para()}else otra()}
   pon();pinta();if(anda)req=requestAnimationFrame(late);
  }

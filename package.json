@@ -1,6 +1,6 @@
 {
   "name": "juegos-abiertos-desde-cero",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Curso animado de teoría de juegos composicional con Haskell",
   "homepage": "https://navanibautista.github.io/juegos-abiertos-desde-cero/",

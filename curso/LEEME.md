@@ -60,11 +60,14 @@ export const ejemplo = escena({
 
 ### Que el movimiento se sienta natural
 
+* **Todo empieza a 1.5×.** La velocidad está en `RITMOS`, en `componentes/dibujo.js`. Los `ms` de cada paso se escriben como si fuera a 1×. El reproductor alarga la pausa del final cuando el texto necesita más tiempo para leerse.
 * **En reposo se ve el primer cuadro.** Al pulsar ▶, todo sale de lo que ya está en pantalla. Lo que falta por contar se deja como silueta, con poca opacidad. El paso `cartel` es el dibujo completo y solo se usa al imprimir.
 * **El tiempo no retrocede.** Si un paso empieza en otro momento, su valor se escribe como función de `u`, que va de 0 a 1: `t: u => 3 * u`. Lo que vale en 0 es su punto de partida, y el reproductor disuelve un dibujo en el otro.
 * **Nada cambia de golpe.** Una opción como `[1, 0]` pasa a `[0, 1]` poco a poco. Usa sus pesos para mezclar lugares, tamaños y opacidades. Si la figura lo hace en todo, lleva `fluida: true`. Si algo tiene que cambiar de golpe, `salto: S => [clave]` da una clave por panel, y el panel se disuelve cuando la suya cambia.
 * **Los destellos se apagan despacio.** `pulso(t, a, b)` enciende una caja cuando llega la ficha y la apaga cuando sale. Ningún paso termina con algo a medio encender.
 * **Lo que mueve la persona contesta enseguida.** `accion.sola` dice qué pasa después: con `true` las fichas corren encima del resultado, y con `'entera'` se repite todo. `accion.con: ['turno']` lo limita a unos controles.
+
+Cada figura escribe su SVG completo en cada cuadro. `componentes/cose.js` lo compara con el anterior y le pasa al navegador solo lo que cambió. Para que eso rinda, conviene que las piezas conserven su orden: es mejor bajar la opacidad con `op` que quitar y poner cosas.
 
 `npm run probar:escenas` avisa si una figura no empieza en su primer cuadro, si su reloj retrocede o si algo brinca al terminar un paso.
 

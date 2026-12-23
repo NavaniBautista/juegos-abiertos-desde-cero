@@ -16,6 +16,8 @@ export function conPaleta(cambios,f){const antes={...C};Object.assign(C,noche,ca
 export const TIPOS=['X','Y','R','S','P','Q','Z','T'];
 
 // ---------- Números y tiempo ----------
+// Velocidades de la animación. La primera es con la que empieza todo: las figuras, la portada y el juego del principio.
+export const RITMOS=[1.5,1,.6];
 export const n2=x=>Math.round(x*100)/100;
 export const entre=(x,a=0,b=1)=>x<a?a:x>b?b:x;
 export const mezcla=(a,b,t)=>a+(b-a)*t;
@@ -30,9 +32,9 @@ export const viaje=t=>{
  return t<a?v*t*t/(2*a):t<=1-b?v*(t-a/2):1-v*(1-t)**2/(2*b);
 };
 export const fase=(t,a,b)=>suave((t-a)/(b-a));
-// Un destello: se enciende al llegar a a, se queda, y desde b se apaga despacio. Con k=.16 y un segundo por unidad
-// de t, enciende en 160 ms y tarda 240 en apagarse. Más rápido se siente como un parpadeo.
-export const pulso=(t,a,b,k=.16)=>Math.min(fase(t,a,a+k),1-fase(t,b,b+1.5*k));
+// Un destello: se enciende desde a, se queda, y se apaga despacio alrededor de b. Con k=.16, un segundo por unidad de t
+// y la velocidad de inicio, enciende en 150 ms y tarda 220 en apagarse. Más rápido se siente como un parpadeo.
+export const pulso=(t,a,b,k=.16)=>Math.min(fase(t,a,a+1.4*k),1-fase(t,b-.6*k,b+1.5*k));
 // Señala por turnos: mientras u va de 0 a 1, cada una de n cosas se enciende un momento y se apaga.
 export const turno=(u,i,n)=>{const a=(i+.02)/n*.86,b=a+.86/n+.14;return u<=a||u>=b?0:Math.min(suave((u-a)/(b-a)/.42),suave((b-u)/(b-a)/.42))};
 export const cifra=(v,n=2)=>{const r=Math.round(v*10**n)/10**n;return String(Object.is(r,-0)?0:r).replace('-','−')};
@@ -66,7 +68,8 @@ export const punto=(x,y,r=5,f=C.tinta,s='none',g=1.5)=>r<=0?'':`<circle cx="${n2
 export const trazo=(d,s=C.tinta,g=1.6,f='none',extra='')=>`<path d="${d}" stroke="${s}" stroke-width="${n2(g)}" stroke-linejoin="round" stroke-linecap="round" fill="${f}"${extra?' '+extra:''}/>`;
 export const linea=(ps,s=C.tinta,g=1.6,f='none',extra='')=>ps.length<2?'':trazo('M'+ps.map(p=>n2(p[0])+' '+n2(p[1])).join('L')+(f==='none'?'':'Z'),s,g,f,extra);
 const vuelta=(ps,s,g)=>trazo('M'+ps.map(p=>n2(p[0])+' '+n2(p[1])).join('L')+'Z',s,g);
-export const op=(o,b)=>o<=.004||!b?'':o>=.996?b:`<g opacity="${n2(o)}">${b}</g>`;
+// Aunque ya se vea del todo sigue en su grupo: así, al terminar de aparecer, sus piezas no se vuelven a hacer.
+export const op=(o,b)=>o<=.004||!b?'':o>=.996?`<g>${b}</g>`:`<g opacity="${n2(o)}">${b}</g>`;
 export const mover=(x,y,b,e=1,g=0)=>`<g transform="translate(${n2(x)} ${n2(y)})${e===1?'':` scale(${Math.round(e*1000)/1000})`}${g?` rotate(${n2(g)})`:''}">${b}</g>`;
 export const lazo=(x,y,b,e)=>`<g transform="translate(${n2(x)} ${n2(y)}) scale(${Math.round(e*1000)/1000}) translate(${n2(-x)} ${n2(-y)})">${b}</g>`;
 
@@ -139,7 +142,7 @@ export function corriente(t,cables,{tenue=.26,g=3}={}){
   if(!soloMovil)abajo+=cable(c.T,c.ps,{u:e,tenue:c.tenue??tenue,g:c.g??g,r:c.r??14,flecha:c.flecha??true,halo:c.halo,guion:c.guion});
   if(u>0&&u<1&&c.v!==undefined){
    // La ficha asoma al salir y se mete al llegar. Nunca aparece ni desaparece de golpe.
-   const [x,y]=sobre(k,e),cola=Math.min(.3,70/k.largo),viva=suave(Math.min(u/.14,(1-u)/.15));
+   const [x,y]=sobre(k,e),cola=Math.min(.3,70/k.largo),viva=suave(Math.min(u/.18,(1-u)/.19));
    arriba+=op(.34*viva,linea(tramo(k,Math.max(0,e-cola),e),C[c.T],(c.g??g)+7))+op(viva,ficha(x,y,c.v,c.T,{e:.7+.3*viva,t:c.t??16}));
   }
  }

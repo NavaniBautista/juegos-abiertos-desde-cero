@@ -3,15 +3,19 @@
 //   node pruebas/escenas.mjs
 import {catalogo} from '../componentes/catalogo.js';
 import {valorEn} from '../componentes/dibujo.js';
+import {trocea} from '../componentes/cose.js';
 const malo=/NaN|undefined|Infinity|\[object/,fallas=[];let cuadros=0,retos=0;
 const lejos=(a,b)=>Array.isArray(a)?Math.max(...a.map((x,i)=>Math.abs(x-b[i]))):Math.abs(a-b);
 // Dos dibujos casi iguales: las mismas piezas, con números que apenas cambian. Lo casi transparente no cuenta.
 const piezas=svg=>{const l=[];let o=[1];for(const m of svg.matchAll(/<(\/?)(\w+)([^>]*?)(\/?)>([^<]*)/g)){const [,fin,q,at,solo,t]=m;if(fin){if(q==='g')o.pop();continue}const p=/(?:^| )opacity="([\d.]+)"/.exec(at),v=o.at(-1)*(p?Number(p[1]):1);if(q==='g'){o.push(v);continue}if(v>.12)l.push((q+at.replace(/ ?opacity="[^"]*"/,'')+'|'+t).trim());void solo}return l};
 const casi=(a,b)=>{const x=piezas(a),y=piezas(b);if(x.length!==y.length)return `${x.length} piezas y luego ${y.length}`;for(const [i,p] of x.entries()){const q=y[i],n=/-?\d+(?:\.\d+)?/g;if(p.replace(n,'#')!==q.replace(n,'#'))return `«${p.slice(0,90)}» y luego «${q.slice(0,90)}»`;const u=p.match(n)||[],v=q.match(n)||[];if(u.some((z,k)=>Math.abs(z-v[k])>4))return `«${p.slice(0,120)}» y luego «${q.slice(0,120)}»`}return ''};
+// El remendador corta cada dibujo en piezas. Al volver a juntarlas tiene que salir lo mismo.
+const entero=s=>{const v=trocea(s);return v.map(p=>p.todo).join('')===s&&v.every(p=>!p.dentro||entero(p.dentro))};
 const azar=(s=>()=>(s=Math.imul(s^s>>>15,2246822519)^Math.imul(s^s>>>13,3266489917),((s^=s>>>16)>>>0)/4294967296))(20261222);
 for(const [n,e] of Object.entries(catalogo)){
  const mira=(S,donde)=>{
-  cuadros++;let t;try{t=e.dibuja(S).join('')+e.lee(S)}catch(x){fallas.push(`${n}, ${donde}: ${x.message}`);return}
+  cuadros++;let t,d;try{d=e.dibuja(S);t=d.join('')+e.lee(S)}catch(x){fallas.push(`${n}, ${donde}: ${x.message}`);return}
+  for(const p of d)if(p.startsWith('<svg')&&!entero(p))fallas.push(`${n}, ${donde}: el dibujo no se puede cortar en piezas`);
   const m=malo.exec(t);if(m)fallas.push(`${n}, ${donde}: aparece ${m[0]} cerca de «${t.slice(Math.max(0,m.index-60),m.index+30)}»`);
  };
  mira(e.base,'cartel');mira(e.reposo,'reposo');

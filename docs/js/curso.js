@@ -19,6 +19,8 @@ function conPaleta(cambios,f){const antes={...C};Object.assign(C,noche,cambios);
 const TIPOS=['X','Y','R','S','P','Q','Z','T'];
 
 // ---------- Números y tiempo ----------
+// Velocidades de la animación. La primera es con la que empieza todo: las figuras, la portada y el juego del principio.
+const RITMOS=[1.5,1,.6];
 const n2=x=>Math.round(x*100)/100;
 const entre=(x,a=0,b=1)=>x<a?a:x>b?b:x;
 const mezcla=(a,b,t)=>a+(b-a)*t;
@@ -33,9 +35,9 @@ const viaje=t=>{
  return t<a?v*t*t/(2*a):t<=1-b?v*(t-a/2):1-v*(1-t)**2/(2*b);
 };
 const fase=(t,a,b)=>suave((t-a)/(b-a));
-// Un destello: se enciende al llegar a a, se queda, y desde b se apaga despacio. Con k=.16 y un segundo por unidad
-// de t, enciende en 160 ms y tarda 240 en apagarse. Más rápido se siente como un parpadeo.
-const pulso=(t,a,b,k=.16)=>Math.min(fase(t,a,a+k),1-fase(t,b,b+1.5*k));
+// Un destello: se enciende desde a, se queda, y se apaga despacio alrededor de b. Con k=.16, un segundo por unidad de t
+// y la velocidad de inicio, enciende en 150 ms y tarda 220 en apagarse. Más rápido se siente como un parpadeo.
+const pulso=(t,a,b,k=.16)=>Math.min(fase(t,a,a+1.4*k),1-fase(t,b-.6*k,b+1.5*k));
 // Señala por turnos: mientras u va de 0 a 1, cada una de n cosas se enciende un momento y se apaga.
 const turno=(u,i,n)=>{const a=(i+.02)/n*.86,b=a+.86/n+.14;return u<=a||u>=b?0:Math.min(suave((u-a)/(b-a)/.42),suave((b-u)/(b-a)/.42))};
 const cifra=(v,n=2)=>{const r=Math.round(v*10**n)/10**n;return String(Object.is(r,-0)?0:r).replace('-','−')};
@@ -69,7 +71,8 @@ const punto=(x,y,r=5,f=C.tinta,s='none',g=1.5)=>r<=0?'':`<circle cx="${n2(x)}" c
 const trazo=(d,s=C.tinta,g=1.6,f='none',extra='')=>`<path d="${d}" stroke="${s}" stroke-width="${n2(g)}" stroke-linejoin="round" stroke-linecap="round" fill="${f}"${extra?' '+extra:''}/>`;
 const linea=(ps,s=C.tinta,g=1.6,f='none',extra='')=>ps.length<2?'':trazo('M'+ps.map(p=>n2(p[0])+' '+n2(p[1])).join('L')+(f==='none'?'':'Z'),s,g,f,extra);
 const vuelta=(ps,s,g)=>trazo('M'+ps.map(p=>n2(p[0])+' '+n2(p[1])).join('L')+'Z',s,g);
-const op=(o,b)=>o<=.004||!b?'':o>=.996?b:`<g opacity="${n2(o)}">${b}</g>`;
+// Aunque ya se vea del todo sigue en su grupo: así, al terminar de aparecer, sus piezas no se vuelven a hacer.
+const op=(o,b)=>o<=.004||!b?'':o>=.996?`<g>${b}</g>`:`<g opacity="${n2(o)}">${b}</g>`;
 const mover=(x,y,b,e=1,g=0)=>`<g transform="translate(${n2(x)} ${n2(y)})${e===1?'':` scale(${Math.round(e*1000)/1000})`}${g?` rotate(${n2(g)})`:''}">${b}</g>`;
 const lazo=(x,y,b,e)=>`<g transform="translate(${n2(x)} ${n2(y)}) scale(${Math.round(e*1000)/1000}) translate(${n2(-x)} ${n2(-y)})">${b}</g>`;
 
@@ -142,7 +145,7 @@ function corriente(t,cables,{tenue=.26,g=3}={}){
   if(!soloMovil)abajo+=cable(c.T,c.ps,{u:e,tenue:c.tenue??tenue,g:c.g??g,r:c.r??14,flecha:c.flecha??true,halo:c.halo,guion:c.guion});
   if(u>0&&u<1&&c.v!==undefined){
    // La ficha asoma al salir y se mete al llegar. Nunca aparece ni desaparece de golpe.
-   const [x,y]=sobre(k,e),cola=Math.min(.3,70/k.largo),viva=suave(Math.min(u/.14,(1-u)/.15));
+   const [x,y]=sobre(k,e),cola=Math.min(.3,70/k.largo),viva=suave(Math.min(u/.18,(1-u)/.19));
    arriba+=op(.34*viva,linea(tramo(k,Math.max(0,e-cola),e),C[c.T],(c.g??g)+7))+op(viva,ficha(x,y,c.v,c.T,{e:.7+.3*viva,t:c.t??16}));
   }
  }
@@ -208,7 +211,7 @@ const elige=(clave,nombre,opciones,tipo='N')=>({clase:'elige',clave,nombre,opcio
 const valorEn=(p,i)=>Math.round((p.min+i*p.paso)*1e9)/1e9;
 const indiceDe=(p,v)=>entre(Math.round((v-p.min)/p.paso),0,p.cuenta);
 
-return {C,pintar,conPaleta,TIPOS,n2,entre,mezcla,suave,sale,viaje,fase,pulso,turno,cifra,pesos,veces,junta,uno,cual,xml,texto,fuerte,rotulo,enLinea,letra,letraBorde,caligrafica,funcion,codigo,rect,punto,trazo,linea,op,mover,lazo,camino,sobre,tramo,punta,cable,flecha,fichasDe,ancho,ficha,valor,corriente,copia,marca,caja,marco,puntaDer,puntaIzq,dosPuntas,borrar,si,no,llave,lamina,ejes,barra,elige,valorEn,indiceDe};
+return {C,pintar,conPaleta,TIPOS,RITMOS,n2,entre,mezcla,suave,sale,viaje,fase,pulso,turno,cifra,pesos,veces,junta,uno,cual,xml,texto,fuerte,rotulo,enLinea,letra,letraBorde,caligrafica,funcion,codigo,rect,punto,trazo,linea,op,mover,lazo,camino,sobre,tramo,punta,cable,flecha,fichasDe,ancho,ficha,valor,corriente,copia,marca,caja,marco,puntaDer,puntaIzq,dosPuntas,borrar,si,no,llave,lamina,ejes,barra,elige,valorEn,indiceDe};
 })();
 const m_guion_js=(()=>{
 // Una escena es una función pura del estado: ningún cuadro depende del anterior.
@@ -2388,6 +2391,79 @@ const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables
 
 return {catalogo};
 })();
+const m_cose_js=(()=>{
+// Pasa un dibujo al siguiente tocando solo lo que cambió. Las figuras escriben su SVG completo en cada cuadro. Aquí se
+// comparan los dos textos, pieza por pieza, y el navegador nada más se entera de lo que de veras se movió.
+const ETIQUETA=/<(\/?)([\w:-]+)([^>]*?)(\/?)>/g,ATRIBUTO=/([\w:-]+)="([^"]*)"/g;
+const arboles=new WeakMap();
+let molde=null;
+
+// Las piezas de primer nivel de un trozo de SVG. Lo escribe dibujo.js, así que siempre viene bien formado.
+function trocea(s){
+ const r=[],e=new RegExp(ETIQUETA);let hondo=0,ini=0,fin=0,dentro=0,q='',at='',m;
+ while((m=e.exec(s))){
+  if(m[1]){if(!--hondo){fin=e.lastIndex;r.push({q,at,todo:s.slice(ini,fin),dentro:s.slice(dentro,m.index),hijos:null,nodo:null})}continue}
+  if(!hondo){
+   if(m.index>fin)r.push({q:'',at:'',todo:s.slice(fin,m.index),dentro:'',hijos:null,nodo:null});
+   ini=m.index;q=m[2];at=m[3];dentro=e.lastIndex;
+   if(m[4]){fin=dentro;r.push({q,at,todo:m[0],dentro:'',hijos:null,nodo:null});continue}
+  }
+  if(!m[4])hondo++;
+ }
+ if(fin<s.length)r.push({q:'',at:'',todo:s.slice(fin),dentro:'',hijos:null,nodo:null});
+ return r;
+}
+const llano=s=>s.includes('&')?s.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&amp;','&'):s;
+const hijosDe=(v,caja)=>{if(!v.hijos){v.hijos=trocea(v.dentro);let n=caja.firstChild;for(const h of v.hijos){h.nodo=n;n=n?.nextSibling}}return v.hijos};
+const crea=t=>{molde??=document.createElementNS('http://www.w3.org/2000/svg','svg');molde.innerHTML=t;return molde.firstChild};
+// Dos piezas se parecen si solo cambian sus números.
+const firma=p=>p.firma??=p.q+p.at.replace(/[-\d.]+/g,'')+p.dentro.slice(0,360).replace(/[-\d.]+/g,'');
+
+function atributos(nodo,antes,ahora){
+ const v=new Map(Array.from(antes.matchAll(ATRIBUTO),m=>[m[1],m[2]]));
+ for(const [,k,x] of ahora.matchAll(ATRIBUTO)){if(v.get(k)!==x)nodo.setAttributeNS(k.startsWith('xml:')?'http://www.w3.org/XML/1998/namespace':null,k,llano(x));v.delete(k)}
+ for(const k of v.keys())nodo.removeAttribute(k);
+}
+function pieza(v,n){
+ const nodo=n.nodo=v.nodo;
+ if(v.todo===n.todo){n.hijos=v.hijos;return}
+ if(!n.q){nodo.data=llano(n.todo);return}
+ if(v.at!==n.at)atributos(nodo,v.at,n.at);
+ if(v.dentro!==n.dentro)hermanos(nodo,v,n);else n.hijos=v.hijos;
+}
+// Con quién va cada pieza nueva. Si apareció o se fue alguna, se busca el acomodo en el que más piezas se parecen.
+function parejas(a,b){
+ if(a.length===b.length&&a.every((x,i)=>x.q===b[i].q))return b.map((_,i)=>i);
+ const A=a.length,B=b.length,t=Array.from({length:A+1},()=>new Int32Array(B+1));
+ const vale=(i,j)=>a[i].q!==b[j].q?0:firma(a[i])===firma(b[j])?5:1;
+ for(let i=A-1;i>=0;i--)for(let j=B-1;j>=0;j--){const w=vale(i,j);t[i][j]=Math.max(t[i+1][j],t[i][j+1],w?w+t[i+1][j+1]:0)}
+ const r=new Array(B).fill(-1);
+ for(let i=0,j=0;i<A&&j<B;){const w=vale(i,j);if(w&&t[i][j]===w+t[i+1][j+1]){r[j++]=i++}else if(t[i][j]===t[i+1][j])i++;else j++}
+ return r;
+}
+function hermanos(caja,v,n){
+ const a=hijosDe(v,caja),b=n.hijos=trocea(n.dentro);let i=0,x=a.length,y=b.length;
+ while(i<x&&i<y&&a[i].todo===b[i].todo)pieza(a[i],b[i++]);
+ while(x>i&&y>i&&a[x-1].todo===b[y-1].todo)pieza(a[--x],b[--y]);
+ if(i===x&&i===y)return;
+ const p=a.slice(i,x),q=b.slice(i,y),con=parejas(p,q);let sigue=x<a.length?a[x].nodo:null;
+ const quedan=new Set(con);
+ for(const [j,h] of p.entries())if(!quedan.has(j))h.nodo.remove();
+ for(let j=q.length-1;j>=0;j--){
+  const h=q[j];
+  if(con[j]>=0)pieza(p[con[j]],h);else caja.insertBefore(h.nodo=crea(h.todo),sigue);
+  sigue=h.nodo;
+ }
+}
+// Pone en caja el dibujo svg. antes: el texto con el que se construyó lo que ya tiene adentro, si se sabe cuál fue.
+function cose(caja,svg,antes){
+ const n={q:'·',at:'',todo:svg,dentro:svg,hijos:null,nodo:caja},v=arboles.get(caja)||(antes===undefined?null:{q:'·',at:'',todo:antes,dentro:antes,hijos:null,nodo:caja});
+ if(v)pieza(v,n);else caja.innerHTML=svg;
+ arboles.set(caja,n);
+}
+
+return {trocea,cose};
+})();
 const m_figuras_js=(()=>{
 // Reproductor de escenas: explicación por pasos, controles que siempre responden y un reto que se comprueba solo.
 //
@@ -2395,12 +2471,23 @@ const m_figuras_js=(()=>{
 //   1. El tiempo de una figura solo corre hacia adelante. Para volver a empezar no se rebobina: el dibujo de antes
 //      se disuelve sobre el nuevo, como un corte suave de cine.
 //   2. Lo que mueve la persona contesta de inmediato y se asienta despacio.
-const {xml,entre,suave,sale,valorEn,indiceDe,cual,uno,fichasDe}=m_dibujo_js;
+const {RITMOS,xml,entre,suave,sale,valorEn,indiceDe,cual,uno,fichasDe}=m_dibujo_js;
 const {mezclar,igual}=m_guion_js;
+const {cose}=m_cose_js;
+
+// Abre una ventana y detiene la página de atrás. Al cerrarse la última, la página vuelve a correr.
+function muestraDialogo(d){
+ document.body.classList.add('con-dialogo');
+ d.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.body.classList.remove('con-dialogo')},{once:true});
+ d.showModal();
+}
 
 const quietud=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-const espera=ms=>Math.max(1700,900+ms);
 const FUNDE=300,MANO=140;      // lo que tarda un fundido y lo que tarda el dibujo en alcanzar a un control
+const enRitmo=r=>r+'×';
+// Lo que un paso se queda quieto después de moverse. Va con la velocidad, pero nunca deja menos tiempo del que hace
+// falta para leer su texto: unas 22 letras por segundo, contando lo que duró el movimiento.
+const reposa=(letras,mueve,ritmo)=>Math.max(1700/ritmo,(900+42*letras)/ritmo,400+44*letras-mueve);
 const elegida=w=>{const k=cual(w);return w[k]>.3?k:-1};
 const toma=(o,claves)=>Object.fromEntries(claves.map(q=>[q,o[q]]));
 const medidas=e=>e.tam||[520,340];
@@ -2439,30 +2526,10 @@ function retoca(a,b){
  return true;
 }
 
-// Pasa a un dibujo solo lo que cambió respecto al siguiente. Lo que no se mueve se queda como está,
-// y el navegador repinta un pedacito en lugar de la figura entera.
-function cose(a,b){
- for(const {name,value} of b.attributes)if(a.getAttribute(name)!==value)a.setAttribute(name,value);
- if(a.attributes.length>b.attributes.length)for(const {name} of [...a.attributes])if(!b.hasAttribute(name))a.removeAttribute(name);
- let p=a.firstChild,q=b.firstChild;
- while(q){
-  const luego=q.nextSibling;
-  if(!p)a.append(q);
-  else if(p.nodeName!==q.nodeName){
-   // Apareció o se fue una pieza. Se busca a cuál de las dos cosas se parece más lo que sigue.
-   const sobra=p.nextSibling?.nodeName===q.nodeName;
-   if(sobra){const s=p.nextSibling;p.remove();p=s;continue}
-   a.insertBefore(q,p);
-  }else{if(q.nodeType===1)cose(p,q);else if(p.data!==q.data)p.data=q.data;p=p.nextSibling}
-  q=luego;
- }
- while(p){const s=p.nextSibling;p.remove();p=s}
-}
-
 function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
  const visor=document.getElementById('visor'),hueco=visor.querySelector('.visor-hueco');
- const jugadores=[],ritmos=[1,1.5,.6],molde=document.createElement('template');
- let activo=null,abierto=null,dormido=null,ritmo=1,habla=false,voces=[];
+ const jugadores=[],molde=document.createElement('template');
+ let activo=null,abierto=null,dormido=null,ritmo=RITMOS[0],habla=false,voces=[];
  const sinte=globalThis.speechSynthesis;
  const calma=()=>Boolean(quietud?.matches);
 
@@ -2480,7 +2547,8 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   let S={...e.reposo},k=-1,modo='reposo',tarea=null,cuadro=0,pendiente=0;
   // destino: a dónde va lo que movió la persona. Los controles y la lectura lo enseñan desde el primer momento.
   let destino=null,capas=[],huella=null,brinco=[],fresco=false;
-  const visto=tintas.map(()=>null);let leido=null;
+  // inicial: el dibujo es todavía el que vino escrito en la página.
+  const visto=tintas.map(()=>null);let leido=null,inicial=true;
 
   // Puntos que se arrastran y zonas que se pulsan: botones encima del dibujo.
   const agarres=asas.map(h=>{
@@ -2508,7 +2576,8 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   const ajusta=p=>{const s={...p};for(const {p:q} of barras)if(q.clave in s)s[q.clave]=valorEn(q,indiceDe(q,s[q.clave]));return s};
 
   // Disuelve lo que está a la vista sobre lo que se va a pintar. Cada foto queda debajo de las anteriores,
-  // así dos fundidos seguidos no brincan.
+  // así dos fundidos seguidos no brincan. Ir más rápido no los acorta: un fundido corto se ve como un parpadeo.
+  const calmado=ms=>ms/Math.min(1,ritmo);
   function funde(ms=FUNDE,cuales=null){
    if(fresco||calma())return;fresco=true;
    for(const x of paneles){const v=x.querySelectorAll('.foto');if(v.length>3)v[v.length-1].remove()}
@@ -2516,26 +2585,27 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
     if(x.classList.contains('libre')||!x.firstElementChild||cuales&&!cuales.includes(i))continue;
     const f=document.createElement('div');f.className='foto';f.setAttribute('aria-hidden','true');
     f.append(x.firstElementChild.cloneNode(true));x.after(f);
-    f.animate([{opacity:1},{opacity:0}],{duration:ms/Math.max(1,ritmo),easing:'ease-in-out',fill:'forwards'}).finished.then(()=>f.remove(),()=>f.remove());
+    f.animate([{opacity:1},{opacity:0}],{duration:calmado(ms),easing:'ease-in-out',fill:'forwards'}).finished.then(()=>f.remove(),()=>f.remove());
    }
   }
   // Una opción distinta cambia letreros y colores de golpe. Se nota aquí y se disuelve. Las escenas con fluida:true
   // no lo necesitan, porque pasan de una opción a la otra poco a poco. Una escena puede avisar de otros cambios de
   // golpe con salto: da una clave por panel, y el panel cuya clave cambia también se disuelve.
   const lugares=()=>vectores.map(q=>{const w=S[q],i=cual(w);return w[i]>.02?i:-1}),salto=()=>e.salto?e.salto(S):[];
+  const narra=()=>{const l=e.lee({...S,...destino});if(l!==leido){leido=l;lee.innerHTML=l}};
   function pinta(listo=false){
    const h=lugares(),j=salto();
    if(!listo){
-    if(huella){if(!e.fluida&&h.some((x,i)=>x!==huella[i]&&x>=0&&huella[i]>=0))funde(200);else{const q=j.map((x,i)=>x!==brinco[i]?i:-1).filter(i=>i>=0);if(q.length)funde(180,q)}}
-    const a=e.dibuja(S);
+    if(huella){if(!e.fluida&&h.some((x,i)=>x!==huella[i]&&x>=0&&huella[i]>=0))funde(240);else{const q=j.map((x,i)=>x!==brinco[i]?i:-1).filter(i=>i>=0);if(q.length)funde(220,q)}}
+    const a=e.dibuja(S),escrito=inicial?e.dibuja(e.reposo):[];inicial=false;
     tintas.forEach((x,i)=>{
      if(a[i]===visto[i])return;visto[i]=a[i];
      // En las ventanas de código solo cambian las clases, para que el encendido sea gradual.
      if(x.classList.contains('libre')){molde.innerHTML=a[i];if(retoca(x,molde.content))return;x.innerHTML=a[i];return}
-     if(!x.firstElementChild){x.innerHTML=a[i];return}
-     molde.innerHTML=a[i];cose(x.firstElementChild,molde.content.firstElementChild);
+     cose(x,a[i],escrito[i]);
     });
-    const l=e.lee({...S,...destino});if(l!==leido){leido=l;lee.innerHTML=l}
+    // Durante la explicación la lectura está oculta: no se toca hasta que haga falta.
+    if(modo!=='guion')narra();
    }
    huella=h;brinco=j;fresco=false;
    for(const b of barras){
@@ -2558,7 +2628,7 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
     t.left=z.x/W*100+'%';t.top=z.y/H*100+'%';
     if(z.w){t.width=z.w/W*100+'%';t.height=z.h/H*100+'%'}else t.width=2*z.r/W*100+'%';
     if(b.getAttribute('aria-label')!==z.nombre)b.setAttribute('aria-label',z.nombre);
-    if('puesta' in z)b.setAttribute('aria-pressed',String(Boolean(z.puesta)));
+    if('puesta' in z){const v=String(Boolean(z.puesta));if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}
    });
   }
 
@@ -2594,7 +2664,7 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   function corta(fin){
    const falta=difieren(fin);if(!falta.length)return [];
    funde();S={...S,...toma(fin,falta)};pinta();
-   return [{ms:()=>calma()?0:FUNDE*.55/ritmo}];
+   return [{ms:()=>calma()?0:calmado(FUNDE*.55)}];
   }
 
   function muestra(i){
@@ -2610,8 +2680,8 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   function entra(i,solo){
    reclama();alto();modo='guion';k=i;lab.classList.add('en-guion');lab.classList.remove('libre');
    lee.setAttribute('aria-live','off');muestra(i);luz(solo?'si':'no');
-   const b=pasos[i],largo=dicho[i+1].getAttribute('data-voz').length*42;
-   const ms=()=>calma()?0:b.ms/ritmo,pausa=()=>espera(largo)/ritmo,lista=corta(e.en(i,0));
+   const b=pasos[i],letras=dicho[i+1].getAttribute('data-voz').length;
+   const ms=()=>calma()?0:b.ms/ritmo,pausa=()=>reposa(letras,ms(),ritmo),lista=corta(e.en(i,0));
    let dijo=false;
    lista.push({ms,paso(u){
     if(!dijo){dijo=true;di(dicho[i+1])}
@@ -2674,12 +2744,12 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
    alto();pinta();if(calma()){acaba();return}
    const {clave,ms,de=0,hasta=1}=accion;reclama();
    capas=tintas.map(x=>{const c=document.createElement('div');c.className='capa';c.setAttribute('aria-hidden','true');x.after(c);return c});
-   corre([{ms:()=>ms/ritmo,paso(u){const f=fichasDe(()=>e.dibuja({...S,[clave]:de+(hasta-de)*u}));capas.forEach((c,i)=>{if(!tintas[i].classList.contains('libre'))c.innerHTML=f[i]})}}],()=>{for(const c of capas)c.remove();capas=[];acaba();juzga()});
+   corre([{ms:()=>ms/ritmo,paso(u){const f=fichasDe(()=>e.dibuja({...S,[clave]:de+(hasta-de)*u}));capas.forEach((c,i)=>{if(!tintas[i].classList.contains('libre'))cose(c,f[i])})}}],()=>{for(const c of capas)c.remove();capas=[];acaba();juzga()});
   }
   function reinicia(){suelta();alto();funde();S={...e.reposo};k=-1;modo='reposo';lab.classList.remove('libre','en-guion');muestra(-1);marcas.forEach(x=>x.style.setProperty('--u',0));luz('no');acaba();pinta()}
   function reclama(){if(activo&&activo!==yo)activo.pausa();dormido=null;alEmpezar();activo=yo}
   // En papel no hay ▶: la figura que nadie ha tocado se imprime con su cuadro más completo.
-  function imprime(si){if(modo==='reposo'&&k<0){S={...(si?e.base:e.reposo)};fresco=true;pinta()}}
+  function imprime(si){if(modo==='reposo'&&k<0){S={...(si?e.base:e.reposo)};fresco=true;pinta()}if(si)narra()}
 
   boton.addEventListener('click',alterna);
   antes.addEventListener('click',()=>paso(-1));despues.addEventListener('click',()=>paso(1));
@@ -2706,7 +2776,7 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
    else explorar(parche,460,repasa);
   }));
   lanza?.addEventListener('click',()=>lanzar());
-  const yo={el,nombre,lab,pausa,sigue,alterna,paso,reinicia,pinta,logra,imprime,estado:()=>S,explorar};
+  const yo={el,nombre,lab,pausa,sigue,alterna,paso,reinicia,pinta,logra,imprime,colorea(){inicial=false;pinta()},estado:()=>S,explorar};
   muestra(-1);pinta(true);
   return yo;
  }
@@ -2715,7 +2785,7 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
  function di(li){
   if(!habla||!sinte||!voces.length)return;
   sinte.cancel();const u=new SpeechSynthesisUtterance(li.getAttribute('data-voz'));
-  u.voice=voces[0];u.lang=voces[0].lang;u.rate=entre(ritmo,.7,1.4);sinte.speak(u);
+  u.voice=voces[0];u.lang=voces[0].lang;u.rate=1+.3*(ritmo-1);sinte.speak(u);
  }
  function buscaVoces(){
   const orden=v=>/es[-_]MX/i.test(v.lang)?0:/es[-_](US|419)/i.test(v.lang)?1:2;
@@ -2730,15 +2800,16 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
  const mira=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>{
   if(!visor.open)for(const x of es){if(!x.isIntersecting&&activo?.el===x.target)duerme();else if(x.isIntersecting&&dormido?.el===x.target)despierta()}
  }):null;
+ const acerca=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>{for(const x of es)jugadores.find(j=>j.el===x.target).lab.classList.toggle('cerca',x.isIntersecting)},{rootMargin:'60% 0px'}):null;
  for(const el of document.querySelectorAll('[data-lab]')){
   if(!catalogo[el.dataset.lab])continue;
-  const j=jugador(el);jugadores.push(j);mira?.observe(el);
+  const j=jugador(el);jugadores.push(j);mira?.observe(el);acerca?.observe(el);
   if(almacen.retos.has(j.nombre))j.logra();
   el.querySelector('.ampliar').addEventListener('click',()=>abrir(j));
  }
  for(const b of document.querySelectorAll('.ritmo'))b.addEventListener('click',()=>{
-  ritmo=ritmos[(ritmos.indexOf(ritmo)+1)%ritmos.length];
-  for(const x of document.querySelectorAll('.ritmo')){x.textContent=String(ritmo)+'×';x.setAttribute('aria-label','Velocidad '+x.textContent+'. Cambiar')}
+  ritmo=RITMOS[(RITMOS.indexOf(ritmo)+1)%RITMOS.length];
+  for(const x of document.querySelectorAll('.ritmo')){x.textContent=enRitmo(ritmo);x.setAttribute('aria-label','Velocidad '+enRitmo(ritmo)+'. Cambiar')}
  });
  for(const b of document.querySelectorAll('.voz'))b.addEventListener('click',()=>{
   habla=!habla;if(!habla)sinte?.cancel();
@@ -2753,7 +2824,7 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   visor.style.setProperty('--cap',getComputedStyle(j.el).getPropertyValue('--cap'));
   visor.querySelector('h2').textContent=j.el.getAttribute('aria-label');
   visor.querySelector('.visor-numero').textContent='Figura '+j.el.dataset.numero;
-  abierto={j,vacio};visor.showModal();hueco.scrollTop=0;
+  abierto={j,vacio};muestraDialogo(visor);hueco.scrollTop=0;
  }
  function cerrar(){if(!abierto)return;const {j,vacio}=abierto;abierto=null;j.pausa();vacio.replaceWith(j.lab);hueco.replaceChildren()}
  visor.addEventListener('close',cerrar);
@@ -2768,10 +2839,10 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
  window.addEventListener('beforeprint',()=>{pausarTodo();if(visor.open)visor.close();jugadores.forEach(j=>j.imprime(true))});
  window.addEventListener('afterprint',()=>jugadores.forEach(j=>j.imprime(false)));
  quietud?.addEventListener('change',pausarTodo);
- return {pausarTodo,repinta:()=>jugadores.forEach(j=>j.pinta()),jugadores};
+ return {pausarTodo,repinta:()=>jugadores.forEach(j=>j.colorea()),jugadores};
 }
 
-return {quietud,panelInicial,cose,montar};
+return {muestraDialogo,quietud,enRitmo,reposa,panelInicial,montar};
 })();
 const m_lenguaje_js=(()=>{
 // El lenguaje [opengame| … |] de Open Game Engine, traducido a Haskell común.
@@ -3140,12 +3211,13 @@ return {calienta,correr,detener,explica,autonomo,celda,editor,talleres};
 })();
 const m_portada_js=(()=>{
 // La portada del LaTeX, encendida: un lente con sus seis cables que hace las cuentas de una cafetería.
-const {C,conPaleta,corriente,caja,texto,fuerte,letra,pulso,fase,suave,mezcla,op,pesos,ancho}=m_dibujo_js;
+const {cose}=m_cose_js;
+const {RITMOS,C,conPaleta,corriente,caja,texto,fuerte,letra,pulso,fase,suave,mezcla,op,pesos,ancho}=m_dibujo_js;
 
 const demanda=y=>Math.max(0,29-2*y);
 const cuentas=({p,x})=>{const y=p+x,r=demanda(y);return {p,x,y,r,s:r,q:p*r}};
 const oscuro={lamina:'#1e2230',papel:'#1e2230',caja:'#343a4c',borde:'#ffffff',tinta:'#ffffff',grafito:'#c3c8d6',suave:'#8f96ab',niebla:'#2a3042',sobre:'#141824'};
-const DURA=5.6,PAUSA=1.7;      // segundos que tardan las fichas, y lo que se espera antes de la siguiente vuelta
+const DURA=5.6,PAUSA=1.9;      // lo que tardan las fichas y lo que se espera antes de la siguiente vuelta, en segundos a 1×
 const formas={
  ancho:{w:1200,h:404,cx:600,cy:186,m:80,x0:235,x1:965,py:34,dx:42,dy:42,l:46,f:62},
  chico:{w:420,h:500,cx:210,cy:214,m:62,x0:20,x1:400,py:58,dx:30,dy:32,l:34,f:48}
@@ -3199,7 +3271,7 @@ function encender(){
  const calma=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'),vueltas=[4,6,9,2,7,5],DESLIZA=.5;
  // suya: la persona ya eligió los números. una: solo falta una vuelta, porque la portada estaba en pausa.
  let S={p:Number(bp.value),x:Number(bx.value)},antes=S,t=DURA,ult=0,anda=false,req=0,suya=false,una=false,k=0,visible=true;
- const pinta=()=>{for(const {f,el} of dibujos)if(el.getClientRects().length)el.innerHTML=lenteVivo(f,S,t,antes)};
+ const pinta=()=>{for(const {f,el} of dibujos)if(el.getClientRects().length)cose(el,lenteVivo(f,S,t,antes))};
  // El control se desliza hasta el número de la vuelta nueva.
  const pon=()=>{for(const [b,q] of [[bp,'p'],[bx,'x']]){
   const v=mezcla(antes[q],S[q],suave(t/DESLIZA)),n=Math.round(v);if(b.visto===v)continue;b.visto=v;
@@ -3209,7 +3281,7 @@ function encender(){
  const otra=()=>{antes=S;t=0;if(!suya){k=(k+1)%vueltas.length;S={...S,p:vueltas[k]}}};
  function late(a){
   req=0;if(!anda)return;
-  t+=Math.min(60,a-(ult||a))/1000;ult=a;
+  t+=Math.min(60,a-(ult||a))/1000*RITMOS[0];ult=a;
   if(t>=DURA+(una?0:PAUSA)){if(una){t=DURA;para()}else otra()}
   pon();pinta();if(anda)req=requestAnimationFrame(late);
  }
@@ -3237,8 +3309,8 @@ return {cuentas,DURA,lenteVivo,marcoPortada,encender};
 const m_juega_js=(()=>{
 // Juega primero: el dilema del prisionero contra alguien que decide al azar.
 // Después de cada ronda se compara con lo que habría pasado al elegir lo otro. Esa diferencia siempre es un año.
-const {C,texto,fuerte,rect,punto,trazo,op,fase,suave,mezcla,veces,n2}=m_dibujo_js;
-const {cose}=m_figuras_js;
+const {RITMOS,C,texto,fuerte,rect,punto,trazo,op,fase,suave,mezcla,veces,n2}=m_dibujo_js;
+const {cose}=m_cose_js;
 const PAGO=[[-1,-3],[0,-2]];           // PAGO[mía][suya], en años negativos
 const anos=n=>n===1?'1 año':n===0?'libre':n+' años',suma=n=>n===1?'1 año':n+' años';
 // Los dos cuartos van de TECHO a PISO. Abajo quedan las barras y la cuenta de los años.
@@ -3257,7 +3329,7 @@ const globo=(x,y,j,u)=>j<0||u<=0?'':`<g transform="translate(${x} ${y}) scale(${
 // La otra persona lo piensa: tres puntos que suben y bajan. Al contestar, ese mismo globo se ensancha, toma color y habla.
 function contesta(x,y,j,u,piensa,t){
  if(piensa<=0||u>=1)return globo(x,y,j,u);
- const w=mezcla(66,ANCHO,crece(u)),puntos=veces(3,i=>punto(i*15-15,18.5-5*Math.max(0,Math.sin(t*9-i*.9)),4,C.suave)).join('');
+ const w=mezcla(66,ANCHO,crece(u)),puntos=veces(3,i=>punto(i*15-15,18.5-5*Math.max(0,Math.sin(t*7-i*.9)),4,C.suave)).join('');
  return op(piensa,`<g transform="translate(${x} ${y})">${nube(w,C.linea,C.caja)}${op(u*2.5,nube(w,C.lamina,C.Y))}${op(1-u*3,puntos)}${op(u*2-.8,dice(j))}</g>`);
 }
 // Una barra por año. Las de esta ronda crecen una tras otra.
@@ -3275,7 +3347,7 @@ function jugar(){
  const sala_=el.querySelector('.sala'),dicho=el.querySelector('.dicho'),otra=el.querySelector('[data-otra]'),bs=[...el.querySelectorAll('[data-j]')];
  let E={tot:[0,0]},n=0,contra=[0,0],req=0;
  // Solo se cambia lo que se mueve. Así los dos dibujos se quedan puestos y no parpadean.
- const molde=document.createElement('template'),pinta=()=>{molde.innerHTML=sala(E);cose(sala_.firstElementChild,molde.content.firstElementChild)};
+ let escrito=sala();const pinta=()=>{cose(sala_,sala(E),escrito);escrito=undefined};
  const calma=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  // Lo que se lee cambia con un fundido corto. El hueco del texto no se encoge, para que los botones no se muevan.
  const di=h=>{dicho.style.minHeight=dicho.offsetHeight+'px';dicho.innerHTML=h;if(!calma?.matches)dicho.animate?.([{opacity:0},{opacity:1}],260)};
@@ -3293,9 +3365,9 @@ function jugar(){
   // Se van los globos de antes, respondes, la otra persona lo piensa y contesta, y se suman los años.
   let ult=0,t=0,dijo=false;const viejo=[previo.mia??-1,previo.suya??-1],g0=previo.g??1;
   (function late(a){
-   t+=Math.min(60,a-(ult||a))/1000;ult=a;
-   const llega=t>=1.4,g=fase(t,1.4,2.1);
-   E={mia:m,suya:s,u:fase(t,.12,.46),w:Math.min(1,Math.max(0,(t-1.05)/.35)),viejo,v:1-fase(t,0,.18),piensa:fase(t,.3,.46),t,...(llega?{tot,antes:previo.tot,g}:{tot:previo.tot,antes:previo.antes??previo.tot,g:mezcla(g0,1,fase(t,0,.2))})};
+   t+=Math.min(60,a-(ult||a))/1000*RITMOS[0];ult=a;
+   const llega=t>=1.75,g=fase(t,1.75,2.55);
+   E={mia:m,suya:s,u:fase(t,.12,.5),w:Math.min(1,Math.max(0,(t-1.3)/.45)),viejo,v:1-fase(t,0,.24),piensa:fase(t,.32,.54),t,...(llega?{tot,antes:previo.tot,g}:{tot:previo.tot,antes:previo.antes??previo.tot,g:mezcla(g0,1,fase(t,0,.24))})};
    pinta();
    if(llega&&!dijo){dijo=true;cuenta()}
    if(g<1)req=requestAnimationFrame(late);else E={mia:m,suya:s,u:1,w:1,tot};
@@ -3307,7 +3379,7 @@ function jugar(){
   di('<p>Empieza de nuevo. Prueba una regla fija y fíjate en qué pasa contra cada respuesta.</p>');
   if(calma?.matches){E={tot:[0,0]};pinta();return}
   let ult=0,t=0;
-  (function late(a){t+=Math.min(60,a-(ult||a))/1000;ult=a;const u=fase(t,0,.4);E=u<1?{viejo:[mia,suya],v:1-u,tot,antes:[0,0],g:1-u}:{tot:[0,0]};pinta();if(u<1)req=requestAnimationFrame(late)})(performance.now());
+  (function late(a){t+=Math.min(60,a-(ult||a))/1000*RITMOS[0];ult=a;const u=fase(t,0,.5);E=u<1?{viejo:[mia,suya],v:1-u,tot,antes:[0,0],g:1-u}:{tot:[0,0]};pinta();if(u<1)req=requestAnimationFrame(late)})(performance.now());
  });
  return {repinta:pinta};
 }
@@ -3345,7 +3417,7 @@ return {RUTAS,mapa};
 const m_curso_js=(()=>{
 const {pintar}=m_dibujo_js;
 const {catalogo}=m_catalogo_js;
-const {montar}=m_figuras_js;
+const {montar,muestraDialogo}=m_figuras_js;
 const {talleres}=m_haskell_js;
 const {encender}=m_portada_js;
 const {jugar}=m_juega_js;
@@ -3431,6 +3503,27 @@ function lleva(hash=location.hash,foco=false,desliza=false){
  }else va('instant');
  pide();
 }
+// ---------- Lo que está lejos no se pinta ----------
+// Cada vez que algo se mueve, el navegador repasa todo lo que tiene pintado, y este curso es muy largo. Las lecciones que
+// están a más de pantalla y media se saltan, y vuelven antes de que alguien llegue a ellas. Cada una guarda su alto
+// exacto, así ni la barra ni los enlaces cambian de lugar. A las cercanas no se les pone nada, porque content-visibility
+// recorta lo que se sale de su columna, como el mapa y las figuras anchas.
+const cercanas=new Set(),largas=metas.filter(x=>x.matches('.leccion,.mapa'));let anchoVisto=0;
+const salta=(l,alto)=>{l.style.containIntrinsicSize=`auto 1px auto ${alto}px`;l.style.contentVisibility='auto'};
+function aligera(){
+ if(anchoVisto||!('IntersectionObserver' in window)||!globalThis.CSS?.supports?.('content-visibility','auto'))return;
+ anchoVisto=innerWidth;
+ const mira=new IntersectionObserver(es=>{for(const {target:l,isIntersecting:v,boundingClientRect:r} of es){if(v){cercanas.add(l);l.style.contentVisibility=''}else{cercanas.delete(l);salta(l,r.height)}}},{rootMargin:'150% 0px'});
+ for(const l of largas)mira.observe(l);
+}
+// Con otro ancho las lecciones miden distinto: se vuelven a medir las que estaban saltadas.
+function remide(){
+ if(!anchoVisto||anchoVisto===innerWidth)return;
+ anchoVisto=innerWidth;const lejos=largas.filter(l=>!cercanas.has(l));
+ for(const l of lejos)l.style.contentVisibility='';
+ const altos=lejos.map(l=>l.getBoundingClientRect().height);
+ for(const [i,l] of lejos.entries())salta(l,altos[i]);
+}
 // ---------- Búsqueda ----------
 let fichas=null,filtro='todo';
 const llano=n=>{const c=n.cloneNode(true);todos('.katex-mathml,svg,.enlace-seccion,.laminas,.arte,.mandos,.guion,.reto,textarea,.editor,.consola,.acciones,.meta-salida,noscript,.ejercicio,.sigue,.herramientas',c).forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()};
@@ -3457,12 +3550,12 @@ function halla(){
  hallazgos.replaceChildren(f);hallazgos.scrollTop=0;
 }
 const filtra=t=>{filtro=t;for(const b of todos('[data-filtro]'))b.setAttribute('aria-pressed',String(b.dataset.filtro===t));halla()};
-function abreBuscar(){figuras.pausarTodo();if(indice.open)indice.close();if(!buscar.open)buscar.showModal();campo.focus();campo.select();filtra(filtro)}
+function abreBuscar(){figuras.pausarTodo();if(indice.open)indice.close();if(!buscar.open)muestraDialogo(buscar);campo.focus();campo.select();filtra(filtro)}
 function abreIndice(){
  figuras.pausarTodo();
  const r=id('continuar'),n=metas.find(x=>x.id===marca&&x.matches('.leccion'));r.hidden=!n;
  if(n){r.href='#'+n.id;r.textContent='Seguir en la lección '+llano(n.querySelector('h3'))}
- indice.showModal();
+ muestraDialogo(indice);
  const c=indice.querySelector('[aria-current]');
  if(c){const l=indice.querySelector('.temario'),a=c.getBoundingClientRect(),b=l.getBoundingClientRect();l.scrollTop+=a.top-b.top-(b.height-a.height)/2}
 }
@@ -3517,7 +3610,9 @@ const programas=talleres(datos('datos-talleres'),datos('datos-motor'),almacen);
 for(const t of [...hechos])if(!programas.some(p=>p.id===t))hechos.delete(t);
 tema();navegacion();ejercicios();avance();
 const llegada=location.hash;lleva();pide();
-document.fonts.ready.then(()=>{pide();if(llegada&&location.hash===llegada&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')lleva()});
+const enCalma=globalThis.requestIdleCallback||(f=>setTimeout(f,300));let ajuste=0;
+addEventListener('resize',()=>{clearTimeout(ajuste);ajuste=setTimeout(remide,300)});
+document.fonts.ready.then(()=>{enCalma(aligera);pide();if(llegada&&location.hash===llegada&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')lleva()});
 
 return {};
 })();
