@@ -72,7 +72,7 @@ export const renglon=escena({
  controles:[barra('p','<span class="tP">p</span>',0,8,1,'P'),barra('p2','<span class="tP">p′</span>',0,8,1,'P')],
  inicio:{f:[0,0,0,0,0,0,0],p:4,p2:4,dep:0,t:0},libre:{f:[0,0,0,0,0,0,0],dep:0,t:6},cartel:4,ajuste:{f:[0,0,0,0,0,0,0],t:6},
  pasos:[
-  {ms:1200,a:{f:[1,0,0,0,0,0,0]}},
+  {ms:1200,a:{f:[1,0,0,0,0,0,0]},ventana:{f:[0,.2]}},
   {ms:2800,a:{f:[0,0,1,0,0,0,0],t:2},ventana:{f:[0,.15]}},
   {ms:2300,a:{f:[0,0,0,1,1,0,0],t:3.6},ventana:{f:[0,.15]}},
   {ms:2000,a:{f:[0,0,0,0,0,1,0],t:5},ventana:{f:[0,.15]}},
