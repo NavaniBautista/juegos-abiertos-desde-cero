@@ -50,7 +50,7 @@ function retoca(a,b){
 
 // Pasa a un dibujo solo lo que cambió respecto al siguiente. Lo que no se mueve se queda como está,
 // y el navegador repinta un pedacito en lugar de la figura entera.
-function cose(a,b){
+export function cose(a,b){
  for(const {name,value} of b.attributes)if(a.getAttribute(name)!==value)a.setAttribute(name,value);
  if(a.attributes.length>b.attributes.length)for(const {name} of [...a.attributes])if(!b.hasAttribute(name))a.removeAttribute(name);
  let p=a.firstChild,q=b.firstChild;

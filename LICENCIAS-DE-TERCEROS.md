@@ -9,6 +9,8 @@ Esto es lo que el repositorio incluye o usa y no fue escrito para el curso.
 | Figtree | `docs/css/fonts/figtree.woff2` | The Figtree Project Authors | [SIL OFL 1.1](docs/css/OFL-Figtree.txt) |
 | JetBrains Mono | `docs/css/fonts/jetbrains-mono-*` | The JetBrains Mono Project Authors | [SIL OFL 1.1](docs/css/OFL-JetBrains-Mono.txt) |
 | MicroHs, convertido a WebAssembly | `docs/haskell` | Lennart Augustsson | [Apache 2.0](docs/haskell/LICENCIA-MicroHs.txt) |
+| Dibujo de «Tú» en «Juega primero» | `docs/assets/tu.webp` | Autoría por anotar. El personaje es Hatsune Miku, de Crypton Future Media | Por confirmar |
+| Dibujo de «La otra persona» en «Juega primero» | `docs/assets/otra-persona.webp` | Autoría por anotar | Por confirmar |
 
 ## Trabajo en el que se basa
 

@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.2 · 23 de diciembre de 2026
+
+* **Juega primero.** Hay un personaje en cada cuarto, en lugar de las siluetas. Los cuartos son más altos y cada globo sale sobre la cabeza de quien habla.
+
 ## 1.0.1 · 23 de diciembre de 2026
 
 El movimiento de toda la página, revisado figura por figura.
