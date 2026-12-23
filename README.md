@@ -82,7 +82,7 @@ dilema = [opengame|
 
 * **Contra el motor original.** Diecisiete modelos se corrieron en Open Game Engine y sus respuestas quedaron anotadas en [veredictos.txt](pruebas/veredictos.txt). `cabal test` exige que aquí salgan las mismas, con los mismos pagos.
 * **En dos compiladores.** Los 46 programas del curso dan la misma salida en GHC y en el Haskell que lleva la página.
-* **Figura por figura.** Se dibujan miles de cuadros en busca de errores y se comprueba que cada reto tenga solución.
+* **Figura por figura.** Se dibujan miles de cuadros en busca de errores, y se comprueba que ningún movimiento se rebobine y que cada reto tenga solución.
 
 En [pruebas](pruebas/LEEME.md) está cómo repetirlo todo.
 
