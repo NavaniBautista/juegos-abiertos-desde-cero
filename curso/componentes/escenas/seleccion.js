@@ -9,7 +9,7 @@ export const ganancias=(x=2)=>TODOS.map(p=>p*demanda(p+x));
 const lista=ps=>ps.length?ps.map(p=>`<b>${p}</b>`).join(', ').replace(/, ([^,]*)$/,' y $1'):'';
 
 // Barras de recompensa sobre una fila de estrategias. bien: las aceptadas, en dorado.
-function barras(k,{L,R,B,A,tope,ancho:w,crece=1,bien=[],sombra=null,elegida=-1,t=15}){
+export function barras(k,{L,R,B,A,tope,ancho:w,crece=1,bien=[],sombra=null,elegida=-1,t=15}){
  const paso=(R-L)/k.length,cx=i=>L+paso*(i+.5),alto=v=>Math.max(0,v)*(B-A)/tope;
  let s='';
  for(const y of [0,25,50,75,100].filter(y=>y<=tope))s+=linea([[L,B-alto(y)],[R,B-alto(y)]],C.linea,1)+texto(L-9,B-alto(y)+5,y?'$'+y:'0',C.suave,13,'end');

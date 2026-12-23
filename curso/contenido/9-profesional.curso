@@ -1,0 +1,89 @@
+# profesional | 9 | El motor profesional | Profesional | X | Contextos, azar y el lenguaje con el que se analizan mecanismos de verdad.
+~ El motor del capítulo 7 busca entre todas las estrategias y supone que todo se sabe. *Open Game Engine*, el que usan en el CyberCat Institute y en 20squares, trabaja de otra manera. A partir de aquí usarás su lenguaje, dentro de esta página.
+
+## contexto | Revisar en lugar de buscar | Contexto | 
+Buscar entre todos los pares de márgenes son 121 cuentas, y con diez negocios serían miles de millones. El motor profesional pide menos. Tú propones una estrategia para cada quien y él **la revisa**. Toma una pieza, deja fijo lo demás y prueba solo las desviaciones de esa pieza.
+% revisar | Una pieza y su contexto | Los marcos punteados son todo lo demás, visto desde la pieza que se revisa. | ¿Qué ve una pieza cuando está conectada?
+- Correr | `play` arma el lente con las estrategias que propusiste y corre la partida.
+- Revisar | `evaluate` se fija en el tostador. Todo lo que pasó antes es su **historia** y todo lo que falta es su **futuro**.
+- Probar desviaciones | Con la cafetería fija en $4, se calcula lo que ganaría el tostador con cada margen. Le conviene cambiar a $4.
+- La propuesta corregida | Ahora el tostador ya no quiere moverse.
+- La otra pieza | Para la cafetería, el tostador pasó a ser parte de la historia. Lo que era pieza ahora es contexto.
+- Mucho menos trabajo | Once cuentas por negocio. Con diez negocios serían 110, en lugar de veintiséis mil millones.
++ Encuentra dos márgenes con los que ninguna de las dos piezas quiera cambiar. | Con $4 y $4 las dos revisiones salen bien. Son las mismas cuentas del capítulo 8, hechas de una en una.
+@ Contexto. | Para un juego de $\slens{\tX}{\tS}$ a $\slens{\tY}{\tR}$ es un par formado por una historia, que entrega un $\xv$, y un futuro, que responde $\rv$ a cada $\yv$. Al componer $\cA\seq\cB$,
+= \text{contexto de }\cA=(\text{historia},\ \cB\text{ y luego el futuro})\qquad\text{contexto de }\cB=(\text{historia y luego }\cA,\ \text{futuro})
+@/
+### Lentes que recuerdan
+En la lección 4.1 el paso ❶ volvía a calcular $\fget$, porque nadie había guardado el resultado. Aquí de ida se guarda lo que haga falta en una variable oculta `z`, y de vuelta se usa. Con azar de por medio esto deja de ser un detalle, porque sortear dos veces puede dar resultados distintos.
+```OpenGames.hs
+data StochasticStatefulOptic s t a b =
+  forall z. StochasticStatefulOptic
+    (s -> Stochastic (z, a))      -- de ida: guarda z y entrega a
+    (z -> b -> Ledger t)          -- de vuelta: usa lo guardado
+```
+$ cafeteria | La cafetería, en el motor profesional | Es el mismo lente de los primeros capítulos. Falta lo que gana, en función del margen y de las tazas. // `contexto` le pone un costo a la izquierda y unos clientes a la derecha.
+λ revisa 6 4
+λ mapM_ (revisa 2) [5, 6, 7]
+? El motor dice que una estrategia **no** es equilibrio. ¿Qué te dice además? | Todos los equilibrios que hay | Quién querría cambiar y a qué | Que el juego no tiene equilibrio | 1 | Cada revisión compara lo que gana alguien con lo mejor que podría ganar. Si hay diferencia, el informe trae el nombre y la jugada que mejora. | Mira la salida del programa.
+
+## creencias | Azar y creencias | Creencias | 
+Un teléfono usado cuesta $1000. Si sale bueno vale $2000 y si sale malo, nada. Siete de cada diez salen buenos. Antes de comprar puedes pedir una revisión rápida, que a veces se equivoca. ¿Le haces caso? Para contestar hay que pasar de «qué tan seguido acierta la revisión» a «qué tan probable es que este sirva, ahora que ya vi el dictamen».
+% senal | Cien teléfonos y una revisión | Los verdes sirven y los rojos no. | ¿Cuándo deja de servir una revisión?
+- Antes de revisar | De cada cien, setenta sirven. Comprar a ciegas deja $400 en promedio.
+- La revisión los separa | Acierta ocho de cada diez veces. Algunos buenos acaban del lado de los malos, y al revés.
+- Lo que ahora crees | Entre los que recibieron dictamen Bueno sirven 56 de 62. Entre los de dictamen Malo, 14 de 38.
+- La decisión | Con dictamen Bueno conviene comprar y con dictamen Malo conviene pasar. La revisión sirvió de algo.
+- Una revisión peor | Si acierta solo el 60 % de las veces, hasta con dictamen Malo conviene comprar. Pagar por ella sería tirar el dinero.
++ Encuentra la revisión menos precisa que todavía cambie tu decisión. | Hace falta que acierte más del 70 %. Una información vale por las decisiones que cambia.
+@ Regla de Bayes. | Después de observar $\xv$, la probabilidad de cada situación $\htmlClass{tN}{\theta}$ se reparte de nuevo entre las que son compatibles con lo observado,
+= \Pr(\htmlClass{tN}{\theta}\mid\xv)=\frac{\Pr(\xv\mid\htmlClass{tN}{\theta})\,\Pr(\htmlClass{tN}{\theta})}{\sum_{\htmlClass{tN}{\theta'}}\Pr(\xv\mid\htmlClass{tN}{\theta'})\,\Pr(\htmlClass{tN}{\theta'})}
+El motor lo hace solo. Cada persona se revisa una vez por cada cosa que puede observar, con sus creencias al día.
+@/
+$ senal | Hacerle caso al dictamen | `nature` sortea el teléfono y `liftStochasticForward` produce el dictamen. Eva solo ve el dictamen. Escribe su estrategia para que compre cuando sea `Bueno` y pase cuando sea `Malo`.
+λ generateOutput (evaluate (compra 0.8) (hacerCaso :- Nil) void)
+λ generateIsEq (evaluate (compra 0.95) (hacerCaso :- Nil) void)
+? Una prueba acierta el 95 % de las veces. Si casi todos los teléfonos fueran buenos, ¿qué harías con un dictamen Malo? | Pasar, porque la prueba casi nunca falla | Depende de cuántos malos haya. Si hay poquísimos, el dictamen quizá sea un error | Comprar siempre | 1 | Con un malo por cada mil, la prueba marcaría como malos a unos cincuenta buenos por cada malo verdadero. El punto de partida también cuenta. | Haz la cuenta con mil teléfonos y uno solo malo.
+
+## lenguaje | El lenguaje del motor | Lenguaje | 
+Dibujar con `>>>>` y `####` funciona para tres piezas. Con diez, los paréntesis se vuelven insoportables. Por eso el motor tiene un lenguaje propio, que se escribe entre `[opengame|` y `|]`. Cada renglón es una caja y sus cables llevan **nombre**. Tú dices qué entra y qué sale, y el traductor se encarga de copiarlos y cruzarlos.
+% idioma | Los campos son los cables | Cada campo tiene el color de su cable: `inputs` X, `feedback` S, `outputs` Y y `returns` R. | ¿Por qué se puede usar una variable antes de que aparezca?
+- Una caja | `operation` dice qué va adentro. Aquí, alguien que elige de una lista.
+- Lo que observa | `inputs` entra por la izquierda.
+- Lo que decide | `outputs` le pone nombre a lo que sale. De aquí en adelante, los renglones de abajo pueden usarlo.
+- Lo que recibe | `returns` se calcula cuando la partida ya terminó. Por eso puede usar nombres que aparecen más abajo, como las jugadas de quienes deciden después.
+- Los bordes | Lo que va fuera de las rayas `:---:` son los cables de todo el bloque. Con ellos se conecta a otro.
+- Un bloque también es una caja | Lo que escribiste entre corchetes se puede usar como `operation` de otro bloque.
++ Enciende el campo que solo se puede calcular cuando la partida ya terminó. | `returns`. Es el cable que viene del futuro.
+Un campo vacío se puede omitir. Los comentarios de adentro empiezan con `//`. Y cada estrategia se entrega en el orden de las decisiones, separadas con `:-` y terminadas en `Nil`.
+| Pieza | Qué hace |
+| `dependentDecision "Ana" (const [a, b])` | Ana observa, elige de una lista y quiere ganar lo más posible |
+| `nature d` | sortea un valor de la distribución `d` |
+| `liftStochasticForward f` | convierte lo que entra en una distribución y sortea |
+| `forwardFunction f` | aplica una función, sin que nadie decida |
+| `addPayoffs "Ana"` | anota un pago a nombre de alguien que no decide ahí |
+$ dilema | El dilema, en el lenguaje del motor | El pago de Ana usa la jugada `b`, que todavía no existe. Agrega la decisión de Beto. Lleva los mismos tres campos que la de Ana.
+λ generateOutput (evaluate dilema (pureAction Confesar :- pureAction Confesar :- Nil) void)
+λ revisa Confesar Callar
+! El mismo texto en los dos motores | Todos los programas de aquí en adelante corren sin cambios en el Open Game Engine original. Los comparamos uno por uno. El repositorio explica cómo repetirlo.
+? En el bloque del dilema, ¿dónde quedó el `####` que ponía a las dos personas en paralelo? | Se perdió | Está en que el renglón de Beto no usa la jugada de Ana en `inputs` | Lo hace `Nil` | 1 | Si Beto tuviera `inputs : a`, vería la jugada de Ana y sería un juego por turnos. Como no la recibe, deciden a la vez. | ¿Qué habría que escribir para que Beto supiera lo que hizo Ana?
+
+## informes | Leer un informe | Informes | 
+El motor no sabe cuál es tu juego. Solo sabe lo que escribiste. Por eso, antes de creerle a un «es un equilibrio», conviene mirar cómo hace las cuentas. Lleva una por cada **nombre**, y al revisar una decisión suma lo que esa persona gana ahí y lo que gane después.
+% informe | Una cuenta por nombre | Águila o sol. Gana la primera si coinciden y la segunda si no. | ¿Qué pasa si dos personas se llaman igual?
+- Dos personas, dos cuentas | Ana muestra águila y Beto muestra sol.
+- Se reparten los pagos | No coincidieron. Nada para Ana y un punto para Beto.
+- El informe | A Ana le convendría mostrar sol. No es equilibrio.
+- Un nombre repetido | Alguien copió un renglón y olvidó cambiar «Ana» por «Beto». El punto de la segunda persona cae ahora en la cuenta de Ana.
+- Un informe falso | Al revisar la primera decisión, su cuenta da 1 si se queda y 1 si cambia. El motor dice que hay equilibrio.
+- El error no siempre se nota | Si las dos muestran águila, la segunda decisión sí protesta. Un programa con este descuido puede pasar varias pruebas antes de fallar.
++ Con los nombres correctos, haz que gane la primera persona. | Basta con que coincidan. La que quiere cambiar ahora es la segunda. En este juego siempre hay alguien inconforme.
+Que las cuentas se sumen por nombre es útil. Permite que una persona decida varias veces a lo largo de un juego y que en cada decisión piense en lo que viene. El descuido se evita con tres costumbres.
+* Prueba un caso en el que **sepas** que no hay equilibrio. Si el motor dice que sí, algo está mal escrito.
+* Pide la tabla completa con `generateOutput` y revisa un número a mano.
+* Recuerda que solo revisa las estrategias que le diste. Puede haber otros equilibrios.
+$ nombres | Encuentra el error | El programa asegura que mostrar águila contra sol es un equilibrio. En este juego eso no puede ser. Corrige los dos primeros casos de `main` y deja el tercero como está, para comparar.
+λ generateOutput (evaluate (volado "Ana" "Beto") (pureAction Sol :- pureAction Aguila :- Nil) void)
+λ generateIsEq (evaluate (volado "Ana" "Beto") (aLaSuerte :- pureAction Sol :- Nil) void)
+: Le pasa a cualquiera | En el ejemplo de *matching pennies* que trae el propio motor, las dos decisiones se llaman `"player1"`. Lo corrimos con una en `Heads` y la otra en `Tails`, y el informe dice que es un equilibrio.
+? Echar un volado es equilibrio en este juego. ¿Qué gana Ana en promedio si las dos personas juegan así? | 0 | 0.5 | 1 | 1 | Coinciden la mitad de las veces. Y haga lo que haga Ana, contra un volado siempre coincidirá la mitad de las veces. Por eso no le conviene cambiar. | ¿Cada cuánto coinciden dos volados?

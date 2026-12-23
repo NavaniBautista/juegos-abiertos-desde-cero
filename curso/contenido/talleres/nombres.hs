@@ -1,5 +1,5 @@
 {-# LANGUAGE DataKinds, QuasiQuotes, TemplateHaskell #-}
--- Águila o sol. El motor suma los pagos de cada nombre, así que un nombre repetido cambia el juego.
+-- Águila o sol. El motor suma lo que cada nombre gana de ahí en adelante, y un nombre repetido lo confunde.
 module Main where
 
 import OpenGames
@@ -29,9 +29,9 @@ aLaSuerte = Kleisli (\_ -> uniformDist [Aguila, Sol])
 
 main :: IO ()
 main = do
-  putStrLn "Los dos muestran águila"
-  generateIsEq (evaluate (volado "Ana" "Ana") (pureAction Aguila :- pureAction Aguila :- Nil) void)
-  putStrLn "Los dos echan un volado"
+  putStrLn "Una muestra águila y la otra, sol"
+  generateIsEq (evaluate (volado "Ana" "Ana") (pureAction Aguila :- pureAction Sol :- Nil) void)
+  putStrLn "Las dos echan un volado"
   generateIsEq (evaluate (volado "Ana" "Ana") (aLaSuerte :- aLaSuerte :- Nil) void)
-  putStrLn "Mismo juego, con un nombre repetido"
+  putStrLn "La primera otra vez, con un nombre repetido"
   generateIsEq (evaluate (volado "Ana" "Ana") (pureAction Aguila :- pureAction Sol :- Nil) void)
