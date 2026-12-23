@@ -6,9 +6,9 @@
 | sin parámetros | $\slens{\tX}{\tS}$ a $\slens{\tY}{\tR}$ | $\tX\to\tY$ | $\tX\times\tR\to\tS$ | `Lens`, `nonPara` |
 | en secuencia $\cA\seq\cB$ | $\slens{\tX}{\tS}$ a $\slens{\tZ}{\tT}$ | $\fget'(\pvp,\fget(\pv,\xv))$ | $\fput'$ y luego $\fput$ | `>>>>` |
 | en paralelo $\cA\times\cB$ | $\slens{\tX\times\tXp}{\tS\times\tSp}$ a $\slens{\tY\times\tYp}{\tR\times\tRp}$ | por componentes | por componentes | `####` |
-| desde $f:\tX\to\tS$ | $\slens{\tX}{\tS}$ a $\slens{\uno}{\uno}$ | $\ast$ | $(f(\xv),\ast)$ | `funToCostate` |
-| desde $f:\tP\to\tQ$ | $\slens{\uno}{\uno}$ a $\slens{\uno}{\uno}$ con $\slens{\tP}{\tQ}$ | $\ast$ | $(\ast,f(\pv))$ | `funToParaState` |
-| escalar $\tilde{\yv}$ | $\slens{\uno}{\uno}$ a $\slens{\tY}{\tR}$ | $\tilde{\yv}$ | $(\ast,\ast)$ | `scalarToState` |
+| coestado de $f:\tX\to\tS$ | $\slens{\tX}{\tS}$ a $\slens{\uno}{\uno}$ | $\ast$ | $(f(\xv),\ast)$ | `funToCostate` |
+| escalar de $f:\tP\to\tQ$ | $\slens{\uno}{\uno}$ a $\slens{\uno}{\uno}$ con $\slens{\tP}{\tQ}$ | $\ast$ | $(\ast,f(\pv))$ | `funToParaState` |
+| estado $\tilde{\yv}$ | $\slens{\uno}{\uno}$ a $\slens{\tY}{\tR}$ | $\tilde{\yv}$ | $(\ast,\ast)$ | `scalarToState` |
 | identidad | $\slens{\tX}{\tS}$ a $\slens{\tX}{\tS}$ | $\xv$ | $(\sv,\ast)$ | `idLens` |
 | esquina | $\slens{\uno}{\uno}$ a $\slens{\tY}{\tR}$ con $\slens{\tY}{\tR}$ | $\yv$ | $(\ast,\rv)$ | `corner` |
 $\cA\seq\cB$ pide que la frontera derecha de $\cA$ sea la izquierda de $\cB$. $\cA\times\cB$ no pide nada.
@@ -75,7 +75,7 @@ El curso sigue la presentación *Juegos abiertos desde cero*, de NeoCats, que a 
 & CyberCat Institute. [Open Game Engine](https://github.com/CyberCat-Institute/open-game-engine). Licencia MIT. Sus ejemplos de subastas y de depósitos dieron pie a las lecciones 10.1 a 10.3 y 12.2.
 & 20squares. [credible-commitments](https://github.com/20squares/credible-commitments), [block-validation](https://github.com/20squares/block-validation), [ftx](https://github.com/20squares/ftx) y [dual-governance-public](https://github.com/20squares/dual-governance-public).
 & P. Zahn. [A Software Engine for Game Theoretic Modelling](https://blog.20squares.xyz/open-games-repost/) y [su segunda parte](https://cybercat.institute/2022/06/24/a-software-engine-for-game-theoretic-modelling-part-2/). Explican el lenguaje del motor.
-& F. Genovese y L. Stambler. [Publicly Verifiable Quantum Money with Low Quantum Computational Resources](https://arxiv.org/abs/2512.21304). 2025. Con su biblioteca, [otm_billz](https://github.com/neverlocal/otm_billz).
+& F. Genovese y L. Stambler. [A Note on Publicly Verifiable Quantum Money with Low Quantum Computational Resources](https://arxiv.org/abs/2512.21304). 2025. Con su biblioteca, [otm_billz](https://github.com/neverlocal/otm_billz).
 & W. Vickrey. *Counterspeculation, Auctions, and Competitive Sealed Tenders*. Journal of Finance 16(1), 1961. De aquí viene la subasta de segundo precio.
 & R. Myerson. *Optimal Auction Design*. Mathematics of Operations Research 6(1), 1981. Explica cuánto debe valer un precio de salida.
 & J. J. Spengler. [Vertical Integration and Antitrust Policy](https://doi.org/10.1086/256964). Journal of Political Economy 58(4), 1950. Los dos márgenes de la lección 8.2.

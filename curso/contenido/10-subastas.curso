@@ -39,7 +39,7 @@ La segunda postura puede ser muy baja. Si a una sola persona le interesa el obje
 - Un precio de $60 | Recibe $47.78 en promedio, aunque una de cada cuatro veces se queda con el objeto.
 - Un precio de $80 | Cuando vende cobra más, pero vende menos. El promedio baja a $45.
 + Encuentra un precio de salida que deje exactamente lo mismo que no poner ninguno. | Con $100 vende solo en 11 de 36 casos y siempre cobra $100. En promedio son los mismos $30.56.
-Con un precio de salida bien puesto, quien vende renuncia a algunas ventas que le convenían a todos. Gana más dinero, y una de cada cuatro veces el objeto se queda sin usar.
+Con un precio de salida bien puesto, quien vende renuncia a algunas ventas que les convenían a todos. Gana más dinero, y una de cada cuatro veces el objeto se queda sin usar.
 $ reserva | Nunca menos que el precio de salida | Quien gana paga la segunda postura, aunque esté por debajo del precio de salida. Corrige los dos renglones de `adjudica` para que pague lo que sea mayor.
 λ mapM_ revisa [40, 80]
 λ mapM_ revisa [20, 60, 100]

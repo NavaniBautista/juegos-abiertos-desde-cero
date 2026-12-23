@@ -94,6 +94,7 @@ La otra composición es más sencilla. Dos lentes corren al mismo tiempo, cada u
 = \begin{aligned}\fget\bigl((\pv,\pvp),(\xv,\xvp)\bigr)&=\bigl(\fget_\cA(\pv,\xv),\ \fget_\cB(\pvp,\xvp)\bigr)\\ \fput\bigl((\pv,\pvp),(\xv,\xvp),(\rv,\rvp)\bigr)&=\bigl((\sv,\svp),(\qv,\qvp)\bigr)\end{aligned}
 con $(\sv,\qv)=\fput_\cA(\pv,\xv,\rv)$ y $(\svp,\qvp)=\fput_\cB(\pvp,\xvp,\rvp)$. No se pide nada sobre los tipos, porque no se une ningún cable.
 @/
+: El mismo signo de los tipos | En el capítulo 2 escribimos $G_1\otimes G_2$. Aquí juntar dos lentes es juntar en pares todo lo que tienen, así que usamos el $\times$ de los pares.
 En Haskell el operador es `####`. También es `infixr 4`, así que al mezclarlo con `>>>>` conviene escribir los paréntesis.
 $ 44-paralelo | Escribe `####` | Aquí nadie le pasa nada a nadie. Cada `put` usa su mitad de cada par. Falta la parte del segundo lente.
 λ getL (sur #### norte) (4, 3) (2, 5)

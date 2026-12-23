@@ -18,7 +18,7 @@ $ 81-observar | Planes en lugar de jugadas | `nashDe` revisa que la primera pers
 ? La segunda persona puede ver tres platillos y elegir entre dos bebidas. ¿Cuántos planes tiene? | 5 | 6 | 8 | 2 | Para cada uno de los tres platillos hay dos respuestas posibles, así que son $2\cdot2\cdot2$. | Un plan contesta una vez por cada cosa que se pueda ver.
 
 ## precios | Dos márgenes sobre el mismo café | Precios | 
-En el capítulo 4 el tostador y la cafetería ganaban $39 cada uno si los dos sumaban $3. Ahora que pueden elegir, vamos a ver si se quedan ahí. Cada uno decide su margen pensando en su ganancia, y los dos márgenes caen sobre el mismo precio.
+En el capítulo 4 el tostador y la cafetería ganaban $39 cada uno cuando cada quien le sumaba $3 a la taza. Ahora que pueden elegir, vamos a ver si se quedan ahí. Cada uno decide su margen pensando en su ganancia, y los dos márgenes caen sobre el mismo precio.
 % precios | El plano de los dos márgenes | Arrastra el punto. Las flechas dicen hacia dónde lo movería cada negocio. | ¿Quién sale perdiendo cuando cada quien busca lo suyo?
 - Tres pesos cada uno | La taza sale en $8, se venden 13 y cada negocio gana $39.
 - Los dos quieren subir | Si solo uno sube a $5, gana $45. El otro baja a $27.

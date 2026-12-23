@@ -13,7 +13,7 @@ Llamemos $J_1$ y $J_2$ a las dos personas interrogadas. Cada una elige entre **c
 + Encuentra la casilla de la que nadie quiere salir por su cuenta. | Quien cambie desde ahí pasa de dos años a tres.
 @ Equilibrio de Nash. | Es una elección para cada jugador en la que **nadie mejora si cambia solo él**, mientras los demás se quedan como están. Cada quien está dando su **mejor respuesta** a lo que hacen los otros.
 @/
-En Haskell las opciones se declaran con `data` y la tabla es una función con una ecuación por casilla. Los números subrayados en la figura son los que gana `ventaja`.
+En Haskell las opciones se declaran con `data` y la tabla es una función con una ecuación por casilla. En la figura, cada número subrayado es lo más que puede conseguir esa persona si la otra no cambia.
 $ 21-dilema | La tabla como función | Una casilla está mal copiada. Corrígela para que la lista del final muestre cuánto gana $J_1$ al pasar de callar a confesar en cada caso.
 λ pagos (Callar, Callar)
 λ ventaja Confesar
@@ -21,7 +21,7 @@ $ 21-dilema | La tabla como función | Una casilla está mal copiada. Corrígela
 ? ¿Por qué (callar, callar) no es un equilibrio? | Porque los pagos son negativos | Porque cualquiera de los dos mejora si cambia solo él | Porque los dos mejoran si cambian juntos | 1 | Desde (callar, callar) quien confiesa pasa de −1 a 0. Que cambiar juntos sea malo no importa para la definición, porque un equilibrio solo mira cambios de una persona a la vez. | Fíjate en las flechas que salen de esa casilla.
 
 ## escala | Cuando la tabla deja de caber | Escala | 6
-Con dos personas la tabla tiene cuatro casillas. Con tres ya son ocho y hace falta más de una hoja para dibujarla. Cada persona que se suma **duplica** la tabla completa, y además hay que escribir un pago más en cada casilla.
+Con dos personas la tabla tiene cuatro casillas. Con tres ya son ocho, y en lugar de un cuadrado hace falta un cubo. Cada persona que se suma **duplica** la tabla completa, y además hay que escribir un pago más en cada casilla.
 % crece | El mismo juego, de dos maneras | A la izquierda, todos los finales posibles. A la derecha, una caja por persona y una sola caja de pagos. | ¿Qué crece más rápido, la tabla o el dibujo?
 - Dos personas | Cuatro casillas con dos números cada una. Se lee de un vistazo.
 - Tres personas | Ocho casillas. Para dibujarlas en papel ya necesitas dos tablas.
