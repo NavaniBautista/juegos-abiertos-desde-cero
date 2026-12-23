@@ -6,10 +6,13 @@
   "homepage": "https://navanibautista.github.io/juegos-abiertos-desde-cero/",
   "author": "NeoCats",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "construir": "node curso/generar.mjs",
-    "borrador": "node curso/generar.mjs --borrador",
+    "construir": "node curso/construir.mjs",
+    "borrador": "node curso/construir.mjs --borrador",
+    "comprobar": "node curso/construir.mjs --comprobar",
     "ver": "node curso/servir.mjs",
     "test": "npm run probar:escenas && npm run probar:lenguaje && npm run probar:haskell && npm run probar:consultas",
     "probar:escenas": "node curso/pruebas/escenas.mjs",

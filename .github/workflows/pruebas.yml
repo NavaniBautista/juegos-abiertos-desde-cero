@@ -35,4 +35,4 @@ jobs:
         with: { ghc-version: '9.4' }
       - run: npm test
       - name: La página corresponde al código
-        run: npm run construir && git diff --exit-code --stat docs
+        run: npm run comprobar

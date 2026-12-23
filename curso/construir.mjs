@@ -1,11 +1,11 @@
 // Construye el sitio en docs/.
-//   node construir.mjs               escribe docs/
-//   node construir.mjs --comprobar   confirma que docs/ corresponde al contenido, sin dejar cambios
+//   npm run construir   escribe docs/
+//   npm run comprobar   confirma que docs/ corresponde al contenido, sin dejar cambios
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
-process.chdir(fileURLToPath(new URL('.',import.meta.url)));
+process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const hechos=['docs/index.html','docs/js/curso.js','docs/haskell/obrero.js','docs/haskell/mhs-local.js'];
 const comprobar=process.argv.includes('--comprobar'),antes=new Map(hechos.map(f=>[f,existsSync(f)?readFileSync(f):null]));
 execFileSync(process.execPath,['curso/generar.mjs',...process.argv.filter(a=>a==='--borrador')],{stdio:'inherit'});
@@ -14,6 +14,6 @@ writeFileSync('docs/haskell/mhs-local.js','globalThis.MHS_LOCAL='+JSON.stringify
 if(comprobar){
  const mal=hechos.filter(f=>!antes.get(f)?.equals(readFileSync(f)));
  for(const f of mal)if(antes.get(f))writeFileSync(f,antes.get(f));
- if(mal.length){console.error('docs/ no está al día. Difiere '+mal.join(', ')+'. Ejecuta node construir.mjs.');process.exit(1)}
+ if(mal.length){console.error('docs/ no está al día. Difiere '+mal.join(', ')+'. Ejecuta npm run construir.');process.exit(1)}
  console.log('docs/ corresponde al contenido actual.');
 }

@@ -4,9 +4,10 @@ El texto está en `contenido/`, las figuras en `componentes/escenas/` y `generar
 
 ```sh
 npm run construir     # arma docs/
+npm run comprobar     # dice si docs/ corresponde al código
 npm run ver           # la abre en http://127.0.0.1:8000/
 npm test              # figuras, retos, traductor y programas (necesita GHC)
-npm run publicar      # sube docs/ a la rama gh-pages
+npm run publicar      # sube main, y docs/ a la rama gh-pages
 ```
 
 `npm run borrador` construye aunque falten programas o enlaces, útil mientras se escribe.
