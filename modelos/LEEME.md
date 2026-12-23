@@ -6,7 +6,7 @@ Cada archivo es un programa completo. Usa el lenguaje de Open Game Engine y corr
 cabal run subasta                       # aquí
 ```
 
-También en la [página del curso](https://navanibautista.github.io/juegos-abiertos-desde-cero/), y en el [motor original](../pruebas/LEEME.md).
+También en la [página del curso](https://navanibautista.github.io/juegos-abiertos-desde-cero/), y en el [motor original](../pruebas/LEEME.md). La excepción es `memorias`, que no es un juego y solo corre aquí.
 
 ## Para aprender el lenguaje
 

@@ -87,7 +87,7 @@ export const fila=escena({
  dibuja({turno,t,a,b,bar}){
   const z=cual(turno),[d1,d2]=z?[40,50]:[50,40],n1=z?'Beto':'Ana',n2=z?'Ana':'Beto',X=x=>52+(x-60)*2.35,Y=y=>296-(y-40)*2.9;
   const cur=[];for(let x=82;x<=208;x+=3)cur.push([X(x),Y(K/x)]);
-  let s=linea([[52,296],[410,296]],C.suave,1.4)+linea([[52,296],[52,52]],C.suave,1.4)+texto(232,346,'pesos en el fondo',C.grafito,15)+texto(56,40,'dólares en el fondo',C.grafito,15,'start')+linea(cur,C.N,2.6)+rotulo(X(97)+44,Y(104)-20,'x · y = 10 000',C.grafito,14);
+  let s=linea([[52,296],[410,296]],C.suave,1.4)+linea([[52,296],[52,52]],C.suave,1.4)+texto(232,346,'fichas azules en el fondo',C.grafito,15)+texto(56,40,'fichas rojas en el fondo',C.grafito,15,'start')+linea(cur,C.N,2.6)+rotulo(X(97)+44,Y(104)-20,'x · y = 10 000',C.grafito,14);
   for(const v of [100,150,200])s+=texto(X(v),314,v,C.suave,13);for(const v of [50,75,100])s+=texto(44,Y(v)+5,v,C.suave,13,'end');
   // Cada cambio recorre la curva. Lo que baja es lo que recibe quien cambia.
   const tr=(x0,d,u,T,n)=>{if(u<=0)return '';const x=x0+d*u,p=[];for(let i=0;i<=20;i++){const q=x0+(x-x0)*i/20;p.push([X(q),Y(K/q)])}const rec=K/x0-K/x;return linea(p,C[T],5)+linea([[X(x0),Y(K/x0)],[X(x0),Y(K/x)]],C[T],2.4,'none','stroke-dasharray="4 4"')+linea([[X(x0),Y(K/x)],[X(x),Y(K/x)]],C.suave,1.4,'none','stroke-dasharray="4 4"')+op(entre(u*3-2),(x0>100?valor(X(x)+30,(Y(K/x0)+Y(K/x))/2-4,r2(rec),T,{t:14}):valor(X(x0)-44,(Y(K/x0)+Y(K/x))/2,r2(rec),T,{t:14}))+texto((X(x0)+X(x))/2,Y(K/x)+19,`${n} pone ${d}`,C[T+'t'],14))};
@@ -98,6 +98,6 @@ export const fila=escena({
   const E=op(1-entre(bar*4),op(entre(t-1),texto(215,96,'recibe cada quien',C.grafito,15)+[['','Ana','Beto'],['si va primero',r2(RECIBE[0][0]),r2(RECIBE[1][1])],['si va después',r2(RECIBE[1][0]),r2(RECIBE[0][1])]].map((f,i)=>f.map((x,j)=>i&&j?fuerte([0,250,350][j],134+i*38,x,C.tinta,17):texto([64,250,350][j],134+i*38,x,C.grafito,15,j?'middle':'start')).join('')).join('')+op(turno[1],linea([[64,226],[390,226]],C.linea,1.4)+fuerte(215,256,`Ir primero vale ${r2(VENTAJA)} para cualquiera`,C.Pt,16))));
   return [lamina('',s,{w:430,h:370,desc:'Dos cambios seguidos sobre la curva de producto constante'}),lamina('',D+E,{w:430,h:370,desc:'Lo que recibe Ana según la tarifa que ofrezca'})];
  },
- lee({turno,a,b}){const A=Math.round(a),B=Math.round(b),k=VEINTE.map(q=>netoFila(q,B)),h=VEINTE.map(q=>netoFila(q,A)),okA=Math.abs(k[A]-Math.max(...k))<1e-9,okB=Math.abs(h[B]-Math.max(...h))<1e-9;return `Con tarifas ${A} y ${B}, ${A===B?'el turno se decide con un volado':`pasa primero ${A>B?'Ana':'Beto'}`}. ${okA&&okB?'Ninguna de las dos personas quiere cambiar su tarifa.':okA?'A Beto le convendría otra tarifa.':`A Ana le convendría ofrecer ${k.indexOf(Math.max(...k))}.`}`},
+ lee({turno,a,b}){const A=Math.round(a),B=Math.round(b),k=VEINTE.map(q=>netoFila(q,B)),h=VEINTE.map(q=>netoFila(q,A)),okA=Math.abs(k[A]-Math.max(...k))<1e-9,okB=Math.abs(h[B]-Math.max(...h))<1e-9;return `Con tarifas de ${A} y ${B}, ${A===B?'el turno se decide con un volado':`pasa primero ${A>B?'Ana':'Beto'}`}. ${okA&&okB?'Ninguna de las dos personas quiere cambiar su tarifa.':okA?'A Beto le convendría otra tarifa.':`A Ana le convendría ofrecer ${k.indexOf(Math.max(...k))}.`}`},
  meta:({a,b})=>{const A=Math.round(a),B=Math.round(b);return A===14&&B===14}
 });

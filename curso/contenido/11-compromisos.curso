@@ -43,11 +43,11 @@ El segundo programa de ejemplo muestra **otro** equilibrio. Beto se niega siempr
 ? Ana prometió, Beto se negó a pagar 1.5 y las dos personas ganaron 1. ¿Por qué Ana no bajó la cuota en ese momento? | Porque no se dio cuenta | Porque el programa se cumple solo. Eso es justo lo que lo hacía creíble | Porque prefiere ganar 1 | 1 | La misma rigidez que convence a Beto le impide a Ana negociar después. Por eso importa elegir bien la cuota antes de publicarla. | ¿Qué pasaba cuando la promesa se podía romper?
 
 ## turno | Quién va primero | El turno | 
-Muchos intercambios de monedas en red no tienen a nadie del otro lado. Hay un **fondo** con dos monedas y una regla que fija el precio. Quien pone de una recibe de la otra, y entre más pone, peor es el precio. Si dos personas quieren cambiar lo mismo, la primera se lleva el mejor.
+Muchos intercambios de monedas en red no tienen a nadie del otro lado. Hay un **fondo** con dos tipos de fichas y una regla que fija el precio. Quien pone de unas recibe de las otras, y entre más pone, peor es el precio. Si dos personas quieren cambiar lo mismo, la primera se lleva el mejor.
 % fila | Cambiar antes o después | El punto es el estado del fondo y se mueve sobre la curva. | ¿Cuánto vale ir primero?
-- El fondo | Tiene 100 pesos y 100 dólares. La regla es que el producto de las dos cantidades no cambie.
-- Ana cambia primero | Pone 50 pesos y recibe 33.33 dólares.
-- Beto cambia después | Quedan menos dólares. Por sus 40 pesos recibe 14.04.
+- El fondo | Tiene 100 fichas azules y 100 rojas. La regla es que el producto de las dos cantidades no cambie.
+- Ana cambia primero | Pone 50 azules y recibe 33.33 rojas.
+- Beto cambia después | Quedan menos rojas. Por sus 40 azules recibe 14.04.
 - Al revés | Si va primero Beto, recibe 28.57 y a Ana le tocan 18.80. Ir primero vale 14.54 para cualquiera.
 - El turno se vende | Alguien ordena las operaciones y acepta tarifas. Si Beto ofrece 5, a Ana le conviene ofrecer 6.
 - Hasta que ya no conviene subir | Con 13 y 13 nadie quiere cambiar su oferta. Casi toda la ventaja acabó en manos de quien ordena la fila.

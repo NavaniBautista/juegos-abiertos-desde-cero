@@ -62,7 +62,7 @@ cd juegos-abiertos-desde-cero
 cabal run subasta
 ```
 
-**En Open Game Engine.** Los mismos archivos compilan ahí sin cambiar una letra. Por eso se pueden comparar los resultados.
+**En Open Game Engine.** Los mismos archivos compilan ahí sin cambiar una letra, menos `memorias`, que no es un juego. Por eso se pueden comparar los resultados.
 
 ```haskell
 dilema = [opengame|

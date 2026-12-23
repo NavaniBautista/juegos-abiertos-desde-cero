@@ -65,7 +65,7 @@ Un campo vacío se puede omitir. Los comentarios de adentro empiezan con `//`. Y
 $ dilema | El dilema, en el lenguaje del motor | El pago de Ana usa la jugada `b`, que todavía no existe. Agrega la decisión de Beto. Lleva los mismos tres campos que la de Ana.
 λ generateOutput (evaluate dilema (pureAction Confesar :- pureAction Confesar :- Nil) void)
 λ revisa Confesar Callar
-! El mismo texto en los dos motores | Todos los programas de aquí en adelante corren sin cambios en el Open Game Engine original. Los comparamos uno por uno. El repositorio explica cómo repetirlo.
+! El mismo texto en los dos motores | Los juegos de aquí en adelante corren sin cambios en el Open Game Engine original. Los comparamos uno por uno, y el [repositorio](https://github.com/NavaniBautista/juegos-abiertos-desde-cero/tree/main/pruebas) explica cómo repetirlo.
 ? En el bloque del dilema, ¿dónde quedó el `####` que ponía a las dos personas en paralelo? | Se perdió | Está en que el renglón de Beto no usa la jugada de Ana en `inputs` | Lo hace `Nil` | 1 | Si Beto tuviera `inputs : a`, vería la jugada de Ana y sería un juego por turnos. Como no la recibe, deciden a la vez. | ¿Qué habría que escribir para que Beto supiera lo que hizo Ana?
 
 ## informes | Leer un informe | Informes | 
