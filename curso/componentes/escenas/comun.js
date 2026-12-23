@@ -10,7 +10,7 @@ export const quietos=(M,i,j)=>[M[i][j][0]>=M[1-i][j][0],M[i][j][1]>=M[i][1-j][1]
 export const equilibrios=M=>[[0,0],[0,1],[1,0],[1,1]].filter(([i,j])=>quietos(M,i,j).every(Boolean));
 
 // Un nombre que se enciende poco a poco al elegirlo.
-const nombre=(x,y,s,color,w,ancla='start')=>op(.55*(1-w),texto(x,y,s,C.grafito,16,ancla))+op(w,texto(x,y,s,color,16,ancla,'font-weight="650"'));
+export const nombre=(x,y,s,color,w,ancla='start',t=16)=>op(.55*(1-w),texto(x,y,s,C.grafito,t,ancla))+op(w,texto(x,y,s,color,t,ancla,'font-weight="650"'));
 // M: pagos. a1,a2: pesos de fila y columna. f1,f2: opacidad de las flechas de cada columna y fila.
 export function tabla(M,{x=112,y=70,w=146,h=92,filas=ACC,cols=ACC,a1=[0,0],a2=[0,0],f1=[0,0],f2=[0,0],raya=0,verde=0,otra=null,oOtra=0,n1='J_1',n2:nb='J_2',color='Y',t=21}={}){
  let s='';

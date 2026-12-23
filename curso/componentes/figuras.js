@@ -68,7 +68,7 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   const final=i=>calma()?e.quieto(i):estados[i];
   let S={...e.reposo},k=-1,modo='reposo',tarea=null,cuadro=0,pendiente=0;
   // destino: a dónde va lo que movió la persona. Los controles y la lectura lo enseñan desde el primer momento.
-  let destino=null,capas=[],huella='',fresco=false;
+  let destino=null,capas=[],huella=null,brinco=[],fresco=false;
   const visto=tintas.map(()=>null);let leido=null;
 
   // Puntos que se arrastran y zonas que se pulsan: botones encima del dibujo.
@@ -98,21 +98,23 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
 
   // Disuelve lo que está a la vista sobre lo que se va a pintar. Cada foto queda debajo de las anteriores,
   // así dos fundidos seguidos no brincan.
-  function funde(ms=FUNDE){
+  function funde(ms=FUNDE,cuales=null){
    if(fresco||calma())return;fresco=true;
-   for(const x of tintas){
-    if(x.classList.contains('libre')||!x.firstElementChild)continue;
+   for(const x of paneles){const v=x.querySelectorAll('.foto');if(v.length>3)v[v.length-1].remove()}
+   for(const [i,x] of tintas.entries()){
+    if(x.classList.contains('libre')||!x.firstElementChild||cuales&&!cuales.includes(i))continue;
     const f=document.createElement('div');f.className='foto';f.setAttribute('aria-hidden','true');
     f.append(x.firstElementChild.cloneNode(true));x.after(f);
     f.animate([{opacity:1},{opacity:0}],{duration:ms/Math.max(1,ritmo),easing:'ease-in-out',fill:'forwards'}).finished.then(()=>f.remove(),()=>f.remove());
    }
   }
-  // Una opción distinta cambia letreros y colores de golpe. Se nota aquí y se disuelve.
-  const lugares=()=>vectores.map(q=>{const w=S[q],i=cual(w);return w[i]>.5?i:-1});
+  // Una opción distinta cambia letreros y colores de golpe. Se nota aquí y se disuelve. Una escena puede avisar
+  // de otros cambios así con salto: da una clave por panel, y el panel cuya clave cambia también se disuelve.
+  const lugares=()=>vectores.map(q=>{const w=S[q],i=cual(w);return w[i]>.5?i:-1}),salto=()=>e.salto?e.salto(S):[];
   function pinta(listo=false){
-   const h=lugares();
+   const h=lugares(),j=salto();
    if(!listo){
-    if(huella&&h.some((x,i)=>x!==huella[i]&&x>=0&&huella[i]>=0))funde(200);
+    if(huella){if(h.some((x,i)=>x!==huella[i]&&x>=0&&huella[i]>=0))funde(200);else{const q=j.map((x,i)=>x!==brinco[i]?i:-1).filter(i=>i>=0);if(q.length)funde(180,q)}}
     const a=e.dibuja(S);
     tintas.forEach((x,i)=>{
      if(a[i]===visto[i])return;visto[i]=a[i];
@@ -122,7 +124,7 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
     });
     const l=e.lee({...S,...destino});if(l!==leido){leido=l;lee.innerHTML=l}
    }
-   huella=h;fresco=false;
+   huella=h;brinco=j;fresco=false;
    for(const b of barras){
     const v=destino&&b.p.clave in destino?destino[b.p.clave]:S[b.p.clave],x=(v-b.p.min)/b.p.paso,i=indiceDe(b.p,v);
     if(b.visto!==x){
