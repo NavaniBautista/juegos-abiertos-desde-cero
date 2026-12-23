@@ -2771,7 +2771,7 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
  return {pausarTodo,repinta:()=>jugadores.forEach(j=>j.pinta()),jugadores};
 }
 
-return {quietud,panelInicial,montar};
+return {quietud,panelInicial,cose,montar};
 })();
 const m_lenguaje_js=(()=>{
 // El lenguaje [opengame| … |] de Open Game Engine, traducido a Haskell común.
@@ -3238,9 +3238,17 @@ const m_juega_js=(()=>{
 // Juega primero: el dilema del prisionero contra alguien que decide al azar.
 // Después de cada ronda se compara con lo que habría pasado al elegir lo otro. Esa diferencia siempre es un año.
 const {C,texto,fuerte,rect,punto,trazo,op,fase,pulso,suave,mezcla,veces}=m_dibujo_js;
+const {cose}=m_figuras_js;
 const PAGO=[[-1,-3],[0,-2]];           // PAGO[mía][suya], en años negativos
 const anos=n=>n===1?'1 año':n===0?'libre':n+' años',suma=n=>n===1?'1 año':n+' años';
-const persona=(x,y)=>punto(x,y-34,15,C.tinta)+trazo(`M${x-27} ${y+22}v-8a20 20 0 0 1 20-20h14a20 20 0 0 1 20 20v8z`,C.tinta,1,C.tinta);
+// Los dos cuartos van de TECHO a PISO. Abajo quedan las barras y la cuenta de los años.
+const TECHO=26,PISO=260,VOZ=70;
+// Quién está en cada cuarto. El cuarto recorta lo que no cabe del dibujo, y boca dice sobre qué x sale el globo.
+const GENTE=[
+ {cuarto:6,boca:115,dibujo:'./assets/tu.webp',x:-8.2,y:80.3,w:246.5,h:204.6},
+ {cuarto:236,boca:363,dibujo:'./assets/otra-persona.webp',x:226.5,y:82,w:225.5,h:189.2}];
+const cuarto=({cuarto:x})=>rect(x,TECHO,218,PISO-TECHO,C.niebla,C.linea,1.5,10);
+const persona=({cuarto:x,dibujo,...d},i)=>`<clipPath id="cuarto-${i}">${rect(x+.75,TECHO+.75,216.5,PISO-TECHO-1.5,'#000','none',0,9.25)}</clipPath><image href="${dibujo}" x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" clip-path="url(#cuarto-${i})"/>`;
 // El globo crece desde la boca y se pasa apenas de su tamaño antes de asentarse.
 function globo(x,y,j,u){
  if(j<0||u<=0)return '';
@@ -3249,19 +3257,21 @@ function globo(x,y,j,u){
 }
 const duda=(x,y,o,t)=>op(o,veces(3,i=>punto(x-15+i*15,y-5*Math.max(0,Math.sin(t*9-i*.9)),4,C.suave)).join(''));
 // Una barra por año. Las de esta ronda crecen una tras otra.
-const barras=(x,n,antes,g,ancla)=>veces(Math.min(n,18),i=>{const d=.4/Math.max(1,Math.min(n,18)-antes-1),h=16*(i<antes?1:fase(g,(i-antes)*d,(i-antes)*d+.6));return rect(ancla==='i'?x+i*9:x-6-i*9,230-h,6,h,C.R,'none',0,2)}).join('');
+const barras=(x,n,antes,g,ancla)=>veces(Math.min(n,18),i=>{const d=.4/Math.max(1,Math.min(n,18)-antes-1),h=16*(i<antes?1:fase(g,(i-antes)*d,(i-antes)*d+.6));return rect(ancla==='i'?x+i*9:x-6-i*9,PISO+27-h,6,h,C.R,'none',0,2)}).join('');
 // mia y suya: las respuestas de esta ronda, y cuánto se ve de cada globo. viejo: lo que se dijo en la anterior.
 // tot: los años que llevan; antes: los que llevaban; g: cuánto han crecido las barras nuevas.
 function sala({mia=-1,suya=-1,u=0,w=0,viejo=[-1,-1],v=0,piensa=0,t=0,tot=[0,0],antes=tot,g=1}={}){
- const cuenta=(x,i,ancla)=>tot[i]===antes[i]||g>=1?texto(x,244,suma(tot[i]),C.Rt,14,ancla):op(1-g*3,texto(x,244,suma(antes[i]),C.Rt,14,ancla))+op(g*3-1,texto(x,244,suma(tot[i]),C.Rt,14,ancla));
- return `<svg viewBox="0 0 460 246" role="img" aria-label="Dos prisioneros en cuartos separados">${rect(6,26,218,166,C.niebla,C.linea,1.5,10)}${rect(236,26,218,166,C.niebla,C.linea,1.5,10)}${texto(115,17,'Tú',C.grafito,15)}${texto(345,17,'La otra persona',C.grafito,15)}${persona(115,168)}${persona(345,168)}${op(v,globo(115,102,viejo[0],1)+globo(345,102,viejo[1],1))}${globo(115,102,mia,u)}${duda(345,92,piensa,t)}${globo(345,102,suya,w)}${barras(8,tot[0],antes[0],g,'i')}${barras(452,tot[1],antes[1],g,'d')}${cuenta(8,0,'start')}${cuenta(452,1,'end')}</svg>`;
+ const cuenta=(x,i,ancla)=>tot[i]===antes[i]||g>=1?texto(x,PISO+41,suma(tot[i]),C.Rt,14,ancla):op(1-g*3,texto(x,PISO+41,suma(antes[i]),C.Rt,14,ancla))+op(g*3-1,texto(x,PISO+41,suma(tot[i]),C.Rt,14,ancla));
+ const [tu,otra]=GENTE;
+ return `<svg viewBox="0 0 460 304" role="img" aria-label="Dos cuartos separados. En el tuyo hay una chica de coletas turquesa. En el de la otra persona, un hombre de lentes redondos que fuma.">${GENTE.map(cuarto).join('')}${texto(115,17,'Tú',C.grafito,15)}${texto(345,17,'La otra persona',C.grafito,15)}${GENTE.map(persona).join('')}${op(v,globo(tu.boca,VOZ,viejo[0],1)+globo(otra.boca,VOZ,viejo[1],1))}${globo(tu.boca,VOZ,mia,u)}${duda(otra.boca,VOZ-10,piensa,t)}${globo(otra.boca,VOZ,suya,w)}${barras(8,tot[0],antes[0],g,'i')}${barras(452,tot[1],antes[1],g,'d')}${cuenta(8,0,'start')}${cuenta(452,1,'end')}</svg>`;
 }
 const marcoJuego=i=>`<div class="juego" id="juego"><div class="sala">${sala()}</div><div><h3>Te interrogan. ¿Qué haces?</h3><div class="dicho" role="status"><p>A cada quien le hacen la misma oferta, en cuartos separados. Si los dos callan, un año de cárcel para cada uno. Si solo uno confiesa, sale libre y el otro pasa tres años adentro. Si los dos confiesan, dos años cada uno.</p></div><div class="jugadas"><button type="button" class="boton" data-j="0">Callar</button><button type="button" class="boton" data-j="1">Confesar</button><button type="button" class="linea-boton" data-otra hidden>${i.otra}Desde cero</button></div></div></div>`;
 function jugar(){
  const el=document.getElementById('juego');if(!el)return {repinta(){}};
  const sala_=el.querySelector('.sala'),dicho=el.querySelector('.dicho'),otra=el.querySelector('[data-otra]'),bs=[...el.querySelectorAll('[data-j]')];
  let E={tot:[0,0]},n=0,contra=[0,0],req=0;
- const pinta=()=>{sala_.innerHTML=sala(E)};
+ // Solo se cambia lo que se mueve. Así los dos dibujos se quedan puestos y no parpadean.
+ const molde=document.createElement('template'),pinta=()=>{molde.innerHTML=sala(E);cose(sala_.firstElementChild,molde.content.firstElementChild)};
  const calma=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  // Lo que se lee cambia con un fundido corto. El hueco del texto no se encoge, para que los botones no se muevan.
  const di=h=>{dicho.style.minHeight=dicho.offsetHeight+'px';dicho.innerHTML=h;if(!calma?.matches)dicho.animate?.([{opacity:0},{opacity:1}],260)};
