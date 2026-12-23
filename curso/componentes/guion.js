@@ -1,5 +1,7 @@
 // Una escena es una función pura del estado: ningún cuadro depende del anterior.
 // Los pasos dicen a qué estado se llega; el reproductor interpola. Así cada instante se puede imprimir y probar.
+// Regla del movimiento: el tiempo nunca corre hacia atrás a la vista. Si un paso empieza en otro momento, el
+// reproductor disuelve un dibujo en el otro. Por eso el valor con el que empieza una función de u es su punto de partida.
 import {mezcla,entre,suave} from './dibujo.js';
 
 export const mezclar=(a,b,t)=>Array.isArray(a)?a.map((x,i)=>mezcla(x,b[i],t)):mezcla(a,b,t);
@@ -34,5 +36,7 @@ export function escena(def){
  // Al explorar, lo que no depende de un control pasa a la vista completa.
  const abierto={};
  for(const k of Object.keys(inicio))if(!tocadas.has(k))abierto[k]=k in libre?libre[k]:base[k];
- return {controles,sueltos,asas:[],forma:'una',...def,estados,antes,en,quieto,base,abierto};
+ // En reposo se ve el primer cuadro de la explicación. Así, al pulsar ▶, el movimiento sale de lo que ya está en pantalla.
+ const reposo=en(0,0);
+ return {controles,sueltos,asas:[],forma:'una',...def,estados,antes,en,quieto,base,abierto,reposo};
 }

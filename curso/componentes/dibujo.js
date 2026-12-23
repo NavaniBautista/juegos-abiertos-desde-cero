@@ -19,11 +19,21 @@ export const TIPOS=['X','Y','R','S','P','Q','Z','T'];
 export const n2=x=>Math.round(x*100)/100;
 export const entre=(x,a=0,b=1)=>x<a?a:x>b?b:x;
 export const mezcla=(a,b,t)=>a+(b-a)*t;
-export const suave=t=>t<=0?0:t>=1?1:t<.5?4*t*t*t:1-((2-2*t)**3)/2;
+// Arranca y frena sin tirones: la velocidad mayor es vez y media la promedio.
+export const suave=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+// Contesta de inmediato y se asienta despacio. Es la curva de lo que sigue a la mano de quien explora.
 export const sale=t=>t<=0?0:t>=1?1:1-(1-t)**3;
+// Lo que viaja por un cable toma velocidad pronto, va parejo y frena al llegar.
+export const viaje=t=>{
+ if(t<=0)return 0;if(t>=1)return 1;
+ const a=.2,b=.34,v=1/(1-a/2-b/2);
+ return t<a?v*t*t/(2*a):t<=1-b?v*(t-a/2):1-v*(1-t)**2/(2*b);
+};
 export const fase=(t,a,b)=>suave((t-a)/(b-a));
 // Un pulso: sube al llegar a a, se queda y baja al llegar a b.
 export const pulso=(t,a,b,k=.22)=>Math.min(fase(t,a,a+k),1-fase(t,b-k,b));
+// Señala por turnos: mientras u va de 0 a 1, cada una de n cosas se enciende un momento y se apaga.
+export const turno=(u,i,n)=>{const a=(i+.02)/n*.86,b=a+.86/n+.14;return u<=a||u>=b?0:Math.min(suave((u-a)/(b-a)/.42),suave((b-u)/(b-a)/.42))};
 export const cifra=(v,n=2)=>{const r=Math.round(v*10**n)/10**n;return String(Object.is(r,-0)?0:r).replace('-','−')};
 export const pesos=v=>(v<0?'−$':'$')+cifra(Math.abs(v));
 export const veces=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -37,6 +47,8 @@ export const texto=(x,y,s,color=C.tinta,t=16,ancla='middle',extra='')=>`<text x=
 export const fuerte=(x,y,s,color=C.tinta,t=16,ancla='middle',extra='')=>texto(x,y,s,color,t,ancla,'font-weight="650"'+(extra?' '+extra:''));
 // Encima de un cable: con borde del color del papel.
 export const rotulo=(x,y,s,color=C.tinta,t=15,ancla='middle')=>texto(x,y,s,color,t,ancla,`font-weight="600" stroke="${C.lamina}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`);
+// Sobre la línea misma: la corta para que se lea de corrido, también entre palabras.
+export const enLinea=(x,y,s,color=C.tinta,t=15)=>{const w=ancho(s,t)+14;return rect(x-w/2,y-t,w,t*1.4,C.lamina)+texto(x,y,s,color,t,'middle','font-weight="600"')};
 // Letra matemática. Las primas van aparte para no romper la cursiva.
 export function letra(x,y,s,color=C.tinta,t=23,ancla='middle',extra=''){
  const m=/^([^′_]+)(?:_(\w+))?(′*)$/.exec(s),[,b,sub,pr]=m||[,s,'',''];
@@ -52,6 +64,7 @@ export const rect=(x,y,w,h,f=C.papel,s='none',g=1,r=0,extra='')=>w<=0||h<=0?'':`
 export const punto=(x,y,r=5,f=C.tinta,s='none',g=1.5)=>r<=0?'':`<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="${f}" stroke="${s}" stroke-width="${g}"/>`;
 export const trazo=(d,s=C.tinta,g=1.6,f='none',extra='')=>`<path d="${d}" stroke="${s}" stroke-width="${n2(g)}" stroke-linejoin="round" stroke-linecap="round" fill="${f}"${extra?' '+extra:''}/>`;
 export const linea=(ps,s=C.tinta,g=1.6,f='none',extra='')=>ps.length<2?'':trazo('M'+ps.map(p=>n2(p[0])+' '+n2(p[1])).join('L')+(f==='none'?'':'Z'),s,g,f,extra);
+const vuelta=(ps,s,g)=>trazo('M'+ps.map(p=>n2(p[0])+' '+n2(p[1])).join('L')+'Z',s,g);
 export const op=(o,b)=>o<=.004||!b?'':o>=.996?b:`<g opacity="${n2(o)}">${b}</g>`;
 export const mover=(x,y,b,e=1,g=0)=>`<g transform="translate(${n2(x)} ${n2(y)})${e===1?'':` scale(${Math.round(e*1000)/1000})`}${g?` rotate(${n2(g)})`:''}">${b}</g>`;
 export const lazo=(x,y,b,e)=>`<g transform="translate(${n2(x)} ${n2(y)}) scale(${Math.round(e*1000)/1000}) translate(${n2(-x)} ${n2(-y)})">${b}</g>`;
@@ -95,6 +108,15 @@ export function cable(T,ps,{u=1,tenue=.26,g=3,r=14,flecha=true,guion='',halo=fal
 }
 export const flecha=(x,y,X,Y,color=C.grafito,g=1.8,guion='')=>cable('N',[[x,y],[X,Y]],{color,g,guion});
 
+// ---------- Solo lo que se mueve ----------
+// Al cambiar un control el resultado aparece completo y las fichas lo recorren otra vez, sin borrarlo.
+// Esa segunda vuelta va en una capa aparte: las fichas y el contorno de las cajas por las que pasan.
+let soloMovil=false;
+const movil=s=>s?'\u0001'+s+'\u0002':'';
+const loMovil=s=>Array.from(s.matchAll(/\u0001([^\u0002]*)\u0002/g),m=>m[1]).join('');
+export function fichasDe(dibuja){soloMovil=true;try{return dibuja()}finally{soloMovil=false}}
+const contorno=(brillo,color,forma)=>movil(brillo>.01?op(brillo,forma(color?C[color]:C.suave)):'');
+
 // ---------- Fichas: valores que viajan ----------
 export const ancho=(s,t)=>[...String(s)].reduce((w,c)=>w+(/[ilj.,()'′:|!]/.test(c)?.3:/[mwMW]/.test(c)?.86:/[A-ZÑ−+=$→]/.test(c)?.68:.56),0)*t;
 const clara=T=>T==='P'?'#1e2230':C.sobre;
@@ -112,14 +134,15 @@ export function corriente(t,cables,{tenue=.26,g=3}={}){
  let abajo='',arriba='';
  for(const c of cables){
   if(!c)continue;
-  const u=c.a===undefined?1:entre((t-c.a)/(c.b-c.a)),e=u>=1?1:suave(u),k=camino(c.ps,c.r??14);
-  abajo+=cable(c.T,c.ps,{u:c.a===undefined||u>=1?1:e,tenue:c.tenue??tenue,g:c.g??g,r:c.r??14,flecha:c.flecha??true,halo:c.halo,guion:c.guion});
+  const u=c.a===undefined?1:entre((t-c.a)/(c.b-c.a)),e=viaje(u),k=camino(c.ps,c.r??14);
+  if(!soloMovil)abajo+=cable(c.T,c.ps,{u:e,tenue:c.tenue??tenue,g:c.g??g,r:c.r??14,flecha:c.flecha??true,halo:c.halo,guion:c.guion});
   if(u>0&&u<1&&c.v!==undefined){
-   const [x,y]=sobre(k,e),cola=Math.min(.3,70/k.largo);
-   arriba+=op(.34,linea(tramo(k,Math.max(0,e-cola),e),C[c.T],(c.g??g)+7))+ficha(x,y,c.v,c.T,{e:Math.min(1,.55+5*u,.55+5*(1-u)),t:c.t??16});
+   // La ficha asoma al salir y se mete al llegar. Nunca aparece ni desaparece de golpe.
+   const [x,y]=sobre(k,e),cola=Math.min(.3,70/k.largo),viva=suave(Math.min(u/.13,(1-u)/.1));
+   arriba+=op(.34*viva,linea(tramo(k,Math.max(0,e-cola),e),C[c.T],(c.g??g)+7))+op(viva,ficha(x,y,c.v,c.T,{e:.7+.3*viva,t:c.t??16}));
   }
  }
- return [abajo,arriba];
+ return [abajo,soloMovil?movil(arriba):arriba];
 }
 export const copia=(x,y,T,r=5.6)=>punto(x,y,r,C[T]);
 export const marca=(x,y,n,{o=1,e=1}={})=>op(o,mover(x,y,punto(0,0,11,C.tinta)+fuerte(0,5,n,C.papel,14),e));
@@ -127,6 +150,7 @@ export const marca=(x,y,n,{o=1,e=1}={})=>op(o,mover(x,y,punto(0,0,11,C.tinta)+fu
 // ---------- Cajas ----------
 // letra: caligráfica (𝒜). nombre: función o palabra. gris: piezas de un segundo lente.
 export function caja(x,y,w,h,{letra:l='',nombre='',sub='',gris=false,brillo=0,color='',t=0,r=9,guion='',f=''}={}){
+ if(soloMovil)return contorno(brillo,color,c=>rect(x,y,w,h,'none',c,3,r)+rect(x-7,y-7,w+14,h+14,'none',c,1.4,r+7));
  const cx=x+w/2,cy=y+h/2,bc=C.borde;
  return (brillo>.01?op(brillo*.9,rect(x-7,y-7,w+14,h+14,color?C[color+'s']:C.niebla,color?C[color]:C.suave,1.2,r+7)):'')
   +rect(x,y,w,h,f||(gris?C.niebla:C.caja),bc,2,r,guion?`stroke-dasharray="${guion}"`:'')
@@ -139,14 +163,17 @@ export const marco=(x,y,w,h,{o=1,color=C.suave,r=12,g=1.7}={})=>op(o,rect(x,y,w,
 // Formas en punta de la tesis de Gavranović: cerrado a la derecha, a la izquierda o por los dos lados.
 export function puntaDer(x,y,w,h,k,{brillo=0,color='',gris=false}={}){
  const ps=q=>[[x-q,y-q],[x+w-k+q*.4,y-q],[x+w+q*1.2,y+h/2],[x+w-k+q*.4,y+h+q],[x-q,y+h+q]];
+ if(soloMovil)return contorno(brillo,color,c=>vuelta(ps(0),c,3)+vuelta(ps(7),c,1.4));
  return (brillo>.01?op(brillo*.9,linea(ps(7),color?C[color]:C.suave,1.2,color?C[color+'s']:C.niebla)):'')+linea(ps(0),C.borde,2,gris?C.niebla:C.caja);
 }
 export function puntaIzq(x,y,w,h,{brillo=0,color=''}={}){
  const ps=q=>[[x-q*1.6,y+h/2],[x+w+q,y-q*1.2],[x+w+q,y+h+q*1.2]];
+ if(soloMovil)return contorno(brillo,color,c=>vuelta(ps(0),c,3)+vuelta(ps(7),c,1.4));
  return (brillo>.01?op(brillo*.9,linea(ps(7),color?C[color]:C.suave,1.2,color?C[color+'s']:C.niebla)):'')+linea(ps(0),C.borde,2,C.caja);
 }
 export function dosPuntas(x,y,w,h,k,{brillo=0,color=''}={}){
  const ps=q=>[[x-q*1.2,y+h/2],[x+k-q*.4,y-q],[x+w-k+q*.4,y-q],[x+w+q*1.2,y+h/2],[x+w-k+q*.4,y+h+q],[x+k-q*.4,y+h+q]];
+ if(soloMovil)return contorno(brillo,color,c=>vuelta(ps(0),c,3)+vuelta(ps(7),c,1.4));
  return (brillo>.01?op(brillo*.9,linea(ps(7),color?C[color]:C.suave,1.2,color?C[color+'s']:C.niebla)):'')+linea(ps(0),C.borde,2,C.caja);
 }
 // Borrar un cable que llega por la derecha.
@@ -158,7 +185,7 @@ export const no=(x,y,r=12,o=1)=>op(o,punto(x,y,r,C.Q,C.lamina,2)+trazo(`M${n2(x-
 export const llave=(x,X,y,h=7,color=C.suave)=>trazo(`M${n2(x)} ${n2(y)}v${h}H${n2((x+X)/2)}v${h}v${-h}H${n2(X)}v${-h}`,color,1.5);
 
 // ---------- Láminas ----------
-export const lamina=(titulo,cuerpo,{pie='',w=520,h=340,desc=''}={})=>`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${xml(titulo+(desc?'. '+desc:pie?'. '+pie:''))}" viewBox="0 0 ${w} ${h}">${titulo?fuerte(w/2,24,titulo,C.tinta,18):''}${cuerpo}${pie?texto(w/2,h-10,pie,C.grafito,16):''}</svg>`;
+export const lamina=(titulo,cuerpo,{pie='',w=520,h=340,desc=''}={})=>soloMovil?`<svg viewBox="0 0 ${w} ${h}">${loMovil(cuerpo)}</svg>`:`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${xml(titulo+(desc?'. '+desc:pie?'. '+pie:''))}" viewBox="0 0 ${w} ${h}">${titulo?fuerte(w/2,24,titulo,C.tinta,18):''}${cuerpo}${pie?texto(w/2,h-10,pie,C.grafito,16):''}</svg>`;
 export function ejes({x0=0,x1=1,y0=0,y1=1,xs=[],ys=[],m=[56,48,470,280],nx='',ny='',fx=cifra,fy=cifra,rejilla=true}={}){
  const [l,u,r,b]=m,x=v=>l+(v-x0)*(r-l)/(x1-x0),y=v=>b-(v-y0)*(b-u)/(y1-y0);
  let a='';

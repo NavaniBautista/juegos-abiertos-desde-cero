@@ -207,6 +207,9 @@ details[open]>summary .baja-icono{transform:rotate(180deg)}
 .panel{position:relative;min-width:0}
 .tinta{content-visibility:auto}
 .tinta.libre{content-visibility:visible}
+/* El dibujo anterior se disuelve sobre el nuevo, y las fichas de una segunda vuelta corren encima */
+.foto,.capa{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.foto{background:var(--lamina)}
 .panel svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--sf);user-select:none;-webkit-user-select:none}
 .panel text,.lente-vivo text{font-variant-numeric:tabular-nums}
 svg .mi{font-family:KaTeX_Math,'Times New Roman',serif;font-style:italic}
@@ -215,7 +218,7 @@ svg .ms{font-family:KaTeX_Script,cursive}
 svg .mf{font-family:KaTeX_SansSerif,Figtree,sans-serif}
 svg .mt{font-family:var(--mt);font-variant-ligatures:none}
 .asa,.zona{position:absolute;border-radius:50%}
-.asa{transform:translate(-50%,-50%);width:2.75rem;height:2.75rem;touch-action:none;cursor:grab;z-index:2}
+.asa{transform:translate(-50%,-50%);width:2.75rem;height:2.75rem;touch-action:none;cursor:grab;z-index:2;transition:opacity .22s}
 .asa:before{content:"";position:absolute;inset:.4rem;border-radius:50%;border:2.5px solid var(--c);opacity:.6;transition:opacity .2s,inset .2s var(--curva)}
 .asa.tomada{cursor:grabbing}
 .asa.tomada:before,.asa:hover:before{opacity:1;inset:.18rem}
