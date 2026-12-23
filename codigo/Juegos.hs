@@ -44,8 +44,9 @@ suficiente u k p = k p >= u
 
 -- | Producto de Nash: cada quien revisa solo su propia desviación.
 nash :: Seleccion p q -> Seleccion p' q' -> Seleccion (p, p') (q, q')
-nash e e' k (p, p') = e  (\d -> fst (k (d, p'))) p
-                   && e' (\d -> snd (k (p, d))) p'
+nash e e' k (p, p') =
+  e  (\d -> fst (k (d, p'))) p &&
+  e' (\d -> snd (k (p, d))) p'
 
 -- ---------------------------------------------------------------------
 --  Juegos abiertos

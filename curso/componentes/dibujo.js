@@ -100,7 +100,7 @@ export const ancho=(s,t)=>[...String(s)].reduce((w,c)=>w+(/[ilj.,()'′:|!]/.tes
 const clara=T=>T==='P'?'#1e2230':C.sobre;
 export function ficha(x,y,s,T,{t=16,e=1,sombra=true}={}){
  const w=Math.max(t*1.75,ancho(s,t)+t*1.05),h=t*1.7;
- return mover(x,y,(sombra?punto(0,0,Math.max(w,h)*.72,C[T]).replace('/>',' opacity=".16"/>'):'')+rect(-w/2,-h/2,w,h,C[T],C.lamina,2,h/2)+fuerte(0,t*.35,s,clara(T),t),e);
+ return mover(x,y,(sombra?rect(-w/2-t*.42,-h/2-t*.42,w+t*.84,h+t*.84,C[T],'none',0,h/2+t*.42,'opacity=".18"'):'')+rect(-w/2,-h/2,w,h,C[T],C.lamina,2,h/2)+fuerte(0,t*.35,s,clara(T),t),e);
 }
 // Etiqueta quieta con el valor de un cable.
 export function valor(x,y,s,T,{t=15,o=1}={}){
