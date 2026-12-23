@@ -1,18 +1,23 @@
 // Juega primero: el dilema del prisionero contra alguien que decide al azar.
 // Después de cada ronda se compara con lo que habría pasado al elegir lo otro. Esa diferencia siempre es un año.
-import {C,texto,fuerte,rect,punto,trazo,op,linea,fase,suave} from './dibujo.js';
+import {C,texto,fuerte,rect,punto,trazo,op,fase,pulso,suave,mezcla,veces} from './dibujo.js';
 const PAGO=[[-1,-3],[0,-2]];           // PAGO[mía][suya], en años negativos
-const DICE=['callar','confesar'];
-const anos=n=>n===1?'1 año':n===0?'libre':n+' años';
-const persona=(x,y,o=1)=>op(o,punto(x,y-34,15,C.tinta)+trazo(`M${x-27} ${y+22}v-8a20 20 0 0 1 20-20h14a20 20 0 0 1 20 20v8z`,C.tinta,1,C.tinta));
+const anos=n=>n===1?'1 año':n===0?'libre':n+' años',suma=n=>n===1?'1 año':n+' años';
+const persona=(x,y)=>punto(x,y-34,15,C.tinta)+trazo(`M${x-27} ${y+22}v-8a20 20 0 0 1 20-20h14a20 20 0 0 1 20 20v8z`,C.tinta,1,C.tinta);
+// El globo crece desde la boca y se pasa apenas de su tamaño antes de asentarse.
 function globo(x,y,j,u){
  if(j<0||u<=0)return '';
- const w=112,e=suave(u);
+ const w=112,e=u>=1?1:suave(u)*(1+.14*Math.sin(Math.PI*u));
  return `<g transform="translate(${x} ${y}) scale(${e.toFixed(3)})">${rect(-w/2,-34,w,34,C.Y,'none',0,9)}${trazo('M-7 0l7 9 7-9z',C.Y,1,C.Y)}${fuerte(0,-11,j===0?'Calla':'Confiesa',C.sobre==='#ffffff'?'#fff':C.sobre,17)}</g>`;
 }
-const barras=(x,n,ancla)=>{let s='';for(let i=0;i<Math.min(n,18);i++)s+=rect(ancla==='i'?x+i*9:x-6-i*9,214,6,16,C.R,'none',0,2);return s};
-export function sala({mia=-1,suya=-1,u=0,tot=[0,0],w=0}={}){
- return `<svg viewBox="0 0 460 246" role="img" aria-label="Dos prisioneros en cuartos separados">${rect(6,26,218,166,C.niebla,C.linea,1.5,10)}${rect(236,26,218,166,C.niebla,C.linea,1.5,10)}${texto(115,17,'Tú',C.grafito,15)}${texto(345,17,'La otra persona',C.grafito,15)}${persona(115,168)}${persona(345,168)}${globo(115,102,mia,u)}${suya>=0&&u<1?texto(345,96,'…',C.suave,30):''}${globo(345,102,suya,w)}${barras(8,tot[0],'i')}${barras(452,tot[1],'d')}${texto(8,244,anos(tot[0])==='libre'?'0 años':anos(tot[0]),C.Rt,14,'start')}${texto(452,244,anos(tot[1])==='libre'?'0 años':anos(tot[1]),C.Rt,14,'end')}</svg>`;
+const duda=(x,y,o,t)=>op(o,veces(3,i=>punto(x-15+i*15,y-5*Math.max(0,Math.sin(t*9-i*.9)),4,C.suave)).join(''));
+// Una barra por año. Las de esta ronda crecen una tras otra.
+const barras=(x,n,antes,g,ancla)=>veces(Math.min(n,18),i=>{const d=.4/Math.max(1,Math.min(n,18)-antes-1),h=16*(i<antes?1:fase(g,(i-antes)*d,(i-antes)*d+.6));return rect(ancla==='i'?x+i*9:x-6-i*9,230-h,6,h,C.R,'none',0,2)}).join('');
+// mia y suya: las respuestas de esta ronda, y cuánto se ve de cada globo. viejo: lo que se dijo en la anterior.
+// tot: los años que llevan; antes: los que llevaban; g: cuánto han crecido las barras nuevas.
+export function sala({mia=-1,suya=-1,u=0,w=0,viejo=[-1,-1],v=0,piensa=0,t=0,tot=[0,0],antes=tot,g=1}={}){
+ const cuenta=(x,i,ancla)=>tot[i]===antes[i]||g>=1?texto(x,244,suma(tot[i]),C.Rt,14,ancla):op(1-g*3,texto(x,244,suma(antes[i]),C.Rt,14,ancla))+op(g*3-1,texto(x,244,suma(tot[i]),C.Rt,14,ancla));
+ return `<svg viewBox="0 0 460 246" role="img" aria-label="Dos prisioneros en cuartos separados">${rect(6,26,218,166,C.niebla,C.linea,1.5,10)}${rect(236,26,218,166,C.niebla,C.linea,1.5,10)}${texto(115,17,'Tú',C.grafito,15)}${texto(345,17,'La otra persona',C.grafito,15)}${persona(115,168)}${persona(345,168)}${op(v,globo(115,102,viejo[0],1)+globo(345,102,viejo[1],1))}${globo(115,102,mia,u)}${duda(345,92,piensa,t)}${globo(345,102,suya,w)}${barras(8,tot[0],antes[0],g,'i')}${barras(452,tot[1],antes[1],g,'d')}${cuenta(8,0,'start')}${cuenta(452,1,'end')}</svg>`;
 }
 export const marcoJuego=i=>`<div class="juego" id="juego"><div class="sala">${sala()}</div><div><h3>Te interrogan. ¿Qué haces?</h3><div class="dicho" role="status"><p>A cada quien le hacen la misma oferta, en cuartos separados. Si los dos callan, un año de cárcel para cada uno. Si solo uno confiesa, sale libre y el otro pasa tres años adentro. Si los dos confiesan, dos años cada uno.</p></div><div class="jugadas"><button type="button" class="boton" data-j="0">Callar</button><button type="button" class="boton" data-j="1">Confesar</button><button type="button" class="linea-boton" data-otra hidden>${i.otra}Desde cero</button></div></div></div>`;
 export function jugar(){
@@ -20,21 +25,38 @@ export function jugar(){
  const sala_=el.querySelector('.sala'),dicho=el.querySelector('.dicho'),otra=el.querySelector('[data-otra]'),bs=[...el.querySelectorAll('[data-j]')];
  let E={tot:[0,0]},n=0,contra=[0,0],req=0;
  const pinta=()=>{sala_.innerHTML=sala(E)};
- const quieto=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const calma=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+ // Lo que se lee cambia con un fundido corto. El hueco del texto no se encoge, para que los botones no se muevan.
+ const di=h=>{dicho.style.minHeight=dicho.offsetHeight+'px';dicho.innerHTML=h;if(!calma?.matches)dicho.animate?.([{opacity:0},{opacity:1}],260)};
+ addEventListener('resize',()=>{dicho.style.minHeight=''});
  function ronda(m){
-  const s=Math.random()<.5?0:1,mio=-PAGO[m][s],suyo=-PAGO[s][m],antes=E.tot,si=-PAGO[1-m][s];
+  const s=Math.random()<.5?0:1,mio=-PAGO[m][s],suyo=-PAGO[s][m],si=-PAGO[1-m][s],previo=E,tot=[E.tot[0]+mio,E.tot[1]+suyo];
   n++;contra[0]+=mio;contra[1]+=-PAGO[1][s];
-  cancelAnimationFrame(req);bs.forEach(b=>b.disabled=true);
-  const t0=performance.now();
-  const fin=()=>{
-   E={mia:m,suya:s,u:1,w:1,tot:[antes[0]+mio,antes[1]+suyo]};pinta();bs.forEach(b=>b.disabled=false);otra.hidden=false;
+  cancelAnimationFrame(req);const foco=document.activeElement;bs.forEach(b=>b.disabled=true);
+  const cuenta=()=>{
+   bs.forEach(b=>b.disabled=false);otra.hidden=false;if(bs.includes(foco)&&!bs.includes(document.activeElement)&&document.activeElement!==otra)foco.focus({preventScroll:true});
    const cuanto=mio===0?'Sales libre':`Te tocan ${anos(mio)}`,dif=mio-si;
-   dicho.innerHTML=`<p>${s?'La otra persona confesó':'La otra persona calló'}. ${cuanto}. Con la otra opción te habría ido <strong>un año ${dif>0?'mejor':'peor'}</strong>.</p>`+(n>=3?`<p>Llevas ${n} rondas y ${E.tot[0]===1?'1 año':E.tot[0]+' años'}. ${contra[0]===contra[1]?'Confesar siempre fue lo que más te convenía contra lo que hizo la otra persona.':`Confesando siempre llevarías ${contra[1]===1?'1':contra[1]}.`} Aun así, si las dos personas razonan igual, terminan con dos años cada una en vez de uno.</p>`:'');
+   di(`<p>${s?'La otra persona confesó':'La otra persona calló'}. ${cuanto}. Con la otra opción te habría ido <strong>un año ${dif>0?'mejor':'peor'}</strong>.</p>`+(n>=3?`<p>Llevas ${n} rondas y ${suma(tot[0])}. ${contra[0]===contra[1]?'Confesar siempre fue lo que más te convenía contra lo que hizo la otra persona.':`Confesando siempre llevarías ${contra[1]===1?'1':contra[1]}.`} Aun así, si las dos personas razonan igual, terminan con dos años cada una en vez de uno.</p>`:''));
   };
-  if(quieto){fin();return}
-  (function late(a){const t=(a-t0)/1000;E={mia:m,suya:s,u:fase(t,0,.35),w:fase(t,.75,1.1),tot:antes};pinta();if(t<1.25)req=requestAnimationFrame(late);else fin()})(t0);
+  if(calma?.matches){E={mia:m,suya:s,u:1,w:1,tot};pinta();cuenta();return}
+  // Se van los globos de antes, respondes, la otra persona lo piensa y contesta, y se suman los años.
+  let ult=0,t=0,dijo=false;const viejo=[previo.mia??-1,previo.suya??-1],g0=previo.g??1;
+  (function late(a){
+   t+=Math.min(60,a-(ult||a))/1000;ult=a;
+   const llega=t>=1.4,g=fase(t,1.4,2.1);
+   E={mia:m,suya:s,u:fase(t,.12,.46),w:fase(t,1.1,1.42),viejo,v:1-fase(t,0,.18),piensa:pulso(t,.3,1.12,.16),t,...(llega?{tot,antes:previo.tot,g}:{tot:previo.tot,antes:previo.antes??previo.tot,g:mezcla(g0,1,fase(t,0,.2))})};
+   pinta();
+   if(llega&&!dijo){dijo=true;cuenta()}
+   if(g<1)req=requestAnimationFrame(late);else E={mia:m,suya:s,u:1,w:1,tot};
+  })(performance.now());
  }
  bs.forEach(b=>b.addEventListener('click',()=>ronda(Number(b.dataset.j))));
- otra.addEventListener('click',()=>{E={tot:[0,0]};n=0;contra=[0,0];otra.hidden=true;dicho.innerHTML='<p>Empieza de nuevo. Prueba una regla fija y fíjate en qué pasa contra cada respuesta.</p>';pinta()});
+ otra.addEventListener('click',()=>{
+  cancelAnimationFrame(req);const {mia=-1,suya=-1,tot}=E;n=0;contra=[0,0];otra.hidden=true;bs[0].focus({preventScroll:true});
+  di('<p>Empieza de nuevo. Prueba una regla fija y fíjate en qué pasa contra cada respuesta.</p>');
+  if(calma?.matches){E={tot:[0,0]};pinta();return}
+  let ult=0,t=0;
+  (function late(a){t+=Math.min(60,a-(ult||a))/1000;ult=a;const u=fase(t,0,.4);E=u<1?{viejo:[mia,suya],v:1-u,tot,antes:[0,0],g:1-u}:{tot:[0,0]};pinta();if(u<1)req=requestAnimationFrame(late)})(performance.now());
+ });
  return {repinta:pinta};
 }

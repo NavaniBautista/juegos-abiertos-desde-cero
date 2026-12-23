@@ -360,7 +360,7 @@ legend{max-width:100%;font-weight:540}
 
 /* Juega primero */
 .juego{margin:2.2rem 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1rem 2rem;align-items:center;background:var(--lamina);border:1px solid var(--linea);border-radius:14px;padding:clamp(.9rem,2.2vw,1.6rem)}
-.juego svg{display:block;width:100%;height:auto;font-family:var(--sf)}
+.juego .sala svg{display:block;width:100%;height:auto;font-family:var(--sf)}
 .juego h3{font-size:1.45rem;padding:0;margin:0 0 .3rem}
 .juego p{margin:.4rem 0;font-size:1.07rem;line-height:1.5}
 .juego .jugadas{display:flex;flex-wrap:wrap;gap:.6rem;margin:.9rem 0 .5rem}
@@ -467,7 +467,9 @@ dialog::backdrop{background:#10131f73}
  #menuBtn{font-size:0;gap:0;width:2.75rem;justify-content:center}
  #buscarBtn span,#buscarBtn kbd{display:none}
  .lente-vivo.ancho{display:none}.lente-vivo.chico{display:block;height:auto}
- .mandos-portada{grid-template-columns:auto minmax(0,1fr);padding-inline:1.1rem}
+ .mandos-portada{grid-template-columns:auto minmax(0,1fr);gap:.4rem 1.1rem;padding-inline:1.1rem}
+ .mandos-portada .barra{gap:.7rem}
+ .mandos-portada .barra input{flex-basis:5.5rem;min-width:5.5rem}
  .mandos-portada .toca{grid-row:1/3}
  .titulo{padding-inline:1.1rem}
  .arte.dos{grid-template-columns:minmax(0,1fr)}
