@@ -1922,7 +1922,7 @@ const validadores=escena({
 const SUELDO=2,CASTIGO=.5,porFirma=d=>SUELDO+CASTIGO*d,seguro=b=>(b/3-SUELDO)/CASTIGO,miles=v=>'$'+cifra(v,1)+' mil';
 const soborno=escena({
  forma:'dos',tam:[[430,350],[430,350]],
- controles:[barra('d','Depósito de cada firmante',0,120,4,'S',miles),barra('b','Botín',30,180,30,'Q',miles)],
+ controles:[barra('d','Depósito por firmante',0,120,4,'S',miles),barra('b','Botín',30,180,30,'Q',miles)],
  inicio:{d:40,b:90,multa:0,suma:0,curva:0},libre:{multa:1,suma:1,curva:1},cartel:3,
  pasos:[
   {ms:1200,a:{multa:0}},
