@@ -1,0 +1,75 @@
+# subastas | 10 | Subastas | Subastas | Y | Cómo vender algo cuando nadie dice cuánto vale para él.
+~ Una subasta es un juego con información escondida. Cada quien sabe lo que el objeto vale para sí y no sabe lo que vale para los demás. Cambiar una línea de las reglas puede hacer que todos digan la verdad o que todos mientan. Es de lo primero que se analiza con este motor.
+
+## sobre-cerrado | Decir la verdad | La verdad | 
+Ana y Beto mandan una postura en sobre cerrado y gana la más alta. ¿Cuánto debe pagar quien gana? Parece obvio que lo que ofreció. Esa respuesta tiene un problema, y se ve al revisar qué le conviene ofrecer a Ana.
+% subasta | Una subasta con dos reglas | Verde es lo que Ana se ahorra y rojo lo que paga de más. A la derecha, el promedio de los seis casos. | ¿Cuánto conviene ofrecer?
+- Seis casos posibles | Para Ana el objeto vale $60. Para Beto puede valer de $0 a $100, y ella no sabe en qué caso está.
+- Ana ofrece $60 | Gana donde supera a Beto, y paga lo que ofreció **él**. Lo verde es lo que se ahorra.
+- Todas las posturas | La misma cuenta para cada postura posible. Ofrecer lo que de verdad vale está entre las mejores.
+- Ofrecer menos | Con $20 se pierde el caso en que Beto ofrece $40, y ahí habría ganado $20.
+- Ofrecer de más | Con $100 también gana cuando el objeto vale más para Beto. En esos casos paga más de lo que vale para ella.
+- Otra regla | Ahora quien gana paga su propia postura. Si Ana ofrece lo que vale, nunca le queda nada.
+- Cada quien ofrece la mitad | Si Beto ofrece la mitad de lo que vale para él, a Ana le conviene hacer lo mismo. Hay equilibrio, y nadie dice la verdad.
++ Con la segunda regla, y con Beto ofreciendo la mitad, busca la mejor postura cuando para Ana vale $100. | $50, otra vez la mitad. Le deja $45.83 en promedio.
+@ Subasta de segundo precio. | Gana la postura más alta y paga la segunda. Si $\htmlClass{tN}{o}$ es la postura ajena más alta,
+= \text{ganancia}(\xv,\pv)=\begin{cases}\xv-\htmlClass{tN}{o}&\text{si }\pv>\htmlClass{tN}{o}\\[2pt]0&\text{si }\pv<\htmlClass{tN}{o}\end{cases}
+Tu postura $\pv$ no aparece en lo que pagas. Solo decide si ganas, y quieres ganar justo cuando $\xv>\htmlClass{tN}{o}$. Con $\pv=\xv$ eso ocurre solo, sin tener que adivinar nada de los demás.
+@/
+Una estrategia ya no es un número. Es una **función** que dice cuánto ofrecer para cada valor posible, porque Ana la decide antes de saber cuál le tocó. En el motor se escribe con `Kleisli`, que admite también estrategias con azar.
+```haskell
+verdad = Kleisli (\v -> playDeterministically v)
+mitad  = Kleisli (\v -> playDeterministically (v / 2))
+```
+$ subasta | Dos reglas y una línea de diferencia | Las dos reglas cobran lo mismo, así que en ninguna conviene decir la verdad. Haz que con `SegundoPrecio` quien gane pague la postura más baja.
+λ revisa SegundoPrecio mitad
+λ generateIsEq (evaluate (subasta PrimerPrecio) (mitad :- verdad :- Nil) void)
+§ Viene de | [SimultaneousBidAuction](https://github.com/CyberCat-Institute/open-game-engine/blob/master/src/Examples/Auctions/SimultaneousBidAuction.hs), un ejemplo de Open Game Engine.
+§ Aquí cambia | Las posturas van de $10 en $10 y los empates se deciden con un volado.
+§ Comprobado | El original corre con los mismos valores y da el mismo veredicto. Decir la verdad es equilibrio con la segunda postura y no lo es con la primera.
+? En la subasta de segundo precio, ¿por qué no conviene ofrecer menos de lo que vale para ti? | Porque acabarías pagando más | Porque no abarata lo que pagas y a veces te hace perder algo que querías comprar | Porque los demás se enterarían | 1 | Si ganas, pagas lo mismo con cualquier postura ganadora. Lo único que cambia al bajarla es que pierdes algunos casos en los que habrías ganado dinero. | Mira qué caso se pierde cuando Ana baja a $20.
+
+## precio-salida | Un precio de salida | De salida | 
+La segunda postura puede ser muy baja. Si a una sola persona le interesa el objeto, se lo lleva casi regalado. Quien vende puede protegerse con un **precio de salida**, por debajo del cual no hay venta. ¿De cuánto?
+% reserva | Treinta y seis ventas posibles | Cada cuadro es un par de valores. Adentro va lo que recibe la vendedora. | ¿Conviene arriesgarse a no vender?
+- Sin precio de salida | Recibe el más bajo de los dos valores. Los renglones y columnas de arriba a la izquierda dejan muy poco.
+- El promedio | $30.56 por venta.
+- Un precio de $40 | Si solo una persona llega a $40, paga eso. A cambio, en cuatro de los treinta y seis casos nadie compra.
+- Un precio de $60 | Recibe $47.78 en promedio, aunque una de cada cuatro veces se queda con el objeto.
+- Un precio de $80 | Cuando vende cobra más, pero vende menos. El promedio baja a $45.
++ Encuentra un precio de salida que deje exactamente lo mismo que no poner ninguno. | Con $100 vende solo en 11 de 36 casos y siempre cobra $100. En promedio son los mismos $30.56.
+Con un precio de salida bien puesto, quien vende renuncia a algunas ventas que le convenían a todos. Gana más dinero, y una de cada cuatro veces el objeto se queda sin usar.
+$ reserva | Nunca menos que el precio de salida | Quien gana paga la segunda postura, aunque esté por debajo del precio de salida. Corrige los dos renglones de `adjudica` para que pague lo que sea mayor.
+λ mapM_ revisa [40, 80]
+λ mapM_ revisa [20, 60, 100]
+§ Viene de | [ChooseReservePrice](https://github.com/CyberCat-Institute/open-game-engine/blob/master/src/Examples/Auctions/ChooseReservePrice.hs), de Open Game Engine.
+§ Aquí cambia | En un empate, el ejemplo original les vende a las dos personas. Aquí un volado decide a cuál.
+§ Comprobado | En los dos el mejor precio de salida es $60. El promedio es $54.44 en el original y $47.78 aquí, por la venta doble de los empates.
+? Con salida de $60, ¿en cuántos de los 36 casos se paga el precio de salida y no la segunda postura? | 9 | 18 | 27 | 1 | Hace falta que solo una persona llegue a $60. Hay tres valores altos por tres bajos, y dos maneras de repartirlos. | Cuenta los cuadros amarillos.
+
+## dos-lugares | Uno se subasta y otro se sortea | Sorteo | 
+Hay dos lugares en un curso. Para ser justos, uno se subasta y el otro se sortea entre quienes perdieron la subasta. Con un solo lugar, el segundo precio hacía que todos dijeran la verdad. ¿Sigue funcionando?
+% sorteo | Una subasta y un sorteo | A la izquierda, una ronda. A la derecha, lo que Ana espera ganar con cada postura si las demás personas dicen la verdad. | ¿Qué cambia cuando perder también da algo?
+- Tres personas, dos lugares | Para Ana y para Beto un lugar vale $60. Para Caro, $30.
+- El primero se subasta | Se lo lleva la postura más alta y paga la segunda. Aquí hay empate, así que quien gane el volado paga $60.
+- El segundo se sortea | Entre las dos personas que perdieron, por $1.
+- Decir la verdad sale caro | Ofreciendo $60, Ana espera ganar $23.19. Con $40 o con $50 espera $30.83.
+- Por eso miente | Prefiere perder la subasta y entrar al sorteo, que cuesta $1.
+- Un precio que toma en cuenta el sorteo | Si quien gana paga el promedio entre la segunda postura y $1, decir la verdad vuelve a ser lo mejor.
++ Con la primera regla, encuentra la mejor postura de alguien para quien el lugar vale $30. | $0 o $10. Le conviene perder siempre. El sorteo le deja $14.50 en promedio.
+> ¿De dónde sale ese precio?
++ Lo que se gana al ganar
+Quien gana la subasta se queda con $\xv-\text{precio}$.
++ Lo que se deja ir
+Quien pierde entra a un sorteo entre dos y paga $1. En promedio le quedan $\tfrac12(\xv-1)$.
++ El punto en que da lo mismo
+Para que decir la verdad sea lo mejor, ganar debe convenir justo cuando $\xv$ es mayor que la segunda postura $\htmlClass{tN}{o}$. En $\xv=\htmlClass{tN}{o}$ las dos opciones tienen que valer lo mismo.
+= \htmlClass{tN}{o}-\text{precio}=\tfrac12(\htmlClass{tN}{o}-1)\qquad\Longrightarrow\qquad\text{precio}=\tfrac12(\htmlClass{tN}{o}+1)
+>/
+$ sorteo | El precio corregido | Por ahora las dos reglas cobran lo mismo. Escribe en `corregido` el promedio entre la segunda postura `s` y el precio del sorteo, `base`.
+λ revisa (\s -> s / 2)
+λ generateIsEq (evaluate (lugares corregido) (pureAction 20 :- verdad :- verdad :- Nil) void)
+§ Viene de | [SequentialAuction](https://github.com/CyberCat-Institute/open-game-engine/blob/master/src/Examples/Auctions/SequentialAuction.hs), de Open Game Engine, con los mismos tres valores.
+§ Aquí cambia | Los empates y el sorteo se deciden con volados. En el original, el lugar del sorteo es para la primera persona de la lista que haya perdido.
+§ Comprobado | En los dos, el lugar sorteado rompe la verdad y el precio modificado la recupera.
+? Si el lugar sorteado fuera gratis y la segunda postura fuera de $40, ¿cuál sería el precio corregido? | $0 | $20 | $40 | 1 | Es el promedio entre $40 y $0. Con ese precio, a quien valora el lugar en $40 le da lo mismo ganar la subasta que entrar al sorteo. | Repite la cuenta con 0 en lugar de 1.

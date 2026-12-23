@@ -1,0 +1,88 @@
+# protocolos | 12 | Protocolos | Protocolos | S | Reglas que tienen que funcionar aunque nadie confíe en nadie.
+~ Un protocolo reúne a gente que no se conoce y que podría hacer trampa. Nadie obliga a nadie, así que las reglas tienen que lograr que a cada quien le convenga cumplirlas. Los cuatro casos de este capítulo vienen de modelos publicados, y dos de ellos trataban con dinero de verdad.
+
+## votar | Ponerse de acuerdo sin que nadie mande | Votar | 
+Una cadena de bloques crece de uno en uno. Quienes la cuidan, los **validadores**, votan por el bloque que debería quedar en la punta, y cobran si su voto quedó del lado que ganó. ¿Eso basta para que voten por el bloque correcto?
+% validadores | Dos votos y un bloque que llegó tarde | En verde, la cadena que gana. | ¿Por quién conviene votar?
+- La cadena | Cada bloque apunta al anterior. Los tres primeros ya recibieron sus votos y el 4 es nuevo.
+- La votación | Los dos validadores votan por el 4.
+- El pago | El 4 quedó en la punta. Quien votó por él cobra 2 y nadie quiere cambiar su voto.
+- Llega otro bloque | El 5 también cuelga del 3, así que solo uno de los dos puede quedar. Con los dos votos, sigue ganando el 4.
+- Cada quien por su lado | Un voto y un voto. No hay punta, y nadie cobra.
+- Los dos por el otro | También cobran 2. Votar por el bloque que llegó tarde es igual de estable.
++ Con el bloque 5 en la mesa, logra que gane el 4. | Hace falta que los dos voten por él. Hay dos equilibrios y el pago no dice cuál va a ocurrir.
+Con este pago no conviene votar por lo que uno cree correcto. Conviene votar por lo que uno **cree que votarán los demás**. Por eso los protocolos traen una regla para escoger la punta, conocida de antemano. La regla no elimina el otro equilibrio. Dice cuál se espera.
+$ validadores | Que los votos cuenten | El peso de una rama se mide contando bloques, así que los votos no sirven de nada. Cámbialo por la suma de los votos. // Los bloques 1, 2 y 3 ya tienen dos votos cada uno. Los nuevos tienen los que reciban en esta ronda.
+λ puntas (arbol True (Agrega 3)) [4, 5]
+λ revisa True 3 3
+: Un hueco en la regla | El segundo ejemplo pregunta qué pasa si los dos votan por un bloque viejo. Como ese bloque ya está en cualquier rama, cobran sin haber mirado los nuevos, y el motor dice que es equilibrio. La regla de pago que escribimos tiene un hueco. Para encontrar cosas así sirve un modelo.
+§ Viene de | [block-validation](https://github.com/20squares/block-validation), de 20squares, sobre un protocolo sencillo de validación.
+§ Aquí cambia | Una sola ronda y dos validadores. El original encadena varias rondas y recuerda los votos anteriores.
+§ Comprobado | Este modelo da los mismos veredictos aquí y en Open Game Engine.
+? Un validador está casi seguro de que el otro votará por el 5. ¿Qué le conviene? | Votar por el 4, que llegó a tiempo | Votar por el 5 | No votar | 1 | Cobra si queda del lado que gana. Por eso hace falta una regla que cada quien espere que los demás sigan. | Compara lo que cobra en cada caso.
+
+## firmas | Cuánto cuesta comprar las firmas | Sobornos | 
+Un **puente** mueve dinero entre dos redes. Lo cuidan tres firmantes, y para sacar algo hacen falta las tres firmas. ¿Es seguro? Hay una pregunta más útil. ¿Cuánto costaría comprarlas?
+% soborno | El precio de tres firmas | Verde es el sueldo al que renuncia cada firmante. Naranja, lo que pierde de su depósito. | ¿Cuánto depósito hace falta?
+- Tres firmantes y un botín | El puente guarda $90 mil. Cada firmante gana $2 mil por portarse bien.
+- El castigo | Quien firme en falso pierde la mitad de su depósito. Si depositó $40 mil, aceptar le cuesta 2 más 20. Son $22 mil.
+- La cuenta de quien ataca | Las tres firmas cuestan $66 mil y el botín es de $90 mil. Conviene atacar.
+- Todos los depósitos | El costo sube con el depósito. A la derecha del cruce, comprar las firmas sale más caro que lo que se roba.
+- El depósito justo | Con $56 mil por firmante, las tres firmas cuestan lo mismo que el botín.
+- El puente crece | Con $150 mil adentro hacen falta $96 mil por firmante. Lo que protege tiene que crecer con lo protegido.
++ Con un botín de $120 mil, encuentra el depósito más chico con el que atacar ya no deja nada. | $76 mil. Cada firma cuesta entonces $40 mil y las tres, $120 mil.
+@ Costo de corrupción. | Es lo menos que hay que pagar para que acepten todos los que hacen falta. Con $n$ firmas, sueldo $w$, depósito $d$ y una parte $c$ del depósito como castigo,
+= n\,(w+c\,d)
+El sistema aguanta mientras ese costo sea al menos tan grande como el botín.
+@/
+$ soborno | Lo que un firmante debe tomar en cuenta | Cada firmante compara la mordida solo con su sueldo y olvida lo que perdería. Corrige `precio` para que incluya la parte del depósito.
+λ mapM_ (\d -> revisa d 0) [52, 56]
+λ [(d, precio d) | d <- [0, 20, 40, 60]]
+Las mordidas del programa son cantidades enteras. Por eso con depósito de 40 hay que ofrecer 23, y el ataque deja 21 en lugar de 24.
+§ Viene de | [AndGateMarkov](https://github.com/CyberCat-Institute/open-game-engine/blob/master/src/Examples/Staking/AndGateMarkov.hs), de Open Game Engine.
+§ Aquí cambia | Una sola ronda y cantidades fáciles de seguir. El original se repite en el tiempo y el botín aparece al azar.
+§ Comprobado | Este modelo da los mismos veredictos aquí y en Open Game Engine.
+? El botín se duplica, de $90 mil a $180 mil. ¿Qué pasa con el depósito necesario, que era de $56 mil? | Se queda igual | Se duplica | Crece a más del doble | 2 | Cada firma debe costar $60 mil. Quitando los 2 del sueldo quedan 58, y como solo se pierde la mitad, el depósito es de $116 mil. | Despeja el depósito en 3 × (2 + 0.5 × depósito) = 180.
+
+## salir | Sacar el dinero a tiempo | Retirar | 
+En noviembre de 2022 la plataforma FTX suspendió los retiros. Por unos días quedó una salida. Con el saldo atrapado se podía comprar adentro otra moneda, TRX, que sí se podía sacar. Como todos querían lo mismo, adentro costaba varias veces más que afuera. ¿Convenía pagar ese precio?
+% retiro | Dos futuros para cien dólares | Lo que se saca está a salvo. Lo que se queda depende de la plataforma. | ¿A partir de qué riesgo conviene salir?
+- Dejar todo adentro | Si la plataforma paga, Eva recupera $100. Si quiebra, los pierde.
+- Sacar todo | Cada dólar de afuera cuesta dos de adentro. Le quedan $50 pase lo que pase.
+- Todas las cantidades | Si la quiebra tiene 40 % de probabilidad, quedarse deja $60 en promedio. Conviene esperar.
+- Sube el riesgo | Con 60 % es al revés. Quedarse deja $40 en promedio.
+- La salida cara | Ahora conviene sacarlo todo, aunque la mitad se pierda en el camino.
+- No todo el mundo juega al promedio | A quien le duele mucho perder le conviene repartir el riesgo. Con 40 % sacaría $60 y dejaría $40.
++ Si salir costara cuatro dólares por cada uno, ¿con qué probabilidad daría lo mismo quedarse que irse? | 75 %. Quedarse deja 25 en promedio, y salir deja 100 ÷ 4.
+@ El umbral. | Si sacar un dólar cuesta $c$ de adentro y la quiebra ocurre con probabilidad $q$, salir deja $1/c$ por cada dólar y quedarse deja $1-q$ en promedio. Conviene salir cuando
+= q>1-\frac1c
+@/
+La cuenta también se lee al revés. Si alguien paga $4 de adentro por cada dólar de afuera, y solo le importa el promedio, está diciendo que para él la quiebra tiene al menos 75 % de probabilidad. Un precio también es una opinión.
+$ retiro | Salir no es gratis | El programa supone que lo que se saca llega completo. Corrige `quedan` para que cada dólar de afuera cueste `costo` dólares de adentro.
+λ revisa 0.5 id 0
+λ generateIsEq (evaluate (retiro 0.7 4 id) (pureAction 0 :- Nil) void)
+: Lo que el modelo supone | Que Eva conoce la probabilidad de quiebra. En noviembre de 2022 nadie la conocía. Un modelo sirve para saber qué habría que creer para que algo convenga, no para adivinar el futuro.
+§ Viene de | [ftx](https://github.com/20squares/ftx), de 20squares, y [su explicación](https://hackmd.io/@3hIMf3V6RQWVUTzjzKEQuw/SyM8N6jSo), escrita esa misma semana.
+§ Aquí cambia | La probabilidad de quiebra aparece en el modelo. El original compara los precios de adentro y de afuera.
+§ Comprobado | Este modelo da los mismos veredictos aquí y en Open Game Engine. La cuenta del umbral es nuestra.
+? Alguien que solo piensa en el promedio paga $5 de adentro por cada dólar de afuera. ¿Qué tan probable cree que es la quiebra? | Al menos 20 % | Al menos 50 % | Al menos 80 % | 2 | Con $c=5$ el umbral es $1-\tfrac15$. | Usa la fórmula del umbral.
+
+## frenar | Quién carga con el veto | Vetar | 
+En Lido, un servicio que administra depósitos de miles de personas, quienes depositan pueden frenar una decisión que les haga daño. Tienen que **bloquear** sus fichas por un tiempo y juntar entre todos cierta cantidad. ¿Quién va a poner las suyas?
+% veto | Hace falta el 10 % | Ana y Beto tienen 8 % de las fichas cada quien. Ninguno alcanza solo. | ¿Cómo se reparte el esfuerzo?
+- Una propuesta dañina | Si pasa, las fichas de los dos se quedan sin valor.
+- Se frena entre los dos | Ana bloquea 4 y Beto 6. Llegan justo al 10 %.
+- Bloquear de más | Lo bloqueado no da rendimiento por varios meses. Con 8 y 8, a cualquiera le convendría bajar a 2.
+- Las veinticinco combinaciones | En verde, las que frenan la propuesta.
+- Los equilibrios | Cuatro juntan exactamente 10 %. A nadie le conviene poner más ni atreverse a poner menos.
+- El otro equilibrio | Si nadie más bloquea, bloquear solo no alcanza y cuesta. Nadie se mueve y la propuesta pasa.
++ Encuentra el equilibrio que frena la propuesta con el menor esfuerzo de Ana. | Ana pone 2 y Beto 8. El motor dice que nadie quiere cambiar. No dice que sea justo.
+A cada quien le conviene que el otro ponga más. Es el problema de quien se aprovecha del esfuerzo ajeno, *free rider* en inglés, y el informe de 20squares lo señala como uno de los riesgos del diseño.
+$ veto | Bloquear cuesta | En este programa bloquear es gratis, y por eso a nadie le estorba bloquear de más. Réstale a cada quien `costo` por cada punto que bloquea.
+λ revisa 6 6
+λ [(a, b) | a <- bloqueos, b <- bloqueos, a + b == umbral]
+: El precio de frenar | Según el informe, bloquear el 10 % de las fichas, unos tres mil millones de dólares, costaría cerca de 35.5 millones en rendimiento perdido. Supone un 4 % anual y al menos 105 días.
+§ Viene de | [dual-governance-public](https://github.com/20squares/dual-governance-public), el análisis que 20squares publicó en 2025.
+§ Aquí cambia | Dos personas y una sola decisión. El original sigue todos los estados del protocolo. El umbral y el costo salen de su informe. Las tenencias de 8 % son un ejemplo.
+§ Comprobado | Este modelo da los mismos veredictos aquí y en Open Game Engine.
+? Nadie bloqueó nada y el motor dice que es un equilibrio. ¿Quiere decir que es un buen resultado? | Sí, porque nadie quiere cambiar | No. Solo dice que nadie puede mejorar **por su cuenta** | Quiere decir que el modelo está mal | 1 | Si los dos se movieran a la vez, les iría mucho mejor. Un equilibrio habla de lo que gana una persona cuando cambia sola, y aquí ninguna alcanza sola el 10 %. | ¿Qué gana Ana si bloquea 8 y Beto nada?

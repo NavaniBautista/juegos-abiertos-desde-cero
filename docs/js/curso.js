@@ -1641,6 +1641,399 @@ const informe=escena({
 
 return {revisar,senal,idioma,informe};
 })();
+const m_escenas_subastas_js=(()=>{
+// Capítulo 10. Subastas: decir la verdad, poner un precio de salida y sortear un lugar.
+const {C,lamina,texto,fuerte,rotulo,letra,codigo,op,fase,pulso,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,veces,junta,flecha,cable,trazo}=m_dibujo_js;
+const {escena}=m_guion_js;
+const {barras}=m_escenas_seleccion_js;
+
+const SEIS=veces(6,i=>i*20);
+const dos=v=>'$'+(Number.isInteger(+v.toFixed(2))?cifra(v):v.toFixed(2)).replace('-','−');
+// Barras de ganancia esperada para cada postura posible. Las negativas cuelgan del eje.
+function posturas(k,xs,{L=54,R=410,B=276,A=66,tope,mia=-1,crece=1,color='Q',bajo=0}){
+ const paso=(R-L)/k.length,cx=i=>L+paso*(i+.5),e=(B-A)/(tope+bajo),y0=B-bajo*e,mx=Math.max(...k),w=Math.min(26,paso*.68);let s='';
+ for(const [i,v] of k.entries()){
+  const h=Math.abs(v)*e*fase(crece,i*.04,i*.04+.5),bien=Math.abs(v-mx)<1e-9&&crece>=1;
+  s+=rect(cx(i)-w/2,v>=0?y0-h:y0,w,h,C[color],'none',0,4,`opacity="${bien?1:.34}"`);
+  if(i===mia)s+=rect(cx(i)-w/2-4,(v>=0?y0-h:y0)-4,w+8,Math.max(h,3)+8,'none',C.tinta,2,7);
+  s+=bien?punto(cx(i),B+19,12.5,C.P)+fuerte(cx(i),B+24,xs[i],'#1e2230',12.5):texto(cx(i),B+24,xs[i],C.suave,13);
+ }
+ return {s:s+linea([[L,y0],[R,y0]],C.suave,1.4),cx,y:v=>y0-v*e};
+}
+
+// ---------- 10.1 La misma subasta con dos reglas ----------
+const PLANES_BETO=[v=>v,v=>v/2];
+const ganaAna=(regla,v,b,plan)=>SEIS.reduce((s,w)=>{const o=PLANES_BETO[plan](w),pago=regla?b:o;return s+(b>o?v-pago:b===o?(v-b)/2:0)},0)/6;
+const ONCE=veces(11,i=>i*10);
+const subasta=escena({
+ forma:'dos',tam:[[430,360],[430,360]],
+ controles:[elige('regla','Quien gana paga',['la segunda postura','la suya'],'R'),elige('plan','Beto',['ofrece lo que vale','ofrece la mitad'],'P'),barra('v','Para Ana vale <span class="tX">x</span>',0,100,20,'X',pesos),barra('b','Postura de Ana <span class="tP">p</span>',0,100,10,'P',pesos)],
+ inicio:{regla:[1,0],plan:[1,0],v:60,b:60,linea:0,gan:0,bar:0},libre:{linea:1,gan:1,bar:1.1},cartel:1,
+ pasos:[
+  {ms:1200,a:{linea:0}},
+  {ms:1900,a:{linea:1,gan:1},ventana:{linea:[0,.4],gan:[.4,1]}},
+  {ms:1600,a:{bar:1.1}},
+  {ms:1700,a:{b:20}},
+  {ms:1900,a:{b:100}},
+  {ms:2100,a:{b:60,regla:[0,1]}},
+  {ms:2100,a:{b:30,plan:[0,1]}}
+ ],
+ dibuja({regla,plan,v,b,linea:l,gan,bar}){
+  const z=cual(regla),q=cual(plan),V=Math.round(v/20)*20,B=Math.round(b/10)*10,y=m=>286-m*2.1,X=i=>86+i*56;
+  let s='';for(const m of [0,50,100])s+=linea([[54,y(m)],[398,y(m)]],C.linea,1)+texto(46,y(m)+5,m?'$'+m:'0',C.suave,13,'end');
+  // Seis casos igual de probables, uno por cada valor que Beto podría tener.
+  for(const [i,w] of SEIS.entries()){
+   const o=mezcla(w,w/2,plan[1]),g=b>o+.01,emp=Math.abs(b-o)<=.01,pago=z?b:o,h=(v-pago);
+   s+=rect(X(i)-19,y(100)-8,38,y(0)-y(100)+8,g||emp?C.Ps:C.niebla,'none',0,6,`opacity="${.75*l}"`);
+   if((g||emp)&&Math.abs(h)>.5)s+=op(gan*(emp?.5:1),rect(X(i)-9,Math.min(y(v),y(pago)),18,Math.abs(y(v)-y(pago)),h>0?C.S:C.Q,'none',0,3));
+   s+=linea([[X(i)-15,y(o)],[X(i)+15,y(o)]],C.N,3.4)+texto(X(i),310,'$'+w,C.suave,13);
+  }
+  s+=linea([[54,y(v)],[398,y(v)]],C.X,2.4,'none','stroke-dasharray="7 5"')+rotulo(396,y(v)-8,'para Ana vale',C.Xt,14,'end')+op(l,linea([[54,y(b)],[398,y(b)]],C.P,3.4)+rotulo(58,y(b)-8,'su postura',C.Pt,14,'start'));
+  s+=texto(226,334,q?'valor de Beto; él ofrece la mitad':'valor de Beto; él ofrece justo eso',C.grafito,15)+linea([[70,38],[100,38]],C.N,3.4)+texto(108,43,'postura de Beto',C.grafito,14,'start');
+  const k=ONCE.map(d=>ganaAna(z,V,d,q)),tope=Math.max(12,...k)*1.08,bajo=Math.max(0,-Math.min(...k))*1.05,g=posturas(k,ONCE,{tope,bajo,mia:bar>.6?ONCE.indexOf(B):-1,crece:bar});
+  const D=op(entre(bar*4),texto(230,36,'ganancia esperada de cada postura',C.grafito,15)+g.s+fuerte(g.cx(ONCE.indexOf(B)),k[ONCE.indexOf(B)]>=0?g.y(k[ONCE.indexOf(B)])-12:g.y(0)-10,dos(k[ONCE.indexOf(B)]),C.Qt,15)+texto(222,334,'postura de Ana',C.grafito,15)+letra(286,335,'p',C.P,21));
+  return [lamina('',s,{w:430,h:360,desc:'Seis casos posibles, con la postura de Beto y lo que gana Ana en cada uno'}),lamina('',D,{w:430,h:360,desc:'Ganancia esperada de Ana según su postura'})];
+ },
+ lee({regla,plan,v,b}){const z=cual(regla),q=cual(plan),V=Math.round(v/20)*20,B=Math.round(b/10)*10,k=ONCE.map(d=>ganaAna(z,V,d,q)),m=Math.max(...k),i=ONCE.indexOf(B),ms=ONCE.filter((_,j)=>Math.abs(k[j]-m)<1e-9);return `Con ${pesos(B)} espera ganar <b>${dos(k[i])}</b>. ${Math.abs(k[i]-m)<1e-9?`Ninguna postura le da más.${!z&&ms.length>1?' Hay empates, y decir la verdad está entre ellos.':''}`:`Lo mejor sería ${pesos(ms.includes(V)?V:ms[0])}, que le da ${dos(m)}.`}`},
+ meta:({regla,plan,v,b})=>cual(regla)===1&&cual(plan)===1&&Math.round(v)===100&&Math.round(b)===50
+});
+
+// ---------- 10.2 Precio de salida ----------
+const paga=(r,a,b)=>Math.max(a,b)<r?0:Math.max(Math.min(a,b),r);
+const ingreso=r=>SEIS.reduce((s,a)=>s+SEIS.reduce((t,b)=>t+paga(r,a,b),0),0)/36;
+const reserva=escena({
+ forma:'dos',tam:[[430,370],[430,370]],
+ controles:[barra('r','Precio de salida <span class="tP">p</span>',0,100,20,'P',pesos)],
+ inicio:{r:0,ver:0,bar:0},libre:{ver:1,bar:1.1},cartel:3,
+ pasos:[
+  {ms:1700,a:{ver:1}},
+  {ms:1500,a:{bar:1.1}},
+  {ms:1700,a:{r:40}},
+  {ms:1700,a:{r:60}},
+  {ms:1700,a:{r:80}}
+ ],
+ dibuja({r,ver,bar}){
+  const R=Math.round(r/20)*20,x=i=>84+i*52,y=j=>52+j*44;let s='';
+  for(const [i,a] of SEIS.entries()){
+   s+=texto(x(i)+24,42,'$'+a,C.suave,13)+texto(74,y(i)+27,'$'+a,C.suave,13,'end');
+   for(const [j,b] of SEIS.entries()){
+    const p=paga(R,a,b),nadie=Math.max(a,b)<R,sal=!nadie&&Math.min(a,b)<R&&R>0,o=fase(ver,(i+j)*.05,(i+j)*.05+.4);
+    s+=op(o,rect(x(i),y(j),48,40,nadie?C.niebla:sal?C.Ps:C.Rs,nadie?C.linea:sal?C.P:C.R,1.4,6)+(nadie?texto(x(i)+24,y(j)+26,'—',C.suave,16):fuerte(x(i)+24,y(j)+26,p,sal?C.Pt:C.Rt,15)));
+   }
+  }
+  s+=texto(240,20,'lo que vale para Ana',C.grafito,14)+`<g transform="translate(24 184) rotate(-90)">${texto(0,0,'lo que vale para Beto',C.grafito,14)}</g>`;
+  s+=rect(84,334,14,14,C.Rs,C.R,1.2,3)+texto(104,346,'segunda postura',C.grafito,14,'start')+rect(224,334,14,14,C.Ps,C.P,1.2,3)+texto(244,346,'de salida',C.grafito,14,'start')+rect(322,334,14,14,C.niebla,C.linea,1.2,3)+texto(342,346,'no vende',C.grafito,14,'start');
+  const k=SEIS.map(ingreso),g=posturas(k,SEIS,{tope:54,mia:bar>.6?SEIS.indexOf(R):-1,crece:bar,L:60,R:400});
+  const D=op(entre(bar*4),texto(230,36,'ingreso promedio de la vendedora',C.grafito,15)+g.s+k.map((v,i)=>texto(g.cx(i),g.y(v)-10,dos(v),C.Qt,13.5,'middle',i===SEIS.indexOf(R)?'font-weight="700"':'')).join('')+texto(230,334,'precio de salida',C.grafito,15));
+  return [lamina('',s,{w:430,h:370,desc:'Treinta y seis combinaciones de valores y lo que se paga en cada una'}),lamina('',D,{w:430,h:370,desc:'Ingreso promedio según el precio de salida'})];
+ },
+ lee({r}){const R=Math.round(r/20)*20,n=SEIS.reduce((s,a)=>s+SEIS.filter(b=>Math.max(a,b)<R).length,0);return `Con salida de ${pesos(R)} recibe en promedio <b>${dos(ingreso(R))}</b>. ${n?`En ${n} de 36 casos se queda sin vender.`:'Siempre vende.'}`},
+ meta:({r})=>Math.round(r/20)===5
+});
+
+// ---------- 10.3 Un lugar por subasta y otro por sorteo ----------
+const TRES=[20,30,60],SIETE=veces(7,i=>i*10);
+const precioDe=[s=>s,s=>(s+1)/2];
+const ganaSorteo=(regla,v,b)=>{let t=0;for(const o1 of TRES)for(const o2 of TRES){const m=Math.max(b,o1,o2),n=[b,o1,o2].filter(x=>x===m).length,g=b===m?1/n:0;const seg=[b,o1,o2].sort((p,q)=>q-p)[1];t+=g*(v-precioDe[regla](seg))+(1-g)*(v-1)/2}return t/9};
+const sorteo=escena({
+ forma:'dos',tam:[[430,360],[430,360]],
+ controles:[elige('regla','Quien gana la subasta paga',['la segunda postura','el precio corregido'],'R'),elige('v','Para Ana vale',TRES.map(pesos),'X'),barra('b','Postura de Ana <span class="tP">p</span>',0,60,10,'P',pesos)],
+ inicio:{regla:[1,0],v:[0,0,1],b:60,t:0,bar:0},libre:{t:3,bar:1.1},cartel:3,
+ pasos:[
+  {ms:1200,a:{t:0}},
+  {ms:1500,a:{t:1}},
+  {ms:1500,a:{t:2}},
+  {ms:1900,a:{bar:1.1}},
+  {ms:1700,a:{b:50}},
+  {ms:2200,a:{regla:[0,1],b:60}}
+ ],
+ dibuja({regla,v,b,t,bar}){
+  const z=cual(regla),V=TRES[cual(v)],B=Math.round(b/10)*10,ps=[B,60,30],n=['Ana','Beto','Caro'],xs=[90,215,340],y=m=>214-m*2.5;
+  const m=Math.max(...ps),emp=ps.filter(x=>x===m).length>1,gan=ps.indexOf(m),seg=[...ps].sort((p,q)=>q-p)[1],pago=precioDe[z](seg);
+  let s=texto(215,28,'una ronda posible',C.grafito,15)+linea([[40,214],[390,214]],C.suave,1.4);
+  for(let i=0;i<3;i++){
+   const p=i?ps[i]:b,w=t>.5&&(i===gan||emp&&ps[i]===m);
+   s+=rect(xs[i]-24,y(p),48,214-y(p),C.P,'none',0,5,`opacity="${w?1:.42}"`)+fuerte(xs[i],y(p)-9,pesos(ps[i]),C.Pt,15)+texto(xs[i],234,n[i],C.tinta,16);
+  }
+  s+=op(t,rect(40,250,170,84,C.Rs,C.R,1.6,9)+fuerte(125,273,'Lugar subastado',C.Rt,15)+texto(125,295,emp?'volado entre las más altas':`gana ${n[gan]}`,C.tinta,14)+texto(125,317,`paga ${dos(pago)}`,C.tinta,14));
+  s+=op(t-1,rect(220,250,170,84,C.Zs,C.Z,1.6,9)+fuerte(305,273,'Lugar sorteado',C.Zt,15)+texto(305,295,'entre quienes perdieron',C.tinta,14)+texto(305,317,'paga $1',C.tinta,14));
+  const k=SIETE.map(d=>ganaSorteo(z,V,d)),g=posturas(k,SIETE,{tope:Math.max(...k)*1.12,mia:bar>.6?SIETE.indexOf(B):-1,crece:bar,L:50,R:410});
+  const D=op(entre(bar*4),texto(230,36,`ganancia esperada de Ana si vale ${pesos(V)}`,C.grafito,15)+g.s+k.map((q,i)=>texto(g.cx(i),g.y(q)-10,dos(q),C.Qt,13)).join('')+texto(222,334,'postura de Ana',C.grafito,15)+letra(286,335,'p',C.P,21));
+  return [lamina('',s,{w:430,h:360,desc:'Tres posturas, un lugar por subasta y otro por sorteo'}),lamina('',D,{w:430,h:360,desc:'Ganancia esperada de cada postura'})];
+ },
+ lee({regla,v,b}){const z=cual(regla),V=TRES[cual(v)],k=SIETE.map(d=>ganaSorteo(z,V,d)),m=Math.max(...k),B=Math.round(b/10),ms=SIETE.filter((_,i)=>Math.abs(k[i]-m)<1e-9);return `Ofrecer ${pesos(B*10)} le deja <b>${dos(k[B])}</b> en promedio. ${ms.includes(V)?'Lo mejor es ofrecer lo que de verdad vale.':`Le conviene más ofrecer ${pesos(ms[0])} y ganar ${dos(m)}.`}`},
+ meta:({regla,v,b})=>cual(regla)===0&&cual(v)===1&&(()=>{const k=SIETE.map(d=>ganaSorteo(0,30,d));return Math.abs(k[Math.round(b/10)]-Math.max(...k))<1e-9})()
+});
+
+return {dos,posturas,PLANES_BETO,ganaAna,subasta,paga,ingreso,reserva,precioDe,ganaSorteo,sorteo};
+})();
+const m_escenas_compromisos_js=(()=>{
+// Capítulo 11. Promesas que se cumplen solas, su precio, y quién va primero en la fila.
+const {C,lamina,caja,texto,fuerte,rotulo,letra,codigo,op,fase,pulso,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,veces,junta,flecha,cable,marco,ancho}=m_dibujo_js;
+const {escena}=m_guion_js;
+
+// ---------- 11.1 Una promesa con dientes ----------
+const compromiso=escena({
+ tam:[680,360],
+ controles:[elige('b','Beto',['coopera','traiciona'],'P'),elige('rompe','La promesa de Ana',['se cumple sola','se puede romper'],'N')],
+ inicio:{abajo:0,arriba:0,beto:0,ana:0,b:[1,0],rompe:[1,0]},libre:{abajo:1,arriba:1,beto:1,ana:1},cartel:3,
+ pasos:[
+  {ms:1600,a:{abajo:1}},
+  {ms:1700,a:{arriba:1}},
+  {ms:1700,a:{beto:1}},
+  {ms:1500,a:{ana:1}},
+  {ms:2300,a:{rompe:[0,1],b:[0,1]}}
+ ],
+ dibuja({abajo,arriba,beto,ana,b,rompe}){
+  const r=rompe[1],coopera=cual(b)===0,nodo=(x,y,n,T='P')=>punto(x,y,25,C[T+'s'],C[T],2.4)+texto(x,y+5,n,C.tinta,15),hoja=(x,y,p,q,o=1,on=0)=>op(o,rect(x,y-19,92,38,on?C.Ss:C.caja,on?C.S:C.linea,on?2.6:1.4,8)+fuerte(x+46,y+6,`${p}, ${q}`,C.Rt,18));
+  const rama=(x,y,X,Y,on,t,dy=-9)=>linea([[x,y],[X,Y]],on?C.P:C.suave,on?4:2)+(t?rotulo((x+X)/2,(y+Y)/2+dy,t,C.grafito,14):'');
+  const vale=r<.5?ana>.5:0;
+  let s='';
+  // Arriba, el juego con promesa. Abajo, el dilema de siempre.
+  s+=op(Math.max(arriba,.001),rama(74,164,238,96,vale,'promete')+nodo(262,88,'Beto')+texto(262,40,'«Voy a hacer lo mismo que tú»',C.Yt,15));
+  s+=op(arriba,op(1-r,rama(286,80,470,52,beto&&coopera,'coopera')+hoja(474,52,2,2,1,beto*coopera)+rama(286,96,470,128,beto&&!coopera,'traiciona',19)+hoja(474,128,1,1,1,beto*!coopera)));
+  s+=op(r,rama(286,80,398,60,coopera,'coopera')+nodo(424,56,'Ana')+rama(448,48,548,30,0,'cumple')+hoja(552,30,2,2)+rama(448,64,548,88,coopera,'rompe',18)+hoja(552,88,3,0,1,coopera)+rama(286,96,548,140,!coopera,'traiciona',17)+hoja(552,140,1,1,1,!coopera));
+  s+=op(abajo,rama(74,188,238,262,ana>.5&&r>.5,arriba>.4?'no promete':'',20)+texto(330,204,'el dilema de siempre',C.grafito,15)+[[2,2],[0,3],[3,0],[1,1]].map(([p,q],i)=>{const x=250+(i%2)*84,y=218+(i>>1)*48,on=i===3;return rect(x,y,80,44,on?C.Ss:C.caja,on?C.S:C.linea,on?2.6:1.4,7)+fuerte(x+40,y+28,`${p}, ${q}`,C.Rt,17)}).join('')+texto(434,264,'las dos personas traicionan',C.grafito,14,'start')+texto(434,284,'y ganan 1 cada una',C.grafito,14,'start'));
+  s+=op(Math.max(arriba,abajo),nodo(50,176,'Ana'));
+  s+=op(ana*(1-r)*(beto>.5?1:0),fuerte(340,346,coopera?'Con la promesa gana 2. Sin ella, 1.':'Traicionar le deja 1 a Beto. Cooperar le daría 2.',coopera?C.St:C.Qt,16))+op(r,fuerte(340,346,coopera?'Ana rompería la promesa y Beto se quedaría sin nada.':'Beto sabe que Ana la rompería y ya no coopera.',C.Qt,16));
+  return [lamina('',s,{w:680,h:360,desc:'Árbol con la rama en que Ana promete y la rama del dilema de siempre'})];
+ },
+ lee({b,rompe}){const c=cual(b)===0;return cual(rompe)?(c?'Si Beto coopera, a Ana le conviene romper la promesa. Gana 3 y él nada.':'Beto no le cree y los dos ganan 1. La promesa no sirvió.'):(c?'La promesa responde cooperando. Los dos ganan <b>2</b>.':'La promesa responde traicionando. Los dos ganan <b>1</b>, menos de lo que Beto tendría si cooperara.')},
+ meta:({b,rompe})=>cual(rompe)===1&&cual(b)===0
+});
+
+// ---------- 11.2 El precio de la promesa ----------
+const conCuota=c=>c<=1?[2+c,2-c]:[1,1];
+const extorsion=escena({
+ tam:[660,360],
+ controles:[barra('c','Cuota que pide Ana',0,3,.5,'P',v=>cifra(v,1))],
+ inicio:{c:0,curva:0,piso:0},libre:{curva:1,piso:1},cartel:3,
+ pasos:[
+  {ms:1200,a:{c:0}},
+  {ms:1700,a:{c:.5}},
+  {ms:1700,a:{piso:1}},
+  {ms:1700,a:{c:1,curva:.34}},
+  {ms:1900,a:{c:1.5,curva:1}}
+ ],
+ dibuja({c,curva,piso}){
+  const V=Math.round(c*2)/2,[a,b]=conCuota(V),Y=v=>300-v*72,X=v=>330+v*98;
+  // Dos columnas con lo que gana cada quien.
+  const col=(x,n,v,T)=>rect(x-34,Y(v),68,300-Y(v),C[T],'none',0,6,'opacity=".85"')+fuerte(x,Y(v)-11,cifra(v,1),C.Qt,20)+texto(x,324,n,C.tinta,16);
+  const ac=c<=1.001,va=ac?2+c:mezcla(3,1,entre((c-1)*4)),vb=ac?2-c:1;
+  let s=linea([[40,300],[262,300]],C.suave,1.4)+col(98,'Ana',+va.toFixed(2),'Q')+col(206,'Beto',+vb.toFixed(2),'Q');
+  s+=op(piso,linea([[150,Y(1)],[262,Y(1)]],C.tinta,2.2,'none','stroke-dasharray="6 5"')+rotulo(206,Y(1)+22,'sin promesa',C.tinta,13));
+  if(ac&&c>.05)s+=flecha(172,Y(2-c)-34,134,Y(2-c)-34,C.P,3)+rotulo(153,Y(2-c)-44,'paga '+cifra(c,1),C.Pt,14);
+  // La gráfica completa: hasta dónde aguanta Beto.
+  for(const v of [0,1,2,3])s+=linea([[X(0),Y(v)],[X(3),Y(v)]],C.linea,1)+texto(X(0)-9,Y(v)+5,v,C.suave,13,'end')+texto(X(v),322,v,C.suave,13);
+  s+=rect(X(0),Y(3)-14,98,300-Y(3)+14,C.Ss,'none',0,0,`opacity="${.75*piso}"`)+op(piso,rotulo(X(.5),Y(3)-24,'Beto acepta',C.St,14)+op(curva,rotulo(X(2.1),Y(3)-24,'Beto se niega',C.Qt,14)));
+  const hasta=3*Math.max(curva,c/3,.001),pt=f=>{const o=[];for(let i=0;i<=60;i++){const v=i*.05;if(v>hasta+.001)break;o.push([X(v),Y(f(v))])}return o};
+  s+=linea(pt(v=>v<=1?2+v:1),C.R,3.2)+linea(pt(v=>v<=1?2-v:1),C.Z,3.2,'none','stroke-dasharray="8 5"')+texto(X(.08),Y(2.45)-6,'Ana',C.Rt,15,'start','font-weight="650"')+texto(X(.08),Y(1.42)+6,'Beto',C.Zt,15,'start','font-weight="650"');
+  s+=punto(X(c),Y(a),7,C.R,C.lamina,2)+punto(X(c),Y(b),7,C.Z,C.lamina,2)+texto(X(1.5),346,'cuota que pide Ana',C.grafito,15);
+  return [lamina('',s,{w:660,h:360,desc:'Lo que gana cada persona según la cuota'})];
+ },
+ lee({c}){const V=Math.round(c*2)/2,[a,b]=conCuota(V);return V<=1?`Beto paga ${cifra(V,1)} y Ana coopera. Ella gana <b>${cifra(a,1)}</b> y él <b>${cifra(b,1)}</b>.${V===1?' A Beto le da lo mismo que jugar sin promesa.':''}`:`Beto ganaría ${cifra(2-V,1)} si pagara, menos que el 1 que tiene sin promesa. Se niega y los dos ganan <b>1</b>.`},
+ meta:({c})=>Math.round(c*2)/2===.5
+});
+
+// ---------- 11.3 Quién va primero ----------
+const K=10000,sale=(x,d)=>K/x-K/(x+d);
+const RECIBE=[[sale(100,50),sale(150,40)],[sale(140,50),sale(100,40)]];
+const VENTAJA=RECIBE[0][0]-RECIBE[1][0];
+const netoFila=(a,b)=>a>b?RECIBE[0][0]-a:a<b?RECIBE[1][0]:(RECIBE[0][0]-a+RECIBE[1][0])/2;
+const VEINTE=veces(21,i=>i),r2=v=>v.toFixed(2);
+const fila=escena({
+ forma:'dos',tam:[[430,370],[430,370]],
+ controles:[elige('turno','Va primero',['Ana, con 50','Beto, con 40'],'X'),barra('a','Tarifa de Ana',0,20,1,'P'),barra('b','Tarifa de Beto',0,20,1,'P')],
+ inicio:{turno:[1,0],t:0,a:0,b:0,bar:0},libre:{t:2,bar:1.1},cartel:4,
+ accion:{nombre:'Repetir los cambios',clave:'t',de:0,hasta:2,ms:3200,sola:true},
+ pasos:[
+  {ms:1200,a:{t:0}},
+  {ms:1700,a:{t:1}},
+  {ms:1700,a:{t:2}},
+  {ms:3000,a:{turno:[0,1],t:u=>u<.2?2*(1-u/.2)*0:2*(u-.2)/.8},ventana:{turno:[0,.2]}},
+  {ms:1900,a:{b:5,bar:1.1}},
+  {ms:2300,a:{a:13,b:13}}
+ ],
+ dibuja({turno,t,a,b,bar}){
+  const z=cual(turno),[d1,d2]=z?[40,50]:[50,40],n1=z?'Beto':'Ana',n2=z?'Ana':'Beto',X=x=>52+(x-60)*2.35,Y=y=>296-(y-40)*2.9;
+  const cur=[];for(let x=82;x<=208;x+=3)cur.push([X(x),Y(K/x)]);
+  let s=linea([[52,296],[410,296]],C.suave,1.4)+linea([[52,296],[52,52]],C.suave,1.4)+texto(232,346,'pesos en el fondo',C.grafito,15)+texto(56,40,'dólares en el fondo',C.grafito,15,'start')+linea(cur,C.N,2.6)+rotulo(X(97)+44,Y(104)-20,'x · y = 10 000',C.grafito,14);
+  for(const v of [100,150,200])s+=texto(X(v),314,v,C.suave,13);for(const v of [50,75,100])s+=texto(44,Y(v)+5,v,C.suave,13,'end');
+  // Cada cambio recorre la curva. Lo que baja es lo que recibe quien cambia.
+  const tr=(x0,d,u,T,n)=>{if(u<=0)return '';const x=x0+d*u,p=[];for(let i=0;i<=20;i++){const q=x0+(x-x0)*i/20;p.push([X(q),Y(K/q)])}const rec=K/x0-K/x;return linea(p,C[T],5)+linea([[X(x0),Y(K/x0)],[X(x0),Y(K/x)]],C[T],2.4,'none','stroke-dasharray="4 4"')+linea([[X(x0),Y(K/x)],[X(x),Y(K/x)]],C.suave,1.4,'none','stroke-dasharray="4 4"')+op(entre(u*3-2),(x0>100?valor(X(x)+30,(Y(K/x0)+Y(K/x))/2-4,r2(rec),T,{t:14}):valor(X(x0)-44,(Y(K/x0)+Y(K/x))/2,r2(rec),T,{t:14}))+texto((X(x0)+X(x))/2,Y(K/x)+19,`${n} pone ${d}`,C[T+'t'],14))};
+  s+=tr(100,d1,entre(t),'Y',n1)+tr(100+d1,d2,entre(t-1),'Z',n2)+punto(X(100+d1*entre(t)+d2*entre(t-1)),Y(K/(100+d1*entre(t)+d2*entre(t-1))),7,C.tinta);
+  const A=Math.round(a),B=Math.round(b),k=VEINTE.map(q=>netoFila(q,B)),mx=Math.max(...k),g=barras(k,{A,mx,bar});
+  function barras(k,{A,mx,bar}){const L=50,R=414,B0=284,al=v=>v*6.1,p=(R-L)/21;return VEINTE.map(i=>{const h=al(k[i])*fase(bar,i*.02,i*.02+.5),x=L+p*(i+.5),m=Math.abs(k[i]-mx)<1e-9;return rect(x-6,B0-h,12,h,C.Q,'none',0,3,`opacity="${m?1:.32}"`)+(i===A?rect(x-9.5,B0-h-3.5,19,h+7,'none',C.tinta,2,6):'')+(m?punto(x,B0+17,11,C.P)+fuerte(x,B0+21.5,i,'#1e2230',12):i%5===0?texto(x,B0+22,i,C.suave,13):'')}).join('')+linea([[L,B0],[R,B0]],C.suave,1.4)}
+  const D=op(entre(bar*4),texto(232,36,`lo que recibe Ana si Beto ofrece ${B}`,C.grafito,15)+g+texto(232,338,'tarifa de Ana',C.grafito,15));
+  const E=op(1-entre(bar*4),op(entre(t-1),texto(215,96,'recibe cada quien',C.grafito,15)+[['','Ana','Beto'],['si va primero',r2(RECIBE[0][0]),r2(RECIBE[1][1])],['si va después',r2(RECIBE[1][0]),r2(RECIBE[0][1])]].map((f,i)=>f.map((x,j)=>i&&j?fuerte([0,250,350][j],134+i*38,x,C.tinta,17):texto([64,250,350][j],134+i*38,x,C.grafito,15,j?'middle':'start')).join('')).join('')+op(turno[1],linea([[64,226],[390,226]],C.linea,1.4)+fuerte(215,256,`Ir primero vale ${r2(VENTAJA)} para cualquiera`,C.Pt,16))));
+  return [lamina('',s,{w:430,h:370,desc:'Dos cambios seguidos sobre la curva de producto constante'}),lamina('',D+E,{w:430,h:370,desc:'Lo que recibe Ana según la tarifa que ofrezca'})];
+ },
+ lee({turno,a,b}){const A=Math.round(a),B=Math.round(b),k=VEINTE.map(q=>netoFila(q,B)),h=VEINTE.map(q=>netoFila(q,A)),okA=Math.abs(k[A]-Math.max(...k))<1e-9,okB=Math.abs(h[B]-Math.max(...h))<1e-9;return `Con tarifas ${A} y ${B}, ${A===B?'el turno se decide con un volado':`pasa primero ${A>B?'Ana':'Beto'}`}. ${okA&&okB?'Ninguna de las dos personas quiere cambiar su tarifa.':okA?'A Beto le convendría otra tarifa.':`A Ana le convendría ofrecer ${k.indexOf(Math.max(...k))}.`}`},
+ meta:({a,b})=>{const A=Math.round(a),B=Math.round(b);return A===14&&B===14}
+});
+
+return {compromiso,conCuota,extorsion,RECIBE,VENTAJA,netoFila,fila};
+})();
+const m_escenas_protocolos_js=(()=>{
+// Capítulo 12. Votar por una cadena, comprar firmas, sacar el dinero a tiempo y repartirse un veto.
+const {C,lamina,texto,fuerte,rotulo,letra,op,fase,cual,mezcla,entre,suave,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,veces,junta,flecha,cable,trazo,mover}=m_dibujo_js;
+const {escena}=m_guion_js;
+const {posturas,dos}=m_escenas_subastas_js;
+
+// ---------- 12.1 Votar por la cadena ----------
+// Cobra quien vota por el bloque que queda en la punta.
+const votacion=(tarde,a,b)=>{const p=tarde?[a,b]:[4,4],n=[4,5].map(k=>p.filter(x=>x===k).length),gana=n[0]===n[1]?0:n[0]>n[1]?4:5;return {p,n,gana,cobra:p.map(x=>x===gana?2:0)}};
+const validadores=escena({
+ tam:[680,330],
+ controles:[elige('tarde','El bloque 5',['no existe','llegó tarde'],'N'),elige('v1','Validador 1 vota por el',['4','5'],'P'),elige('v2','Validador 2 vota por el',['4','5'],'P')],
+ inicio:{tarde:[1,0],v1:[1,0],v2:[1,0],nuevo:0,votos:0,paga:0},libre:{nuevo:1,votos:1,paga:1},cartel:4,
+ accion:{nombre:'Repetir la votación',clave:'votos',de:0,hasta:1,ms:1700,sola:true},
+ pasos:[
+  {ms:1300,a:{nuevo:1}},
+  {ms:1700,a:{votos:1}},
+  {ms:1300,a:{paga:1}},
+  {ms:1700,a:{tarde:[0,1]}},
+  {ms:2100,a:{v2:[0,1],votos:u=>u<.2?1-u*5:(u-.2)/.8},ventana:{v2:[0,.25]}},
+  {ms:2100,a:{v1:[0,1],votos:u=>u<.2?1-u*5:(u-.2)/.8},ventana:{v1:[0,.25]}}
+ ],
+ dibuja({tarde,v1,v2,nuevo,votos,paga}){
+  const t=tarde[1],hay=cual(tarde)===1,{p,gana,cobra,n}=votacion(hay,4+cual(v1),4+cual(v2)),lado=62,B={1:[66,165],2:[180,165],3:[294,165],4:[420,mezcla(165,92,t)],5:[420,244]};
+  const listo=votos>=.999&&nuevo>.9,bloque=(k,o=1,f='')=>{const [x,y]=B[k],g=listo&&(k<=3||k===gana),mal=listo&&k>3&&k!==gana;return op(o,(g?rect(x-lado/2-6,y-lado/2-6,lado+12,lado+12,C.Ss,'none',0,13):'')+rect(x-lado/2,y-lado/2,lado,lado,C.caja,g?C.S:mal&&gana?C.suave:C.borde,g?3:2,9,f)+fuerte(x,y+9,k,mal&&gana?C.suave:C.tinta,26))};
+  const une=(a,b,o,g)=>{const [x,y]=B[a],[X,Y]=B[b];return op(o,cable('N',[[x-lado/2-2,y],[X+lado/2+5,Y+(y-Y)*.12]],{color:g?C.S:C.suave,g:g?3.6:2.4,r:0}))};
+  let s=une(2,1,1,listo)+une(3,2,1,listo)+une(4,3,nuevo,listo&&gana===4)+une(5,3,t*nuevo,listo&&gana===5);
+  for(const k of [1,2,3])s+=bloque(k)+[0,1].map(i=>punto(B[k][0]-9+i*18,B[k][1]+50,6,C.P)).join('');
+  s+=bloque(4,nuevo)+bloque(5,t*nuevo)+op(t*nuevo,texto(B[5][0],B[5][1]+52,'llegó tarde',C.grafito,14))+texto(180,B[1][1]+78,'dos votos cada uno',C.grafito,14)+texto(180,62,'cada bloque apunta al anterior',C.grafito,15);
+  // Los votos salen de cada validador y se quedan junto al bloque.
+  const V=[[606,96],[606,236]];
+  for(const i of [0,1]){
+   const [x,y]=V[i],[X,Y]=B[p[i]],col=[X+lado/2+20,Y+(p[0]===p[1]?(i?13:-13):0)],u=suave(entre(votos));
+   s+=op(nuevo,punto(x,y,25,C.Ps,C.P,2.4)+texto(x,y-35,`Validador ${i+1}`,C.tinta,15));
+   s+=op(nuevo,punto(mezcla(x,col[0],u),mezcla(y,col[1],u),u>=1?9:11,C.P,C.lamina,2)+fuerte(mezcla(x,col[0],u),mezcla(y,col[1],u)+4.5,i+1,'#1e2230',12));
+   s+=op(paga*(listo?1:0),valor(x,y+44,cobra[i]?'cobra 2':'cobra 0','Q',{t:15}));
+  }
+  if(listo&&!gana)s+=op(paga,fuerte(420,172,'empate',C.Qt,15));
+  return [lamina('',s,{w:680,h:330,desc:'Una cadena de bloques con los votos de dos validadores'})];
+ },
+ lee({tarde,v1,v2}){const h=cual(tarde)===1,{gana}=votacion(h,4+cual(v1),4+cual(v2));return !h?'Los dos votan por el 4 y cobran <b>2</b>. Nadie quiere cambiar su voto.':gana?`Los dos votan por el ${gana} y cobran <b>2</b>. Si uno cambiara, dejaría de cobrar.`:'Un voto para cada bloque. Ninguno gana y nadie cobra. A cualquiera le convendría votar igual que el otro.'},
+ meta:({tarde,v1,v2})=>cual(tarde)===1&&cual(v1)===0&&cual(v2)===0
+});
+
+// ---------- 12.2 Comprar tres firmas ----------
+const SUELDO=2,CASTIGO=.5,porFirma=d=>SUELDO+CASTIGO*d,seguro=b=>(b/3-SUELDO)/CASTIGO,miles=v=>'$'+cifra(v,1)+' mil';
+const soborno=escena({
+ forma:'dos',tam:[[430,350],[430,350]],
+ controles:[barra('d','Depósito de cada firmante',0,120,4,'S',miles),barra('b','Botín',30,180,30,'Q',miles)],
+ inicio:{d:40,b:90,multa:0,suma:0,curva:0},libre:{multa:1,suma:1,curva:1},cartel:3,
+ pasos:[
+  {ms:1200,a:{multa:0}},
+  {ms:1700,a:{multa:1}},
+  {ms:1900,a:{suma:1}},
+  {ms:1900,a:{curva:1}},
+  {ms:1700,a:{d:56}},
+  {ms:2300,a:{b:150,d:96},ventana:{b:[0,.4],d:[.45,1]}}
+ ],
+ dibuja({d,b,multa,suma,curva}){
+  const e=1.52,x0=112,c=porFirma(d),caro=3*c>=b-1e-6;let s=texto(20,30,'lo que cuesta que cada quien firme en falso',C.grafito,15,'start');
+  for(const i of [0,1,2]){
+   const y=52+i*40,w1=SUELDO*e,w2=CASTIGO*d*e*multa,Y=mezcla(y,206,suave(suma)),X=x0+suave(suma)*i*(c*e);
+   s+=texto(x0-12,y+19,`Firmante ${i+1}`,C.tinta,15,'end');
+   const tira=(x,y,o)=>op(o,rect(x,y,w1,28,C.S)+rect(x+w1,y,w2,28,C.T,'none',0,0)+(suma>.02?linea([[x,y],[x,y+28]],C.lamina,1.6):''));
+   s+=tira(x0,y,1)+(suma>.01?tira(X,Y,1):'')+op(multa,fuerte(x0+w1+w2+8,y+20,miles(c),C.Tt,15,'start'));
+  }
+  s+=op(suma,texto(x0-12,226,'Las tres',C.tinta,15,'end')+fuerte(x0+3*c*e+8,226,miles(3*c),C.Tt,15,'start'));
+  s+=texto(x0-12,274,'Botín',C.tinta,15,'end')+rect(x0,254,b*e,28,C.Q)+fuerte(x0+b*e+8,274,miles(b),C.Qt,15,'start');
+  s+=rect(20,312,13,13,C.S)+texto(39,324,'sueldo que deja de ganar',C.grafito,14,'start')+rect(222,312,13,13,C.T)+texto(241,324,'depósito que pierde',C.grafito,14,'start');
+  // A la derecha, el costo de las tres firmas para cualquier depósito.
+  const X=v=>62+v*2.85,Y=v=>284-v*1.24,q=Math.max(0,Math.min(120,seguro(b)));
+  let D='';for(const v of [0,50,100,150])D+=linea([[62,Y(v)],[404,Y(v)]],C.linea,1)+texto(54,Y(v)+5,v,C.suave,13,'end');
+  for(const v of [0,40,80,120])D+=texto(X(v),304,v,C.suave,13);
+  D=rect(62,44,X(q)-62,240,C.Qs,'none',0,0,'opacity=".8"')+rect(X(q),44,404-X(q),240,C.Ss,'none',0,0,'opacity=".9"')+D;
+  D+=linea([[62,Y(b)],[404,Y(b)]],C.Q,3)+rotulo(68,Y(b)-9,'botín',C.Qt,14,'start')+linea([[X(0),Y(3*porFirma(0))],[X(120),Y(3*porFirma(120))]],C.T,3.4)+(b<50?rotulo(X(96),Y(3*porFirma(96))+30,'tres firmas',C.Tt,14):rotulo(X(46),Y(3*porFirma(46))+28,'tres firmas',C.Tt,14,'start'));
+  D+=linea([[X(q),44],[X(q),284]],C.tinta,1.6,'none','stroke-dasharray="6 5"')+(X(q)-62>92?rotulo((62+X(q))/2,38,'conviene atacar',C.Qt,14):'')+(404-X(q)>92?rotulo((404+X(q))/2,38,'no conviene',C.St,14):'');
+  D+=punto(X(d),Y(3*c),8,C.T,C.lamina,2.5)+texto(233,332,'depósito de cada firmante, en miles',C.grafito,15);
+  return [lamina('',s,{w:430,h:350,desc:'Lo que cuesta comprar cada firma, la suma de las tres y el botín'}),lamina('',op(curva,D),{w:430,h:350,desc:'Costo de las tres firmas según el depósito, comparado con el botín'})];
+ },
+ lee({d,b}){const D=Math.round(d/4)*4,c=3*porFirma(D),g=b-c;return `Comprar las tres firmas cuesta <b>${miles(c)}</b> y el botín es de ${miles(b)}. ${g>.01?`El ataque deja ${miles(g)}.`:g>-.01?'Atacar ya no deja nada.':'Atacar sale más caro que lo que se gana.'}`},
+ meta:({d,b})=>Math.round(b)===120&&Math.round(d)===76
+});
+
+// ---------- 12.3 Sacar el dinero o esperar ----------
+const ONCE=veces(11,i=>i*10);
+const queda=(c,s)=>[s/c+100-s,s/c];
+// En pesos: el promedio, o la cantidad segura que a Eva le daría lo mismo si le duele perder (raíz cuadrada).
+const vale=(riesgo,p,c,s)=>{const [a,b]=queda(c,s);return riesgo?((1-p)*Math.sqrt(a)+p*Math.sqrt(b))**2:(1-p)*a+p*b};
+const retiro=escena({
+ forma:'dos',tam:[[430,350],[430,350]],
+ controles:[barra('p','Probabilidad de quiebra',0,100,5,'N',v=>cifra(v)+' %'),barra('c','Dólares de adentro por uno de afuera',1,5,.5,'Q',v=>cifra(v,1)),barra('s','Eva saca',0,100,10,'P',pesos),elige('riesgo','A Eva le importa',['el promedio','no perderlo todo'],'R')],
+ inicio:{p:40,c:2,s:0,riesgo:[1,0],bar:0},libre:{bar:1.1},cartel:4,
+ pasos:[
+  {ms:1200,a:{s:0}},
+  {ms:1700,a:{s:100}},
+  {ms:1900,a:{bar:1.1,s:0},ventana:{s:[0,.4],bar:[.3,1]}},
+  {ms:1900,a:{p:60}},
+  {ms:1700,a:{s:100}},
+  {ms:2300,a:{p:40,riesgo:[0,1],s:60}}
+ ],
+ dibuja({p,c,s,riesgo,bar}){
+  const e=2.05,y0=276,[a,b]=queda(c,s),fuera=s/c,z=cual(riesgo),S=Math.round(s/10)*10;
+  let g=linea([[44,y0],[388,y0]],C.suave,1.4);
+  for(const [i,[x,n]] of [[134,'la plataforma paga'],[298,'la plataforma quiebra']].entries()){
+   const h1=fuera*e,h2=(100-s)*e;
+   g+=rect(x-54,y0-h1,108,h1,C.S,'none',0,0)+(i?rect(x-54,y0-h1-h2,108,h2,'none',C.Q,1.8,0,'stroke-dasharray="6 5"'):rect(x-54,y0-h1-h2,108,h2,C.X,'none',0,0));
+   if(h1>24)g+=fuerte(x,y0-h1/2+6,pesos(+fuera.toFixed(1)),C.sobre,16);
+   if(h2>24)g+=i?texto(x,y0-h1-h2/2+6,`pierde ${pesos(+(100-s).toFixed(1))}`,C.Qt,15):fuerte(x,y0-h1-h2/2+6,pesos(+(100-s).toFixed(1)),C.sobre,16);
+   g+=texto(x,y0+22,n,C.tinta,15)+fuerte(x,y0+46,`queda ${pesos(+(i?b:a).toFixed(1))}`,C.Qt,17);
+  }
+  g+=rect(66,20,13,13,C.S)+texto(85,32,'lo que saca',C.grafito,14,'start')+rect(196,20,13,13,C.X)+texto(215,32,'lo que deja adentro',C.grafito,14,'start');
+  const k=ONCE.map(x=>mezcla(vale(0,p/100,c,x),vale(1,p/100,c,x),riesgo[1])),G=posturas(k,ONCE,{tope:Math.max(...k,1)*1.14,mia:bar>.6?ONCE.indexOf(S):-1,crece:bar,L:50,R:410});
+  const D=op(entre(bar*4),texto(230,32,z?'dinero seguro que le daría lo mismo':'lo que queda en promedio',C.grafito,15)+G.s+k.map((v,i)=>texto(G.cx(i),G.y(v)-9,cifra(v,0),C.Qt,13)).join('')+texto(230,334,'cuánto saca',C.grafito,15));
+  return [lamina('',g,{w:430,h:350,desc:'Lo que le queda a Eva si la plataforma paga y si quiebra'}),lamina('',D,{w:430,h:350,desc:'Lo que vale para Eva cada cantidad que podría sacar'})];
+ },
+ lee({p,c,s,riesgo}){const z=cual(riesgo),P=Math.round(p/5)*5,K=Math.round(c*2)/2,S=Math.round(s/10)*10,k=ONCE.map(x=>vale(z,P/100,K,x)),m=Math.max(...k),i=ONCE.filter((_,j)=>Math.abs(k[j]-m)<1e-9),igual=i.length>1;return `${igual?'Con estos números le da lo mismo sacar mucho, poco o nada.':`Lo mejor es ${i[0]?`sacar ${pesos(i[0])}`:'no sacar nada'}.`} ${z?'':`Con ese costo, sacar todo conviene a partir de <b>${cifra(100*(1-1/K),0)} %</b>.`}`},
+ meta:({p,c,riesgo})=>cual(riesgo)===0&&Math.round(c*2)===8&&Math.round(p/5)===15
+});
+
+// ---------- 12.4 Quién carga con el veto ----------
+const CINCO=[0,2,4,6,8],COSTO=.0115;
+const netoVeto=(mio,otro)=>(mio+otro>=10?0:-8)-COSTO*mio;
+const quieren=(a,b)=>[CINCO.some(x=>netoVeto(x,b)>netoVeto(a,b)+1e-9),CINCO.some(x=>netoVeto(x,a)>netoVeto(b,a)+1e-9)];
+const GX=70,GY=62,GW=66,GH=48;
+const veto=escena({
+ forma:'dos',tam:[[430,360],[430,360]],
+ controles:[barra('a','Ana bloquea',0,8,2,'P',v=>cifra(v)+' %'),barra('b','Beto bloquea',0,8,2,'P',v=>cifra(v)+' %')],
+ inicio:{a:0,b:0,malla:0,eq:0},libre:{malla:1,eq:1},cartel:4,
+ pasos:[
+  {ms:1200,a:{a:0}},
+  {ms:1700,a:{a:4,b:6}},
+  {ms:1700,a:{a:8,b:8}},
+  {ms:1700,a:{malla:1}},
+  {ms:1900,a:{eq:1,a:4,b:6}},
+  {ms:2100,a:{a:0,b:0}}
+ ],
+ zonas:S=>CINCO.flatMap((b,i)=>CINCO.map((a,j)=>({panel:1,x:GX+j*GW,y:GY+i*GH,w:GW,h:GH,nombre:`Ana bloquea ${a} %, Beto ${b} %`,puesta:Math.round(S.a)===a&&Math.round(S.b)===b,parche:{a,b}}))),
+ dibuja({a,b,malla,eq}){
+  const y=v=>292-v*14,A=Math.round(a/2)*2,B=Math.round(b/2)*2,frena=a+b>=9.99;
+  let s=linea([[60,292],[270,292]],C.suave,1.4)+rect(104,y(16),92,y(0)-y(16),C.niebla,'none',0,6)+rect(104,y(b),92,b*14,C.Z)+rect(104,y(a+b),92,a*14,C.R);
+  if(a>1)s+=fuerte(150,y(b+a/2)+6,`Ana ${cifra(a,0)} %`,C.sobre,15);if(b>1)s+=fuerte(150,y(b/2)+6,`Beto ${cifra(b,0)} %`,C.sobre,15);
+  s+=linea([[74,y(10)],[262,y(10)]],C.tinta,2.6,'none','stroke-dasharray="8 6"')+texto(270,y(10)+5,'10 %',C.tinta,15,'start','font-weight="650"');
+  s+=texto(150,318,'fichas bloqueadas entre los dos',C.grafito,15)+fuerte(150,344,frena?'La propuesta se frena':'La propuesta pasa',frena?C.St:C.Qt,17);
+  let D=texto(GX+2.5*GW,24,'lo que bloquea Ana',C.grafito,15)+`<g transform="translate(18 ${GY+2.5*GH}) rotate(-90)">${texto(0,0,'lo que bloquea Beto',C.grafito,15)}</g>`;
+  for(const [i,q] of CINCO.entries()){
+   D+=texto(GX+(i+.5)*GW,GY-12,q+' %',C.suave,14)+texto(GX-9,GY+(i+.5)*GH+5,q+' %',C.suave,14,'end');
+   for(const [j,p] of CINCO.entries()){
+    const f=p+q>=10,x=GX+j*GW,Y=GY+i*GH,[u,v]=quieren(p,q),o=fase(malla,(i+j)*.06,(i+j)*.06+.5),mia=p===A&&q===B;
+    D+=op(o,rect(x+2,Y+2,GW-4,GH-4,f?C.Ss:C.niebla,mia?C.tinta:f?C.S:C.linea,mia?3:1.3,7)+(!u&&!v?op(1-eq,texto(x+GW/2,Y+GH/2+5,p+q+' %',f?C.St:C.grafito,15))+op(eq,si(x+GW/2,Y+GH/2,13)):texto(x+GW/2,Y+GH/2+5,p+q+' %',f?C.St:C.grafito,15)));
+   }
+  }
+  D+=op(malla,rect(GX,GY+5*GH+16,14,14,C.Ss,C.S,1.2,3)+texto(GX+20,GY+5*GH+28,'se frena',C.grafito,14,'start'))+op(eq,si(GX+120,GY+5*GH+23,9)+texto(GX+135,GY+5*GH+28,'nadie quiere cambiar',C.grafito,14,'start'));
+  return [lamina('',mover(50,0,s),{w:430,h:360,desc:'Fichas bloqueadas por Ana y Beto frente al umbral de diez por ciento'}),lamina('',op(Math.max(malla,.001),D),{w:430,h:360,desc:'Las veinticinco combinaciones y cuáles son equilibrio'})];
+ },
+ lee({a,b}){const A=Math.round(a/2)*2,B=Math.round(b/2)*2,f=A+B>=10,[u,v]=quieren(A,B),mejor=o=>CINCO.reduce((m,x)=>netoVeto(x,o)>netoVeto(m,o)+1e-9?x:m,0);return `${f?`Entre los dos juntan ${A+B} % y la frenan.`:`Juntan ${A+B} % y no alcanza.`} ${!u&&!v?'<b>Nadie quiere cambiar.</b>':u?`A Ana le convendría bloquear ${mejor(B)} %.`:`A Beto le convendría bloquear ${mejor(A)} %.`}`},
+ meta:({a,b})=>Math.round(a)===2&&Math.round(b)===8
+});
+
+return {votacion,validadores,SUELDO,soborno,vale,retiro,netoVeto,quieren,veto};
+})();
 const m_catalogo_js=(()=>{
 const {procesos,componer,tipos}=m_escenas_sistemas_js;
 const {dilema,crece,bidireccional,piezas}=m_escenas_juegos_js;
@@ -1650,7 +2043,10 @@ const {puntas,identidad,esquina,ensamble,pelar}=m_escenas_concretos_js;
 const {seleccion,reparam,nash,motor}=m_escenas_seleccion_js;
 const {observa,cadenaPrecios,vecindario,aprende}=m_escenas_mas_js;
 const {revisar,senal,idioma,informe}=m_escenas_profesional_js;
-const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables,interior,curry,etiquetas,enfoque,cuerdas,renglon,parentesis,paralelo,puntas,identidad,esquina,ensamble,pelar,seleccion,reparam,nash,motor,observa,precios:cadenaPrecios,vecindario,aprende,revisar,senal,idioma,informe};
+const {subasta,reserva,sorteo}=m_escenas_subastas_js;
+const {compromiso,extorsion,fila}=m_escenas_compromisos_js;
+const {validadores,soborno,retiro,veto}=m_escenas_protocolos_js;
+const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables,interior,curry,etiquetas,enfoque,cuerdas,renglon,parentesis,paralelo,puntas,identidad,esquina,ensamble,pelar,seleccion,reparam,nash,motor,observa,precios:cadenaPrecios,vecindario,aprende,revisar,senal,idioma,informe,subasta,reserva,sorteo,compromiso,extorsion,fila,validadores,soborno,retiro,veto};
 
 return {catalogo};
 })();
@@ -2154,13 +2550,29 @@ function autonomo(codigo,motor){
  return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+codigo.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^import .*\n/gm,'').trim()+'\n';
 }
 
+// Una expresión se evalúa en un módulo aparte que importa el programa.
+const celda=(programa,expr)=>({
+ 'Celda.hs':'module Celda where\n'+programa.replace(/^module Main where\s*$/m,''),
+ 'Main.hs':'module Main where\n'+importa(programa).join('\n')+'\nimport Celda hiding (main)\nmain :: IO ()\nmain = '+expr+'\n'
+});
+
 // ---------- Editor ----------
 function editor(caja,{alCambiar=()=>{},alCorrer=()=>{}}={}){
  const area=$('textarea',caja),tinta=$('pre code',caja),raya=$('.raya',caja);
+ // Los renglones por completar llevan una franja que se mueve con el texto.
+ let huecos=[],renglones=area.value.split('\n').length;
+ const franjas=()=>{caja.querySelectorAll('.falta').forEach(x=>x.remove());for(const [a,b] of huecos){const d=document.createElement('div');d.className='falta';d.style.setProperty('--l',a-1);d.style.setProperty('--n',b-a+1);caja.prepend(d)}};
+ const marca=h=>{huecos=h.map(x=>[...x]);renglones=area.value.split('\n').length;franjas()};
+ const sigue=()=>{
+  const n=area.value.split('\n').length,d=n-renglones;renglones=n;if(!d||!huecos.length)return;
+  const en=area.value.slice(0,area.selectionStart).split('\n').length-Math.max(d,0);
+  huecos=huecos.map(([a,b])=>en<a?[a+d,b+d]:en<=b?[a,b+d]:[a,b]).filter(([a,b])=>b>=a);franjas();
+ };
+ const muestra=l=>{const alto=parseFloat(getComputedStyle(area).lineHeight)||24;caja.scrollTo({top:Math.max(0,(l-1)*alto-caja.clientHeight*.38),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
  const pinta=()=>{tinta.innerHTML=colorear(area.value)+'\n';area.style.height='auto';area.style.height=area.scrollHeight+'px'};
- const senala=l=>{raya.hidden=!l;if(l)raya.style.setProperty('--l',l-1)};
+ const senala=l=>{raya.hidden=!l;if(l){raya.style.setProperty('--l',l-1);const y=raya.offsetTop;if(y<caja.scrollTop||y>caja.scrollTop+caja.clientHeight-40)muestra(l)}};
  const inserta=t=>{area.setRangeText(t,area.selectionStart,area.selectionEnd,'end');area.dispatchEvent(new Event('input'))};
- area.addEventListener('input',()=>{pinta();senala(0);alCambiar(area.value)});
+ area.addEventListener('input',()=>{pinta();sigue();senala(0);alCambiar(area.value)});
  area.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();alCorrer();return}
   if(e.key==='Escape'){area.blur();return}
@@ -2173,7 +2585,7 @@ function editor(caja,{alCambiar=()=>{},alCorrer=()=>{}}={}){
  });
  area.addEventListener('scroll',()=>{tinta.parentElement.scrollLeft=area.scrollLeft});
  pinta();
- return {get valor(){return area.value},pon(v){area.value=v;pinta();senala(0)},senala,pinta,area};
+ return {get valor(){return area.value},pon(v,h=[]){area.value=v;pinta();senala(0);marca(h)},senala,pinta,marca,muestra,area,get huecos(){return huecos}};
 }
 
 // ---------- Cada laboratorio de la página ----------
@@ -2184,8 +2596,8 @@ function talleres(datos,motor,almacen){
   const pantalla=$('.salida',t),boton=$('.correr',t),alto=$('.alto',t),consulta=$('.consulta',t),logro=$('.logro',t);
   let inicio=null,ocupado=false;
   const ed=editor($('.editor',t),{alCambiar(v){almacen.guarda(id,v===inicio?null:v)},alCorrer:()=>corre()});
-  inicio=ed.valor;
-  if(guardado&&guardado!==inicio){ed.pon(guardado);avisa(t,'Recuperé lo que escribiste la última vez.')}
+  inicio=ed.valor;ed.marca(d.antes);
+  if(guardado&&guardado!==inicio){ed.pon(guardado,guardado.split('\n').length===inicio.split('\n').length?d.antes:[]);avisa(t,'Recuperé lo que escribiste la última vez.')}
   const escribe=(html,clase='')=>{pantalla.innerHTML=html;pantalla.className='salida '+clase;pantalla.hidden=false};
   const libre=s=>{ocupado=s;boton.disabled=s;alto.hidden=!s};
   function logra(nuevo){t.classList.add('logrado');logro.hidden=false;if(nuevo)almacen.taller(id)}
@@ -2233,9 +2645,7 @@ function talleres(datos,motor,almacen){
   }
   async function pregunta(expr){
    const programa=traduce(ed.valor);if(programa===null)return;
-   const celda='module Celda where\n'+programa.replace(/^module Main where\s*$/m,'');
-   const cabeza='module Main where\n'+importa(programa).join('\n')+'\nimport Celda hiding (main)\nmain :: IO ()\nmain = ';
-   const manda=c=>({...motor,'Celda.hs':celda,'Main.hs':cabeza+c+'\n'});
+   const manda=c=>({...motor,...celda(programa,c)});
    ed.senala(0);
    await lanza(manda('print ('+expr+')'),async r=>{
     if(r.estado!==0&&/no instance for \(Show \(?IO/.test(r.texto))return lanza(manda(expr),q=>q.estado!==0?falla(q):(avisa(t,''),escribe(`<span class="pide">ghci&gt; ${colorear(expr)}</span>\n${limpia(q.texto)}`)));
@@ -2244,10 +2654,14 @@ function talleres(datos,motor,almacen){
    });
   }
   boton.addEventListener('click',corre);alto.addEventListener('click',detener);
-  $('.otra',t).addEventListener('click',()=>{ed.pon(inicio);almacen.guarda(id,null);pantalla.hidden=true;avisa(t,'Volviste al código inicial.')});
+  $('.hueco',t)?.addEventListener('click',()=>{
+   const l=ed.huecos[0]?.[0]||d.antes[0][0],ini=ed.valor.split('\n').slice(0,l-1).join('\n').length+(l>1?1:0),fin=ed.valor.indexOf('\n',ini);
+   ed.area.focus({preventScroll:true});ed.area.setSelectionRange(fin<0?ed.valor.length:fin,fin<0?ed.valor.length:fin);ed.muestra(l);
+  });
+  $('.otra',t).addEventListener('click',()=>{ed.pon(inicio,d.antes);almacen.guarda(id,null);pantalla.hidden=true;avisa(t,'Volviste al código inicial.')});
   $('.ver',t)?.addEventListener('click',e=>{
-   if(e.currentTarget.getAttribute('aria-pressed')==='true'){ed.pon(e.currentTarget.dataset.mio);e.currentTarget.setAttribute('aria-pressed','false');e.currentTarget.textContent='Ver solución'}
-   else{e.currentTarget.dataset.mio=ed.valor;ed.pon(d.solucion);e.currentTarget.setAttribute('aria-pressed','true');e.currentTarget.textContent='Volver a lo mío'}
+   if(e.currentTarget.getAttribute('aria-pressed')==='true'){ed.pon(e.currentTarget.dataset.mio,JSON.parse(e.currentTarget.dataset.huecos));e.currentTarget.setAttribute('aria-pressed','false');e.currentTarget.textContent='Ver solución'}
+   else{e.currentTarget.dataset.mio=ed.valor;e.currentTarget.dataset.huecos=JSON.stringify(ed.huecos);ed.pon(d.solucion,d.despues);e.currentTarget.setAttribute('aria-pressed','true');e.currentTarget.textContent='Volver a lo mío'}
   });
   $('.copia',t).addEventListener('click',async e=>{
    const b=e.currentTarget;
@@ -2270,7 +2684,7 @@ function talleres(datos,motor,almacen){
  return todos;
 }
 
-return {calienta,correr,detener,explica,autonomo,editor,talleres};
+return {calienta,correr,detener,explica,autonomo,celda,editor,talleres};
 })();
 const m_portada_js=(()=>{
 // La portada del LaTeX, encendida: un lente con sus seis cables que hace las cuentas de una cafetería.

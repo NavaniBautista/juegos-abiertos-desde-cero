@@ -54,15 +54,29 @@ function figura(filas,donde){
  const num=donde+(lec.nfig?'bcd'[lec.nfig-1]:'');lec.nfig=(lec.nfig||0)+1;
  return `<figure class="escena" data-lab="${id}" data-numero="${num}" id="${unico('fig-'+id)}" aria-label="${esc(nombre)}"><figcaption><strong><span>Figura ${num}</span>${fmt(nombre)}</strong>${fmt(pie)}</figcaption><div class="herramientas">${medios}<button class="ampliar" type="button" aria-label="Ampliar la figura ${num}" aria-haspopup="dialog" title="Ampliar la figura">${icono('ampliar','')}<span>Ampliar</span></button></div>${panelInicial(id,e,{iconos,pregunta:fmt(pregunta),relato,reto})}</figure>`;
 }
+// Los renglones que cambian entre el código inicial y la solución, para señalarlos en el editor.
+function huecos(a,b){
+ const A=a.split('\n'),B=b.split('\n'),L=Array.from({length:A.length+1},()=>new Uint16Array(B.length+1));
+ for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const ra=[],rb=[];let i=0,j=0;
+ while(i<A.length||j<B.length){
+  if(i<A.length&&j<B.length&&A[i]===B[j]){i++;j++;continue}
+  const i0=i,j0=j;
+  while((i<A.length||j<B.length)&&!(i<A.length&&j<B.length&&A[i]===B[j]))if(j>=B.length||i<A.length&&L[i+1][j]>=L[i][j+1])i++;else j++;
+  if(i>i0)ra.push([i0+1,i]);if(j>j0)rb.push([j0+1,j]);
+ }
+ return [ra,rb];
+}
 function taller(filas,num){
  const [id,titulo,consigna,libre]=campos(filas[0].slice(2)),pruebas=filas.slice(1).map(f=>f.slice(2));
  const ini=`contenido/talleres/${id}.hs`,sol=[`../codigo/laboratorios/${id}.hs`,`../modelos/${id}.hs`].find(existsSync)||'';
  if(!existsSync(ini)||!existsSync(sol)){if(borrador)return '';throw Error('Falta el código del taller '+id)}
  const codigo=lee(ini).replace(/\n+$/,'\n').replace(/\n$/,''),solucion=lee(sol).replace(/^-- (?:Laboratorio|Solución)[^\n]*\n(?:--[^\n]*\n)*\n?/,'').replace(/\n+$/,'');
  const esperado=salidas[id];if(esperado===undefined&&!borrador)throw Error('Falta la salida del taller '+id+'. Corre node pruebas/haskell.mjs --anotar');
- const cid='taller-'+id;talleres[id]={solucion,esperado:esperado??'',archivo:id+'.hs'};lec.taller??=id;
+ const cid='taller-'+id,[antes,despues]=huecos(codigo,solucion),largo=codigo.split('\n').length>34;
+ talleres[id]={solucion,esperado:esperado??'',archivo:id+'.hs',antes,despues};lec.taller??=id;
  return `<section class="taller" data-taller="${id}" id="${unico(cid)}" aria-label="Programa ${num}. ${esc(titulo)}"><header><h4><span>Programa ${num}</span>${fmt(titulo)}</h4>${consigna.split(' // ').map(p=>`<p>${fmt(p)}</p>`).join('')}</header>
-<div class="ventana"><div class="cinta"><i></i><i></i><i></i><span>Main.hs</span><button type="button" class="copia">Copiar</button><button type="button" class="baja" title="Un solo archivo, con todo lo necesario para GHC">Descargar</button></div><div class="editor"><div class="raya" hidden></div><pre aria-hidden="true"><code>${colorear(codigo)}</code></pre><textarea aria-label="Código del programa ${num}. Con Control y Enter se corre, con Escape se sale del editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="${codigo.split('\n').length+1}">\n${esc(codigo)}</textarea></div></div>
+<div class="ventana"><div class="cinta"><i></i><i></i><i></i><span>Main.hs</span>${antes.length?`<button type="button" class="hueco" data-linea="${antes[0][0]}">Ir a la línea ${antes[0][0]}</button>`:''}<button type="button" class="copia">Copiar</button><button type="button" class="baja" title="Un solo archivo, con todo lo necesario para GHC">Descargar</button></div><div class="editor${largo?' largo':''}"><div class="raya" hidden></div><pre aria-hidden="true"><code>${colorear(codigo)}</code></pre><textarea aria-label="Código del programa ${num}. Con Control y Enter se corre, con Escape se sale del editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="${codigo.split('\n').length+1}">\n${esc(codigo)}</textarea></div></div>
 <div class="ventana consola"><div class="cinta"><i></i><i></i><i></i><span>ghci</span></div><pre class="salida" role="status"></pre><form class="consulta"><label for="q-${id}">ghci&gt;</label><input id="q-${id}" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="escribe una expresión"><button type="submit" aria-label="Evaluar la expresión">${icono('der')}</button></form>${pruebas.length?`<div class="pruebas">${pruebas.map(p=>`<button type="button" class="prueba">${esc(p)}</button>`).join('')}</div>`:''}</div>
 <div class="acciones"><button type="button" class="boton correr">${icono('play')}Correr</button><button type="button" class="linea-boton alto" hidden>${icono('alto')}Detener</button>${codigo===solucion?'':'<button type="button" class="linea-boton ver" aria-pressed="false">Ver solución</button>'}<button type="button" class="linea-boton otra">Restablecer</button><span class="estado" role="status"></span></div>
 <details class="meta-salida"${libre==='abierta'?' open':''}><summary>${icono('abajo','baja-icono')}La salida que buscamos</summary><pre>${esc(esperado??'')}</pre></details>
@@ -78,7 +92,7 @@ function ejercicio(s,num){
 const cierraLec=()=>{if(lec){html+=`<!--fin-${lec.id}--></section>`;lec=null}};
 const cierraCap=()=>{cierraLec();if(cap){html+='</section>';cap=null}};
 const usa=/^(?:-|\+) /,lam=/^λ /;
-for(const archivo of readdirSync('contenido').filter(x=>x.endsWith('.curso')).sort()){
+for(const archivo of readdirSync('contenido').filter(x=>x.endsWith('.curso')).sort((a,b)=>parseInt(a)-parseInt(b))){
  const filas=lee('contenido/'+archivo).split('\n').map(s=>s.replace(/\s+$/,''));
  for(let i=0;i<filas.length;i++){
   const f=filas[i];if(!f.trim()||f.startsWith('//'))continue;
@@ -111,7 +125,10 @@ for(const archivo of readdirSync('contenido').filter(x=>x.endsWith('.curso')).so
     if(g.startsWith('+ ')){html+=(abierto?'</li>':'')+`<li><b>${fmt(g.slice(2))}</b>`;abierto=true}
     else html+=g.startsWith('= ')?ecuacion(g.slice(2)):`<p>${fmt(g)}</p>`}
    html+=(abierto?'</li>':'')+'</ol></details>';
-  }else if(f.startsWith('& '))html+=`<p class="referencia">${fmt(s)}</p>`;
+  }
+  // Procedencia de un caso real: de dónde viene el modelo, qué cambia aquí y con qué se comprobó.
+  else if(f.startsWith('§ '))html+=`<dl class="caso">${hasta(/^§ /).map(x=>{const [a,b]=campos(x.slice(2));return `<div><dt>${fmt(a)}</dt><dd>${fmt(b)}</dd></div>`}).join('')}</dl>`;
+  else if(f.startsWith('& '))html+=`<p class="referencia">${fmt(s)}</p>`;
   else if(f.startsWith('```')){const t=f.slice(3).trim(),g=[];while(filas[++i]!=='```'){if(filas[i]===undefined)throw Error('Código sin cerrar');g.push(filas[i])}html+=`<div class="quieta">${ventana(g.join('\n'),{titulo:t||'Haskell'})}</div>`}
   else if(f.startsWith('|')){const g=hasta(/^\|/).map(x=>x.trim().slice(1,-1).split(/\s\|\s?/).map(y=>y.trim()));html+=`<div class="tabla"><table><thead><tr>${g[0].map(x=>`<th>${fmt(x)}</th>`).join('')}</tr></thead><tbody>${g.slice(1).map(r=>`<tr>${r.map(x=>`<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
   else html+=`<p>${fmt(f)}</p>`;

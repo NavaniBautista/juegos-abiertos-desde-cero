@@ -6,4 +6,7 @@ import {puntas,identidad,esquina,ensamble,pelar} from './escenas/concretos.js';
 import {seleccion,reparam,nash,motor} from './escenas/seleccion.js';
 import {observa,cadenaPrecios,vecindario,aprende} from './escenas/mas.js';
 import {revisar,senal,idioma,informe} from './escenas/profesional.js';
-export const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables,interior,curry,etiquetas,enfoque,cuerdas,renglon,parentesis,paralelo,puntas,identidad,esquina,ensamble,pelar,seleccion,reparam,nash,motor,observa,precios:cadenaPrecios,vecindario,aprende,revisar,senal,idioma,informe};
+import {subasta,reserva,sorteo} from './escenas/subastas.js';
+import {compromiso,extorsion,fila} from './escenas/compromisos.js';
+import {validadores,soborno,retiro,veto} from './escenas/protocolos.js';
+export const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables,interior,curry,etiquetas,enfoque,cuerdas,renglon,parentesis,paralelo,puntas,identidad,esquina,ensamble,pelar,seleccion,reparam,nash,motor,observa,precios:cadenaPrecios,vecindario,aprende,revisar,senal,idioma,informe,subasta,reserva,sorteo,compromiso,extorsion,fila,validadores,soborno,retiro,veto};

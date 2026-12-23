@@ -107,13 +107,29 @@ export function autonomo(codigo,motor){
  return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+codigo.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^import .*\n/gm,'').trim()+'\n';
 }
 
+// Una expresión se evalúa en un módulo aparte que importa el programa.
+export const celda=(programa,expr)=>({
+ 'Celda.hs':'module Celda where\n'+programa.replace(/^module Main where\s*$/m,''),
+ 'Main.hs':'module Main where\n'+importa(programa).join('\n')+'\nimport Celda hiding (main)\nmain :: IO ()\nmain = '+expr+'\n'
+});
+
 // ---------- Editor ----------
 export function editor(caja,{alCambiar=()=>{},alCorrer=()=>{}}={}){
  const area=$('textarea',caja),tinta=$('pre code',caja),raya=$('.raya',caja);
+ // Los renglones por completar llevan una franja que se mueve con el texto.
+ let huecos=[],renglones=area.value.split('\n').length;
+ const franjas=()=>{caja.querySelectorAll('.falta').forEach(x=>x.remove());for(const [a,b] of huecos){const d=document.createElement('div');d.className='falta';d.style.setProperty('--l',a-1);d.style.setProperty('--n',b-a+1);caja.prepend(d)}};
+ const marca=h=>{huecos=h.map(x=>[...x]);renglones=area.value.split('\n').length;franjas()};
+ const sigue=()=>{
+  const n=area.value.split('\n').length,d=n-renglones;renglones=n;if(!d||!huecos.length)return;
+  const en=area.value.slice(0,area.selectionStart).split('\n').length-Math.max(d,0);
+  huecos=huecos.map(([a,b])=>en<a?[a+d,b+d]:en<=b?[a,b+d]:[a,b]).filter(([a,b])=>b>=a);franjas();
+ };
+ const muestra=l=>{const alto=parseFloat(getComputedStyle(area).lineHeight)||24;caja.scrollTo({top:Math.max(0,(l-1)*alto-caja.clientHeight*.38),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
  const pinta=()=>{tinta.innerHTML=colorear(area.value)+'\n';area.style.height='auto';area.style.height=area.scrollHeight+'px'};
- const senala=l=>{raya.hidden=!l;if(l)raya.style.setProperty('--l',l-1)};
+ const senala=l=>{raya.hidden=!l;if(l){raya.style.setProperty('--l',l-1);const y=raya.offsetTop;if(y<caja.scrollTop||y>caja.scrollTop+caja.clientHeight-40)muestra(l)}};
  const inserta=t=>{area.setRangeText(t,area.selectionStart,area.selectionEnd,'end');area.dispatchEvent(new Event('input'))};
- area.addEventListener('input',()=>{pinta();senala(0);alCambiar(area.value)});
+ area.addEventListener('input',()=>{pinta();sigue();senala(0);alCambiar(area.value)});
  area.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();alCorrer();return}
   if(e.key==='Escape'){area.blur();return}
@@ -126,7 +142,7 @@ export function editor(caja,{alCambiar=()=>{},alCorrer=()=>{}}={}){
  });
  area.addEventListener('scroll',()=>{tinta.parentElement.scrollLeft=area.scrollLeft});
  pinta();
- return {get valor(){return area.value},pon(v){area.value=v;pinta();senala(0)},senala,pinta,area};
+ return {get valor(){return area.value},pon(v,h=[]){area.value=v;pinta();senala(0);marca(h)},senala,pinta,marca,muestra,area,get huecos(){return huecos}};
 }
 
 // ---------- Cada laboratorio de la página ----------
@@ -137,8 +153,8 @@ export function talleres(datos,motor,almacen){
   const pantalla=$('.salida',t),boton=$('.correr',t),alto=$('.alto',t),consulta=$('.consulta',t),logro=$('.logro',t);
   let inicio=null,ocupado=false;
   const ed=editor($('.editor',t),{alCambiar(v){almacen.guarda(id,v===inicio?null:v)},alCorrer:()=>corre()});
-  inicio=ed.valor;
-  if(guardado&&guardado!==inicio){ed.pon(guardado);avisa(t,'Recuperé lo que escribiste la última vez.')}
+  inicio=ed.valor;ed.marca(d.antes);
+  if(guardado&&guardado!==inicio){ed.pon(guardado,guardado.split('\n').length===inicio.split('\n').length?d.antes:[]);avisa(t,'Recuperé lo que escribiste la última vez.')}
   const escribe=(html,clase='')=>{pantalla.innerHTML=html;pantalla.className='salida '+clase;pantalla.hidden=false};
   const libre=s=>{ocupado=s;boton.disabled=s;alto.hidden=!s};
   function logra(nuevo){t.classList.add('logrado');logro.hidden=false;if(nuevo)almacen.taller(id)}
@@ -186,9 +202,7 @@ export function talleres(datos,motor,almacen){
   }
   async function pregunta(expr){
    const programa=traduce(ed.valor);if(programa===null)return;
-   const celda='module Celda where\n'+programa.replace(/^module Main where\s*$/m,'');
-   const cabeza='module Main where\n'+importa(programa).join('\n')+'\nimport Celda hiding (main)\nmain :: IO ()\nmain = ';
-   const manda=c=>({...motor,'Celda.hs':celda,'Main.hs':cabeza+c+'\n'});
+   const manda=c=>({...motor,...celda(programa,c)});
    ed.senala(0);
    await lanza(manda('print ('+expr+')'),async r=>{
     if(r.estado!==0&&/no instance for \(Show \(?IO/.test(r.texto))return lanza(manda(expr),q=>q.estado!==0?falla(q):(avisa(t,''),escribe(`<span class="pide">ghci&gt; ${colorear(expr)}</span>\n${limpia(q.texto)}`)));
@@ -197,10 +211,14 @@ export function talleres(datos,motor,almacen){
    });
   }
   boton.addEventListener('click',corre);alto.addEventListener('click',detener);
-  $('.otra',t).addEventListener('click',()=>{ed.pon(inicio);almacen.guarda(id,null);pantalla.hidden=true;avisa(t,'Volviste al código inicial.')});
+  $('.hueco',t)?.addEventListener('click',()=>{
+   const l=ed.huecos[0]?.[0]||d.antes[0][0],ini=ed.valor.split('\n').slice(0,l-1).join('\n').length+(l>1?1:0),fin=ed.valor.indexOf('\n',ini);
+   ed.area.focus({preventScroll:true});ed.area.setSelectionRange(fin<0?ed.valor.length:fin,fin<0?ed.valor.length:fin);ed.muestra(l);
+  });
+  $('.otra',t).addEventListener('click',()=>{ed.pon(inicio,d.antes);almacen.guarda(id,null);pantalla.hidden=true;avisa(t,'Volviste al código inicial.')});
   $('.ver',t)?.addEventListener('click',e=>{
-   if(e.currentTarget.getAttribute('aria-pressed')==='true'){ed.pon(e.currentTarget.dataset.mio);e.currentTarget.setAttribute('aria-pressed','false');e.currentTarget.textContent='Ver solución'}
-   else{e.currentTarget.dataset.mio=ed.valor;ed.pon(d.solucion);e.currentTarget.setAttribute('aria-pressed','true');e.currentTarget.textContent='Volver a lo mío'}
+   if(e.currentTarget.getAttribute('aria-pressed')==='true'){ed.pon(e.currentTarget.dataset.mio,JSON.parse(e.currentTarget.dataset.huecos));e.currentTarget.setAttribute('aria-pressed','false');e.currentTarget.textContent='Ver solución'}
+   else{e.currentTarget.dataset.mio=ed.valor;e.currentTarget.dataset.huecos=JSON.stringify(ed.huecos);ed.pon(d.solucion,d.despues);e.currentTarget.setAttribute('aria-pressed','true');e.currentTarget.textContent='Volver a lo mío'}
   });
   $('.copia',t).addEventListener('click',async e=>{
    const b=e.currentTarget;

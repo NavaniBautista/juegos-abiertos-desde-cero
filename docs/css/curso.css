@@ -153,6 +153,9 @@ p strong,li strong{font-weight:700}
 .katex .marca .mord{font-family:var(--sf)}
 .laminas{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;font-size:.97rem;color:var(--suave);margin:-.4rem 0 1.4rem}
 .laminas a{color:var(--grafito);text-decoration-color:var(--raya)}
+.caso{font:400 1rem/1.5 var(--sf);color:var(--grafito);border-block:1px solid var(--linea);padding:.35rem 0;margin:1.6rem 0}
+.caso>div{display:grid;grid-template-columns:7.4rem minmax(0,1fr);gap:.2rem 1rem;padding:.4rem 0}
+.caso dt{font-weight:650;color:var(--capt)}
 .tabla{overflow-x:auto;margin:1.5rem 0;scrollbar-width:thin}
 table{border-collapse:collapse;width:100%;font-size:1.05rem;line-height:1.45}
 th{text-align:left;font-weight:680;color:var(--tinta)}
@@ -282,11 +285,14 @@ code b.cx{color:#6db0ff}code b.cs{color:#4ade80}code b.cy{color:#f67fbf}code b.c
 .taller>header h4 span{color:var(--capt);margin-right:.35em}
 .taller>header p{margin:.35rem 0;max-width:54rem}
 .editor{position:relative;font:400 .95rem/1.58 var(--mt);font-variant-ligatures:none;min-height:8rem}
-.editor pre{position:absolute;inset:0;overflow:hidden;pointer-events:none;font:inherit;z-index:1}
+.editor pre{position:absolute;inset:0 0 auto;overflow:hidden;pointer-events:none;font:inherit;z-index:1}
 .editor code{font:inherit}
 .editor textarea{display:block;width:100%;min-height:8rem;resize:none;border:0;outline:none;background:transparent;color:transparent;caret-color:#fff;font:inherit;font-variant-ligatures:none;padding:.85rem 1.05rem 1.6rem;white-space:pre;overflow:auto hidden;tab-size:2;position:relative;letter-spacing:0;scrollbar-width:thin;scrollbar-color:#4b5060 transparent}
 .editor textarea::selection{background:#50628f;color:transparent}
 .taller .ventana:has(textarea:focus-visible){box-shadow:0 0 0 3px var(--foco)}
+.editor.largo{max-height:38rem;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#4b5060 transparent}
+.falta{position:absolute;left:0;right:0;top:calc(.85rem + var(--l)*1.58em);height:calc(var(--n)*1.58em);background:#3b3420;box-shadow:inset 4px 0 #ffc53d}
+.cinta .hueco{color:#ffd67a}
 .raya{position:absolute;left:0;right:0;top:calc(.85rem + var(--l)*1.58em);height:1.58em;background:#5b2a33;box-shadow:inset 4px 0 #ff6b6b}
 .consola{display:flex;flex-direction:column}
 .salida{flex:1;min-height:6.5rem;white-space:pre-wrap;overflow-wrap:anywhere;color:#e8e8e8;max-height:24rem}
@@ -453,6 +459,7 @@ dialog::backdrop{background:#10131f73}
  :is(.explora,.reto) h4{margin:0}
  .capitulo{margin-top:5rem}.leccion{margin-top:4rem}
  .definicion{padding-inline:1rem;font-size:1.12rem}
+ .caso>div{grid-template-columns:1fr}
  .paradas a{font-size:.78rem;padding:0 .1rem}
  #visor{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0}
  .visor-alto .ritmo{display:none}

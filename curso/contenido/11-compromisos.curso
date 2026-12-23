@@ -1,0 +1,65 @@
+# compromisos | 11 | Compromisos y turnos | Compromisos | R | Qué cambia cuando una promesa se cumple sola y cuando el turno se vende.
+~ En el dilema del capítulo 2 nadie podía asegurarle nada a nadie. En una red con contratos programables sí se puede. Alguien deja escrito cómo va a responder y el contrato lo ejecuta, le guste o no. Eso arregla unos problemas y crea otros.
+
+## promesa | Una promesa que se cumple sola | Promesa | 
+Antes de jugar el dilema, Ana puede publicar un programa que dice «voy a hacer lo mismo que tú». No hay que creerle a Ana. Basta con leer el programa.
+% compromiso | Prometer o no prometer | El camino amarillo es el que se juega. En cada hoja, lo que gana Ana y luego lo que gana Beto. | ¿Qué hace falta para que una promesa sirva?
+- Sin promesa | Es el dilema de siempre. Las dos personas traicionan y ganan 1.
+- Ana promete | Si Beto coopera, el programa coopera. Si Beto traiciona, el programa traiciona.
+- Beto decide | Cooperar le deja 2 y traicionar le deja 1.
+- Y a Ana le conviene prometer | Con la promesa gana 2. Sin ella gana 1.
+- Una promesa que se puede romper | Si Ana pudiera arrepentirse, al ver que Beto coopera le convendría traicionar. Beto lo sabe y ya no coopera.
++ ¿Qué pasa si Beto confía en una promesa que se puede romper? Muéstralo. | Ana la rompe. Ella gana 3 y él se queda en 0. Lo que servía era que no hubiera vuelta atrás.
+Para escribirlo hacen falta dos juegos de los que solo se juega uno. El motor los junta con `+++`.
+@ Elección externa. | Si $\cA$ y $\cB$ son juegos, $\cA+\cB$ recibe un `Left` o un `Right` y juega solo la rama que le toca.
+Las dos ramas necesitan estrategia, también la que no se juega. Para decidir si promete, Ana tiene que saber qué pasaría si no promete.
+@/
+$ compromiso | «Voy a hacer lo mismo que tú» | La promesa de Ana siempre traiciona, y Beto no tiene razón para cooperar. Cambia `espejo` para que haga lo mismo que él.
+λ revisa prometer Traicionar
+λ revisa callarse Traicionar
+§ Viene de | [credible-commitments](https://github.com/20squares/credible-commitments), de 20squares.
+§ Aquí cambia | Nombres en español. Los pagos son los mismos.
+§ Comprobado | El equilibrio publicado es elegir la promesa y cooperar. Coincide.
+? Si Beto lee en el programa de Ana «voy a cooperar, hagas lo que hagas», ¿qué le conviene? | Cooperar | Traicionar | Le da igual | 1 | Contra alguien que siempre coopera, traicionar deja 3 y cooperar deja 2. Una promesa sirve si depende de lo que haga la otra persona. | Compara 2 con 3.
+
+## cuota | Una promesa con precio | Con precio | 
+La promesa anterior dejaba a los dos con 2. Pero Ana escribe el programa, y puede pedir algo a cambio. «Coopero solo si cooperas y además me pagas».
+% extorsion | Hasta dónde se puede pedir | A la izquierda, lo que gana cada quien. A la derecha, lo mismo para todas las cuotas. | ¿Quién se queda con la ganancia de cooperar?
+- Sin cuota | Cooperan y cada quien gana 2.
+- Una cuota de 0.5 | Beto paga 0.5 de lo suyo. Ana gana 2.5 y él 1.5.
+- Lo que Beto tendría sin promesa | En el dilema de siempre ganaría 1. Mientras le quede eso, no pierde nada con aceptar.
+- Hasta el límite | Con cuota de 1 a Beto le da lo mismo pagar que no jugar. Ana se quedó con toda la ganancia.
+- Un paso de más | Beto se niega. El programa responde traicionando y las dos personas acaban en 1.
++ Encuentra una cuota con la que las dos personas ganen más que sin promesa y Ana gane más que Beto. | 0.5. Ella gana 2.5 y él 1.5, y las dos cifras son mayores que 1.
+A Ana le conviene pedir exactamente 1. Nadie la obligó a nada y Beto aceptó por su propio interés, pero quien escribió primero la promesa se quedó con todo lo que se ganaba al cooperar. Beto habría hecho lo mismo de haber llegado antes. Por eso, en cuanto hay promesas así, lo que se disputa es **quién va primero**.
+$ extorsion | Cuándo conviene pagar | Beto paga cualquier cuota que le pidan, y así Ana pide el máximo. Escribe en `aguanta` una estrategia que pague solo mientras le quede al menos 1. En otro caso, que traicione y no pague.
+λ mapM_ revisa [0.5, 1, 3]
+λ generateIsEq (evaluate extorsion (pureAction 1 :- pureAction (Traicionar, 0) :- Nil) void)
+El segundo programa de ejemplo muestra **otro** equilibrio. Beto se niega siempre, y entonces a Ana le da lo mismo lo que pida.
+: Lo que el motor no revisa | Si Ana pidiera 0.5, a Beto sí le convendría pagar. Su «me niego siempre» es una amenaza que no cumpliría. El motor solo revisa lo que ocurre durante la partida, así que conviene preguntarle también por lo que pasaría en las otras ramas.
+§ Viene de | La extorsión ajustable de [credible-commitments](https://github.com/20squares/credible-commitments).
+§ Aquí cambia | Ana elige la cuota de una lista de siete.
+§ Comprobado | El análisis original encuentra que Beto paga justo lo mínimo mientras no le quede menos que sin promesa. Coincide.
+? Ana prometió, Beto se negó a pagar 1.5 y las dos personas ganaron 1. ¿Por qué Ana no bajó la cuota en ese momento? | Porque no se dio cuenta | Porque el programa se cumple solo. Eso es justo lo que lo hacía creíble | Porque prefiere ganar 1 | 1 | La misma rigidez que convence a Beto le impide a Ana negociar después. Por eso importa elegir bien la cuota antes de publicarla. | ¿Qué pasaba cuando la promesa se podía romper?
+
+## turno | Quién va primero | El turno | 
+Muchos intercambios de monedas en red no tienen a nadie del otro lado. Hay un **fondo** con dos monedas y una regla que fija el precio. Quien pone de una recibe de la otra, y entre más pone, peor es el precio. Si dos personas quieren cambiar lo mismo, la primera se lleva el mejor.
+% fila | Cambiar antes o después | El punto es el estado del fondo y se mueve sobre la curva. | ¿Cuánto vale ir primero?
+- El fondo | Tiene 100 pesos y 100 dólares. La regla es que el producto de las dos cantidades no cambie.
+- Ana cambia primero | Pone 50 pesos y recibe 33.33 dólares.
+- Beto cambia después | Quedan menos dólares. Por sus 40 pesos recibe 14.04.
+- Al revés | Si va primero Beto, recibe 28.57 y a Ana le tocan 18.80. Ir primero vale 14.54 para cualquiera.
+- El turno se vende | Alguien ordena las operaciones y acepta tarifas. Si Beto ofrece 5, a Ana le conviene ofrecer 6.
+- Hasta que ya no conviene subir | Con 13 y 13 nadie quiere cambiar su oferta. Casi toda la ventaja acabó en manos de quien ordena la fila.
++ Encuentra el otro par de tarifas iguales en el que nadie quiere cambiar. | 14 y 14. Con 15 ya conviene más ceder el turno.
+@ Producto constante. | Si el fondo tiene $a$ de una moneda y $b$ de la otra, quien pone $d$ de la primera recibe
+= b-\frac{a\,b}{a+d}
+@/
+Quien ordena la fila no produjo nada. Cobró por decidir el turno. En las cadenas de bloques a esto se le llama *valor máximo extraíble*, MEV por sus siglas en inglés, y buena parte del trabajo de 20squares consiste en medirlo y en diseñar reglas que lo repartan mejor.
+$ fila | El turno, al mejor postor | Quien coordina reparte el turno con un volado y no mira las ofertas. Cambia `alMejorPostor` para que pase primero quien pague más. Si pagan igual, que decida el volado.
+λ mapM_ revisa [12, 13]
+λ [reciben AnaPrimero, reciben BetoPrimero]
+§ Viene de | El intercambio automático de [credible-commitments](https://github.com/20squares/credible-commitments), con las mismas cantidades.
+§ Aquí cambia | Tarifas de 0 a 20 en lugar de 0 a 50, y quien pasa después no paga.
+§ Comprobado | El análisis publicado encuentra dos equilibrios, (13, 13) y (14, 14). Aquí salen los mismos.
+? Si las dos personas cambiaran 50, ir primero valdría 16.67. ¿Con qué tarifas iguales nadie querría cambiar? | 13 y 14 | 15 y 16 | Solo 17 | 1 | Subir un peso asegura el turno, y deja de convenir cuando la tarifa está a menos de 2 de la ventaja. Por encima de la ventaja es mejor ceder el turno. Quedan 15 y 16, que es lo que 20squares publicó para ese caso. | Con ventaja de 14.54 fueron 13 y 14.
