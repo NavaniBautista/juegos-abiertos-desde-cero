@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: Si este curso o sus modelos te sirvieron, cítalo así.
+type: software
+title: "Juegos abiertos desde cero: curso animado de teoría de juegos composicional con Haskell"
+abstract: >-
+  Curso interactivo en español sobre juegos abiertos. Incluye 47 lecciones con figuras animadas, programas
+  en Haskell que corren en el navegador, un motor bayesiano sin dependencias compatible con Open Game
+  Engine y modelos de subastas, compromisos y protocolos comparados con el motor original.
+authors:
+  - name: NeoCats
+version: 1.0.0
+date-released: "2026-12-22"
+url: https://navanibautista.github.io/juegos-abiertos-desde-cero/
+repository-code: https://github.com/NavaniBautista/juegos-abiertos-desde-cero
+keywords:
+  - juegos abiertos
+  - teoría de juegos composicional
+  - lentes
+  - teoría de categorías
+  - Haskell
+  - diseño de mecanismos
+references:
+  - type: software
+    title: Open Game Engine
+    authors:
+      - name: CyberCat Institute
+    url: https://github.com/CyberCat-Institute/open-game-engine
+  - type: article
+    title: Compositional Game Theory
+    authors:
+      - family-names: Ghani
+        given-names: Neil
+      - family-names: Hedges
+        given-names: Jules
+      - family-names: Winschel
+        given-names: Viktor
+      - family-names: Zahn
+        given-names: Philipp
+    year: 2018
+    url: https://arxiv.org/abs/1603.04641
+  - type: article
+    title: Bayesian Open Games
+    authors:
+      - family-names: Bolt
+        given-names: Joe
+      - family-names: Hedges
+        given-names: Jules
+      - family-names: Zahn
+        given-names: Philipp
+    year: 2023
+    url: https://arxiv.org/abs/1910.03656

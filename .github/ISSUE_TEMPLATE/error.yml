@@ -1,0 +1,18 @@
+name: Algo está mal
+description: Un error en el texto, en una figura, en un programa o en una cuenta
+labels: [error]
+body:
+  - type: input
+    id: donde
+    attributes: { label: '¿En qué lección o archivo?', placeholder: 'Lección 10.2, o modelos/reserva.hs' }
+    validations: { required: true }
+  - type: textarea
+    id: que
+    attributes: { label: '¿Qué pasa y qué esperabas?', description: 'Si es un número, di de dónde sale el correcto.' }
+    validations: { required: true }
+  - type: textarea
+    id: codigo
+    attributes: { label: El programa y su respuesta, description: 'Solo si es un programa.', render: haskell }
+  - type: input
+    id: navegador
+    attributes: { label: Navegador y dispositivo, description: 'Solo si es algo de la página.' }

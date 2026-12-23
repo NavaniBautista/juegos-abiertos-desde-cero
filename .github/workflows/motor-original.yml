@@ -1,0 +1,13 @@
+# Vuelve a correr los modelos en Open Game Engine. Se lanza a mano desde la pestaña Actions.
+name: Comparar con Open Game Engine
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  comparar:
+    runs-on: ubuntu-24.04
+    env: { LANG: C.UTF-8 }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ghc libghc-comonad-dev libghc-extra-dev libghc-hashable-dev libghc-mtl-dev
+      - run: node pruebas/original/anotar.mjs --comparar

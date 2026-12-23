@@ -1,0 +1,22 @@
+{
+  "name": "juegos-abiertos-desde-cero",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Curso animado de teoría de juegos composicional con Haskell",
+  "homepage": "https://navanibautista.github.io/juegos-abiertos-desde-cero/",
+  "author": "NeoCats",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "construir": "node curso/generar.mjs",
+    "borrador": "node curso/generar.mjs --borrador",
+    "ver": "node curso/servir.mjs",
+    "test": "npm run probar:escenas && npm run probar:lenguaje && npm run probar:haskell && npm run probar:consultas",
+    "probar:escenas": "node curso/pruebas/escenas.mjs",
+    "probar:lenguaje": "node curso/pruebas/lenguaje.mjs",
+    "probar:haskell": "node curso/pruebas/haskell.mjs",
+    "probar:consultas": "node curso/pruebas/consultas.mjs",
+    "anotar": "node curso/pruebas/haskell.mjs --anotar",
+    "publicar": "node curso/publicar.mjs"
+  }
+}

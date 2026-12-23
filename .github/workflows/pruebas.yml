@@ -1,0 +1,38 @@
+name: Pruebas
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  modelos:
+    name: Motor y modelos
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ghc: ['9.4', '9.8']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: latest
+      - run: cabal build all --enable-tests
+      - run: cabal test all --test-show-details=direct
+        env: { LANG: C.UTF-8 }
+  curso:
+    name: Página, figuras y programas
+    runs-on: ubuntu-latest
+    env: { LANG: C.UTF-8 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: haskell-actions/setup@v2
+        with: { ghc-version: '9.4' }
+      - run: npm test
+      - name: La página corresponde al código
+        run: npm run construir && git diff --exit-code --stat docs

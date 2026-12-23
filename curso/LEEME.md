@@ -1,0 +1,70 @@
+# La página del curso
+
+El texto está en `contenido/`, las figuras en `componentes/escenas/` y `generar.mjs` arma con todo eso la carpeta `docs/`. Solo hace falta Node 22. No hay paquetes que instalar.
+
+```sh
+npm run construir     # arma docs/
+npm run ver           # la abre en http://127.0.0.1:8000/
+npm test              # figuras, retos, traductor y programas (necesita GHC)
+npm run publicar      # sube docs/ a la rama gh-pages
+```
+
+`npm run borrador` construye aunque falten programas o enlaces, útil mientras se escribe.
+
+## Escribir una lección
+
+Cada capítulo es un archivo `.curso` de texto sencillo. La primera letra del renglón dice qué es. Lo demás es un párrafo.
+
+| Renglón | Qué hace |
+| --- | --- |
+| `=== Título \| texto` | Abre una parte del curso |
+| `# id \| número \| título \| corto \| letra \| resumen` | Abre un capítulo. La letra (X, Y, R, S, P, Q, Z o T) le da su color |
+| `## id \| título \| corto \| diapositivas` | Abre una lección |
+| `### título` | Un subtítulo |
+| `~ texto` | Entrada del capítulo |
+| `* texto` | Lista |
+| `% figura \| nombre \| pie \| pregunta` | Una figura. Le siguen un `- título \| texto` por cada paso y un `+ reto \| qué se logra` |
+| `$ programa \| título \| consigna` | Un programa para completar. Le siguen las expresiones sugeridas, con `λ expresión` |
+| `? pregunta \| a \| b \| c \| correcta \| solución \| pista` | Un ejercicio. La correcta es 0, 1 o 2 |
+| `= fórmula` | Una ecuación centrada, con los comandos de la presentación |
+| `@ Título. \| texto` … `@/` | Una definición |
+| `> título` … `>/` | Una demostración que se despliega. Cada paso empieza con `+ ` |
+| `! título \| texto`, `!! título \| texto` | Una caja y una advertencia |
+| `: título \| texto` | Una nota al margen |
+| `§ etiqueta \| texto` | De dónde viene un caso y cómo se comprobó |
+| `& texto` | Una referencia |
+
+Dentro del texto sirven `**negritas**`, `*cursivas*`, `` `código` ``, `$fórmulas$` y `[enlaces](https://…)`. Un número con signo de pesos, como $60, se entiende como precio si le sigue un espacio o puntuación.
+
+El generador se detiene si una figura tiene más pasos que su relato, si un programa no tiene solución o si un enlace no lleva a ningún lado.
+
+## Hacer una figura
+
+Una escena es una función del estado que devuelve SVG. No recuerda nada del cuadro anterior, así que cualquier instante se puede dibujar, filmar o probar por separado.
+
+```js
+export const ejemplo = escena({
+  tam: [520, 340],
+  controles: [barra('p', 'Margen', 0, 12, 1, 'P')],
+  inicio: { p: 4, t: 0 },          // el estado antes del primer paso
+  libre: { t: 1 },                 // cómo se ve al explorar
+  pasos: [{ ms: 1500, a: { t: 1 } }, { ms: 1200, a: { p: 8 } }],
+  dibuja({ p, t }) { return [lamina('', …, { w: 520, h: 340, desc: 'qué se ve' })] },
+  lee({ p }) { return `Con margen ${p}…` },
+  meta: ({ p }) => p === 6         // cuándo está resuelto el reto
+})
+```
+
+`componentes/dibujo.js` trae lo necesario para dibujar: cables, cajas, fichas que viajan, ejes y texto. La figura se da de alta en `componentes/catalogo.js`.
+
+**El color de un cable es su tipo.** P es oro, Q rojo, X azul, S verde, Y magenta, R morado, Z cian y T naranja. Son los colores del LaTeX. Se usan igual en el dibujo, en la fórmula, en el código y en los controles. Cada letra tiene tres tonos: el del cable, el del texto y el del fondo.
+
+## Los programas
+
+La solución vive en `../codigo/laboratorios` o en `../modelos`. El código con el que empieza la lección vive en `contenido/talleres`, con el mismo nombre. El editor señala los renglones en que difieren. Después de cambiar uno, `npm run anotar` vuelve a guardar la salida esperada.
+
+El compilador es [MicroHs](https://github.com/augustss/MicroHs) convertido a WebAssembly. Corre en un proceso aparte que se tira después de cada programa, y se detiene a los doce segundos. [`haskell-web/compilar.sh`](haskell-web/compilar.sh) lo vuelve a construir.
+
+## Las animaciones del README
+
+`python3 curso/herramientas/filmar.py` las filma desde las mismas figuras. Necesita Playwright con Chrome y ffmpeg.

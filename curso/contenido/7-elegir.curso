@@ -76,5 +76,5 @@ data Juego p q x s y r = Juego
 ```
 $ 74-motor | El dilema, resuelto | `persona` es una esquina que elige con `argmax`. `entorno` convierte un lente sin jugadores en un juego. Conecta dos personas en paralelo con el coestado de los pagos, igual que en el capítulo 6.
 λ estrategias dilema
-λ equilibriosCerrado (persona `enSerie` entorno (funToCostate (const 7)))
+λ equilibrios (persona `enSerie` entorno (funToCostate (const 7))) () id
 ? Un juego tiene diez personas con dos opciones cada una. ¿Cuántos perfiles recorre este motor? | 20 | 100 | 1024 | 2 | Son $2^{10}$. Buscar uno por uno deja de servir muy pronto. El motor profesional hace otra cosa, y en el capítulo 9 verás cuál. | Cada persona duplica la cantidad de perfiles.

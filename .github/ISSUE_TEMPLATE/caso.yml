@@ -1,0 +1,15 @@
+name: Proponer un caso
+description: Una situación que valdría la pena modelar
+labels: [caso]
+body:
+  - type: textarea
+    id: pregunta
+    attributes: { label: '¿Cuál es la pregunta?', description: 'Una sola, que se conteste con un sí, un no o un número.' }
+    validations: { required: true }
+  - type: textarea
+    id: quien
+    attributes: { label: 'Quién decide, qué sabe y qué gana' }
+    validations: { required: true }
+  - type: input
+    id: fuente
+    attributes: { label: '¿Dónde se puede leer más?' }
