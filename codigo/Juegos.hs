@@ -48,10 +48,7 @@ nash e e' k (p, p') =
   e  (\d -> fst (k (d, p'))) p &&
   e' (\d -> snd (k (p, d))) p'
 
--- ---------------------------------------------------------------------
---  Juegos abiertos
--- ---------------------------------------------------------------------
-
+-- | Un juego abierto: una arena, una lista de estrategias y una selección.
 data Juego p q x s y r = Juego
   { arena       :: ParaLens p q x s y r  -- dónde se juega
   , estrategias :: [p]                   -- qué se puede elegir

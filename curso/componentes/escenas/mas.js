@@ -86,7 +86,7 @@ export const cadenaPrecios=escena({
   const xs=[x0,x0+COSTO*e,x0+(COSTO+p)*e,x0+(COSTO+p+q)*e],y=70,h=44;
   let s=texto(x0,y-16,'precio de una taza',C.grafito,15,'start')+rect(xs[0],y,COSTO*e,h,C.X,C.lamina,2,5)+rect(xs[1],y,p*e,h,C.P,C.lamina,2,5)+rect(xs[2],y,q*e,h,C.P,C.lamina,2,5,'opacity=".62"');
   s+=fuerte((xs[0]+xs[1])/2,y+28,'$2',C.sobre,14)+(p>1.2?fuerte((xs[1]+xs[2])/2,y+28,pesos(P),'#1e2230',14):'')+(q>1.2?fuerte((xs[2]+xs[3])/2,y+28,pesos(Q),C.tinta===C.papel?'#1e2230':'#1e2230',14):'')+valor(xs[3]+32,y+h/2,pesos(R.z),'Z',{t:17});
-  s+=texto((xs[0]+xs[1])/2,y+h+18,'costo',C.Xt,13)+(p>2.6?texto((xs[1]+xs[2])/2,y+h+18,'tostador',C.Pt,13):'')+(q>2.6?texto((xs[2]+xs[3])/2,y+h+18,'cafetería',C.Pt,13):'');
+  s+=[['X','costo',0,1],['P','tostador',66,1],['P','cafetería',154,.62]].map(([T,n,dx,o])=>rect(x0+dx,y+h+9,11,11,C[T],'none',0,3,`opacity="${o}"`)+texto(x0+dx+16,y+h+19,n,C.grafito,14,'start')).join('');
   // Las tazas vendidas, una por una.
   s+=texto(x0,168,`tazas vendidas, ${R.t}`,C.grafito,15,'start')+junta(25,i=>{const X=x0+7+(i%25)*13.4,on=op(entre(29-2*(COSTO+p+q)-i),punto(X,186,5,C.T));return punto(X,186,5,C.niebla,C.linea,1)+on});
   const br=(y,n,v,o=1)=>{const w=Math.min(300,v*3.4);return texto(x0,y-9,n,C.grafito,15,'start')+rect(x0,y,300,24,C.niebla,'none',0,5)+rect(x0,y,Math.max(3,w),24,C.Q,'none',0,5,`opacity="${o}"`)+fuerte(x0+Math.max(3,w)+10,y+17.5,pesos(v),C.Qt,16,'start')};
@@ -176,7 +176,7 @@ export const aprende=escena({
   let s=caja(x1,y0,W,h,{brillo:Math.max(pulso(t,.55,.85),pulso(t,3.85,4.3)),color:t<2.4?'Y':'Q'})+caja(x2,y0,W,h,{brillo:Math.max(pulso(t,1.25,1.6),pulso(t,3.05,3.4)),color:t<2.4?'Z':'Q'})+puntaDer(ux,y0-4,80,h+8,28,{brillo:pulso(t,2.05,2.55),color:'T'});
   s+=codigo(x1+W/2,y0+h/2+6,'lineal',C.tinta,15)+codigo(x2+W/2,y0+h/2+6,'sesgo',C.tinta,15)+codigo(ux+36,y0+h/2+6,'error',C.tinta,15)+ab;
   s+=letra(x1+4,64,'p',C.P,22)+letra(x1+82,64,'q',C.Q,22)+letra(x2+4,64,'p′',C.P,22)+letra(x2+84,64,'q′',C.Q,22);
-  s+=op(fase(t,.1,.2)*.999,valor(x1+22,30,corto(w),'P',{t:14}))+op(fase(t,.8,.9)*.999,valor(x2+22,30,corto(b),'P',{t:14}))+op(fase(t,3.95,4.05),valor(x2+66,30,corto(r),'Q',{t:14}))+op(fase(t,4.95,5),valor(x1+70,30,corto(q),'Q',{t:14}));
+  s+=op(fase(t,.1,.2)*.999,valor(x1+10,30,corto(w),'P',{t:14}))+op(fase(t,.8,.9)*.999,valor(x2+10,30,corto(b),'P',{t:14}))+op(fase(t,3.95,4.05),valor(x2+74,30,corto(r),'Q',{t:14}))+op(fase(t,4.95,5),valor(x1+74,30,corto(q),'Q',{t:14}));
   s+=op(fase(t,2,2.1),texto(225,272,`predijo ${corto(zz)} y era ${cifra(y)}`,C.tinta,16))+op(fase(t,3,3.1),texto(225,296,Math.abs(r)<.005?'no hay nada que corregir':`se ${r>0?'pasó':'quedó corto'} por ${corto(Math.abs(r))}`,C.grafito,16));
   // Los datos y la recta que propone el modelo.
   const g=ejes({x0:-2.5,x1:2.5,y0:-6,y1:8,xs:[-2,-1,0,1,2],ys:[-4,0,4,8],m:[54,40,420,274]}),recta=[-2.5,2.5].map(a=>[a,w*a+b]);

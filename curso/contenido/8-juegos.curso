@@ -1,0 +1,63 @@
+# mas-juegos | 8 | Cuatro juegos con las mismas piezas | Más juegos | T | Observar, poner precios, comparar dilemas y aprender.
+~ El motor ya está completo. Aquí se usa en cuatro situaciones distintas, y en ninguna hace falta agregarle una pieza.
+
+## observar | Cuando alguien decide después | Observar | 
+Dos personas quieren cenar juntas. A la primera le gustan más los tacos y a la segunda, la pizza. Si la primera llega antes y pide, la segunda **ve** lo que pidió. Su estrategia deja de ser un platillo y se vuelve un plan que dice qué pedir en cada caso. En los cables eso se nota enseguida. A la segunda persona le entra algo por la izquierda.
+% observa | Dos platillos, cuatro planes | A la izquierda, los cables. A la derecha, los pagos de cada combinación. | ¿Una amenaza puede ser un equilibrio?
+- La segunda ve la jugada | Por el cable rosa le llega lo que pidió la primera.
+- Su estrategia es una función | Hay dos cosas que puede ver y dos respuestas para cada una. Son cuatro planes.
+- El pago se reparte | La segunda se queda con el suyo y pasa el otro hacia la izquierda, como la cafetería pasaba el pedido.
+- Tres equilibrios | En esas casillas nadie mejora si cambia solo.
+- Una amenaza | «Pediré pizza hagas lo que hagas.» Si la primera le cree, le conviene pedir pizza. Funciona porque nunca se pone a prueba.
+- El que sí se cumpliría | Si de verdad le sirvieran tacos, a la segunda le convendría pedir tacos. El único plan que siempre le conviene cumplir es imitar.
++ Encuentra un equilibrio en el que se cene pizza. | La primera pide pizza porque la segunda amenaza con pedirla siempre. Nash no revisa las amenazas que nadie pone a prueba.
+! Lo que Nash no mira | La definición solo compara lo que pasa con lo que pasaría si **una** persona cambia. Un plan puede decir disparates sobre situaciones que no van a ocurrir. Para exigir que también esas promesas se cumplan hay que pedir equilibrio en cada subjuego.
+$ 81-observar | Planes en lugar de jugadas | `nashDe` revisa que la primera persona no quiera cambiar de platillo. Falta revisar que la segunda no quiera cambiar de plan. Compara con cada plan `g` de la lista.
+λ map (\(n, f) -> (n, jugar Pizza f)) planes
+λ [ n | (n, f) <- planes, f Tacos == Tacos, f Pizza == Pizza ]
+? La segunda persona puede ver tres platillos y elegir entre dos bebidas. ¿Cuántos planes tiene? | 5 | 6 | 8 | 2 | Para cada uno de los tres platillos hay dos respuestas posibles, así que son $2\cdot2\cdot2$. | Un plan contesta una vez por cada cosa que se pueda ver.
+
+## precios | Dos márgenes sobre el mismo café | Precios | 
+En el capítulo 4 el tostador y la cafetería ganaban $39 cada uno si los dos sumaban $3. Ahora que pueden elegir, vamos a ver si se quedan ahí. Cada uno decide su margen pensando en su ganancia, y los dos márgenes caen sobre el mismo precio.
+% precios | El plano de los dos márgenes | Arrastra el punto. Las flechas dicen hacia dónde lo movería cada negocio. | ¿Quién sale perdiendo cuando cada quien busca lo suyo?
+- Tres pesos cada uno | La taza sale en $8, se venden 13 y cada negocio gana $39.
+- Los dos quieren subir | Si solo uno sube a $5, gana $45. El otro baja a $27.
+- La mejor respuesta | Cada punto de estas líneas es lo mejor que puede hacer un negocio para un margen fijo del otro.
+- Donde se cruzan | Con $4 y $4 ninguno quiere moverse. La taza sube a $10 y cada uno gana $36, menos que al principio.
+- Si el tostador va primero | Escoge $6 sabiendo que la cafetería responderá con $3. Él gana más, ella menos y el café cuesta todavía más.
+- Una sola dueña | Si los dos negocios fueran de la misma persona, sumaría $6 en total. Gana $78 y vende más barato.
++ El tostador cobra $2. Encuentra la mejor respuesta de la cafetería. | Le conviene $5, que le deja $55. Cuando uno cobra poco, el otro aprovecha.
+Dos vendedores en fila cobran más que uno solo. En economía se llama **doble marginalización**, y Joseph Spengler la describió en 1950. Explica por qué muchas empresas compran a sus proveedores o les imponen el precio final.
+$ 82-precios | La cadena como juego | `negocio` es un lente con sus márgenes y su `argmax`. Conecta dos para formar la cadena.
+λ equilibrios cadena 5 clientes
+λ recompensa (arena cadena) 2 clientes (6, 3)
+? Con los dos negocios por separado, ¿qué les pasa a los clientes? | Pagan menos, porque hay competencia | Pagan más, porque cada margen se fija sin pensar en el daño al otro | Pagan lo mismo | 1 | Cuando la cafetería sube $1 pierde clientes, y el tostador también los pierde. Ese daño no aparece en las cuentas de la cafetería. | Compara la taza de $10 con la de $8.
+
+## vecindario | Los vecinos del dilema | Vecindario | 
+El dilema del prisionero es un punto en un mapa. Deja fijo que cooperar juntos paga 2 y traicionarse paga 0. Mueve los otros dos pagos, el de quien traiciona a alguien que coopera y el de quien coopera solo. Al cruzar ciertas líneas cambia la cantidad de equilibrios y el juego recibe otro nombre.
+% vecindario | Cuatro juegos en un plano | Arrastra el punto morado. La tabla de la derecha se recalcula. | ¿Qué hay que cambiar para salir de un dilema?
+- Dos pagos que se mueven | A la derecha, la tentación de traicionar. Hacia arriba, lo que recibe quien cooperó solo.
+- El dilema | Traicionar tienta y cooperar solo sale caro. El único equilibrio es traicionarse.
+- La caza del ciervo | Baja la tentación. Cooperar juntos ya es equilibrio, pero desconfiar también lo es.
+- La gallina | Traicionar tienta, y aun así ceder es mejor que chocar. En cada equilibrio uno cede y el otro no.
+- La armonía | Sin tentación y sin castigo por cooperar solo, no hay problema que resolver.
++ Busca un punto donde las cuatro casillas sean equilibrio. | En el centro del mapa hay empates por todos lados y nadie *gana* cambiando. Es un caso frágil. Cualquier empujón lo saca de ahí.
+$ 83-vecindario | Un juego con dos perillas | Completa los dos pagos que faltan. `t` es para quien traiciona a alguien que coopera y `s`, para quien cooperó solo.
+λ equilibriosDe 2 0
+λ [ (t, s) | t <- [0 .. 4], s <- [-2 .. 2], length (equilibriosDe t s) == 1 ]
+? Dos países pueden desarmarse o rearmarse. Prefieren desarmarse juntos, pero quien se desarma solo queda en peligro. ¿A qué juego se parece? | A la caza del ciervo | Al dilema del prisionero | A la gallina | 0 | Si de verdad prefieren desarmarse juntos, no hay tentación de traicionar. Hay dos equilibrios y el problema es la confianza. | Fíjate en si alguien ganaría rearmándose mientras el otro se desarma.
+
+## aprender | Los mismos cables aprenden | Aprender | 
+Cambia lo que viaja por los cables. Que $\tP$ sean los pesos de un modelo, que $\tX$ sea un dato y que lo que regresa sea un error. De ida, el lente predice. De vuelta, reparte la corrección entre sus pesos. Entrenar una red neuronal es componer lentes parametrizados, y el operador es el mismo `>>>>`.
+% aprende | Dos lentes que ajustan una recta | A la izquierda, un dato recorre el modelo. A la derecha, la recta que resulta. | ¿Qué hace aquí el papel de la recompensa?
+- Otro oficio, los mismos cables | `lineal` multiplica por un peso y `sesgo` suma otro. Al final, una caja mide el error.
+- De ida, una predicción | Entra 2. El modelo todavía no sabe nada y responde −2. Debía ser 5.
+- De vuelta, la corrección | El error es −7. A cada peso le toca una parte, y sube por el cable rojo.
+- Una ronda | Después de ver los cinco datos la recta ya apunta hacia el otro lado.
+- Veinte rondas | Los pesos llegan a 2 y 1. Son los números con los que se hicieron los datos.
++ Encuentra un tamaño de ajuste con el que el error crezca en lugar de bajar. | Con un ajuste demasiado grande cada corrección se pasa de largo, y la siguiente se pasa más.
+$ 84-aprender | La vuelta de `lineal` | `lineal` predice `w * x`. Si el error es `r`, a su peso le toca `x * r`. Ese es el gradiente. Complétalo y la recta aprenderá.
+λ putL modelo (-1, 0) 2 (-7)
+λ entrena 50
+& La idea está en *Backprop as Functor* (Fong, Spivak y Tuyéras, 2019) y en *Categorical Foundations of Gradient-Based Learning* (Cruttwell, Gavranović, Ghani, Wilson y Zanasi, 2022).
+? En este lente, ¿qué viaja por el cable $\tQ$? | La predicción | La corrección para el peso | El dato original | 1 | En un juego sube la recompensa de quien decidió. Aquí sube lo que debe cambiar cada peso. En los dos casos es información que viene del futuro. | Es el cable que sube.

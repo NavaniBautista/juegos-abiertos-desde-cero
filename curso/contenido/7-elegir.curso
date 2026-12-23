@@ -1,0 +1,79 @@
+# elegir | 7 | Elegir y encontrar equilibrios | Elegir | Z | Un lente dice qué pasa con cada jugada. Falta decir cuál se acepta.
+~ Hasta aquí llega la presentación. Los lentes ya calculan lo que gana cada quien, pero la comparación entre jugadas la hicimos a mano. En este capítulo esa comparación se vuelve una pieza más y el motor queda completo.
+
+## funcion-seleccion | Quien elige ve todas las posibilidades | Selección | 38
+La cafetería está puesta en su lugar. Le llega un costo de $2 y sus clientes ya sabemos cómo responden. Con eso fijo, cada margen produce una ganancia, y todo lo que necesita saber para decidir cabe en una función $k:\tP\to\tQ$. **Elegir** es mirar esa función completa y decir con qué estrategias se queda.
+% seleccion | Tres maneras de elegir | Cada barra es la ganancia que daría un margen. En dorado, los márgenes que la regla acepta. | ¿Todo mundo busca lo más alto?
+- Todas las posibilidades | Con cada margen se corre el lente una vez y se anota la recompensa que sube. Eso es $k$.
+- La más alta | `argmax` baja una línea hasta tocar la barra más alta. Acepta $6, que deja $78.
+- Que alcance | Otra dueña se conforma con ganar $60. Acepta seis márgenes distintos.
+- Una exigencia mayor | Si necesita $85, ningún margen alcanza. Una regla puede quedarse sin nada que aceptar.
+- La más barata que alcance | Una cooperativa quiere el café más barato que le deje $50. Mira la recompensa **y también** la estrategia. Acepta $3.
+- Cambia el entorno, no la regla | Si el café sube a $6, la función $k$ es otra. La misma `argmax` ahora acepta $4.
++ Con la regla «Que alcance», encuentra una exigencia que deje exactamente dos márgenes. | Entre $76 y $77 solo quedan los márgenes de $6 y $7. A una persona así le da igual cuál de los dos.
+@ Función de selección. | Recibe la función que a cada estrategia le asigna su recompensa y devuelve las estrategias aceptables,
+= \varepsilon:(\tP\to\tQ)\to\mathcal P(\tP)
+La más conocida es $\argmax(k)=\{\pv : k(\pv)\ge k(\htmlClass{tP}{d})\ \text{para toda}\ \htmlClass{tP}{d}\}$. En el código, un conjunto se escribe como la pregunta «¿aceptas esta?».
+@/
+$ 71-seleccion | Escribe `argmax` | `suficiente` ya funciona. Completa `argmax`. Acepta `p` cuando ninguna otra estrategia `d` de la lista da más. // `all` recibe una pregunta y una lista, y contesta `True` si todas pasan.
+λ acepta (suficiente 77)
+λ filter (argmax [-3 .. 3] (\x -> x * x)) [-3 .. 3]
+? ¿Por qué una función de selección recibe toda la función $k$ y no solo la recompensa de una estrategia? | Porque para saber si algo es lo mejor hay que compararlo con lo demás | Porque Haskell no acepta números sueltos | Porque la recompensa puede ser negativa | 0 | Un $78 aislado no dice nada. Es el máximo solo cuando se ve junto a las otras doce ganancias. | ¿Se puede saber si 78 es mucho sin ver nada más?
+
+## reparametrizar | Un lente encima de los cables verticales | Reparametrizar | 38
+Los cables $\tP$ y $\tQ$ también son un par, uno baja y otro sube. Por eso admiten un lente. Lo que se ponga ahí traduce la estrategia antes de que llegue a la arena y traduce la recompensa antes de que llegue a la persona. Un impuesto, una multa o un cambio de unidades son lentes de este tipo.
+% reparam | Cambiar los incentivos sin tocar la cafetería | La caja de abajo es la de siempre. A la derecha, lo que ve quien decide. | ¿Qué diferencia hay entre un impuesto y una multa?
+- Dos cables libres | La estrategia entra por arriba y la recompensa sale por arriba. Nadie los ha tocado.
+- Se conecta un lente | Es una multa de $20 para quien cobre más de $5 de margen.
+- La estrategia baja | Pasa por el lente sin cambios. La cafetería cobra $6.
+- La recompensa sube corregida | De los $78 llegan $58.
+- Ahora conviene otra cosa | Las barras de la derecha son la función $k$ nueva. La más alta es la de $5.
+- Un impuesto parejo | Se lleva la cuarta parte de todo. La ganancia baja, y lo mejor sigue siendo $6.
++ Con la multa puesta, encuentra un margen mayor que $6 que todavía deje más de $50. | Con $7 quedan $57 y con $8 quedan $52. Pagar la multa sigue siendo negocio, solo que ya no es el mejor.
+@ Reparametrización. | Dadas $\htmlClass{tP}{\textit{baja}}:\tPp\to\tP$ y $\htmlClass{tQ}{\textit{sube}}:\tPp\times\tQ\to\tQp$, el lente $\cA$ se vuelve otro con parámetros $\slens{\tPp}{\tQp}$, el mismo estado y los mismos pagos.
+@/
+Dos usos que ya nos hacían falta. El `()` que sobraba en el dilema se quita con `reparam (\a -> (a, ())) (\_ (q, ()) -> q)`. Y los paréntesis que se movían en la lección 4.3 se reacomodan igual.
+$ 72-reparam | Una multa | `baja` ya se usa para traducir la estrategia. Falta usar `sube` para traducir la recompensa.
+λ mejores (reparam id (\p q -> q - div q 4) cafe)
+λ mejores (reparam (\p -> p + 1) (\p q -> q) cafe)
+? Un impuesto se queda con la cuarta parte de la ganancia, sin importar el margen. ¿Cambia el margen que conviene? | Sí, conviene uno más bajo | Sí, conviene uno más alto | No, porque todas las barras bajan en la misma proporción | 2 | Si todas las recompensas se multiplican por 0.75, la que era mayor lo sigue siendo. La multa sí lo cambia porque castiga a unas barras y a otras no. | Piensa en qué le pasa a la barra más alta.
+
+## producto-nash | Cada quien revisa lo suyo | Producto de Nash | 38
+Con dos personas, la estrategia es un par y la recompensa también. ¿Qué significa que el par esté bien elegido? Cada una mira solo su parte, supone que la otra no se mueve y aplica su propia regla. El par se acepta si **las dos** aceptan.
+% nash | Dos revisiones y un «y» | Cada renglón encendido compara un renglón o una columna de la tabla. | ¿Siempre queda algún par?
+- Un par a prueba | Las dos personas callan. Vamos a preguntarle a cada una.
+- La primera revisa su columna | Con la segunda callada, confesar le da 0 en lugar de −1. Cambiaría.
+- La segunda revisa su renglón | Le pasa lo mismo. Basta con que una diga que no.
+- Las dos se quedan | Si las dos confiesan, ninguna gana si cambia sola. El par se acepta.
+- Puede haber dos | Dos personas quieren cenar juntas y no se ponen de acuerdo en qué. Tacos con tacos es equilibrio. Pizza con pizza, también.
+- O ninguno | En águila o sol una gana si coinciden y la otra si no. Siempre hay alguien que quiere cambiar.
++ Encuentra un equilibrio en el que la segunda persona gane más que la primera. | Cenar pizza le da 2 a la segunda y 1 a la primera. A la primera no le encanta, pero sola tampoco mejora.
+@ Producto de Nash. | Si $\varepsilon$ y $\varepsilon'$ son funciones de selección para $\tP$ y $\tPp$, su producto acepta $(\pv,\pvp)$ cuando
+= \pv\in\varepsilon\bigl(\htmlClass{tP}{d}\mapsto k(\htmlClass{tP}{d},\pvp)_1\bigr)\quad\text{y}\quad\pvp\in\varepsilon'\bigl(\htmlClass{tP}{d}\mapsto k(\pv,\htmlClass{tP}{d})_2\bigr)
+Con dos $\argmax$, los pares aceptados son los equilibrios de Nash.
+@/
+$ 73-nash | Escribe el producto de Nash | La revisión de la primera persona ya está. Agrega la de la segunda. Ella varía `d` en su lugar y se fija en su recompensa.
+λ nash (argmax [Tacos, Pizza]) (argmax [Tacos, Pizza]) cena (Tacos, Pizza)
+λ equilibriosDe [1 .. 5] (\(a, b) -> (a * (6 - b), b * (6 - a)))
+? En águila o sol no hay equilibrio con jugadas fijas. ¿Qué le falta al motor para encontrar uno? | Más jugadores | Estrategias que respondan al azar | Una tabla más grande | 1 | Echar un volado es una estrategia que no elige una jugada sino una distribución. Para revisarla hace falta calcular promedios, y de eso trata el capítulo 9. | ¿Cómo juegas a águila o sol para que nadie te gane siempre?
+
+## motor-completo | El motor completo | Motor | 38
+Un juego abierto junta tres cosas. La **arena** dice qué pasa con cada jugada, las **estrategias** dicen qué se puede jugar y la **selección** dice qué se acepta. Al componer dos juegos se componen las tres. Encontrar equilibrios consiste en recorrer la lista y quedarse con lo que pase la prueba.
+% motor | De una lista de estrategias a los equilibrios | Cada perfil entra a la arena, sale convertido en pagos y pasa por la selección. | ¿Qué cambia cuando cambias de juego?
+- Todo lo que se puede elegir | Dos opciones por persona dan cuatro perfiles.
+- Uno a la arena | Entra un perfil y salen dos pagos.
+- A revisión | La selección compara esos pagos con los que daría cambiar una sola jugada. Para eso necesita la tabla completa.
+- Se queda el que pasa | Del dilema sale un solo perfil.
+- Otro juego, el mismo motor | Al cambiar los pagos salen dos. El resto del programa quedó igual.
++ Encuentra un juego del que no salga ningún perfil. | Águila o sol. La lista queda vacía, y eso también es una respuesta.
+```Juegos.hs
+data Juego p q x s y r = Juego
+  { arena       :: ParaLens p q x s y r  -- dónde se juega
+  , estrategias :: [p]                   -- qué se puede elegir
+  , acepta      :: Seleccion p q         -- cómo se elige
+  }
+```
+$ 74-motor | El dilema, resuelto | `persona` es una esquina que elige con `argmax`. `entorno` convierte un lente sin jugadores en un juego. Conecta dos personas en paralelo con el coestado de los pagos, igual que en el capítulo 6.
+λ estrategias dilema
+λ equilibriosCerrado (persona `enSerie` entorno (funToCostate (const 7)))
+? Un juego tiene diez personas con dos opciones cada una. ¿Cuántos perfiles recorre este motor? | 20 | 100 | 1024 | 2 | Son $2^{10}$. Buscar uno por uno deja de servir muy pronto. El motor profesional hace otra cosa, y en el capítulo 9 verás cuál. | Cada persona duplica la cantidad de perfiles.
