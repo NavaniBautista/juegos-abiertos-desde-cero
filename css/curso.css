@@ -204,17 +204,19 @@ details[open]>summary .baja-icono{transform:rotate(180deg)}
 .lab{font:1rem/1.45 var(--sf)}
 .arte{display:grid;gap:.6rem 1.4rem;margin:.8rem 0 .4rem;background:var(--lamina);border:1px solid var(--linea);border-radius:14px;padding:clamp(.7rem,1.8vw,1.3rem)}
 .arte.una{justify-items:center}
-.arte.una .panel{width:100%;max-width:47rem}
+/* Las letras miden lo mismo en todas: una figura ancha ocupa más y una alta no pasa de lo que cabe en la pantalla */
+.arte.una .panel{width:100%;max-width:47rem;max-width:min(calc(var(--w)*.084rem),calc(clamp(15rem,100svh - 5rem,34rem)*var(--w)/var(--h)))}
+.gira{display:none}
 .arte.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
 .arte.con-codigo{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center}
 .panel{position:relative;min-width:0}
-.tinta{content-visibility:auto}
+.tinta{content-visibility:auto;overflow-clip-margin:3rem}
 .tinta.libre{content-visibility:visible}
 /* La figura que está cerca de la pantalla va en su propia capa, así el resto de la página no se vuelve a pintar.
    Se le pone desde antes de verla: si se le pusiera al empezar, las letras cambiarían un poco de grosor. */
 .cerca .tinta,.andando .tramo[aria-current] i:after{will-change:transform}
 /* El dibujo anterior se disuelve sobre el nuevo, y las fichas de una segunda vuelta corren encima */
-.foto,.capa{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.foto,.capa{position:absolute;inset:0;pointer-events:none}
 .foto{background:var(--lamina)}
 .panel svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--sf);user-select:none;-webkit-user-select:none}
 .panel text,.lente-vivo text{font-variant-numeric:tabular-nums}
@@ -448,7 +450,7 @@ dialog::backdrop{background:#10131f73}
 .visor-alto h2{font-size:clamp(1.3rem,2.2vw,1.85rem);text-wrap:pretty}
 .visor-numero{color:var(--grafito);font-size:.95rem;font-weight:650}
 .visor-hueco{overscroll-behavior:contain;overflow-y:auto;padding:.9rem clamp(1.1rem,3vw,2.25rem) 1.65rem}
-.visor-hueco .arte.una .panel{max-width:calc((100dvh - 23rem)*1.5);min-width:min(100%,34rem)}
+.visor-hueco .arte.una .panel{max-width:calc((100dvh - 23rem)*var(--w)/var(--h));min-width:min(100%,34rem)}
 
 @media(hover:hover) and (pointer:fine){
  :is(a,.alta button,.texto-boton,.dialogo-pie button):hover{text-decoration:underline;text-underline-offset:4px}
@@ -506,6 +508,7 @@ dialog::backdrop{background:#10131f73}
  table{font-size:.98rem}
  :is(th,td){padding:.55rem .5rem}
 }
+@media screen and (max-width:44rem) and (orientation:portrait) and (pointer:coarse){.gira{display:block;color:var(--suave);font-size:.92rem;text-align:center;margin:.1rem 0 .5rem}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{
  .tinta,.leccion,.mapa{content-visibility:visible!important}
