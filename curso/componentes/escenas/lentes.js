@@ -99,7 +99,7 @@ export const curry=escena({
  controles:[elige('k','Argumentos',['Ninguno','Uno','Dos','Tres'],'N'),barra('p','Margen <span class="tP">p</span>',0,12,1,'P'),barra('r','Tazas <span class="tR">r</span>',0,20,1,'R')],
  inicio:{k:[1,0,0,0],p:4,r:17,firma:0,parte:0},libre:{firma:1,parte:0},cartel:3,
  pasos:[
-  {ms:2600,a:{firma:1}},
+  {ms:2600,a:{firma:u=>u}},
   {ms:1500,a:{k:[0,1,0,0]}},
   {ms:1500,a:{k:[0,0,1,0]}},
   {ms:1700,a:{k:[0,0,0,1]}},
@@ -171,7 +171,7 @@ export const enfoque=escena({
  inicio:{nada:0,k:0,t:0,e:21},libre:{nada:1,k:1,t:3.2},cartel:3,
  accion:{nombre:'Mirar y reemplazar',clave:'t',de:0,hasta:3.2,ms:3400,sola:true},
  pasos:[
-  {ms:2400,a:{nada:1}},
+  {ms:2400,a:{nada:u=>u}},
   {ms:1500,a:{k:1}},
   {ms:1500,a:{t:1.3}},
   {ms:2000,a:{t:3.2}},

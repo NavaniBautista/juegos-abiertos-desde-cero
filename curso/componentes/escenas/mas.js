@@ -169,7 +169,7 @@ export const aprende=escena({
  salto:({n})=>[Number.isInteger(n)],
  accion:{nombre:'Pasar un dato',clave:'t',de:0,hasta:5.2,ms:4800,sola:true},
  pasos:[
-  {ms:2600,a:{oficio:1}},
+  {ms:2600,a:{oficio:u=>u}},
   {ms:2300,a:{t:2.1}},
   {ms:2900,a:{t:5.2}},
   {ms:1600,a:{n:1}},

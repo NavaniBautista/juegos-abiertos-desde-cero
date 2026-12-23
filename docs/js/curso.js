@@ -353,7 +353,7 @@ const tipos=escena({
  libre:{t:3,mira:1,auto:0},cartel:1,
  accion:{nombre:'Conectar',clave:'t',de:-1,hasta:3,ms:3600,sola:'entera'},
  pasos:[
-  {ms:2000,a:{mira:1}},
+  {ms:2000,a:{mira:u=>u}},
   {ms:4200,a:{t:3}},
   {ms:2600,a:{t:u=>u<.4?-suave(u/.4):-1+suave((u-.45)/.4),g:[0,0,0,1]},ventana:{g:[.15,.4]}},
   {ms:1800,a:{auto:1}},
@@ -478,7 +478,7 @@ const crece=escena({
  controles:[barra('n','Personas que juegan',2,12,1,'Y')],
  inicio:{n:2,lee:0,izq:1,der:.25},libre:{lee:1,izq:1,der:1},cartel:3,ajuste:{der:1,n:6},
  pasos:[
-  {ms:1900,a:{lee:1}},
+  {ms:1900,a:{lee:u=>u}},
   {ms:1500,a:{n:3}},
   {ms:2600,a:{n:6}},
   {ms:3000,a:{n:10}},
@@ -708,7 +708,7 @@ const curry=escena({
  controles:[elige('k','Argumentos',['Ninguno','Uno','Dos','Tres'],'N'),barra('p','Margen <span class="tP">p</span>',0,12,1,'P'),barra('r','Tazas <span class="tR">r</span>',0,20,1,'R')],
  inicio:{k:[1,0,0,0],p:4,r:17,firma:0,parte:0},libre:{firma:1,parte:0},cartel:3,
  pasos:[
-  {ms:2600,a:{firma:1}},
+  {ms:2600,a:{firma:u=>u}},
   {ms:1500,a:{k:[0,1,0,0]}},
   {ms:1500,a:{k:[0,0,1,0]}},
   {ms:1700,a:{k:[0,0,0,1]}},
@@ -780,7 +780,7 @@ const enfoque=escena({
  inicio:{nada:0,k:0,t:0,e:21},libre:{nada:1,k:1,t:3.2},cartel:3,
  accion:{nombre:'Mirar y reemplazar',clave:'t',de:0,hasta:3.2,ms:3400,sola:true},
  pasos:[
-  {ms:2400,a:{nada:1}},
+  {ms:2400,a:{nada:u=>u}},
   {ms:1500,a:{k:1}},
   {ms:1500,a:{t:1.3}},
   {ms:2000,a:{t:3.2}},
@@ -957,7 +957,7 @@ const paralelo=escena({
  inicio:{t:0,p:4,p2:3,mira:0,pares:0,solo:0},libre:{t:4.9,mira:1,pares:1,solo:0},cartel:3,
  accion:{nombre:'Correr los dos',clave:'t',de:0,hasta:4.9,ms:4700,sola:true},
  pasos:[
-  {ms:2000,a:{mira:1}},
+  {ms:2000,a:{mira:u=>u}},
   {ms:2300,a:{t:2.4}},
   {ms:2400,a:{t:4.9}},
   {ms:1400,a:{pares:1}},
@@ -1527,7 +1527,7 @@ const aprende=escena({
  salto:({n})=>[Number.isInteger(n)],
  accion:{nombre:'Pasar un dato',clave:'t',de:0,hasta:5.2,ms:4800,sola:true},
  pasos:[
-  {ms:2600,a:{oficio:1}},
+  {ms:2600,a:{oficio:u=>u}},
   {ms:2300,a:{t:2.1}},
   {ms:2900,a:{t:5.2}},
   {ms:1600,a:{n:1}},

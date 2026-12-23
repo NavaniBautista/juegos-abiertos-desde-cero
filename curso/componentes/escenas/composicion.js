@@ -143,7 +143,7 @@ export const paralelo=escena({
  inicio:{t:0,p:4,p2:3,mira:0,pares:0,solo:0},libre:{t:4.9,mira:1,pares:1,solo:0},cartel:3,
  accion:{nombre:'Correr los dos',clave:'t',de:0,hasta:4.9,ms:4700,sola:true},
  pasos:[
-  {ms:2000,a:{mira:1}},
+  {ms:2000,a:{mira:u=>u}},
   {ms:2300,a:{t:2.4}},
   {ms:2400,a:{t:4.9}},
   {ms:1400,a:{pares:1}},

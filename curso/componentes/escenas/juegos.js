@@ -47,7 +47,7 @@ export const crece=escena({
  controles:[barra('n','Personas que juegan',2,12,1,'Y')],
  inicio:{n:2,lee:0,izq:1,der:.25},libre:{lee:1,izq:1,der:1},cartel:3,ajuste:{der:1,n:6},
  pasos:[
-  {ms:1900,a:{lee:1}},
+  {ms:1900,a:{lee:u=>u}},
   {ms:1500,a:{n:3}},
   {ms:2600,a:{n:6}},
   {ms:3000,a:{n:10}},

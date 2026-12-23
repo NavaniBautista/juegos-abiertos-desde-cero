@@ -94,7 +94,7 @@ export const tipos=escena({
  libre:{t:3,mira:1,auto:0},cartel:1,
  accion:{nombre:'Conectar',clave:'t',de:-1,hasta:3,ms:3600,sola:'entera'},
  pasos:[
-  {ms:2000,a:{mira:1}},
+  {ms:2000,a:{mira:u=>u}},
   {ms:4200,a:{t:3}},
   {ms:2600,a:{t:u=>u<.4?-suave(u/.4):-1+suave((u-.45)/.4),g:[0,0,0,1]},ventana:{g:[.15,.4]}},
   {ms:1800,a:{auto:1}},
