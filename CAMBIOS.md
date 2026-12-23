@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.0.4 · 23 de diciembre de 2026
+
+Relectura de las 47 lecciones, con cada figura en todos sus pasos y con los controles al azar.
+
+* **Espacio.** Las figuras ya no dejan huecos arriba y abajo, y cada una ocupa el ancho que le conviene. Lo que falta por contar se asoma desde el principio. En el teléfono, las más anchas avisan que de lado se ven mejor.
+* **Dibujos.** En la 3.2, sin las copias, la ganancia pasa a ser «?». En la 3.5, `put` también recibe la ficha. En la 4.3 se ven los márgenes que suben el precio de $2 a $8. En la 7.2, con el impuesto, se enciende una sola barra. En la 8.2, el precio de una taza de $22 cabe en su cuadro. En la 10.3 y la 13.2, las ganancias negativas ya no tapan los números de abajo.
+* **Textos.** Se corrigieron plurales, como «se vende 1». La lectura de la 10.3 decía que convenía cambiar aunque ya se tuviera lo mejor. Los límites de la tanda en la 14.2 son los que dice la lección. La introducción cuenta bien las lecciones que parten de trabajos publicados.
+
 ## 1.0.3 · 23 de diciembre de 2026
 
 * **Velocidad.** Las figuras, la portada y el juego del principio empiezan a 1.5×. El botón de velocidad pasa a 1× y a 0.6×. Si un texto necesita más tiempo para leerse, la pausa se alarga.

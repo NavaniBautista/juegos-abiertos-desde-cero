@@ -80,7 +80,7 @@ export const senal=escena({
   A+=op(cuenta,fuerte(105,357,`${m1} de ${m1+m2} sirven`,C.St,16)+fuerte(317,357,`${70-m1} de ${100-m1-m2} sirven`,C.St,16));
   const x0=206,k=.115;
   const fila=(y,t,e,ok,b,crece=1)=>{const w=Math.abs(e)*k*crece;return texto(30,y-16,t,C.grafito,15,'start')+rect(e<0?x0-w:x0,y,Math.max(2,w),30,C.Q,'none',0,4,ok?'':'opacity=".45"')+linea([[x0,y-8],[x0,y+38]],C.suave,1.4)+op(crece*2-1,fuerte(e<0?x0-w-8:x0+w+10,y+21,pesos(Math.round(e)),C.Qt,17,e<0?'end':'start'))+op(dec,ficha(ok?74:60,y+64,ok?'comprar':'pasar','P',{t:15,sombra:false})+texto(122,y+69,b,C.grafito,14,'start'))};
-  const D=texto(215,40,'lo que se espera ganar si se compra',C.grafito,16)+op(1-cuenta,op(.3+.7*fase(cien,.6,.8),fila(96,'sin revisar nada',400,true,'',fase(cien,.65,1))))+op(cuenta,fila(96,'con dictamen Bueno',e1,true,'')+fila(226,'con dictamen Malo',e2,ok2,ok2?'a pesar del dictamen':''));
+  const D=texto(215,40,'lo que se espera ganar si se compra',C.grafito,16)+op(1-cuenta,op(.3+.7*fase(cien,.6,.8),fila(156,'sin revisar nada',400,true,'',fase(cien,.65,1))))+op(cuenta,fila(96,'con dictamen Bueno',e1,true,'')+fila(226,'con dictamen Malo',e2,ok2,ok2?'a pesar del dictamen':''));
   return [lamina('',A,{w:430,h:370,desc:'Cien teléfonos separados según el dictamen de la revisión'}),lamina('',D,{w:430,h:370,desc:'Ganancia esperada de comprar con cada dictamen'})];
  },
  lee({a}){const r=reparto(Math.round(a)/100),e=esperada(r.mb,r.mm),u=Math.round(100*r.bb/(r.bb+r.bm)),v=Math.round(100*r.mb/(r.mb+r.mm));return `Con dictamen Bueno sirven <b>${u} %</b> y con dictamen Malo, <b>${v} %</b>. ${e>1e-9?'Conviene comprar en los dos casos, así que la revisión no cambia nada.':Math.abs(e)<=1e-9?'Con dictamen Malo da lo mismo comprar que pasar.':'Conviene hacerle caso al dictamen.'}`},
@@ -102,7 +102,7 @@ const CAFE=`cafe = [opengame|
   returns   : tazas ;
 |]`;
 export const idioma=escena({
- forma:'con-codigo',tam:[[450,340],[450,340]],
+ forma:'con-codigo',tam:[[450,284,42],[450,284]],
  controles:[elige('n','Enciende',['el renglón','inputs','outputs','returns','bordes'],'N')],
  inicio:{n:[0,0,0,0,0],todo:0,marco:0},libre:{todo:1,marco:1},cartel:5,
  pasos:[
@@ -124,7 +124,7 @@ export const idioma=escena({
   s+=letraBorde(mezcla(80,18,m),by+31,'X',C.X,22)+op(m,letra(18,by+79,'S',C.S,22)+letra(436,by+31,'Y',C.Y,22)+letra(436,by+79,'R',C.R,22));
   s+=op(entre(todo*2-1),rotulo(130,by+14,'costo',C.Xt,14)+rotulo(308,by+14,'p',C.Yt,15)+rotulo(322,by+96,'p · tazas',C.Rt,14));
   s+=op(m,rotulo(392,by+8,'costo + p',C.Yt,13)+rotulo(392,by+94,'tazas',C.Rt,13)+rotulo(62,by+94,'tazas',C.St,13)+texto(225,304,'los bordes del bloque',C.grafito,15));
-  return [lamina('',s,{w:450,h:340,desc:'La cafetería dibujada con los campos del lenguaje'}),ventana(CAFE,{titulo:'cafeteria.hs',activa:[[5,6,7,8,9],[5],[8],[9],[2,3,11,12],[]][z],tenue:true})];
+  return [lamina('',s,{w:450,h:284,y:42,desc:'La cafetería dibujada con los campos del lenguaje'}),ventana(CAFE,{titulo:'cafeteria.hs',activa:[[5,6,7,8,9],[5],[8],[9],[2,3,11,12],[]][z],tenue:true})];
  },
  lee({n}){return ['Un renglón es una pieza. <code>operation</code> dice qué juego va dentro de la caja.','<code>inputs</code> es lo que entra por la izquierda, lo que se observa.','<code>outputs</code> pone nombre a lo que sale por la derecha.','<code>returns</code> es lo que regresa. Puede usar cualquier nombre del bloque, aunque aparezca después.','Los campos de afuera son los cuatro cables con los que el bloque se conecta a otros.'][cual(n)]},
  meta:({n})=>cual(n)===3

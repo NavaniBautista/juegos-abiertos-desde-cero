@@ -1,7 +1,7 @@
 // Capítulo 8. Las mismas piezas en otros juegos: observar, negociar precios, clasificar dilemas y aprender.
-import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,codigo,op,fase,pulso,turno,sale,cual,mezcla,entre,rect,punto,linea,si,ficha,valor,barra,elige,cifra,pesos,puntaDer,veces,junta,ejes} from '../dibujo.js';
+import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,codigo,op,fase,pulso,turno,sale,cual,mezcla,entre,rect,punto,linea,si,ficha,valor,barra,elige,cifra,pesos,puntaDer,veces,junta,ejes,mover} from '../dibujo.js';
 import {escena} from '../guion.js';
-import {tabla,nombre,equilibrios,demanda} from './comun.js';
+import {tabla,nombre,equilibrios,demanda,seVenden} from './comun.js';
 
 // ---------- 8.1 La segunda persona ve antes de decidir ----------
 const COMIDA=['tacos','pizza'];
@@ -83,7 +83,7 @@ export const cadenaPrecios=escena({
  ],
  asas:[{panel:1,tipo:'P',nombre:'Punto con los dos márgenes',donde:S=>[62+Math.max(0,Math.min(10,S.p))*33,316-Math.max(0,Math.min(10,S.q))*26],pon:(S,x,y)=>({p:entre((x-62)/33,0,10),q:entre((316-y)/26,0,10)}),tecla:(S,a,b)=>({p:entre(Math.round(S.p)+a,0,10),q:entre(Math.round(S.q)+b,0,10)})}],
  dibuja({p,q,arma,mover,ra,rb,eq,dueno}){
-  const P=Math.round(p),Q=Math.round(q),R=cuentas(P,Q),e=16,x0=52,venden=Math.max(0,29-2*(COSTO+p+q)),ga=p*venden,gb=q*venden;
+  const P=Math.round(p),Q=Math.round(q),R=cuentas(P,Q),e=14.4,x0=52,venden=Math.max(0,29-2*(COSTO+p+q)),ga=p*venden,gb=q*venden;
   // El precio es una barra hecha de tres pedazos que se van sumando.
   const f1=fase(arma,0,.2),f2=fase(arma,.16,.38),f3=fase(arma,.34,.56),f4=fase(arma,.5,.64),f5=entre((arma-.58)/.3),f6=fase(arma,.74,1);
   const xs=[x0,x0+COSTO*e,x0+(COSTO+p)*e,x0+(COSTO+p+q)*e],y=70,h=44,hueco=op(1-f4,rect(x0,y,(COSTO+p+q)*e,h,C.niebla,C.linea,1.2,5));
@@ -93,7 +93,7 @@ export const cadenaPrecios=escena({
   // Las tazas vendidas, una por una.
   s+=`<text x="${x0}" y="168" fill="${C.grafito}" font-size="15">tazas vendidas <tspan fill="${C.Tt}" font-weight="650" opacity="${entre(f5*3).toFixed(2)}">${Math.round(venden)}</tspan></text>`+junta(25,i=>{const X=x0+7+(i%25)*13.4,on=op(entre(Math.min(venden,f5*26)-i),punto(X,186,5,C.T));return punto(X,186,5,C.niebla,C.linea,1)+on});
   const br=(y,n,v,o=1)=>{const w=Math.min(300,v*3.4)*f6;return texto(x0,y-9,n,C.grafito,15,'start')+rect(x0,y,300,24,C.niebla,'none',0,5)+rect(x0,y,Math.max(3*f6,w),24,C.Q,'none',0,5,`opacity="${o}"`)+op(f6*2-1,fuerte(x0+Math.max(3,w)+10,y+17.5,pesos(Math.round(v)),C.Qt,16,'start'))};
-  s+=op(1-dueno,br(232,'gana el tostador',ga)+br(286,'gana la cafetería',gb,.75)+op(f6,texto(x0,340,`entre los dos, ${pesos(Math.round(ga+gb))}`,C.grafito,15,'start')))+op(dueno,br(240,'gana el dueño de los dos negocios',ga+gb)+texto(x0,300,'Es más de lo que juntan por separado',C.tinta,15,'start')+texto(x0,321,'y la taza sale más barata.',C.tinta,15,'start'));
+  s+=op(1-dueno,br(232,'gana el tostador',ga)+br(286,'gana la cafetería',gb,.75)+op(f6,texto(x0,340,`entre los dos, ${pesos(Math.round(ga+gb))}`,C.grafito,15,'start')))+op(dueno,br(240,'gana la dueña de los dos negocios',ga+gb)+texto(x0,300,'Es más de lo que juntan por separado',C.tinta,15,'start')+texto(x0,321,'y la taza sale más barata.',C.tinta,15,'start'));
   // Plano de estrategias.
   const X=v=>62+v*33,Y=v=>316-v*26;let D='';
   for(let i=0;i<=10;i++)D+=linea([[X(i),Y(0)],[X(i),Y(10)]],C.linea,.8)+linea([[X(0),Y(i)],[X(10),Y(i)]],C.linea,.8)+(i%2?'':texto(X(i),Y(0)+20,i,C.suave,14)+texto(X(0)-10,Y(i)+5,i,C.suave,14,'end'));
@@ -110,7 +110,7 @@ export const cadenaPrecios=escena({
   D+=op(.4+.6*f1,punto(X(p),Y(q),9,C.P,C.tinta,2.4));
   return [lamina('',s,{w:430,h:370,desc:'El precio de la taza se reparte entre costo y dos márgenes'}),lamina('',D,{w:430,h:370,desc:'Plano con el margen de cada negocio y sus mejores respuestas'})];
  },
- lee({p,q}){const P=Math.round(p),Q=Math.round(q),R=cuentas(P,Q),a=mejor(Q),b=mejor(P);return `A ${pesos(R.z)} la taza se venden <b>${R.t}</b>. ${a===P&&b===Q?'Nadie gana más si cambia por su cuenta.':[a===P?'':`Al tostador le convendría ${pesos(a)}.`,b===Q?'':`A la cafetería le convendría ${pesos(b)}.`].filter(Boolean).join(' ')}`},
+ lee({p,q}){const P=Math.round(p),Q=Math.round(q),R=cuentas(P,Q),a=mejor(Q),b=mejor(P);return `A ${pesos(R.z)} la taza ${seVenden(R.t)}. ${a===P&&b===Q?'Nadie gana más si cambia por su cuenta.':[a===P?'':`Al tostador le convendría ${pesos(a)}.`,b===Q?'':`A la cafetería le convendría ${pesos(b)}.`].filter(Boolean).join(' ')}`},
  meta:({p,q})=>Math.round(p)===2&&Math.round(q)===mejor(2)
 });
 
@@ -147,7 +147,7 @@ export const vecindario=escena({
   A+=punto(X(t),Y(s),11,C.R,C.tinta,2.4);
   const M=vecino(Tn,Sn),q=equilibrios(M);
   const B=tabla(M,{x:124,y:86,w:140,h:88,filas:COOP,cols:COOP,a1:[.0,.0],a2:[0,0],f1:[1,1],f2:[1,1],raya:0,verde:eq,color:'Y'})+op(m,fuerte(215,38,z==='frontera'?'En la frontera':NOMBRE[z][0].toUpperCase()+NOMBRE[z].slice(1),C.tinta,18))+op(eq,texto(215,300,q.length===1?'Un equilibrio':`${['','','Dos','Tres','Cuatro'][q.length]} equilibrios`,C.St,17));
-  return [lamina('',A,{w:430,h:370,desc:'Plano de juegos de dos por dos según dos de sus pagos'}),lamina('',B,{w:430,h:370,desc:'Tabla del juego elegido, con sus equilibrios'})];
+  return [lamina('',A,{w:430,h:370,desc:'Plano de juegos de dos por dos según dos de sus pagos'}),lamina('',mover(0,22,B),{w:430,h:370,desc:'Tabla del juego elegido, con sus equilibrios'})];
  },
  lee({t,s}){const T=Math.round(t),S=Math.round(s),q=equilibrios(vecino(T,S)).map(([i,j])=>`(${COOP[i]}, ${COOP[j]})`),z=zonaDe(T,S);return `${z==='frontera'?'Está en una frontera.':`Es ${NOMBRE[z]}.`} ${q.length===1?'Su único equilibrio es':'Sus equilibrios son'} ${q.join(', ').replace(/\), ([^)]*\))$/,') y $1')}.`},
  meta:({t,s})=>equilibrios(vecino(Math.round(t),Math.round(s))).length===4
@@ -160,7 +160,7 @@ const RONDAS=30;
 // Una ronda pasa por los cinco datos y corrige después de cada uno.
 export const viaje=TASAS.map(eta=>{let w=-1,b=0;const v=[[w,b]];for(let n=0;n<RONDAS;n++){for(const [x,y] of DATOS){const r=w*x+b-y;w-=eta*r*x;b-=eta*r}v.push([w,b])}return v});
 export const fallo=([w,b])=>DATOS.reduce((s,[x,y])=>s+(w*x+b-y)**2,0);
-const corto=v=>{const a=Math.abs(v),g=v<0?'−':'';return a>=1e6?g+'más de un millón':a>=1000?g+String(Math.round(a)).replace(/\B(?=(\d{3})+$)/g,'\u2009'):cifra(v,a<100?2:0)};
+const corto=v=>{const a=Math.abs(v),g=v<0?'−':'';return a>=1e6?g+'más de un millón':a>=1000?g+String(Math.round(a)).replace(/\B(?=(\d{3})+$)/g,','):cifra(v,a<100?2:0)};
 export const aprende=escena({
  forma:'dos',tam:[[450,350],[450,350]],
  controles:[barra('n','Rondas de entrenamiento',0,RONDAS,1,'P'),elige('eta','Tamaño del ajuste',['chico','mediano','grande'],'N'),elige('d','Dato que se muestra',DATOS.map(([x])=>cifra(x)),'X')],
@@ -196,6 +196,6 @@ export const aprende=escena({
   D+=texto(237,316,`error total ${num(fallo([w,b]))}`,C.tinta,16)+texto(237,338,`recta ${num(w)} · x ${b<0?'−':'+'} ${num(Math.abs(b))}`,C.Pt,16);
   return [lamina('',s+ar,{w:450,h:350,desc:'Dos lentes con pesos como parámetros, conectados a una caja de error'}),lamina('',D,{w:450,h:350,desc:'Cinco datos y la recta que propone el modelo'})];
  },
- lee({n,eta}){const v=viaje[cual(eta)][Math.round(n)],e=fallo(v);return `Después de ${Math.round(n)} ${Math.round(n)===1?'ronda':'rondas'} la recta es <b>${corto(v[0])}x ${v[1]<0?'−':'+'} ${corto(Math.abs(v[1]))}</b>. ${e<.01?'Ya casi es 2x + 1, la que generó los datos.':e>200?'El ajuste es tan grande que cada corrección empeora el error.':'Los datos salieron de 2x + 1.'}`},
+ lee({n,eta}){const v=viaje[cual(eta)][Math.round(n)],e=fallo(v);return `${Math.round(n)?`Después de ${Math.round(n)} ${Math.round(n)===1?'ronda':'rondas'} la recta es`:'Antes de empezar, la recta es'} <b>${corto(v[0])}x ${v[1]<0?'−':'+'} ${corto(Math.abs(v[1]))}</b>. ${e<.01?'Ya casi es 2x + 1, la que generó los datos.':e>200?'El ajuste es tan grande que cada corrección empeora el error.':'Los datos salieron de 2x + 1.'}`},
  meta:({n,eta})=>fallo(viaje[cual(eta)][Math.round(n)])>200
 });

@@ -5,6 +5,9 @@ export const ACC=['calla','confiesa'];
 export const DILEMA=[[[-1,-1],[-3,0]],[[0,-3],[-2,-2]]];
 export const MULTA=[[[-1,-1],[-3,-2]],[[-2,-3],[-4,-4]]];
 export const demanda=(y,D=29)=>Math.max(0,D-2*y);
+// Una taza, dos tazas. Se vende una, se venden dos.
+export const tazas=n=>n===1?'taza':'tazas';
+export const seVenden=(n,clase='')=>`se vende${n===1?'':'n'} <b${clase&&` class="${clase}"`}>${n}</b>`;
 // ¿Le conviene a cada quien quedarse? Devuelve [bien1,bien2].
 export const quietos=(M,i,j)=>[M[i][j][0]>=M[1-i][j][0],M[i][j][1]>=M[i][1-j][1]];
 export const equilibrios=M=>[[0,0],[0,1],[1,0],[1,1]].filter(([i,j])=>quietos(M,i,j).every(Boolean));

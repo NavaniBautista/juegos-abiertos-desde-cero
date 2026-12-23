@@ -1,14 +1,14 @@
 // Capítulos 5 y 6. Lentes concretos y el dilema armado.
 import {C,lamina,caja,puntaDer,puntaIzq,dosPuntas,borrar,corriente,cable,texto,fuerte,letra,codigo,marco,op,fase,pulso,turno,cual,mezcla,rect,punto,valor,barra,elige,cifra,pesos,linea,entre,mover,si,no} from '../dibujo.js';
 import {escena} from '../guion.js';
-import {demanda,DILEMA,ACC} from './comun.js';
+import {demanda,tazas,DILEMA,ACC} from './comun.js';
 import {ventana} from '../colores.js';
 
 const circ=(x,y,l='f',r=17)=>punto(x,y,r,C.caja,C.borde,2)+letra(x,y+7,l,C.tinta,21);
 // ---------- 5.1 Cerrar un lado ----------
 // Mientras j<1 las piezas están separadas y cada una tiene sus propios cables sueltos. Con j=1 comparten los dos.
 export const puntas=escena({
- tam:[640,390],
+ tam:[640,364,26],
  controles:[barra('y','Precio fijo <span class="tY">y</span>',0,15,1,'Y',pesos)],
  inicio:{t:0,y:6,j:0,e:0,te:0,k:.16},libre:{t:3.6,j:1,e:1,te:2.5,k:1},cartel:4,
  accion:{nombre:'Correr otra vez',clave:'t',de:0,hasta:3.6,ms:3700,sola:true},
@@ -38,10 +38,10 @@ export const puntas=escena({
    :op(fase(t,.62,.8),valor(m1-20,a-22,pesos(Y),'Y'))+op(fase(t,2.72,2.9),valor(m2+20,b+22,r,'R'));
   // Escalar: solo quedan los cables de arriba.
   const [eb,er]=corriente(te,[{T:'P',ps:[[288,268],[288,316]],a:0,b:.8,v:'p'},{T:'Q',ps:[[352,316],[352,268]],a:1.5,b:2.3,v:'q'}].map(c=>({...c,t:14})));
-  s+=op(e,dosPuntas(222,316,196,58,34,{brillo:pulso(te,.8,1.5),color:'Q'})+cable('P',[[288,316],[288,345],[302,345]],{g:2.2,r:6})+cable('Q',[[338,345],[352,345],[352,316]],{g:2.2,r:6})+circ(320,345,'f',15)+eb+er+letra(266,284,'P',C.P,21)+letra(374,284,'Q',C.Q,21)+texto(434,340,'escalar',C.tinta,17,'start','font-weight="650"')+texto(434,361,'cerrado por los dos lados',C.grafito,14,'start'));
-  return [lamina('',s+ar,{w:640,h:390,desc:'Un estado, un coestado y un escalar'})];
+  s+=op(Math.max(.14,e),dosPuntas(222,316,196,58,34,{brillo:pulso(te,.8,1.5),color:'Q'})+cable('P',[[288,316],[288,345],[302,345]],{g:2.2,r:6})+cable('Q',[[338,345],[352,345],[352,316]],{g:2.2,r:6})+circ(320,345,'f',15)+eb+er+letra(266,284,'P',C.P,21)+letra(374,284,'Q',C.Q,21)+texto(434,340,'escalar',C.tinta,17,'start','font-weight="650"')+texto(434,361,'cerrado por los dos lados',C.grafito,14,'start'));
+  return [lamina('',s+ar,{w:640,h:364,y:26,desc:'Un estado, un coestado y un escalar'})];
  },
- lee({y}){const Y=Math.round(y);return `El estado anuncia <b class="tY">${pesos(Y)}</b>. El coestado responde <b class="tR">${demanda(Y)}</b> tazas, y el estado borra esa respuesta porque a su izquierda no hay nadie.`},
+ lee({y}){const Y=Math.round(y);return `El estado anuncia <b class="tY">${pesos(Y)}</b>. El coestado responde <b class="tR">${demanda(Y)}</b> ${tazas(demanda(Y))}, y el estado borra esa respuesta porque a su izquierda no hay nadie.`},
  meta:({y})=>demanda(Math.round(y))===5
 });
 
@@ -51,7 +51,7 @@ const TRAS=[
  {n:'Olvida el pago',g:y=>y,p:()=>0},
  {n:'Cobra $1 más',g:y=>y+1,p:(y,r)=>r}];
 export const identidad=escena({
- tam:[640,350],
+ tam:[640,322,28],
  controles:[elige('b','Después de 𝒜',TRAS.map(t=>t.n),'S')],
  inicio:{t:0,b:[1,0,0],mira:0,lado:0,jala:0},libre:{t:5.2,mira:1,lado:1,jala:0},cartel:2,
  accion:{nombre:'Comparar',clave:'t',de:0,hasta:5.2,ms:4400,sola:true},
@@ -75,10 +75,10 @@ export const identidad=escena({
   s+=op(fase(t,2.52,2.7),valor(D+34,a,pesos(z),'Y'))+op(fin,valor(26,c,r,'S'))+valor(26,a,'$2','X')+op(fase(t,2.64,2.82),valor(D+34,c,t1,'R'));
   // Abajo, 𝒜 sola como patrón de comparación.
   const Y=264,q=(n,m)=>cable(n,m,{g:2.8});
-  s+=op(lado,q('X',[[52,Y],[A[0],Y]])+q('S',[[A[0],Y+46],[52,Y+46]])+q('Y',[[A[0]+A[2],Y],[410,Y]])+q('R',[[410,Y+46],[A[0]+A[2],Y+46]])+caja(A[0],Y-24,A[2],94,{letra:'A',t:44})+valor(26,Y,'$2','X')+valor(26,Y+46,r0,'S')+valor(444,Y,pesos(y1),'Y')+valor(444,Y+46,r0,'R'));
+  s+=op(Math.max(.14,lado),q('X',[[52,Y],[A[0],Y]])+q('S',[[A[0],Y+46],[52,Y+46]])+q('Y',[[A[0]+A[2],Y],[410,Y]])+q('R',[[410,Y+46],[A[0]+A[2],Y+46]])+caja(A[0],Y-24,A[2],94,{letra:'A',t:44})+valor(26,Y,'$2','X')+valor(26,Y+46,r0,'S')+valor(444,Y,pesos(y1),'Y')+valor(444,Y+46,r0,'R'));
   const igual=z===y1&&r===r0;
   s+=op(lado*fin,(igual?si(556,Y+22,15):no(556,Y+22,15))+texto(556,Y+58,igual?'hacen lo mismo':'ya no es igual',igual?C.St:C.Qt,16,'middle','font-weight="620"'));
-  return [lamina('',s+ar,{w:640,h:350,desc:'Un lente seguido de otro que debería no cambiar nada'})];
+  return [lamina('',s+ar,{w:640,h:322,y:28,desc:'Un lente seguido de otro que debería no cambiar nada'})];
  },
  lee({b}){const i=cual(b);return ['Lo que entra hacia adelante sale igual, y lo que regresa también. 𝒜 ni se entera de que hay algo conectado.','De ida no cambia nada, pero de regreso borra lo vendido. 𝒜 cree que no vendió ninguna taza.','De ida encarece la taza. Los clientes compran menos y 𝒜 lo resiente.'][i]},
  meta:({b})=>b[2]>.5
@@ -86,7 +86,7 @@ export const identidad=escena({
 
 // ---------- 5.3 La esquina ----------
 export const esquina=escena({
- tam:[560,360],
+ tam:[560,332,22],
  controles:[elige('a','Su estrategia',ACC,'Y'),barra('r','Pago que llega <span class="tR">r</span>',-3,0,1,'R')],
  inicio:{t:0,a:[1,0],r:-1,quien:0},libre:{t:4.5,quien:1},cartel:4,
  accion:{nombre:'Correr otra vez',clave:'t',de:0,hasta:4.5,ms:3900,sola:true},
@@ -103,7 +103,7 @@ export const esquina=escena({
   let s=marco(160,130,200,182)+ab+letra(x1-30,yt+18,'Y',C.Y,28)+letra(x2+30,yt+18,'R',C.R,28)+letra(D+24,ya+9,'Y',C.Y,28)+letra(D+24,yb+9,'R',C.R,28);
   s+=op(quien,texto(x1-52,yt+8,'su estrategia',C.grafito,15,'end')+texto(x1-52,yt+27,'es su acción',C.grafito,15,'end')+texto(x2+52,yt+8,'su recompensa',C.grafito,15,'start')+texto(x2+52,yt+27,'es el pago',C.grafito,15,'start')+texto(260,340,'un jugador que solo decide',C.tinta,17,'middle','font-weight="620"'));
   s+=op(fase(t,1.88,2.04),valor(424,ya-20,A,'Y'))+op(fase(t,4.22,4.4),valor(x2,yt-20,cifra(v),'R'))+valor(x1,yt-20,A,'Y');
-  return [lamina('',s+ar,{w:560,h:360,desc:'Dos cables que bajan y se doblan hacia la derecha'})];
+  return [lamina('',s+ar,{w:560,h:332,y:22,desc:'Dos cables que bajan y se doblan hacia la derecha'})];
  },
  lee({a,r}){return `<code>get</code> deja pasar «${ACC[cual(a)]}» tal cual. <code>put</code> sube el pago <b class="tR">${cifra(Math.round(r))}</b> sin tocarlo.`},
  meta:({a,r})=>a[0]>.5&&Math.round(r)===-3
@@ -113,7 +113,7 @@ export const esquina=escena({
 const E=(x,y)=>[36+(x+.12)*84,54+(4.2-y)*82];
 const DIL='dilema = (corner #### corner)\n         >>>> funToCostate pagos';
 export const ensamble=escena({
- forma:'con-codigo',tam:[[540,440],[440,300]],
+ forma:'con-codigo',tam:[[540,420],[440,300]],
  controles:[elige('a1','J<sub>1</sub>',ACC,'Y'),elige('a2','J<sub>2</sub>',ACC,'Y')],
  inicio:{t:0,a1:[0,1],a2:[1,0],j:0,u:0,c:0,f:[0,0]},libre:{t:3.7,j:1,u:1,c:1,f:[0,0]},cartel:5,ajuste:{f:[0,0]},
  accion:{nombre:'Jugar otra vez',clave:'t',de:0,hasta:3.7,ms:3700,sola:true},
@@ -141,7 +141,7 @@ export const ensamble=escena({
   const V=(x,v,TT,o)=>op(o,valor(E(x,0)[0],E(0,4.2)[1]-10,v,TT,{t:12.5}));
   s+=op(.3+.7*j,T(1.6,'a_1','Y')+T(2.4,'u_1','R')+T(.4,'a_2','Y')+T(.98,'u_2','R')+letra(E(3.3,0)[0],E(0,2.64)[1]+7,'J_1',C.grafito,21)+letra(E(2.6,0)[0],E(0,.75)[1]+7,'J_2',C.grafito,21));
   s+=V(2.42,cifra(p),'R',fase(t,3.42,3.62))+V(1,cifra(q),'R',fase(t,3.42,3.62));
-  return [lamina('',s+ar,{w:540,h:440,desc:'Dos esquinas anidadas conectadas a la matriz de pagos'}),`<div>${ventana(DIL,{titulo:'Main.hs',activa:f.map((v,n)=>v>.5?n+1:0).filter(Boolean),tenue:true})}</div>`];
+  return [lamina('',s+ar,{w:540,h:420,desc:'Dos esquinas anidadas conectadas a la matriz de pagos'}),`<div>${ventana(DIL,{titulo:'Main.hs',activa:f.map((v,n)=>v>.5?n+1:0).filter(Boolean),tenue:true})}</div>`];
  },
  lee({a1,a2}){const i=cual(a1),k=cual(a2),[p,q]=DILEMA[i][k];return `Bajan las estrategias «${ACC[i]}» y «${ACC[k]}». Suben las recompensas <b class="tR">${cifra(p)}</b> y <b class="tR">${cifra(q)}</b>. Por los lados no entra ni sale nada.`},
  meta:({a1,a2})=>a1[0]>.5&&a2[1]>.5
@@ -149,7 +149,7 @@ export const ensamble=escena({
 
 // ---------- 6.2 Pelar el resultado ----------
 export const pelar=escena({
- tam:[640,300],
+ tam:[640,276,12],
  controles:[elige('k','Hasta dónde',['put …','snd (put …)','fst (snd (put …))'],'Q'),elige('a1','J<sub>1</sub>',ACC,'Y'),elige('a2','J<sub>2</sub>',ACC,'Y')],
  inicio:{sale:0,k:[1,0,0],a1:[0,1],a2:[0,1]},libre:{sale:1},cartel:1,
  pasos:[
@@ -173,7 +173,7 @@ export const pelar=escena({
   // Antes de correr se adivina la forma de la respuesta.
   s+=op(.16+.84*o,b);
   s+=op(o*(1-u),texto(320,272,'(lo que sale por la izquierda, las recompensas)',C.grafito,16))+op(u*(1-v),texto(320,272,'snd se queda con las recompensas y suelta lo demás',C.grafito,16))+op(v,texto(320,272,'fst suelta el () que venía de la matriz de pagos',C.grafito,16));
-  return [lamina('',s,{w:640,h:300,desc:'El resultado de put como cajas anidadas'})];
+  return [lamina('',s,{w:640,h:276,y:12,desc:'El resultado de put como cajas anidadas'})];
  },
  lee({k,a1,a2}){const [p,q]=DILEMA[cual(a1)][cual(a2)],n=cual(k),P=`(${cifra(p)}, ${cifra(q)})`;return `Queda <b>${[`(((), ()), (${P}, ()))`,`(${P}, ())`,P][n]}</b>.${n===2?' Es la casilla de la tabla.':''}`},
  meta:({k})=>k[2]>.5

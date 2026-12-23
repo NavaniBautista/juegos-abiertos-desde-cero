@@ -58,6 +58,8 @@ export const ejemplo = escena({
 
 `componentes/dibujo.js` trae lo necesario para dibujar: cables, cajas, fichas que viajan, ejes y texto. La figura se da de alta en `componentes/catalogo.js`.
 
+**El cuadro se ajusta al dibujo.** `tam` dice el ancho y el alto. Si el dibujo empieza más abajo, un tercer número recorta lo que sobra arriba: `tam: [560, 246, 22]`, con `y: 22` en la lámina. Mientras haya una sola fila, ponla en el centro y súbela cuando llegue la otra. En la página, las letras de todas las figuras miden lo mismo.
+
 ### Que el movimiento se sienta natural
 
 * **Todo empieza a 1.5×.** La velocidad está en `RITMOS`, en `componentes/dibujo.js`. Los `ms` de cada paso se escriben como si fuera a 1×. El reproductor alarga la pausa del final cuando el texto necesita más tiempo para leerse.
@@ -71,7 +73,7 @@ Cada figura escribe su SVG completo en cada cuadro. `componentes/cose.js` lo com
 
 `npm run probar:escenas` avisa si una figura no empieza en su primer cuadro, si su reloj retrocede o si algo brinca al terminar un paso.
 
-Al terminar, `python3 curso/herramientas/letreros.py ejemplo` recorre sus pasos y mueve sus controles. Avisa si un letrero queda encima de otro, si lo cruza una línea o si se sale del cuadro.
+Al terminar, `python3 curso/herramientas/letreros.py ejemplo` recorre sus pasos y mueve sus controles. Avisa si un letrero queda encima de otro, si lo cruza una línea o si se sale del cuadro. Mueve los controles de uno en uno, así que conviene probar también sus extremos juntos.
 
 **El color de un cable es su tipo.** P es oro, Q rojo, X azul, S verde, Y magenta, R morado, Z cian y T naranja. Son los colores del LaTeX. Se usan igual en el dibujo, en la fórmula, en el código y en los controles. Cada letra tiene tres tonos: el del cable, el del texto y el del fondo.
 

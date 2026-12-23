@@ -96,7 +96,7 @@ export const reparam=escena({
   s+=op(fase(t,4.32,4.5),valor(xp,22,pesos(e),'P')+valor(xq+6,22,cobra,'Q'));
   s+=op(fase(t,3.12,3.28)*(1-nada),valor(xq+74,by-28,pesos(q),'Q',{t:14}));
   // Derecha: lo que ve el jugador después de poner el lente.
-  const kk=K.map((w,i)=>ley.reduce((a,l,j)=>a+l*LEYES[j](i,w),0)),kv=K.map((w,i)=>mezcla(w,kk[i],ve)),mejor=v=>{const m=Math.max(...v);return v.map(w=>entre(1-(m-w)*1.05))},b0=mejor(K),b1=mejor(kk),puesto=ve*(1-nada);
+  const kk=K.map((w,i)=>ley.reduce((a,l,j)=>a+l*LEYES[j](i,w),0)),kv=K.map((w,i)=>mezcla(w,kk[i],ve)),cima=v=>{const m=Math.max(...v);return v.map(w=>m-w<1e-9?1:0)},b0=cima(K),porLey=LEYES.map(f=>cima(K.map((w,i)=>f(i,w)))),b1=K.map((_,i)=>ley.reduce((a,l,j)=>a+l*porLey[j][i],0)),puesto=ve*(1-nada);
   const G={L:52,R:410,B:304,A:66,tope:88,ancho:19},b=barras(kv,{...G,bien:b0.map((w,i)=>mezcla(w,b1[i],ve)),sombra:K,oSombra:ve,elegida:p,foco:ve,t:14});
   const D=b.s+op(1-puesto,texto(210,30,'sin el lente',C.grafito,15))+op(puesto,texto(210,30,'con el lente puesto',C.grafito,15))+texto(214,362,'margen',C.grafito,15,'end')+op(1-ve,letra(222,363,'p',C.P,21,'start'))+op(ve,letra(222,363,'p′',C.P,21,'start'));
   return [lamina('',s+ar,{w:420,h:380,desc:'Un lente conectado a los cables de estrategia y recompensa'}),lamina('',D,{w:420,h:380,desc:'La recompensa de cada margen antes y después'})];
@@ -113,7 +113,7 @@ export const JUEGOS=[
 ];
 const NASH="nash e e' k (p, p') =\n  e  (\\d -> fst (k (d, p'))) p &&\n  e' (\\d -> snd (k (p, d))) p'";
 export const nash=escena({
- forma:'con-codigo',tam:[[430,300],[430,300]],
+ forma:'con-codigo',tam:[[430,276,22],[430,276]],
  controles:[elige('g','Juego',JUEGOS.map(j=>j.nombre),'R'),elige('a1','<span class="tP">p</span>',['la primera','la segunda'],'P'),elige('a2','<span class="tP">p′</span>',['la primera','la segunda'],'P')],
  inicio:{g:[1,0,0],a1:[1,0],a2:[1,0],prueba:0,f1:0,f2:0,on:[0,0,0],verde:0},libre:{prueba:1,f1:1,f2:1,on:[0,1,1],verde:0},cartel:3,
  zonas:celdas(112,70,146,92,['la primera','la segunda']),
@@ -130,7 +130,7 @@ export const nash=escena({
   const T=JUEGOS.map((J,q)=>op(g[q],tabla(J.M,{a1:a1.map(v=>v*prueba),a2:a2.map(v=>v*prueba),f1:a2.map(v=>v*f1),f2:a1.map(v=>v*f2),raya:1,verde:verde*g[q],filas:J.ops,cols:J.ops,color:'P'}))).join('');
   // El veredicto de cada quien, debajo de la tabla.
   const dice=(x,n,b,o)=>op(o,(b?si:no)(x,277,11)+letra(x+20,283,n,C.grafito,18,'start')+texto(x+42,282,b?'se queda':'cambiaría',C.tinta,15,'start'));
-  return [lamina('',T+dice(130,'J_1',b1,Math.max(on[1],on[2]))+dice(276,'J_2',b2,on[2]),{w:430,h:300,desc:'Tabla de pagos con la comparación de cada persona'}),ventana(NASH,{titulo:'Juegos.hs',activa:on.map((v,q)=>v>.5?q+1:0).filter(Boolean),tenue:true})];
+  return [lamina('',T+dice(130,'J_1',b1,Math.max(on[1],on[2]))+dice(276,'J_2',b2,on[2]),{w:430,h:276,y:22,desc:'Tabla de pagos con la comparación de cada persona'}),ventana(NASH,{titulo:'Juegos.hs',activa:on.map((v,q)=>v>.5?q+1:0).filter(Boolean),tenue:true})];
  },
  lee({g,a1,a2}){const J=JUEGOS[cual(g)],i=cual(a1),j=cual(a2),[b1,b2]=quietos(J.M,i,j);return `<code>(${J.ops[i]}, ${J.ops[j]})</code> ${b1&&b2?'pasa las dos revisiones. Es un <b>equilibrio de Nash</b>.':b1||b2?`no pasa. La ${b1?'segunda':'primera'} persona preferiría cambiar.`:'no pasa. Las dos personas preferirían cambiar.'}`},
  meta:({g,a1,a2})=>{const M=JUEGOS[cual(g)].M,i=cual(a1),j=cual(a2);return quietos(M,i,j).every(Boolean)&&M[i][j][1]>M[i][j][0]}
@@ -138,7 +138,7 @@ export const nash=escena({
 
 // ---------- 7.4 El motor: una lista entra, los equilibrios salen ----------
 export const motor=escena({
- tam:[680,330],
+ tam:[680,292,14],
  controles:[elige('g','Juego',JUEGOS.map(j=>j.nombre),'R')],
  inicio:{g:[1,0,0],filas:0,t:0,fn:0},libre:{filas:1,t:4,fn:1},cartel:3,
  accion:{nombre:'Probar los cuatro',clave:'t',de:0,hasta:4,ms:6400,sola:'entera'},
@@ -171,7 +171,7 @@ export const motor=escena({
   }
   if(!salidas)s+=op(fase(t,3.9,4),texto(rx,cy+5,'ninguno',C.grafito,16));
   s+=texto(ax+aw/2,cy+64,'calcula los pagos',C.grafito,14)+texto(ex+ew/2,cy+64,'revisa desviaciones',C.grafito,14);
-  return [lamina('',s+arriba,{w:680,h:330,desc:'Cada perfil de estrategias pasa por la arena y por la función de selección'})];
+  return [lamina('',s+arriba,{w:680,h:292,y:14,desc:'Cada perfil de estrategias pasa por la arena y por la función de selección'})];
  },
  lee({g}){const J=JUEGOS[cual(g)],e=[0,1,2,3].map(n=>[n>>1,n%2]).filter(p=>quietos(J.M,...p).every(Boolean));return e.length?`De cuatro perfiles ${e.length===1?'queda uno':'quedan dos'}, ${e.map(p=>`<code>(${p.map(q=>J.ops[q]).join(', ')})</code>`).join(' y ')}.`:'De cuatro perfiles no queda ninguno. En todos hay alguien que preferiría cambiar.'},
  meta:({g})=>cual(g)===2

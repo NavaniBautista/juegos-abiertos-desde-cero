@@ -59,11 +59,11 @@ export const tanda=escena({
 // ---------- 14.2 El recorrido de un análisis ----------
 const PARTES=['Pregunta','Modelo','Estrategias','Informe','Límites'],COL=['X','Y','P','S','N'];
 const FICHAS=[
- [['¿En qué orden','deben cobrar?'],['tres personas','dos decisiones','todo en pesos'],['todas cumplen'],['solo aguanta','un orden de seis'],['nadie platica','con nadie']],
+ [['¿En qué orden','deben cobrar?'],['tres personas','dos decisiones','todo en pesos'],['todas cumplen'],['solo aguanta','un orden de seis'],['nadie se enferma','ni es pariente']],
  [['¿Cuánto debe','pagar quien gana?'],['dos sobres','valores ocultos','todo en pesos'],['decir la verdad'],['con la segunda','postura, sí'],['nadie se pone','de acuerdo']],
  [['¿Cuántas','memorias abrir?'],['quien paga','y quien cobra','todo en pesos'],['a veces una,','a veces dos'],['quedan 10 copias','de cada 100'],['los precios','son inventados']]];
 export const metodo=escena({
- tam:[760,300],fluida:true,
+ tam:[760,264,10],fluida:true,
  controles:[elige('caso','El recorrido de',['la tanda','la subasta','el billete'],'N')],
  inicio:{caso:[1,0,0],t:0},libre:{t:6},cartel:5,
  accion:{nombre:'Recorrerlo otra vez',clave:'t',de:0,hasta:6,ms:7000,sola:'entera'},
@@ -82,7 +82,7 @@ export const metodo=escena({
    s+=op(.3,caja(C.suave,C.niebla,C.grafito,1.6))+op(o,caja(C[T],C[T+'s'],C[T+'t'],2.6)+caso.map((v,q)=>{const l=FICHAS[q][i];return op(claro(v),l.map((r,j)=>texto(X+w/2,y+58+(3-l.length)*9+j*20,r,C.tinta,14.5)).join(''))}).join(''));
   }
   s+=caso.map((v,q)=>op(claro(v),texto(380,42,['cómo se analizó la tanda','cómo se analizó la subasta','cómo se analizó el billete'][q],C.grafito,16))).join('');
-  return [lamina('',s,{w:760,h:300,desc:'Cinco cajas en fila: pregunta, modelo, estrategias, informe y límites, con un regreso del informe al modelo'})];
+  return [lamina('',s,{w:760,h:264,y:10,desc:'Cinco cajas en fila: pregunta, modelo, estrategias, informe y límites, con un regreso del informe al modelo'})];
  },
  lee({caso}){return ['La pregunta tenía seis respuestas posibles y el motor dejó una.','La pregunta era de sí o no, y la respuesta cambió con una línea de las reglas.','La respuesta no fue un número fijo, y eso llevó a otra pregunta: qué pasa si la regla se anuncia.'][cual(caso)]},
  meta:({caso})=>cual(caso)===2

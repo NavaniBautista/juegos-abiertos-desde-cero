@@ -23,8 +23,8 @@ export const enRitmo=r=>r+'×';
 export const reposa=(letras,mueve,ritmo)=>Math.max(1700/ritmo,(900+42*letras)/ritmo,400+44*letras-mueve);
 const elegida=w=>{const k=cual(w);return w[k]>.3?k:-1};
 const toma=(o,claves)=>Object.fromEntries(claves.map(q=>[q,o[q]]));
-const medidas=e=>e.tam||[520,340];
-const panelTam=(e,i)=>Array.isArray(medidas(e)[0])?medidas(e)[i]:medidas(e);
+// Ancho, alto y altura en la que empieza cada lámina.
+const panelTam=(e,i)=>{const [w,h,y=0]=Array.isArray(e.tam[0])?e.tam[i]:e.tam;return [w,h,y]};
 
 const mando=(nombre,p,S)=>{
  const id='mando-'+nombre+'-'+p.clave,color=`style="--c:var(--${p.tipo});--ct:var(--${p.tipo}t);--cs:var(--${p.tipo}s)`;
@@ -39,12 +39,14 @@ const mando=(nombre,p,S)=>{
 // HTML inicial: el primer cuadro de la explicación, con todo el relato escrito para quien lee sin JavaScript.
 export function panelInicial(nombre,e,{iconos,pregunta,relato,reto}){
  const S=e.reposo,n=relato.length;
- const arte=e.dibuja(S).map((p,i)=>{const [w,h]=panelTam(e,i);return p.startsWith('<svg')?`<div class="panel"><div class="tinta" style="aspect-ratio:${w}/${h}">${p}</div></div>`:`<div class="panel texto"><div class="tinta libre">${p}</div></div>`}).join('');
+ const arte=e.dibuja(S).map((p,i)=>{const [w,h]=panelTam(e,i);return p.startsWith('<svg')?`<div class="panel" style="--w:${w};--h:${h}"><div class="tinta" style="aspect-ratio:${w}/${h}">${p}</div></div>`:`<div class="panel texto"><div class="tinta libre">${p}</div></div>`}).join('');
  const marcas=relato.map(({titulo},i)=>`<button type="button" class="tramo" aria-label="Paso ${i+1} de ${n}. ${titulo.llano}" title="${titulo.llano}"><i></i></button>`).join('');
  const dicho=relato.map(({titulo,texto,voz})=>`<li data-voz="${xml(voz)}"><strong>${titulo.html}</strong><span>${texto}</span></li>`).join('');
  const mandos=e.controles.map(p=>mando(nombre,p,S)).join('');
  const accion=e.accion?`<button type="button" class="lanzar">${iconos.play}<span>${xml(e.accion.nombre)}</span></button>`:'';
- return `<div class="lab"><div class="arte ${e.forma}">${arte}</div>
+ // Con el teléfono parado, las letras de una figura ancha quedan muy chicas.
+ const gira=e.forma==='una'&&e.tam[0]>=620?'<p class="gira">Con el teléfono de lado se ve más grande.</p>':'';
+ return `<div class="lab"><div class="arte ${e.forma}">${arte}</div>${gira}
 <div class="guion"><div class="mando"><button type="button" class="redondo antes" aria-label="Paso anterior">${iconos.izq}</button><button type="button" class="toca" aria-label="Reproducir la explicación">${iconos.pausa}${iconos.play}${iconos.otra}</button><button type="button" class="redondo despues" aria-label="Paso siguiente">${iconos.der}</button></div>
 <div class="relato"><div class="tramos" role="group" aria-label="Pasos de la explicación">${marcas}</div><ol aria-live="polite"><li class="pregunta activo"><strong>${pregunta}</strong><span>Pulsa ▶ para ver la explicación en ${n} pasos o avanza con las flechas a tu ritmo.</span></li>${dicho}</ol></div></div>
 <div class="explora"><h4>Explora</h4><div class="mandos">${mandos}${accion}<p class="lee" aria-live="off">${e.lee(S)}</p></div></div>
@@ -88,9 +90,9 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
    const b=document.createElement('button');b.type='button';b.className='asa';b.style.setProperty('--c',`var(--${h.tipo||'N'})`);
    b.setAttribute('aria-label',h.nombre+'. Arrástralo o usa las flechas del teclado');
    paneles[h.panel||0].append(b);
-   const [W,H]=panelTam(e,h.panel||0);let tomado=false;
+   const [W,H,Y]=panelTam(e,h.panel||0);let tomado=false;
    // Mientras se arrastra, el punto va pegado al dedo. Al soltarlo se acomoda en la rejilla.
-   const lleva=ev=>{const r=paneles[h.panel||0].querySelector('.tinta').getBoundingClientRect();explorar(h.pon(S,(ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H),0)};
+   const lleva=ev=>{const r=paneles[h.panel||0].querySelector('.tinta').getBoundingClientRect();explorar(h.pon(S,(ev.clientX-r.left)/r.width*W,Y+(ev.clientY-r.top)/r.height*H),0)};
    b.addEventListener('pointerdown',ev=>{if(ev.button)return;tomado=true;b.setPointerCapture?.(ev.pointerId);b.classList.add('tomada');lleva(ev);ev.preventDefault();b.focus({preventScroll:true})});
    b.addEventListener('pointermove',ev=>{if(tomado)lleva(ev)});
    for(const t of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,()=>{if(!tomado)return;tomado=false;b.classList.remove('tomada');explorar(ajusta(toma(S,barras.map(q=>q.p.clave))))});
@@ -153,12 +155,12 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
    }
    for(const q of eligen){const i=elegida(destino&&q.p.clave in destino?destino[q.p.clave]:S[q.p.clave]);if(q.visto!==i){q.visto=i;q.botones.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}}
    for(const {h,b} of agarres){
-    const p=h.donde(S),[W,H]=panelTam(e,h.panel||0);b.hidden=!p;
-    if(p){b.style.left=p[0]/W*100+'%';b.style.top=p[1]/H*100+'%'}
+    const p=h.donde(S),[W,H,Y]=panelTam(e,h.panel||0);b.hidden=!p;
+    if(p){b.style.left=p[0]/W*100+'%';b.style.top=(p[1]-Y)/H*100+'%'}
    }
    if(zonas)zonas({...S,...destino}).forEach((z,i)=>{
-    const b=puestas[i],[W,H]=panelTam(e,z.panel||0),t=b.style;
-    t.left=z.x/W*100+'%';t.top=z.y/H*100+'%';
+    const b=puestas[i],[W,H,Y]=panelTam(e,z.panel||0),t=b.style;
+    t.left=z.x/W*100+'%';t.top=(z.y-Y)/H*100+'%';
     if(z.w){t.width=z.w/W*100+'%';t.height=z.h/H*100+'%'}else t.width=2*z.r/W*100+'%';
     if(b.getAttribute('aria-label')!==z.nombre)b.setAttribute('aria-label',z.nombre);
     if('puesta' in z){const v=String(Boolean(z.puesta));if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}

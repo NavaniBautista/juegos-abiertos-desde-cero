@@ -22,6 +22,8 @@ export function posturas(k,xs,{L=54,R=410,B=276,A=66,tope,mia=-1,foco=1,crece=1,
 // Las posturas que empatan en lo más alto. Cuando cambian, el panel se disuelve en el siguiente.
 const empatan=k=>{const m=Math.max(...k);return k.map(v=>m-v<1e-6?1:0)};
 export const mejores=k=>empatan(k).join('');
+// Lo que hay que dejar bajo el eje para que quepan las barras que cuelgan y su número.
+export const cuelga=(k,tope)=>{const debe=Math.max(0,-Math.min(...k));return (debe+tope/15*entre(debe*2))*15/14};
 
 // ---------- 10.1 La misma subasta con dos reglas ----------
 export const PLANES_BETO=[v=>v,v=>v/2];
@@ -126,10 +128,11 @@ export const sorteo=escena({
   }
   s+=op(.16+.84*t,rect(40,250,170,84,C.Rs,C.R,1.6,9)+fuerte(125,273,'Lugar subastado',C.Rt,15)+texto(125,295,emp?'volado entre las más altas':`gana ${n[gan]}`,C.tinta,14)+texto(125,317,`paga ${dos(pago)}`,C.tinta,14));
   s+=op(.16+.84*entre(t-1),rect(220,250,170,84,C.Zs,C.Z,1.6,9)+fuerte(305,273,'Lugar sorteado',C.Zt,15)+texto(305,295,'entre quienes perdieron',C.tinta,14)+texto(305,317,'paga $1',C.tinta,14));
-  const k=SIETE.map(d=>esperaAna(regla,v,d)),foco=fase(bar,.75,1.05),g=posturas(k,SIETE,{tope:Math.max(...k)*1.12,mia:b/10,foco,crece:bar,L:50,R:410});
-  const D=op(.35+.65*entre(bar*4),texto(230,36,`ganancia esperada de Ana si vale ${pesos(V)}`,C.grafito,15)+g.s+op(foco,k.map((q,i)=>texto(g.cx(i),g.y(q)-10,dos(q),C.Qt,13)).join(''))+texto(222,334,'postura de Ana',C.grafito,15)+letra(286,335,'p',C.P,21));
+  // Ofrecer de más puede salir caro: hay barras que cuelgan, y llevan su número abajo.
+  const k=SIETE.map(d=>esperaAna(regla,v,d)),foco=fase(bar,.75,1.05),tope=Math.max(...k)*1.12,g=posturas(k,SIETE,{tope,bajo:cuelga(k,tope),mia:b/10,foco,crece:bar,L:50,R:410});
+  const D=op(.35+.65*entre(bar*4),texto(230,36,`ganancia esperada de Ana si vale ${pesos(V)}`,C.grafito,15)+g.s+op(foco,k.map((q,i)=>texto(g.cx(i),g.y(q)+mezcla(-10,16,entre(-q*4)),dos(q),C.Qt,13)).join(''))+texto(222,334,'postura de Ana',C.grafito,15)+letra(286,335,'p',C.P,21));
   return [lamina('',s,{w:430,h:360,desc:'Tres posturas, un lugar por subasta y otro por sorteo'}),lamina('',D,{w:430,h:360,desc:'Ganancia esperada de cada postura'})];
  },
- lee({regla,v,b}){const z=cual(regla),V=TRES[cual(v)],k=SIETE.map(d=>ganaSorteo(z,V,d)),m=Math.max(...k),B=Math.round(b/10),ms=SIETE.filter((_,i)=>Math.abs(k[i]-m)<1e-9);return `Ofrecer ${pesos(B*10)} le deja <b>${dos(k[B])}</b> en promedio. ${ms.includes(V)?'Lo mejor es ofrecer lo que de verdad vale.':`Le conviene más ofrecer ${pesos(ms[0])} y ganar ${dos(m)}.`}`},
+ lee({regla,v,b}){const z=cual(regla),V=TRES[cual(v)],k=SIETE.map(d=>ganaSorteo(z,V,d)),m=Math.max(...k),B=Math.round(b/10),ms=SIETE.filter((_,i)=>Math.abs(k[i]-m)<1e-9);return `Ofrecer ${pesos(B*10)} le deja <b>${dos(k[B])}</b> en promedio. ${ms.includes(V)?'Lo mejor es ofrecer lo que de verdad vale.':ms.includes(B*10)?`Ninguna postura le deja más, aunque de verdad vale ${pesos(V)}.`:`Le conviene más ofrecer ${pesos(ms[0])} y ganar ${dos(m)}.`}`},
  meta:({regla,v,b})=>cual(regla)===0&&cual(v)===1&&(()=>{const k=SIETE.map(d=>ganaSorteo(0,30,d));return Math.abs(k[Math.round(b/10)]-Math.max(...k))<1e-9})()
 });

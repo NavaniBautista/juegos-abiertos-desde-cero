@@ -7,7 +7,7 @@ import {posturas,mejores} from './subastas.js';
 // Cobra quien vota por el bloque que queda en la punta.
 export const votacion=(tarde,a,b)=>{const p=tarde?[a,b]:[4,4],n=[4,5].map(k=>p.filter(x=>x===k).length),gana=n[0]===n[1]?0:n[0]>n[1]?4:5;return {p,n,gana,cobra:p.map(x=>x===gana?2:0)}};
 export const validadores=escena({
- tam:[680,330],fluida:true,
+ tam:[680,286,30],fluida:true,
  controles:[elige('tarde','El bloque 5',['no existe','llegó tarde'],'N'),elige('v1','Validador 1 vota por el',['4','5'],'P'),elige('v2','Validador 2 vota por el',['4','5'],'P')],
  inicio:{tarde:[1,0],v1:[1,0],v2:[1,0],nuevo:0,votos:0,paga:0},libre:{nuevo:1,votos:1,paga:1},cartel:4,
  accion:{nombre:'Repetir la votación',clave:'votos',de:0,hasta:1,ms:1900},
@@ -38,7 +38,7 @@ export const validadores=escena({
    s+=op(paga*(g4*(1-w[i])+g5*w[i]),valor(x,y+44,'cobra 2','Q',{t:15}))+op(paga*emp,valor(x,y+44,'cobra 0','Q',{t:15}));
   }
   s+=op(paga*emp,fuerte(420,172,'empate',C.Qt,15))+votan;
-  return [lamina('',s,{w:680,h:330,desc:'Una cadena de bloques con los votos de dos validadores'})];
+  return [lamina('',s,{w:680,h:286,y:30,desc:'Una cadena de bloques con los votos de dos validadores'})];
  },
  lee({tarde,v1,v2}){const h=cual(tarde)===1,{gana}=votacion(h,4+cual(v1),4+cual(v2));return !h?'Los dos votan por el 4 y cobran <b>2</b>. Nadie quiere cambiar su voto.':gana?`Los dos votan por el ${gana} y cobran <b>2</b>. Si uno cambiara, dejaría de cobrar.`:'Un voto para cada bloque. Ninguno gana y nadie cobra. A cualquiera le convendría votar igual que el otro.'},
  meta:({tarde,v1,v2})=>cual(tarde)===1&&cual(v1)===0&&cual(v2)===0
@@ -127,7 +127,7 @@ export const retiro=escena({
   const D=op(.35+.65*entre(bar*4),op(claro(riesgo[0]),texto(230,32,'lo que queda en promedio',C.grafito,15))+op(claro(riesgo[1]),texto(230,32,'dinero seguro que le daría lo mismo',C.grafito,15))+G.s+op(foco,k.map((v,i)=>texto(G.cx(i),G.y(v)-9,cifra(v,0),C.Qt,13)).join(''))+texto(230,334,'cuánto saca',C.grafito,15));
   return [lamina('',g,{w:430,h:350,desc:'Lo que le queda a Eva si la plataforma paga y si quiebra'}),lamina('',D,{w:430,h:350,desc:'Lo que vale para Eva cada cantidad que podría sacar'})];
  },
- lee({p,c,riesgo}){const z=cual(riesgo),P=Math.round(p/5)*5,K=Math.round(c*2)/2,k=ONCE.map(x=>vale(z,P/100,K,x)),m=Math.max(...k),i=ONCE.filter((_,j)=>Math.abs(k[j]-m)<1e-9),igual=i.length>1;return `${igual?'Con estos números le da lo mismo sacar mucho, poco o nada.':`Lo mejor es ${i[0]?`sacar ${pesos(i[0])}`:'no sacar nada'}.`} ${z?'':`Con ese costo, sacar todo conviene a partir de <b>${cifra(100*(1-1/K),0)} %</b>.`}`},
+ lee({p,c,riesgo}){const z=cual(riesgo),P=Math.round(p/5)*5,K=Math.round(c*2)/2,k=ONCE.map(x=>vale(z,P/100,K,x)),m=Math.max(...k),i=ONCE.filter((_,j)=>Math.abs(k[j]-m)<1e-9),igual=i.length>1;return `${igual?'Con estos números le da lo mismo sacar mucho, poco o nada.':`Lo mejor es ${i[0]?`sacar ${pesos(i[0])}`:'no sacar nada'}.`} ${z?'':K===1?'Si salir no cuesta de más, conviene sacar todo ante cualquier riesgo.':`Con ese costo, conviene sacar todo si la probabilidad de quiebra pasa de <b>${cifra(100*(1-1/K),0)} %</b>.`}`.trim()},
  meta:({p,c,riesgo})=>cual(riesgo)===0&&Math.round(c*2)===8&&Math.round(p/5)===15
 });
 
@@ -153,7 +153,9 @@ export const veto=escena({
  dibuja({a,b,umbral,malla,eq}){
   const y=v=>292-v*14,frena=a+b>=9.99,cabe=v=>entre((v-1)/.7);
   let s=rect(104,y(16),92,y(0)-y(16),C.niebla,'none',0,6)+rect(104,y(b),92,b*14,C.Z)+rect(104,y(a+b),92,a*14,C.R)+linea([[60,292],[270,292]],C.suave,1.4);
-  s+=op(cabe(a),fuerte(150,y(b+a/2)+6,`Ana ${cifra(a,0)} %`,C.sobre,15))+op(cabe(b),fuerte(150,y(b/2)+6,`Beto ${cifra(b,0)} %`,C.sobre,15));
+  // Si el letrero de Ana cae justo sobre el umbral, se recorre hacia arriba.
+  const alto=b+a/2,sube=Math.max(0,1.1-Math.abs(alto-10));
+  s+=op(cabe(a),fuerte(150,y(alto+sube)+6,`Ana ${cifra(a,0)} %`,C.sobre,15))+op(cabe(b),fuerte(150,y(b/2)+6,`Beto ${cifra(b,0)} %`,C.sobre,15));
   // El umbral se traza de lado a lado y deja escrito su número.
   const raya=h=>linea([[74,y(10)],[74+188*h,y(10)]],C.tinta,2.6,'none','stroke-dasharray="8 6"'),u=fase(umbral,0,.6);
   s+=op(.2*(1-u),raya(1))+op(u*9,raya(u))+op(.2+.8*fase(umbral,.45,.7),texto(270,y(10)+5,'10 %',C.tinta,15,'start','font-weight="650"'));
@@ -165,8 +167,8 @@ export const veto=escena({
   }
   // El marco va de una combinación a otra.
   D+=op(malla,rect(GX+a/2*GW+2,GY+b/2*GH+2,GW-4,GH-4,'none',C.tinta,3,7)+rect(GX,GY+5*GH+16,14,14,C.Ss,C.S,1.2,3)+texto(GX+20,GY+5*GH+28,'se frena',C.grafito,14,'start'))+op(eq,si(GX+120,GY+5*GH+23,9)+texto(GX+135,GY+5*GH+28,'nadie quiere cambiar',C.grafito,14,'start'));
-  return [lamina('',mover(50,0,s),{w:430,h:360,desc:'Fichas bloqueadas por Ana y Beto frente al umbral de diez por ciento'}),lamina('',D,{w:430,h:360,desc:'Las veinticinco combinaciones y cuáles son equilibrio'})];
+  return [lamina('',mover(50,-26,s),{w:430,h:360,desc:'Fichas bloqueadas por Ana y Beto frente al umbral de diez por ciento'}),lamina('',D,{w:430,h:360,desc:'Las veinticinco combinaciones y cuáles son equilibrio'})];
  },
- lee({a,b}){const A=Math.round(a/2)*2,B=Math.round(b/2)*2,f=A+B>=10,[u,v]=quieren(A,B),mejor=o=>CINCO.reduce((m,x)=>netoVeto(x,o)>netoVeto(m,o)+1e-9?x:m,0);return `${f?`Entre los dos juntan ${A+B} % y la frenan.`:`Juntan ${A+B} % y no alcanza.`} ${!u&&!v?'<b>Nadie quiere cambiar.</b>':u?`A Ana le convendría bloquear ${mejor(B)} %.`:`A Beto le convendría bloquear ${mejor(A)} %.`}`},
+ lee({a,b}){const A=Math.round(a/2)*2,B=Math.round(b/2)*2,f=A+B>=10,[u,v]=quieren(A,B),mejor=o=>{const x=CINCO.reduce((m,x)=>netoVeto(x,o)>netoVeto(m,o)+1e-9?x:m,0);return x?`bloquear ${x} %`:'no bloquear nada'};return `${f?`Entre los dos juntan ${A+B} % y la frenan.`:`Juntan ${A+B} % y no alcanza.`} ${!u&&!v?'<b>Nadie quiere cambiar.</b>':u?`A Ana le convendría ${mejor(B)}.`:`A Beto le convendría ${mejor(A)}.`}`},
  meta:({a,b})=>Math.round(a)===2&&Math.round(b)===8
 });

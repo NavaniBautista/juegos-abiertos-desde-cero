@@ -1,14 +1,14 @@
 // Capítulo 4. Conectar lentes: en secuencia y en paralelo.
 import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,caligrafica,codigo,marco,marca,op,fase,pulso,turno,mezcla,copia,valor,barra,elige,pesos,linea,ancho,mover,ficha,trazo,rect} from '../dibujo.js';
 import {escena} from '../guion.js';
-import {demanda} from './comun.js';
+import {demanda,seVenden} from './comun.js';
 import {ventana} from '../colores.js';
 
 const cadena=(p,p2,x)=>{const y=x+p,z=y+p2,t=demanda(z);return {p,p2,x,y,z,t,r:t,q2:p2*t,s:t,q:p*t}};
 // ---------- 4.1 El diagrama de cuerdas ----------
 const K=(x,y)=>[44+x*52.4,62+(6.1-y)*58];
 export const cuerdas=escena({
- tam:[680,470],
+ tam:[680,448],
  controles:[barra('p','Margen de 𝒜 <span class="tP">p</span>',0,10,1,'P',pesos),barra('p2','Margen de ℬ <span class="tP">p′</span>',0,10,1,'P',pesos),barra('x','Costo <span class="tX">x</span>',0,6,1,'X',pesos)],
  inicio:{t:0,p:4,p2:4,x:2,mitad:0,cierra:0},libre:{t:9,mitad:0,cierra:0},cartel:5,
  accion:{nombre:'Correr todo el recorrido',clave:'t',de:0,hasta:9,ms:9200},
@@ -59,9 +59,9 @@ export const cuerdas=escena({
   const uno_=caja(m-95,n-75,190,150,{brillo:.7,color:'R'})+`<g>${caligrafica(m-34,n+18,'A',C.tinta,52)}${fuerte(m+2,n+14,';',C.tinta,34)}${caligrafica(m+38,n+18,'B',C.tinta,52)}</g>`
    +cable('X',[[110,n-36],[m-95,n-36]])+cable('S',[[m-95,n+36],[110,n+36]])+cable('Z',[[m+95,n-36],[570,n-36]])+cable('T',[[570,n+36],[m+95,n+36]])+cable('P',[[m-36,84],[m-36,n-75]])+cable('Q',[[m+36,n-75],[m+36,84]])
    +letra(88,n-28,'x',C.X,26)+letra(88,n+44,'s',C.S,26)+letra(592,n-28,'z',C.Z,26)+letra(592,n+44,'t',C.T,26)+codigo(m-46,70,"(p, p')",C.Pt,18,'end')+codigo(m+46,70,"(q, q')",C.Qt,18,'start');
-  return [lamina('',op(1-cierra,s+ar)+op(cierra,uno_),{w:680,h:470,desc:'Diagrama de cuerdas de la composición en secuencia de dos lentes'})];
+  return [lamina('',op(1-cierra,s+ar)+op(cierra,uno_),{w:680,h:448,desc:'Diagrama de cuerdas de la composición en secuencia de dos lentes'})];
  },
- lee({p,p2,x}){const v=cadena(Math.round(p),Math.round(p2),Math.round(x));return `La taza llega al público a <b class="tZ">${pesos(v.z)}</b> y se venden <b class="tT">${v.t}</b>. 𝒜 gana <b class="tQ">${pesos(v.q)}</b> y ℬ gana <b class="tQ">${pesos(v.q2)}</b>.`},
+ lee({p,p2,x}){const v=cadena(Math.round(p),Math.round(p2),Math.round(x));return `La taza llega al público a <b class="tZ">${pesos(v.z)}</b> y ${seVenden(v.t,'tT')}. 𝒜 gana <b class="tQ">${pesos(v.q)}</b> y ℬ gana <b class="tQ">${pesos(v.q2)}</b>.`},
  meta:({p,p2,x})=>Math.round(p)===3&&Math.round(p2)===3&&Math.round(x)===2
 });
 
@@ -107,30 +107,30 @@ export const renglon=escena({
 
 // ---------- 4.3 Los paréntesis se mueven ----------
 export const parentesis=escena({
- tam:[600,350],
+ tam:[600,338,12],
  controles:[elige('g','Agrupa primero',['𝒜 con ℬ','ℬ con 𝒞'],'N'),barra('p3','Tercer margen <span class="tP">p″</span>',0,6,1,'P')],
  inicio:{g:[1,0],marcos:0,pares:0,p3:3,iguales:0,t:0},libre:{marcos:1,pares:1,iguales:1,t:4},cartel:3,ajuste:{g:[1,0]},
  pasos:[
   {ms:2600,a:{t:u=>4*u}},
-  {ms:1300,a:{marcos:1,pares:1,g:()=>[1,0]}},
+  {ms:2100,a:{pares:1,marcos:1,g:()=>[1,0]},ventana:{pares:[0,.6],marcos:[.5,1]}},
   {ms:1700,a:{g:[0,1]}},
   {ms:1300,a:{iguales:1}},
   {ms:3600,a:{g:u=>{const m=(1+Math.cos(2*Math.PI*u))/2;return [1-m,m]}}}
  ],
  dibuja({g,marcos,pares,p3,iguales,t}){
-  const d=g[1],P=[1,2,Math.round(p3)],X=[86,254,422],w=92,y=60,h=70,pr=[2,3,5,5+P[2]],n=Math.max(0,29-2*pr[3]);
+  const d=g[1],P=[1,2,Math.round(p3)],X=[86,254,422],w=92,y=mezcla(118,60,pares),h=70,pr=[2,3,5,5+P[2]],n=Math.max(0,29-2*pr[3]);
   const [ab,ar]=corriente(t,[[24,X[0]],[X[0]+w,X[1]],[X[1]+w,X[2]],[X[2]+w,576]].map(([a,b],i)=>({T:'XYZN'[i],ps:[[a,y+h/2],[b,y+h/2]],a:i,b:i+.9,v:pesos(pr[i])})));
-  let s=['A','B','C'].map((l,i)=>caja(X[i],y,w,h,{letra:l,t:38,gris:i===1})).join('')+ab;
+  let s=['A','B','C'].map((l,i)=>caja(X[i],y,w,h,{letra:l,t:38,gris:i===1})).join('')+ab+valor(30,y+11,'$2','X')+op(fase(t,3.72,3.9),valor(572,y+11,pesos(pr[3]),'N'));
   const fx=mezcla(X[0]-18,X[1]-18,d),fw=X[1]+w-X[0]+36;
   s+=op(marcos,marco(fx,y-16,fw,h+32,{color:C.R})+marco(56,y-30,490,h+60,{color:C.tinta}));
-  // Los parámetros se agrupan igual que las cajas.
-  const L=[184,300,416],yp=226,ps=['p','p′','p″'];
-  s+=op(pares,ps.map((q,i)=>ficha(L[i],yp,P[i],'P',{t:17,sombra:false})+letra(L[i]+27,yp+8,q,C.P,22)).join(''));
+  // Cada margen espera debajo de su caja. Después se agrupan igual que las cajas.
+  const L=[184,300,416].map((x,i)=>mezcla(X[i]+w/2-13,x,pares)),yp=226,ps=['p','p′','p″'],par=fase(pares,.7,1);
+  s+=ps.map((q,i)=>ficha(L[i],yp,P[i],'P',{t:17,sombra:false})+letra(L[i]+27,yp+8,q,C.P,22)).join('');
   const arco=(a,b,Y,col)=>trazo(`M${a} ${Y-8}v2a8 8 0 0 0 8 8H${b-8}a8 8 0 0 0 8-8v-2`,col,2.6);
-  s+=op(pares,arco(mezcla(L[0]-20,L[1]-20,d),mezcla(L[1]+44,L[2]+48,d),yp+30,C.R)+arco(L[0]-26,L[2]+54,yp+46,C.tinta));
-  s+=op(pares*(1-d),codigo(300,306,"((p, p'), p'')",C.tinta,18))+op(pares*d,codigo(300,306,"(p, (p', p''))",C.tinta,18));
+  s+=op(par,arco(mezcla(L[0]-20,L[1]-20,d),mezcla(L[1]+44,L[2]+48,d),yp+30,C.R)+arco(L[0]-26,L[2]+54,yp+46,C.tinta));
+  s+=op(par*(1-d),codigo(300,306,"((p, p'), p'')",C.tinta,18))+op(par*d,codigo(300,306,"(p, (p', p''))",C.tinta,18));
   s+=op(iguales,texto(300,336,`Los dos entregan ${pesos(pr[3])} y pagan ${P.map(q=>pesos(q*n)).join(', ')}`,C.St,16,'middle','font-weight="600"'));
-  return [lamina('',s+ar,{w:600,h:350,desc:'Tres lentes en fila con dos maneras de agruparlos'})];
+  return [lamina('',s+ar,{w:600,h:338,y:12,desc:'Tres lentes en fila con dos maneras de agruparlos'})];
  },
  lee({g,p3}){const n=Math.max(0,29-2*(5+Math.round(p3)));return `${g[1]>.5?"Así lo lee Haskell cuando escribes <code>a &gt;&gt;&gt;&gt; b &gt;&gt;&gt;&gt; c</code>.":"Para obtener este hay que escribir los paréntesis: <code>(a &gt;&gt;&gt;&gt; b) &gt;&gt;&gt;&gt; c</code>."} Los pagos son <b class="tQ">${n}, ${2*n} y ${Math.round(p3)*n}</b> de las dos formas.`},
  meta:({g})=>g[1]>.5
@@ -138,7 +138,7 @@ export const parentesis=escena({
 
 // ---------- 4.4 Lado a lado ----------
 export const paralelo=escena({
- tam:[640,430],
+ tam:[640,432,-10],
  controles:[barra('p','Margen de 𝒜 <span class="tP">p</span>',0,10,1,'P',pesos),barra('p2','Margen de ℬ <span class="tP">p′</span>',0,10,1,'P',pesos)],
  inicio:{t:0,p:4,p2:3,mira:0,pares:0,solo:0},libre:{t:4.9,mira:1,pares:1,solo:0},cartel:3,
  accion:{nombre:'Correr los dos',clave:'t',de:0,hasta:4.9,ms:4700,sola:true},
@@ -167,7 +167,7 @@ export const paralelo=escena({
   s+=v('Y',500,A+8,pesos(y),fase(t,2.12,2.3))+v('R',500,A+88,r,fase(t,2.42,2.6))+v('S',150,A+88,r,fase(t,4.62,4.8))+v('Y',500,B+8,pesos(y2),fase(t,2.12,2.3))+v('R',500,B+88,r2,fase(t,2.42,2.6))+v('S',150,B+88,r2,fase(t,4.62,4.8))+v('X',150,A+8,pesos(x),1)+v('X',150,B+8,pesos(x2),1);
   s+=v('P',L+34,14,pesos(P),1)+v('P',428,14,pesos(Q),1)+v('Q',L+w-34,14,pesos(P*r),fase(t,4.62,4.8))+v('Q',478,14,pesos(Q*r2),fase(t,4.62,4.8));
   s+=op(pares,marco(L-28,A-22,w+56,B+h-A+44)+codigo(74,404,"(x, x')",C.Xt,16)+codigo(172,404,"(s, s')",C.St,16)+codigo(470,404,"(y, y')",C.Yt,16)+codigo(566,404,"(r, r')",C.Rt,16)+`<g>${caligrafica(290,410,'A',C.tinta,28)}${fuerte(312,406,'×',C.tinta,20)}${caligrafica(336,410,'B',C.tinta,28)}</g>`);
-  return [lamina('',s+ar,{w:640,h:430,desc:'Dos lentes en paralelo, sin cables entre ellos'})];
+  return [lamina('',s+ar,{w:640,h:432,y:-10,desc:'Dos lentes en paralelo, sin cables entre ellos'})];
  },
  lee({p,p2}){const P=Math.round(p),Q=Math.round(p2),r=demanda(2+P),r2=demanda(5+Q,25);return `𝒜 vende a <b class="tY">${pesos(2+P)}</b> y gana <b class="tQ">${pesos(P*r)}</b>. ℬ vende a <b class="tY">${pesos(5+Q)}</b> y gana <b class="tQ">${pesos(Q*r2)}</b>. Mover un margen no toca al otro lente.`},
  meta:({p,p2})=>Math.round(p)===8&&Math.round(p2)===5

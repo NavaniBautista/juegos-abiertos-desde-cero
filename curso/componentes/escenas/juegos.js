@@ -1,7 +1,7 @@
 // Capítulo 2. Del dilema en una tabla al dilema en piezas.
 import {C,lamina,caja,corriente,cable,texto,fuerte,letra,letraBorde,marco,op,fase,pulso,turno,cual,mezcla,entre,rect,si,valor,barra,elige,cifra,pesos,puntaDer,flecha,veces,trazo} from '../dibujo.js';
 import {escena} from '../guion.js';
-import {tabla,celdas,DILEMA,MULTA,ACC,demanda,quietos} from './comun.js';
+import {tabla,celdas,DILEMA,MULTA,ACC,demanda,seVenden,quietos} from './comun.js';
 
 // ---------- 2.1 La tabla ----------
 const cual2=(M,i,j)=>{const [a,b]=quietos(M,i,j);return a&&b?'Nadie gana si cambia por su cuenta.':!a&&!b?'A las dos personas les conviene cambiar.':a?'A $J_2$ le conviene cambiar.':'A $J_1$ le conviene cambiar.'};
@@ -33,7 +33,7 @@ export const dilema=escena({
   const i=cual(a1),j=cual(a2),M=DILEMA;
   const A=tabla(M,{a1,a2,f1,f2,raya,verde,otra:[0,0],oOtra:otra})+op(otra,texto(258,276,'−1 para cada quien era mejor que −2',C.Pt,16));
   const B=comparacion(14,'J₁ compara',`si J₂ ${ACC[j]}`,[-M[0][j][0],-M[1][j][0]],i,mira[0])+comparacion(230,'J₂ compara',`si J₁ ${ACC[i]}`,[-M[i][0][1],-M[i][1][1]],j,mira[1]);
-  return [lamina('',A,{w:430,h:300,desc:'Tabla de pagos del dilema del prisionero'}),lamina('Años de cárcel con lo del otro fijo',B,{w:430,h:300})];
+  return [lamina('',A,{w:430,h:300,desc:'Tabla de pagos del dilema del prisionero'}),lamina('Años de cárcel con cada opción',B,{w:430,h:300})];
  },
  lee({a1,a2}){const i=cual(a1),j=cual(a2),[p,q]=DILEMA[i][j];return `${Jt(1)} recibe <b>${cifra(p)}</b> y ${Jt(2)} recibe <b>${cifra(q)}</b>. ${cual2(DILEMA,i,j).replace(/\$J_(\d)\$/g,(_,n)=>Jt(n))}`},
  meta:({a1,a2})=>cual(a1)===1&&cual(a2)===1
@@ -79,7 +79,7 @@ export const crece=escena({
 
 // ---------- 2.3 Una caja que habla en las dos direcciones ----------
 export const bidireccional=escena({
- tam:[560,330],
+ tam:[560,290,12],
  controles:[barra('x','Costo por taza <span class="tX">X</span>',0,8,1,'X',pesos),barra('D','Clientes de la zona <span class="tR">R</span>',12,40,1,'R')],
  inicio:{t:0,x:2,D:29,flujo:0,falta:0},libre:{t:4.7,flujo:1,falta:0},cartel:4,
  accion:{nombre:'Un día completo',clave:'t',de:0,hasta:4.7,ms:4700,sola:true},
@@ -101,18 +101,18 @@ export const bidireccional=escena({
   const v=(T,q,w,x,y,k)=>op(k,valor(x,y,w,T));
   s+=v('X',0,'costo '+pesos(c),138,a-22,1)+v('Y',0,'precio '+pesos(y),422,a-22,fase(t,2.12,2.28))+v('R',0,r+(r===1?' taza':' tazas'),422,b+24,fase(t,2.35,2.5))+v('S',0,'pedido '+r,138,b+24,fase(t,4.52,4.68));
   // La flecha de arriba se va antes de que lleguen los dos cables que faltan.
-  s+=op(flujo*(1-entre(falta*2.4)),flecha(150,50,410,50,C.suave)+texto(280,40,'hacia adelante',C.grafito,15))+op(flujo,flecha(410,270,150,270,C.suave)+texto(280,290,'hacia atrás',C.grafito,15)+texto(70,314,'pasado',C.grafito,15)+texto(490,314,'futuro',C.grafito,15));
+  s+=op(flujo*(1-entre(falta*2.4)),flecha(150,50,410,50,C.suave)+texto(280,40,'hacia adelante',C.grafito,15))+op(flujo,flecha(410,262,150,262,C.suave)+texto(280,284,'hacia atrás',C.grafito,15)+texto(70,284,'pasado',C.grafito,15)+texto(490,284,'futuro',C.grafito,15));
   s+=op(entre(falta*2-1),cable('P',[[252,22],[252,88]],{guion:'7 6'})+cable('Q',[[308,88],[308,22]],{guion:'7 6'})+fuerte(280,64,'?',C.tinta,26)+letra(228,36,'P',C.P,24)+letra(332,36,'Q',C.Q,24));
-  return [lamina('',s+ar,{w:560,h:330,desc:'Una cafetería como caja con dos cables hacia adelante y dos hacia atrás'})];
+  return [lamina('',s+ar,{w:560,h:290,y:12,desc:'Una cafetería como caja con dos cables hacia adelante y dos hacia atrás'})];
  },
- lee({x,D}){const c=Math.round(x),y=c+4,r=demanda(y,Math.round(D));return `A ${pesos(y)} la taza se venden <b>${r}</b>. ${r?`El proveedor recibe un pedido de <b>${r}</b>.`:'El proveedor se entera porque no le piden nada.'}`},
+ lee({x,D}){const c=Math.round(x),y=c+4,r=demanda(y,Math.round(D));return `A ${pesos(y)} la taza ${seVenden(r)}. ${r?`El proveedor recibe un pedido de <b>${r}</b>.`:'El proveedor se entera porque no le piden nada.'}`},
  meta:({x,D})=>demanda(Math.round(x)+4,Math.round(D))===0
 });
 
 // ---------- 2.4 El dilema en tres piezas ----------
 const LEYES=[DILEMA,MULTA];
 export const piezas=escena({
- tam:[600,360],
+ tam:[600,338,16],
  controles:[elige('a1','J<sub>1</sub>',ACC,'Y'),elige('a2','J<sub>2</sub>',ACC,'Y'),elige('U','Pieza U',['La ley de siempre','Con multa por confesar'],'R')],
  inicio:{t:0,j:0,par:0,a1:[0,1],a2:[1,0],U:[1,0]},libre:{t:3.2,j:1,par:1},cartel:4,
  accion:{nombre:'Jugar otra vez',clave:'t',de:0,hasta:3.2,ms:3300,sola:true},
@@ -138,7 +138,7 @@ export const piezas=escena({
   const m=(bx+w+ux)/2;
   s+=ab+letraBorde(m,y1+18,'Y_1',C.Y,20)+letraBorde(m,y1+84,'R_1',C.R,20)+letraBorde(m,y2+18,'Y_2',C.Y,20)+letraBorde(m,y2+84,'R_2',C.R,20);
   s+=op(fase(t,2.6,2.75),valor(bx+w/2,y1-10,cifra(p),'R')+valor(bx+w/2,y2-10,cifra(q),'R'));
-  return [lamina('',s+ar,{w:600,h:360,desc:'Dos jugadores en paralelo conectados a la caja de pagos'})];
+  return [lamina('',s+ar,{w:600,h:338,y:16,desc:'Dos jugadores en paralelo conectados a la caja de pagos'})];
  },
  lee({a1,a2,U}){const M=LEYES[cual(U)],i=cual(a1),k=cual(a2),[p,q]=M[i][k];return `La pieza U regresa <b>${cifra(p)}</b> a ${Jt(1)} y <b>${cifra(q)}</b> a ${Jt(2)}. ${cual2(M,i,k).replace(/\$J_(\d)\$/g,(_,n)=>Jt(n))}`},
  meta:({a1,a2,U})=>cual(U)===1&&quietos(MULTA,cual(a1),cual(a2)).every(Boolean)

@@ -21,6 +21,8 @@ for(const [n,e] of Object.entries(catalogo)){
  mira(e.base,'cartel');mira(e.reposo,'reposo');
  // En reposo se ve el primer cuadro, así que al pulsar ▶ nada retrocede.
  for(const k in e.reposo)if(lejos(e.reposo[k],e.en(0,0)[k])>1e-9)fallas.push(`${n}: en reposo ${k} no está como en el primer cuadro`);
+ // El tamaño que declara la figura es el de su dibujo. De ahí salen el hueco en la página y el lugar de los botones.
+ for(const [i,p] of e.dibuja(e.reposo).entries())if(p.startsWith('<svg')){const [w,h,y=0]=Array.isArray(e.tam[0])?e.tam[i]:e.tam;if(!p.includes(`viewBox="0 ${y} ${w} ${h}"`))fallas.push(`${n}: el panel ${i+1} no mide lo que dice tam`)}
  for(const [i,p] of e.dibuja(e.reposo).entries())if(p.startsWith('<svg')&&(p.match(/<(?:rect|path|circle|text)\b/g)||[]).length<2)fallas.push(`${n}: en reposo el panel ${i+1} se ve vacío`);
  const quieto=e.dibuja(e.en(0,0)).join('');
  if(e.dibuja(e.en(0,Math.min(1,350/e.pasos[0].ms))).join('')===quieto)fallas.push(`${n}: el primer paso tarda en moverse`);

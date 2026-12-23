@@ -1,7 +1,7 @@
 // Capítulo 13. Billetes con memorias de un solo uso: qué guardan y cuánto conviene revisarlos.
 import {C,lamina,texto,fuerte,op,fase,turno,cual,mezcla,entre,rect,linea,si,no,barra,elige,veces,trazo,mover} from '../dibujo.js';
 import {escena} from '../guion.js';
-import {posturas,dos,mejores} from './subastas.js';
+import {posturas,dos,mejores,cuelga} from './subastas.js';
 import {aro} from './seleccion.js';
 
 // ---------- 13.1 Un secreto o el otro ----------
@@ -12,7 +12,7 @@ const CERRADA=[1,0,0],PRIMERO=[0,1,0],SEGUNDO=[0,0,1];
 // Una memoria que se abre entre los momentos a y b de un paso.
 const abre=(a,b)=>u=>{const f=fase(u,a,b);return [1-f,0,f]};
 export const memorias=escena({
- tam:[680,360],
+ tam:[680,324,36],
  controles:[elige('tipo','El billete es',['el bueno','una copia'],'Q')],sueltos:['m1','m2','m3','m4'],
  inicio:{tipo:[1,0],m1:CERRADA,m2:CERRADA,m3:CERRADA,m4:CERRADA,mira:0,todas:0,veredicto:0},libre:{mira:1,todas:1,veredicto:1},cartel:4,
  pasos:[
@@ -45,7 +45,7 @@ export const memorias=escena({
   s+=op(todas*claro(f)*claro(1-veredicto),texto(340,304,'quien copió ya leyó el segundo secreto de cada memoria',C.grafito,16));
   if(abiertas)s+=op(claro(veredicto),(pasa&&copia?no(236,304,13):si(236,304,13))+fuerte(258,310,pasa?(copia?'La copia se coló':'El billete pasó la revisión'):'La copia quedó descubierta',pasa&&copia?C.Qt:C.St,18,'start'));
   s+=op(todas*2-1,texto(340,342,abiertas?`${abiertas===1?'Una memoria abierta':abiertas+' memorias abiertas'}. Una copia se cuela ${abiertas===1?'1 de cada 2':'1 de cada '+2**abiertas} veces.`:'Todavía no se abre ninguna memoria.',C.grafito,15));
-  return [lamina('',s,{w:680,h:360,desc:'Un billete con cuatro memorias, cada una con dos secretos'})];
+  return [lamina('',s,{w:680,h:324,y:36,desc:'Un billete con cuatro memorias, cada una con dos secretos'})];
  },
  lee({tipo,m1,m2,m3,m4}){const c=cual(tipo)===1,{abiertas,pasa}=revision(c,[m1,m2,m3,m4]);return !abiertas?'Pulsa un secreto para pedirlo. El otro de esa memoria se pierde.':`Pediste ${abiertas===1?'un secreto':abiertas+' secretos'}. ${pasa?(c?'La copia los conocía <b>todos</b> y se coló.':'El billete bueno siempre contesta.'):'La copia no pudo contestar. <b>La atrapaste.</b>'}`},
  meta:({tipo,m1,m2,m3,m4})=>{const r=revision(cual(tipo)===1,[m1,m2,m3,m4]);return cual(tipo)===1&&r.abiertas===4&&r.pasa}
@@ -84,7 +84,7 @@ export const inspeccion=escena({
   s+=op(foco*claro(1-mixto),fuerte(230,354,conviene?'Conviene copiar':'No conviene copiar',conviene?C.Qt:C.St,16));
   const vez=(i,y,t)=>rect(cx(i)-34,y,68,24,C.Ps,C.P,1.4,12)+fuerte(cx(i),y+17,t,C.Pt,13);
   s+=op(mixto,vez(1,y0-hs[1]-52,'1 de 3')+vez(2,y0-34,'2 de 3'))+op(claro(mixto),fuerte(230,354,'En promedio, copiar deja $0',C.tinta,16));
-  const h=posturas(Bq,SIETE,{tope:22,bajo:Math.max(0,-Math.min(...Bq,0))+.01,mia:k,foco:fase(der,.75,1.05),crece:der,B:276,A:58}),hay=entre(q/1.6);
+  const h=posturas(Bq,SIETE,{tope:22,bajo:cuelga(Bq,22),mia:k,foco:fase(der,.75,1.05),crece:der,B:276,A:58}),hay=entre(q/1.6);
   // El número va arriba de la barra. Si la barra cuelga, pasa abajo.
   const D=texto(230,32,'lo que gana quien cobra',C.grafito,15)+h.s+op(fase(der,.75,1.05),Bq.map((v,i)=>numero(h.cx(i),h.y(v)+mezcla(-9,17,entre(-v*4)),i,dos(v),dos(v),C.Qt)).join(''))+texto(230,330,'memorias que abre',C.grafito,15)+op(claro(1-aviso),op(1-hay*2,texto(230,354,'si nadie paga con copias',C.tinta,16))+op(hay*2-1,texto(230,354,`si ${Math.round(q)} de cada 100 billetes son copias`,C.tinta,16)))+op(claro(aviso),fuerte(230,354,'«Aquí siempre abrimos 2»',C.Pt,17));
   return [lamina('',op(.35+.65*entre(izq*4),s),{w:430,h:360,desc:'Ganancia de quien paga con una copia según las memorias que se abren'}),lamina('',op(.35+.65*entre(der*4),D),{w:430,h:360,desc:'Ganancia de quien cobra según las memorias que abre'})];

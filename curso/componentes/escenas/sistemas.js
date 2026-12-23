@@ -48,28 +48,29 @@ const pista=(y,i,j,n,t,{junta=1,o=1,recta=0}={})=>{
  return op(o,una(xa,F,pulso(t,.9,1.1))+una(xb,G,pulso(t,1.95,2.15))+ab+valor(60-d*.35,y-22,sig(n),'Z',{t:17})+op(fase(t,2.82,3),valor(500,y-22,sig(b),'Z',{t:17}))+ar);
 };
 export const componer=escena({
- tam:[560,322],
+ tam:[560,246,22],
  controles:[barra('n','Número que entra',-5,40,1,'Z'),elige('f','Primera caja',CAJAS.map(c=>c[0])),elige('g','Segunda caja',CAJAS.map(c=>c[0]))],
- inicio:{t:0,n:40,f:[1,0,0,0],g:[1,0,0,0],junta:0,cierra:0,otra:0,recta:0},
- libre:{t:3,junta:1,cierra:0,otra:1,recta:1},cartel:3,
+ inicio:{t:0,n:40,f:[1,0,0,0],g:[1,0,0,0],junta:0,cierra:0,otra:0,recta:0,sube:0},
+ libre:{t:3,junta:1,cierra:0,otra:1,recta:1,sube:1},cartel:3,
  accion:{nombre:'Enviar otra vez',clave:'t',de:0,hasta:3,ms:3000,sola:true},
  pasos:[
   {ms:1300,a:{junta:1}},
   {ms:3300,a:{t:3}},
-  {ms:1900,a:{cierra:1}},
+  {ms:2100,a:{sube:1,cierra:1},ventana:{sube:[0,.55],cierra:[.4,1]}},
   {ms:4200,a:{cierra:0,otra:1,n:()=>3,g:[0,1,0,0],t:u=>u<.2?0:3*(u-.2)/.8},ventana:{cierra:[0,.15],otra:[.05,.2],g:[0,.15]}},
   {ms:3800,a:{f:[0,0,0,1],g:[1,0,0,0],n:()=>5,recta:1,t:u=>u<.3?0:3*(u-.3)/.7},ventana:{f:[0,.12],g:[0,.12],recta:[.12,.3]}}
  ],
- dibuja({t,n,f,g,junta,cierra,otra,recta}){
-  const v=Math.round(n),i=cual(f),j=cual(g),y1=92,y2=236;
+ dibuja({t,n,f,g,junta,cierra,otra,recta,sube}){
+  // Mientras hay una sola fila va en el centro. Sube para hacerle lugar a la de abajo.
+  const v=Math.round(n),i=cual(f),j=cual(g),y1=mezcla(148,84,sube),y2=192;
   let c=op(cierra,marco(96,y1-48,370,96,{color:C.tinta}))+pista(y1,i,j,v,t,{junta,recta});
-  c+=op(cierra,fuerte(280,172,'=',C.tinta,28)+cable('Z',[[18,y2],[206,y2]])+cable('Z',[[354,y2],[542,y2]])+caja(206,y2-34,148,68,{nombre:'Sumar 2',brillo:.6,color:'Z'}));
+  c+=op(cierra,fuerte(280,153,'=',C.tinta,28)+cable('Z',[[18,y2],[206,y2]])+cable('Z',[[354,y2],[542,y2]])+caja(206,y2-28,148,56,{nombre:'Sumar 2',brillo:.6,color:'Z'}));
   if(otra>.01){
    const a=CAJAS[j][1](CAJAS[i][1](v)),b=CAJAS[i][1](CAJAS[j][1](v)),fin=fase(t,2.86,3);
-   c+=pista(y2,j,i,v,t,{o:otra,recta})+op(otra*fin,a===b?fuerte(500,170,'=',C.St,28):fuerte(500,170,'≠',C.Qt,28));
+   c+=pista(y2,j,i,v,t,{o:otra,recta})+op(otra*fin,a===b?fuerte(500,132,'=',C.St,28):fuerte(500,132,'≠',C.Qt,28));
   }
-  c+=op(otra*2-1,texto(280,312,'Arriba un orden, abajo el otro',C.grafito,16));
-  return [lamina('Primero una, luego la otra',c,{w:560,h:322,desc:'Dos cajas conectadas en fila'})];
+  c+=op(otra*2-1,texto(280,253,'Arriba un orden, abajo el otro',C.grafito,16));
+  return [lamina('',c,{w:560,h:246,y:22,desc:'Dos cajas conectadas en fila'})];
  },
  lee({n,f,g}){
   const v=Math.round(n),F=CAJAS[cual(f)],G=CAJAS[cual(g)],a=G[1](F[1](v)),b=F[1](G[1](v));
@@ -88,7 +89,7 @@ const nombreTipo={T:'texto',Z:'número'};
 const enchufe=(x,y,T,macho,o=1)=>op(o,T==='Z'?punto(x,y,11,macho?C.Z:C.caja,C.Z,3):rect(x-10,y-10,20,20,macho?C.T:C.caja,C.T,3,3));
 // El reloj empieza en −1: hasta 0 las cajas se acercan y de ahí en adelante corre el valor.
 export const tipos=escena({
- tam:[560,290],
+ tam:[560,158,76],
  controles:[elige('f','Primera caja',F3.map(c=>c.n)),elige('g','Segunda caja',F3.map(c=>c.n))],
  inicio:{t:-1,f:[1,0,0,0],g:[0,0,1,0],mira:0,auto:0},
  libre:{t:3,mira:1,auto:0},cartel:1,
@@ -113,12 +114,12 @@ export const tipos=escena({
   c+=ab+enchufe(xa,y,A.de,false)+enchufe(xa+152,y,A.a,true)+enchufe(xb,y,B.de,false)+op(une,enchufe(xb,y,B.de,true));
   c+=aro(xa,A.de,turno(mira,0,2))+aro(xa+152,A.a,turno(mira,1,2));
   c+=rotulo(xa/2-3,y-20,nombreTipo[A.de],C[A.de+'t'],15)+rotulo((xa+152+Math.max(xb,xa+216))/2+4,y-20,nombreTipo[A.a],C[A.a+'t'],15)+rotulo(xb-12,y+30,'pide '+nombreTipo[B.de],C[B.de+'t'],14,'end')+rotulo((xb+142+552)/2+2,y-20,nombreTipo[B.a],C[B.a+'t'],15);
-  const juicio=fase(t,-.3,0);
-  c+=op(juicio,bien?si(280,206,16):no(280,206,16))+op(juicio,fuerte(280,248,bien?'Los tipos coinciden':`Sale ${nombreTipo[A.a]}, pero la otra caja pide ${nombreTipo[B.de]}`,bien?C.St:C.Qt,17));
+  const dicho=bien?'Los tipos coinciden':`Sale ${nombreTipo[A.a]}, pero la otra caja pide ${nombreTipo[B.de]}`;
+  c+=op(fase(t,-.3,0),(bien?si:no)(272-dicho.length*3.8,205,12)+fuerte(294,211,dicho,bien?C.St:C.Qt,17));
   c+=op(fase(tt,2.82,3),valor(520,y+38,sig(z),B.a,{t:16}))+ar;
   // El auto de las diapositivas: el tanque acepta más de lo que el motor soporta.
-  const au=caja(30,y-28,92,56,{nombre:'agua'})+flecha(122,y,190,y)+caja(190,y-34,150,68,{nombre:'tanque',sub:'acepta: líquido'})+flecha(340,y,408,y)+caja(408,y-34,140,68,{nombre:'motor',sub:'pide: gasolina'})+si(156,y-22,12)+no(374,y-22,12)+fuerte(280,232,'El tanque dejó pasar algo que el motor no aguanta',C.tinta,17);
-  return [lamina('',op(1-auto,c)+op(auto,au),{w:560,h:290,desc:'Dos cajas con conectores de texto y de número'})];
+  const au=caja(30,y-28,92,56,{nombre:'agua'})+flecha(122,y,190,y)+caja(190,y-34,150,68,{nombre:'tanque',sub:'acepta: líquido'})+flecha(340,y,408,y)+caja(408,y-34,140,68,{nombre:'motor',sub:'pide: gasolina'})+si(156,y-22,12)+no(374,y-22,12)+fuerte(280,211,'El tanque dejó pasar algo que el motor no aguanta',C.tinta,17);
+  return [lamina('',op(1-auto,c)+op(auto,au),{w:560,h:158,y:76,desc:'Dos cajas con conectores de texto y de número'})];
  },
  lee({f,g}){
   const A=F3[cual(f)],B=F3[cual(g)];
