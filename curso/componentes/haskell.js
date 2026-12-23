@@ -1,5 +1,6 @@
 // Laboratorio de Haskell: editor con colores, compilador real en el navegador y retos que se comprueban solos.
 import {colorear} from './colores.js';
+import {expande} from './lenguaje.js';
 
 const $=(q,e=document)=>e.querySelector(q);
 const limpia=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -86,6 +87,13 @@ export function explica(texto,corrido=0){
 const importa=c=>[...c.matchAll(/^import .*$/gm)].map(m=>m[0]);
 // Un solo archivo, sin módulos propios, para GHC o Play Haskell.
 export function autonomo(codigo,motor){
+ if(/^import OpenGames\b/m.test(codigo)){
+  // El motor bayesiano completo y el programa, ya sin el lenguaje [opengame| |].
+  const m=motor['OpenGames.hs'],c=expande(codigo),pragmas=[...m.matchAll(/^\{-# LANGUAGE [^\n]*/gm)].map(x=>x[0]).join('\n');
+  const suyas=[...new Set([...importa(m),...importa(c).filter(l=>!/^import OpenGames\b/.test(l))])].join('\n');
+  const cuerpo=t=>t.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import .*\n/gm,'').trim();
+  return pragmas+'\nmodule Main where\n\n'+suyas+'\n\n'+cuerpo(m)+'\n\n-- ===== Tu programa =====\n'+cuerpo(c).replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n')+'\n';
+ }
  // Lo que el programa oculta de un módulo con hiding se quita también de la copia.
  const ocultos=[...codigo.matchAll(/^import (?:Arena|Juegos) hiding \((.*)\)\s*$/gm)].flatMap(m=>m[1].split(',').map(x=>x.trim().replace(/^\((.+)\)$/,'$1')));
  const literal=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -157,9 +165,17 @@ export function talleres(datos,motor,almacen){
    const corte=r.texto.search(/\n?mhs: uncaught|\w+\.hs:\d+:\d+: error/),antes=corte>0?limpia(r.texto.slice(0,corte))+'\n':'';
    escribe(antes+`<strong>${e.linea?`Línea ${e.linea}. `:''}</strong>${e.dicho}<details><summary>Mensaje original</summary>${limpia(corte>=0?r.texto.slice(corte).trim():r.texto.trim())}</details>`,'mal');
   }
+  // El lenguaje [opengame| |] se traduce antes de compilar. Sus errores se explican igual que los de Haskell.
+  function traduce(c){
+   try{return expande(c)}catch(e){
+    if(!e.linea)throw e;
+    ed.senala(e.linea);avisa(t,'');escribe(`<strong>Línea ${e.linea}. </strong>${limpia(e.message)}`,'mal');return null;
+   }
+  }
   function corre(){
    ed.senala(0);
-   return lanza({...motor,'Main.hs':ed.valor},r=>{
+   const programa=traduce(ed.valor);if(programa===null)return Promise.resolve(false);
+   return lanza({...motor,'Main.hs':programa},r=>{
     if(r.estado!==0){falla(r);return false}
     escribe(limpia(r.texto)||'<span class="nada">El programa terminó sin escribir nada.</span>');
     const bien=normal(r.texto)===normal(d.esperado);
@@ -169,8 +185,9 @@ export function talleres(datos,motor,almacen){
    });
   }
   async function pregunta(expr){
-   const celda='module Celda where\n'+ed.valor.replace(/^module Main where\s*$/m,'');
-   const cabeza='module Main where\n'+importa(ed.valor).join('\n')+'\nimport Celda hiding (main)\nmain :: IO ()\nmain = ';
+   const programa=traduce(ed.valor);if(programa===null)return;
+   const celda='module Celda where\n'+programa.replace(/^module Main where\s*$/m,'');
+   const cabeza='module Main where\n'+importa(programa).join('\n')+'\nimport Celda hiding (main)\nmain :: IO ()\nmain = ';
    const manda=c=>({...motor,'Celda.hs':celda,'Main.hs':cabeza+c+'\n'});
    ed.senala(0);
    await lanza(manda('print ('+expr+')'),async r=>{

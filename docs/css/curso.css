@@ -266,6 +266,7 @@ input[type=range]::-moz-range-thumb{height:16px;width:16px;border-radius:50%;bac
 .ventana pre{overflow:auto;padding:.85rem 1.05rem 1rem;font:400 .95rem/1.58 var(--mt);tab-size:2;font-variant-ligatures:none;scrollbar-width:thin;scrollbar-color:#4b5060 transparent}
 .ventana code{display:block;min-width:max-content;font:inherit}
 code b{color:#fff;font-weight:700}code em{color:#5eead4;font-style:normal;font-weight:700}code i{color:#9aa1ad}code s{color:#f0d9a8;text-decoration:none}:is(code,.salida) u{text-decoration:none}
+code b.cx{color:#6db0ff}code b.cs{color:#4ade80}code b.cy{color:#f67fbf}code b.cr{color:#c9a9ff}code b.co{color:#ffd98a}
 .kp{color:#ffc53d}.kq{color:#ff7a7a}.kx{color:#6db0ff}.ks{color:#4ade80}.ky{color:#f67fbf}.kr{color:#c9a9ff}.kz{color:#22d3ee}.kt{color:#fb9a4b}
 .fila{display:block;margin:0 -1.05rem;padding:0 1.05rem;position:relative;transition:background-color .2s,opacity .2s}
 .fila.activa{background:#343a4c;box-shadow:inset 4px 0 #ffc53d}

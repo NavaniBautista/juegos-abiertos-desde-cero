@@ -56,7 +56,7 @@ function figura(filas,donde){
 }
 function taller(filas,num){
  const [id,titulo,consigna,libre]=campos(filas[0].slice(2)),pruebas=filas.slice(1).map(f=>f.slice(2));
- const ini=`contenido/talleres/${id}.hs`,sol=`../codigo/laboratorios/${id}.hs`;
+ const ini=`contenido/talleres/${id}.hs`,sol=[`../codigo/laboratorios/${id}.hs`,`../modelos/${id}.hs`].find(existsSync)||'';
  if(!existsSync(ini)||!existsSync(sol)){if(borrador)return '';throw Error('Falta el código del taller '+id)}
  const codigo=lee(ini).replace(/\n+$/,'\n').replace(/\n$/,''),solucion=lee(sol).replace(/^-- (?:Laboratorio|Solución)[^\n]*\n(?:--[^\n]*\n)*\n?/,'').replace(/\n+$/,'');
  const esperado=salidas[id];if(esperado===undefined&&!borrador)throw Error('Falta la salida del taller '+id+'. Corre node pruebas/haskell.mjs --anotar');
@@ -133,7 +133,7 @@ const intro=existsSync('contenido/intro.html')?lee('contenido/intro.html'):'';
 mkdirSync(sitio+'/js',{recursive:true});
 const guion=empaca();writeFileSync(sitio+'/js/curso.js',guion);
 const sello=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
-const motor={'Arena.hs':lee('../codigo/Arena.hs'),'Juegos.hs':lee('../codigo/Juegos.hs')};
+const motor={'Arena.hs':lee('../codigo/Arena.hs'),'Juegos.hs':lee('../codigo/Juegos.hs'),'OpenGames.hs':lee('../motor/src/OpenGames.hs')};
 const json=o=>JSON.stringify(o).replaceAll('<','\\u003c');
 const mandoP=(id,T,nombre,min,max,v)=>`<div class="barra" style="--c:var(--k${T})"><label for="${id}">${nombre}</label><input id="${id}" type="range" min="${min}" max="${max}" step="1" value="${v}" style="--lleno:${100*(v-min)/(max-min)}%"><output for="${id}">$${v}</output></div>`;
 const S0={p:4,x:2};
