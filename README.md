@@ -23,7 +23,7 @@ Empieza con una caja que suma uno. Termina revisando subastas, sobornos y protoc
 
 ## Qué hay en el curso
 
-Son 47 lecciones en tres partes. Cada una trae una figura que se mueve y se puede tocar, un programa que se corre ahí mismo, un reto y un ejercicio.
+Son 47 lecciones en tres partes. Cada una trae una figura que se mueve y se puede tocar, un reto y un ejercicio. Todas menos una traen también un programa que se corre ahí mismo.
 
 | Parte | Capítulos | De qué trata |
 | --- | --- | --- |
