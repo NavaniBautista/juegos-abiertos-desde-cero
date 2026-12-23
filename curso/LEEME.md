@@ -58,6 +58,8 @@ export const ejemplo = escena({
 
 `componentes/dibujo.js` trae lo necesario para dibujar: cables, cajas, fichas que viajan, ejes y texto. La figura se da de alta en `componentes/catalogo.js`.
 
+Al terminar, `python3 curso/herramientas/letreros.py ejemplo` recorre sus pasos y mueve sus controles. Avisa si un letrero queda encima de otro, si lo cruza una línea o si se sale del cuadro.
+
 **El color de un cable es su tipo.** P es oro, Q rojo, X azul, S verde, Y magenta, R morado, Z cian y T naranja. Son los colores del LaTeX. Se usan igual en el dibujo, en la fórmula, en el código y en los controles. Cada letra tiene tres tonos: el del cable, el del texto y el del fondo.
 
 ## Los programas

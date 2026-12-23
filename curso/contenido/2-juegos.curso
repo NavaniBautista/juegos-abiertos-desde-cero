@@ -46,7 +46,7 @@ Volvamos a la cafetería de la portada. Le llega el costo de cada taza, le suma 
 - El futuro responde | Por $\tR$ regresa la consecuencia. A $6 la taza, los clientes compran 17.
 - Devuelve | Por $\tS$ sale lo que le toca a quien estuvo antes. El proveedor recibe un pedido de 17.
 - Dos corrientes | La información va del pasado al futuro. Las consecuencias van del futuro al pasado.
-- Falta alguien | El margen de $4 está fijo. ¿Quién lo decidió, y qué gana con eso? Para responder hacen falta dos cables más, que entran por arriba.
+- Falta alguien | El margen de $4 está fijo. ¿Quién lo decidió, y qué gana con eso? Para responder hacen falta dos cables más, uno que baja y otro que sube.
 + Haz que nadie compre café. | El precio espanta a todos y el pedido al proveedor queda en cero. La mala noticia viajó hacia atrás.
 | Cable | Qué lleva | En la cafetería |
 | $\tX$ | El estado del juego antes de actuar | El costo de cada taza |

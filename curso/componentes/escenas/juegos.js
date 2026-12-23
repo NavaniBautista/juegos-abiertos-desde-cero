@@ -1,5 +1,5 @@
 // Capítulo 2. Del dilema en una tabla al dilema en piezas.
-import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,marco,op,fase,pulso,cual,mezcla,rect,punto,si,no,valor,barra,elige,cifra,pesos,puntaDer,flecha,linea,junta,veces,trazo} from '../dibujo.js';
+import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,marco,op,fase,pulso,cual,mezcla,entre,rect,punto,si,no,valor,barra,elige,cifra,pesos,puntaDer,flecha,linea,junta,veces,trazo} from '../dibujo.js';
 import {escena} from '../guion.js';
 import {tabla,celdas,DILEMA,MULTA,ACC,demanda,quietos} from './comun.js';
 
@@ -94,8 +94,9 @@ export const bidireccional=escena({
   s+=ab+letra(X0-22,a+8,'X',C.X,27)+letra(X0-22,b+8,'S',C.S,27)+letra(X1+22,a+8,'Y',C.Y,27)+letra(X1+22,b+8,'R',C.R,27);
   const v=(T,q,w,x,y,k)=>op(k,valor(x,y,w,T));
   s+=v('X',0,'costo '+pesos(c),138,a-22,1)+v('Y',0,'precio '+pesos(y),422,a-22,fase(t,2.1,2.25))+v('R',0,r+(r===1?' taza':' tazas'),422,b+24,fase(t,2.35,2.5))+v('S',0,'pedido '+r,138,b+24,fase(t,4.5,4.6));
-  s+=op(flujo,flecha(150,50,410,50,C.suave)+texto(280,40,'hacia adelante',C.grafito,15)+flecha(410,270,150,270,C.suave)+texto(280,290,'hacia atrás',C.grafito,15)+texto(70,314,'pasado',C.grafito,15)+texto(490,314,'futuro',C.grafito,15));
-  s+=op(falta,cable('P',[[252,22],[252,88]],{guion:'7 6'})+cable('Q',[[308,88],[308,22]],{guion:'7 6'})+fuerte(280,64,'?',C.tinta,26)+letra(228,36,'P',C.P,24)+letra(332,36,'Q',C.Q,24)).replace(/^/,falta>.01?op(falta,rect(140,18,280,44,C.lamina)):'');
+  // La flecha de arriba se va antes de que lleguen los dos cables que faltan.
+  s+=op(flujo*(1-entre(falta*2.4)),flecha(150,50,410,50,C.suave)+texto(280,40,'hacia adelante',C.grafito,15))+op(flujo,flecha(410,270,150,270,C.suave)+texto(280,290,'hacia atrás',C.grafito,15)+texto(70,314,'pasado',C.grafito,15)+texto(490,314,'futuro',C.grafito,15));
+  s+=op(entre(falta*2-1),cable('P',[[252,22],[252,88]],{guion:'7 6'})+cable('Q',[[308,88],[308,22]],{guion:'7 6'})+fuerte(280,64,'?',C.tinta,26)+letra(228,36,'P',C.P,24)+letra(332,36,'Q',C.Q,24));
   return [lamina('',s+ar,{w:560,h:330,desc:'Una cafetería como caja con dos cables hacia adelante y dos hacia atrás'})];
  },
  lee({x,D}){const c=Math.round(x),y=c+4,r=demanda(y,Math.round(D));return `A ${pesos(y)} la taza se venden <b>${r}</b>. ${r?`El proveedor recibe un pedido de <b>${r}</b>.`:'El proveedor se entera porque no le piden nada.'}`},

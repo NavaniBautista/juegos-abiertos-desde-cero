@@ -393,7 +393,7 @@ return {ACC,DILEMA,MULTA,demanda,quietos,equilibrios,tabla,celdas};
 })();
 const m_escenas_juegos_js=(()=>{
 // Capítulo 2. Del dilema en una tabla al dilema en piezas.
-const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,marco,op,fase,pulso,cual,mezcla,rect,punto,si,no,valor,barra,elige,cifra,pesos,puntaDer,flecha,linea,junta,veces,trazo}=m_dibujo_js;
+const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,marco,op,fase,pulso,cual,mezcla,entre,rect,punto,si,no,valor,barra,elige,cifra,pesos,puntaDer,flecha,linea,junta,veces,trazo}=m_dibujo_js;
 const {escena}=m_guion_js;
 const {tabla,celdas,DILEMA,MULTA,ACC,demanda,quietos}=m_escenas_comun_js;
 
@@ -488,8 +488,9 @@ const bidireccional=escena({
   s+=ab+letra(X0-22,a+8,'X',C.X,27)+letra(X0-22,b+8,'S',C.S,27)+letra(X1+22,a+8,'Y',C.Y,27)+letra(X1+22,b+8,'R',C.R,27);
   const v=(T,q,w,x,y,k)=>op(k,valor(x,y,w,T));
   s+=v('X',0,'costo '+pesos(c),138,a-22,1)+v('Y',0,'precio '+pesos(y),422,a-22,fase(t,2.1,2.25))+v('R',0,r+(r===1?' taza':' tazas'),422,b+24,fase(t,2.35,2.5))+v('S',0,'pedido '+r,138,b+24,fase(t,4.5,4.6));
-  s+=op(flujo,flecha(150,50,410,50,C.suave)+texto(280,40,'hacia adelante',C.grafito,15)+flecha(410,270,150,270,C.suave)+texto(280,290,'hacia atrás',C.grafito,15)+texto(70,314,'pasado',C.grafito,15)+texto(490,314,'futuro',C.grafito,15));
-  s+=op(falta,cable('P',[[252,22],[252,88]],{guion:'7 6'})+cable('Q',[[308,88],[308,22]],{guion:'7 6'})+fuerte(280,64,'?',C.tinta,26)+letra(228,36,'P',C.P,24)+letra(332,36,'Q',C.Q,24)).replace(/^/,falta>.01?op(falta,rect(140,18,280,44,C.lamina)):'');
+  // La flecha de arriba se va antes de que lleguen los dos cables que faltan.
+  s+=op(flujo*(1-entre(falta*2.4)),flecha(150,50,410,50,C.suave)+texto(280,40,'hacia adelante',C.grafito,15))+op(flujo,flecha(410,270,150,270,C.suave)+texto(280,290,'hacia atrás',C.grafito,15)+texto(70,314,'pasado',C.grafito,15)+texto(490,314,'futuro',C.grafito,15));
+  s+=op(entre(falta*2-1),cable('P',[[252,22],[252,88]],{guion:'7 6'})+cable('Q',[[308,88],[308,22]],{guion:'7 6'})+fuerte(280,64,'?',C.tinta,26)+letra(228,36,'P',C.P,24)+letra(332,36,'Q',C.Q,24));
   return [lamina('',s+ar,{w:560,h:330,desc:'Una cafetería como caja con dos cables hacia adelante y dos hacia atrás'})];
  },
  lee({x,D}){const c=Math.round(x),y=c+4,r=demanda(y,Math.round(D));return `A ${pesos(y)} la taza se venden <b>${r}</b>. ${r?`El proveedor recibe un pedido de <b>${r}</b>.`:'El proveedor se entera porque no le piden nada.'}`},
@@ -1382,10 +1383,10 @@ const cadenaPrecios=escena({
   const X=v=>62+v*33,Y=v=>316-v*26;let D='';
   for(let i=0;i<=10;i++)D+=linea([[X(i),Y(0)],[X(i),Y(10)]],C.linea,.8)+linea([[X(0),Y(i)],[X(10),Y(i)]],C.linea,.8)+(i%2?'':texto(X(i),Y(0)+20,i,C.suave,14)+texto(X(0)-10,Y(i)+5,i,C.suave,14,'end'));
   D+=texto(X(5)-6,358,'margen del tostador',C.grafito,15)+letra(X(5)+78,359,'p',C.P,21)+texto(X(0)-34,30,'margen de la cafetería',C.grafito,15,'start')+letra(X(0)+128,31,'p′',C.P,21);
-  const k=u=>Math.floor(u*11+.001);
-  if(rb>0)D+=linea(veces(Math.max(1,k(rb)),i=>[X(i),Y(MR[i])]),C.P,2.4)+junta(k(rb),i=>punto(X(i),Y(MR[i]),5.4,C.P,C.lamina,1.5))+op(rb,rotulo(X(7.1),Y(4.1),'responde la cafetería',C.Pt,14,'start').replace('text-anchor="start"','text-anchor="middle"'));
-  if(ra>0)D+=linea(veces(Math.max(1,k(ra)),i=>[X(MR[i]),Y(i)]),C.P,2.4,'none','stroke-dasharray="7 5"')+junta(k(ra),i=>punto(X(MR[i]),Y(i),5.4,C.lamina,C.P,2.4))+op(ra,rotulo(X(4.6),Y(8.6),'responde el tostador',C.Pt,14));
-  D+=op(dueno,linea([[X(0),Y(6)],[X(6),Y(0)]],C.S,7,'none','opacity=".35"')+rotulo(X(1.4),Y(7.1),'los márgenes suman $6',C.St,14));
+  const k=u=>Math.floor(u*11+.001),clave=(y,n,dentro,borde,w,raya='')=>linea([[232,y-5],[264,y-5]],C.P,2.4,'none',raya)+punto(248,y-5,5.4,dentro,borde,w)+rotulo(272,y,n,C.Pt,14,'start');
+  if(rb>0)D+=linea(veces(Math.max(1,k(rb)),i=>[X(i),Y(MR[i])]),C.P,2.4)+junta(k(rb),i=>punto(X(i),Y(MR[i]),5.4,C.P,C.lamina,1.5))+op(rb,clave(18,'responde la cafetería',C.P,C.lamina,1.5));
+  if(ra>0)D+=linea(veces(Math.max(1,k(ra)),i=>[X(MR[i]),Y(i)]),C.P,2.4,'none','stroke-dasharray="7 5"')+junta(k(ra),i=>punto(X(MR[i]),Y(i),5.4,C.lamina,C.P,2.4))+op(ra,clave(38,'responde el tostador',C.lamina,C.P,2.4,'stroke-dasharray="7 5"'));
+  D+=op(dueno,linea([[X(0),Y(6)],[X(6),Y(0)]],C.S,7,'none','opacity=".35"')+rotulo(X(.3),Y(.7),'los márgenes suman $6',C.St,14,'start'));
   D+=op(eq*(1-dueno),punto(X(4),Y(4),13,'none',C.S,3));
   const bp=mejor(Q),bq=mejor(P);
   D+=op(mover,(bp!==P?cable('P',[[X(p),Y(q)],[X(bp),Y(q)]],{g:3.4}):'')+(bq!==Q?cable('P',[[X(p),Y(q)],[X(p),Y(bq)]],{g:3.4}):''));
@@ -1933,7 +1934,7 @@ const soborno=escena({
   {ms:2300,a:{b:150,d:96},ventana:{b:[0,.4],d:[.45,1]}}
  ],
  dibuja({d,b,multa,suma,curva}){
-  const e=1.52,x0=112,c=porFirma(d),caro=3*c>=b-1e-6;let s=texto(20,30,'lo que cuesta que cada quien firme en falso',C.grafito,15,'start');
+  const e=1.3,x0=112,c=porFirma(d),caro=3*c>=b-1e-6;let s=texto(20,30,'lo que cuesta que cada quien firme en falso',C.grafito,15,'start');
   for(const i of [0,1,2]){
    const y=52+i*40,w1=SUELDO*e,w2=CASTIGO*d*e*multa,Y=mezcla(y,206,suave(suma)),X=x0+suave(suma)*i*(c*e);
    s+=texto(x0-12,y+19,`Firmante ${i+1}`,C.tinta,15,'end');
@@ -1948,8 +1949,11 @@ const soborno=escena({
   let D='';for(const v of [0,50,100,150])D+=linea([[62,Y(v)],[404,Y(v)]],C.linea,1)+texto(54,Y(v)+5,v,C.suave,13,'end');
   for(const v of [0,40,80,120])D+=texto(X(v),304,v,C.suave,13);
   D=rect(62,44,X(q)-62,240,C.Qs,'none',0,0,'opacity=".8"')+rect(X(q),44,404-X(q),240,C.Ss,'none',0,0,'opacity=".9"')+D;
-  D+=linea([[62,Y(b)],[404,Y(b)]],C.Q,3)+rotulo(68,Y(b)-9,'botín',C.Qt,14,'start')+linea([[X(0),Y(3*porFirma(0))],[X(120),Y(3*porFirma(120))]],C.T,3.4)+(b<50?rotulo(X(96),Y(3*porFirma(96))+30,'tres firmas',C.Tt,14):rotulo(X(46),Y(3*porFirma(46))+28,'tres firmas',C.Tt,14,'start'));
+  D+=linea([[62,Y(b)],[404,Y(b)]],C.Q,3)+linea([[X(0),Y(3*porFirma(0))],[X(120),Y(3*porFirma(120))]],C.T,3.4);
   D+=linea([[X(q),44],[X(q),284]],C.tinta,1.6,'none','stroke-dasharray="6 5"')+(X(q)-62>92?rotulo((62+X(q))/2,38,'conviene atacar',C.Qt,14):'')+(404-X(q)>92?rotulo((404+X(q))/2,38,'no conviene',C.St,14):'');
+  // Cada letrero tiene dos lugares, para no quedar sobre una línea.
+  const alto=entre((b-96)/18),lejos=entre((b-38)/14);
+  D+=op(1-lejos,rotulo(400,Y(b)-9,'botín',C.Qt,14,'end'))+op(lejos,rotulo(68,Y(b)-9,'botín',C.Qt,14,'start'))+op(1-alto,rotulo(X(93)-10,Y(3*porFirma(93))-18,'tres firmas',C.Tt,14,'end'))+op(alto,rotulo(X(42),Y(3*porFirma(42))+32,'tres firmas',C.Tt,14,'start'));
   D+=punto(X(d),Y(3*c),8,C.T,C.lamina,2.5)+texto(233,332,'depósito de cada firmante, en miles',C.grafito,15);
   return [lamina('',s,{w:430,h:350,desc:'Lo que cuesta comprar cada firma, la suma de las tres y el botín'}),lamina('',op(curva,D),{w:430,h:350,desc:'Costo de las tres firmas según el depósito, comparado con el botín'})];
  },

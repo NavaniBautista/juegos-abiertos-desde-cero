@@ -7,6 +7,7 @@
 | Los dos traductores del lenguaje coinciden | `npm run probar:lenguaje` | GHC y Node 22 |
 | Las expresiones sugeridas en cada lección funcionan | `npm run probar:consultas` | Node 22 |
 | Las figuras se dibujan y los retos tienen solución | `npm run probar:escenas` | Node 22 |
+| Ningún letrero de las figuras se encima ni se sale | `python3 curso/herramientas/letreros.py` | Python, Playwright y Chrome |
 
 `npm test` corre las cuatro de Node.
 

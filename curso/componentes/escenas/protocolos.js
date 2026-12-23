@@ -56,7 +56,7 @@ export const soborno=escena({
   {ms:2300,a:{b:150,d:96},ventana:{b:[0,.4],d:[.45,1]}}
  ],
  dibuja({d,b,multa,suma,curva}){
-  const e=1.52,x0=112,c=porFirma(d),caro=3*c>=b-1e-6;let s=texto(20,30,'lo que cuesta que cada quien firme en falso',C.grafito,15,'start');
+  const e=1.3,x0=112,c=porFirma(d),caro=3*c>=b-1e-6;let s=texto(20,30,'lo que cuesta que cada quien firme en falso',C.grafito,15,'start');
   for(const i of [0,1,2]){
    const y=52+i*40,w1=SUELDO*e,w2=CASTIGO*d*e*multa,Y=mezcla(y,206,suave(suma)),X=x0+suave(suma)*i*(c*e);
    s+=texto(x0-12,y+19,`Firmante ${i+1}`,C.tinta,15,'end');
@@ -71,8 +71,11 @@ export const soborno=escena({
   let D='';for(const v of [0,50,100,150])D+=linea([[62,Y(v)],[404,Y(v)]],C.linea,1)+texto(54,Y(v)+5,v,C.suave,13,'end');
   for(const v of [0,40,80,120])D+=texto(X(v),304,v,C.suave,13);
   D=rect(62,44,X(q)-62,240,C.Qs,'none',0,0,'opacity=".8"')+rect(X(q),44,404-X(q),240,C.Ss,'none',0,0,'opacity=".9"')+D;
-  D+=linea([[62,Y(b)],[404,Y(b)]],C.Q,3)+rotulo(68,Y(b)-9,'botín',C.Qt,14,'start')+linea([[X(0),Y(3*porFirma(0))],[X(120),Y(3*porFirma(120))]],C.T,3.4)+(b<50?rotulo(X(96),Y(3*porFirma(96))+30,'tres firmas',C.Tt,14):rotulo(X(46),Y(3*porFirma(46))+28,'tres firmas',C.Tt,14,'start'));
+  D+=linea([[62,Y(b)],[404,Y(b)]],C.Q,3)+linea([[X(0),Y(3*porFirma(0))],[X(120),Y(3*porFirma(120))]],C.T,3.4);
   D+=linea([[X(q),44],[X(q),284]],C.tinta,1.6,'none','stroke-dasharray="6 5"')+(X(q)-62>92?rotulo((62+X(q))/2,38,'conviene atacar',C.Qt,14):'')+(404-X(q)>92?rotulo((404+X(q))/2,38,'no conviene',C.St,14):'');
+  // Cada letrero tiene dos lugares, para no quedar sobre una línea.
+  const alto=entre((b-96)/18),lejos=entre((b-38)/14);
+  D+=op(1-lejos,rotulo(400,Y(b)-9,'botín',C.Qt,14,'end'))+op(lejos,rotulo(68,Y(b)-9,'botín',C.Qt,14,'start'))+op(1-alto,rotulo(X(93)-10,Y(3*porFirma(93))-18,'tres firmas',C.Tt,14,'end'))+op(alto,rotulo(X(42),Y(3*porFirma(42))+32,'tres firmas',C.Tt,14,'start'));
   D+=punto(X(d),Y(3*c),8,C.T,C.lamina,2.5)+texto(233,332,'depósito de cada firmante, en miles',C.grafito,15);
   return [lamina('',s,{w:430,h:350,desc:'Lo que cuesta comprar cada firma, la suma de las tres y el botín'}),lamina('',op(curva,D),{w:430,h:350,desc:'Costo de las tres firmas según el depósito, comparado con el botín'})];
  },

@@ -95,10 +95,10 @@ export const cadenaPrecios=escena({
   const X=v=>62+v*33,Y=v=>316-v*26;let D='';
   for(let i=0;i<=10;i++)D+=linea([[X(i),Y(0)],[X(i),Y(10)]],C.linea,.8)+linea([[X(0),Y(i)],[X(10),Y(i)]],C.linea,.8)+(i%2?'':texto(X(i),Y(0)+20,i,C.suave,14)+texto(X(0)-10,Y(i)+5,i,C.suave,14,'end'));
   D+=texto(X(5)-6,358,'margen del tostador',C.grafito,15)+letra(X(5)+78,359,'p',C.P,21)+texto(X(0)-34,30,'margen de la cafetería',C.grafito,15,'start')+letra(X(0)+128,31,'p′',C.P,21);
-  const k=u=>Math.floor(u*11+.001);
-  if(rb>0)D+=linea(veces(Math.max(1,k(rb)),i=>[X(i),Y(MR[i])]),C.P,2.4)+junta(k(rb),i=>punto(X(i),Y(MR[i]),5.4,C.P,C.lamina,1.5))+op(rb,rotulo(X(7.1),Y(4.1),'responde la cafetería',C.Pt,14,'start').replace('text-anchor="start"','text-anchor="middle"'));
-  if(ra>0)D+=linea(veces(Math.max(1,k(ra)),i=>[X(MR[i]),Y(i)]),C.P,2.4,'none','stroke-dasharray="7 5"')+junta(k(ra),i=>punto(X(MR[i]),Y(i),5.4,C.lamina,C.P,2.4))+op(ra,rotulo(X(4.6),Y(8.6),'responde el tostador',C.Pt,14));
-  D+=op(dueno,linea([[X(0),Y(6)],[X(6),Y(0)]],C.S,7,'none','opacity=".35"')+rotulo(X(1.4),Y(7.1),'los márgenes suman $6',C.St,14));
+  const k=u=>Math.floor(u*11+.001),clave=(y,n,dentro,borde,w,raya='')=>linea([[232,y-5],[264,y-5]],C.P,2.4,'none',raya)+punto(248,y-5,5.4,dentro,borde,w)+rotulo(272,y,n,C.Pt,14,'start');
+  if(rb>0)D+=linea(veces(Math.max(1,k(rb)),i=>[X(i),Y(MR[i])]),C.P,2.4)+junta(k(rb),i=>punto(X(i),Y(MR[i]),5.4,C.P,C.lamina,1.5))+op(rb,clave(18,'responde la cafetería',C.P,C.lamina,1.5));
+  if(ra>0)D+=linea(veces(Math.max(1,k(ra)),i=>[X(MR[i]),Y(i)]),C.P,2.4,'none','stroke-dasharray="7 5"')+junta(k(ra),i=>punto(X(MR[i]),Y(i),5.4,C.lamina,C.P,2.4))+op(ra,clave(38,'responde el tostador',C.lamina,C.P,2.4,'stroke-dasharray="7 5"'));
+  D+=op(dueno,linea([[X(0),Y(6)],[X(6),Y(0)]],C.S,7,'none','opacity=".35"')+rotulo(X(.3),Y(.7),'los márgenes suman $6',C.St,14,'start'));
   D+=op(eq*(1-dueno),punto(X(4),Y(4),13,'none',C.S,3));
   const bp=mejor(Q),bq=mejor(P);
   D+=op(mover,(bp!==P?cable('P',[[X(p),Y(q)],[X(bp),Y(q)]],{g:3.4}):'')+(bq!==Q?cable('P',[[X(p),Y(q)],[X(p),Y(bq)]],{g:3.4}):''));
