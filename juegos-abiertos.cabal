@@ -1,0 +1,149 @@
+cabal-version:      3.0
+name:               juegos-abiertos
+version:            1.0.0
+synopsis:           Juegos abiertos: un motor chico, su lenguaje y modelos listos para correr
+description:
+  El código del curso «Juegos abiertos desde cero». Trae los lentes parametrizados de la presentación,
+  un motor que busca equilibrios de Nash, una versión sin dependencias del motor bayesiano de Open Game
+  Engine con su mismo lenguaje, y los modelos de la tercera parte del curso.
+homepage:           https://navanibautista.github.io/juegos-abiertos-desde-cero/
+bug-reports:        https://github.com/NavaniBautista/juegos-abiertos-desde-cero/issues
+author:             NeoCats
+maintainer:         NavaniBautista
+license:            NONE
+category:           Math, Economics, Education
+build-type:         Simple
+tested-with:        GHC ==9.4.7
+extra-doc-files:    README.md
+                    CAMBIOS.md
+                    motor/LEEME.md
+                    modelos/LEEME.md
+extra-source-files: pruebas/veredictos.txt
+
+source-repository head
+  type:     git
+  location: https://github.com/NavaniBautista/juegos-abiertos-desde-cero
+
+common comun
+  default-language: Haskell2010
+  build-depends:    base >=4.14 && <5
+
+library
+  import:          comun
+  hs-source-dirs:  motor/src, codigo
+  exposed-modules: OpenGames
+                   OpenGames.Lenguaje
+                   Arena
+                   Juegos
+
+-- El traductor de [opengame| … |], como preprocesador de GHC.
+executable expandir
+  import:         comun
+  hs-source-dirs: motor/app
+  main-is:        Expandir.hs
+  build-depends:  juegos-abiertos
+
+-- Cada modelo es un programa. Por ejemplo, «cabal run subasta».
+common modelo
+  import:             comun
+  hs-source-dirs:     modelos
+  build-depends:      juegos-abiertos
+  build-tool-depends: juegos-abiertos:expandir
+  ghc-options:        -F -pgmF expandir
+
+executable billete
+  import:  modelo
+  main-is: billete.hs
+
+executable cafeteria
+  import:  modelo
+  main-is: cafeteria.hs
+
+executable compromiso
+  import:  modelo
+  main-is: compromiso.hs
+
+executable cuaderno
+  import:  modelo
+  main-is: cuaderno.hs
+
+executable dilema
+  import:  modelo
+  main-is: dilema.hs
+
+executable extorsion
+  import:  modelo
+  main-is: extorsion.hs
+
+executable fila
+  import:  modelo
+  main-is: fila.hs
+
+executable memorias
+  import:  modelo
+  main-is: memorias.hs
+
+executable nombres
+  import:  modelo
+  main-is: nombres.hs
+
+executable reserva
+  import:  modelo
+  main-is: reserva.hs
+
+executable retiro
+  import:  modelo
+  main-is: retiro.hs
+
+executable senal
+  import:  modelo
+  main-is: senal.hs
+
+executable soborno
+  import:  modelo
+  main-is: soborno.hs
+
+executable sorteo
+  import:  modelo
+  main-is: sorteo.hs
+
+executable subasta
+  import:  modelo
+  main-is: subasta.hs
+
+executable tanda
+  import:  modelo
+  main-is: tanda.hs
+
+executable validadores
+  import:  modelo
+  main-is: validadores.hs
+
+executable veto
+  import:  modelo
+  main-is: veto.hs
+
+-- Compara lo que dicen los modelos con lo que dijo el motor original. Ver pruebas/LEEME.md.
+test-suite veredictos
+  import:             comun
+  type:               exitcode-stdio-1.0
+  hs-source-dirs:     pruebas
+  main-is:            Veredictos.hs
+  build-depends:      process
+  build-tool-depends: juegos-abiertos:billete,
+                      juegos-abiertos:cafeteria,
+                      juegos-abiertos:compromiso,
+                      juegos-abiertos:cuaderno,
+                      juegos-abiertos:dilema,
+                      juegos-abiertos:extorsion,
+                      juegos-abiertos:fila,
+                      juegos-abiertos:nombres,
+                      juegos-abiertos:reserva,
+                      juegos-abiertos:retiro,
+                      juegos-abiertos:senal,
+                      juegos-abiertos:soborno,
+                      juegos-abiertos:sorteo,
+                      juegos-abiertos:subasta,
+                      juegos-abiertos:tanda,
+                      juegos-abiertos:validadores,
+                      juegos-abiertos:veto
