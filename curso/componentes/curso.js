@@ -90,7 +90,7 @@ function junta(){
   if(n.matches('[data-lab]')){const t='Figura '+n.dataset.numero+'. '+n.getAttribute('aria-label');r.push({a:'fig-'+n.dataset.lab,t,d:en,tipo:'figuras',x:normal(t+' '+en+' '+todos('.relato li',n).map(q=>q.textContent).join(' '))});continue}
   if(n.matches('.taller')){const t=n.getAttribute('aria-label');r.push({a:n.id,t,d:en,tipo:'programas',x:normal(t+' '+llano(n.querySelector('header'))+' '+n.querySelector('textarea').value)});continue}
   if(n.matches('header')){const t=llano(n.querySelector('h2'));r.push({a:n.parentElement.id,t,d:'Capítulo',tipo:'lecciones',x:normal(n.textContent)});continue}
-  r.push({a:n.id,t:en,d:'Lección',tipo:'lecciones',x:normal(llano(n))});
+  r.push({a:n.id,t:en,d:'Lección',tipo:'lecciones',x:normal(llano(n)+' '+n.dataset.corto)});
  }
  return r;
 }

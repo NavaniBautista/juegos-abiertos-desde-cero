@@ -104,7 +104,7 @@ export const renglon=escena({
 export const parentesis=escena({
  tam:[600,350],
  controles:[elige('g','Agrupa primero',['𝒜 con ℬ','ℬ con 𝒞'],'N'),barra('p3','Tercer margen <span class="tP">p″</span>',0,6,1,'P')],
- inicio:{g:[1,0],marcos:0,pares:0,p3:3,iguales:0,t:0},libre:{marcos:1,pares:1,iguales:1,t:4},cartel:3,
+ inicio:{g:[1,0],marcos:0,pares:0,p3:3,iguales:0,t:0},libre:{marcos:1,pares:1,iguales:1,t:4},cartel:3,ajuste:{g:[1,0]},
  pasos:[
   {ms:2600,a:{t:u=>4*u}},
   {ms:1300,a:{marcos:1,pares:1,g:()=>[1,0]}},

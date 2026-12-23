@@ -28,14 +28,14 @@ const icono=(n,clase=n)=>`<svg class="icono ${clase}" viewBox="0 0 24 24" width=
 const iconos=Object.fromEntries(['play','pausa','otra','izq','der','check'].map(n=>[n,icono(n)]));
 const medios=`<button type="button" class="voz" aria-pressed="false" aria-label="Narración en voz alta" title="Narrar en voz alta" hidden>${icono('con')}${icono('sin')}</button><button type="button" class="ritmo" aria-label="Velocidad 1×. Cambiar" title="Velocidad de la animación">1×</button>`;
 const cerrar=`<button class="cierra redondo" type="button" aria-label="Cerrar">${icono('cerrar')}</button>`;
-const campos=s=>s.split(' | ').map(x=>x.trim());
+const campos=s=>s.replace(/\s\|$/,'').split(' | ').map(x=>x.trim());
 const color=T=>`style="--cap:var(--${T});--capt:var(--${T}t);--caps:var(--${T}s)"`;
 
 // ---------- Contenido ----------
 const capitulos=[],lecciones=[],talleres={},ids=new Set(['inicio','motivacion','mapa','indice','buscar','visor']);
 const unico=id=>{if(ids.has(id))throw Error('Id repetido '+id);ids.add(id);return id};
 const salidas=existsSync('contenido/talleres/salidas.json')?JSON.parse(lee('contenido/talleres/salidas.json')):{};
-let html='',cap=null,lec=null,pasos=0,figuras=0,ejercicios=0;
+let html='',cap=null,lec=null,parte=null,partes=0,pasos=0,figuras=0,ejercicios=0;
 const permalink=(id,t)=>`<a class="enlace-seccion" href="#${id}" aria-label="Enlace a ${esc(t)}" title="Enlace a esta sección">${icono('enlace')}</a>`;
 const diapos=s=>s.split(',').map(x=>{const [a,b]=x.trim().split('-');return `<a href="./presentacion.pdf#page=${a}" rel="noopener" target="_blank">${b?`diapositivas ${a} a ${b}`:`diapositiva ${a}`}</a>`}).join(' y ');
 
@@ -98,14 +98,17 @@ for(const archivo of readdirSync('contenido').filter(x=>x.endsWith('.curso')).so
   const f=filas[i];if(!f.trim()||f.startsWith('//'))continue;
   const hasta=r=>{const g=[f];while(r.test(filas[i+1]||''))g.push(filas[++i]);return g};
   const s=f.slice(f.indexOf(' ')+1),num=lec?.numero||'';
-  if(f.startsWith('# ')){
+  if(f.startsWith('=== ')){
+   cierraCap();const [titulo,texto]=campos(s);parte={id:unico('parte-'+ ++partes),titulo};
+   html+=`<header class="parte" id="${parte.id}"><h2>${fmt(titulo)}</h2><p>${fmt(texto)}</p></header>`;
+  }else if(f.startsWith('# ')){
    cierraCap();const [id,n,titulo,corto,T,resumen]=campos(s);
-   cap={id:unico(id),numero:n,titulo,corto,T,lecciones:[]};capitulos.push(cap);
+   cap={id:unico(id),numero:n,titulo,corto,T,parte,lecciones:[]};parte=null;capitulos.push(cap);
    html+=`<section class="capitulo" id="${id}" ${color(T)}><header${n?'':' class="sin"'}>${n?`<span class="numero" aria-hidden="true">${n}</span>`:''}<div><h2>${n?`<span hidden>Capítulo ${n}. </span>`:''}${fmt(titulo)}${permalink(id,titulo)}</h2><p>${fmt(resumen)}</p></div></header>`;
   }else if(f.startsWith('## ')){
    cierraLec();const [id,titulo,corto,dia]=campos(s);
    lec={id:unico(id),titulo,corto:corto||titulo,cap:cap.id,numero:cap.numero?cap.numero+'.'+(cap.lecciones.length+1):''};cap.lecciones.push(lec);lecciones.push(lec);
-   html+=`<section class="leccion" id="${id}"><h3>${lec.numero?`<span class="num">${lec.numero}</span> `:''}${fmt(titulo)}${permalink(id,titulo)}</h3>${dia?`<p class="laminas"><span>En la presentación, ${diapos(dia)}</span></p>`:''}`;
+   html+=`<section class="leccion" id="${id}" data-corto="${esc(voz(lec.corto))}"><h3>${lec.numero?`<span class="num">${lec.numero}</span> `:''}${fmt(titulo)}${permalink(id,titulo)}</h3>${dia?`<p class="laminas"><span>En la presentación, ${diapos(dia)}</span></p>`:''}`;
   }else if(f.startsWith('### '))html+=`<h4>${fmt(s)}</h4>`;
   else if(f.startsWith('~ '))html+=`<p class="entrada">${fmt(s)}</p>`;
   else if(f.startsWith('* '))html+=`<ul class="puntos">${hasta(/^\* /).map(x=>`<li>${fmt(x.slice(2))}</li>`).join('')}</ul>`;
@@ -145,7 +148,7 @@ for(const r of RUTAS)for(const n of r.paradas||[])if(!cursadas.some(l=>l.numero=
 
 // ---------- Página ----------
 const mapa=`<section class="mapa" id="mapa"><h3>Mapa del curso</h3><p>Son ${cursadas.length} lecciones en ${capitulos.filter(c=>c.numero).length} capítulos. Cada una se puede leer sola. Si no sabes por dónde entrar, elige una ruta.</p><div class="rutas">${RUTAS.map(r=>`<button type="button" data-ruta="${r.id}" aria-pressed="false">${r.nombre}</button>`).join('')}</div>
-<div class="plano">${capitulos.filter(c=>c.numero).map(c=>`<div class="via" ${color(c.T)}><span class="numero" aria-hidden="true">${c.numero}</span><a href="#${c.id}">${fmt(c.titulo)}</a><ol class="paradas">${c.lecciones.map(l=>`<li><a href="#${l.id}" data-parada="${l.numero}" data-leccion="${l.id}" aria-label="${l.numero}. ${esc(l.titulo)}"><i>${icono('check','')}</i>${fmt(l.corto)}</a></li>`).join('')}</ol></div>`).join('')}</div><p class="mapa-nota" role="status">Un círculo lleno marca una lección con el ejercicio resuelto.</p></section>`;
+<div class="plano">${capitulos.filter(c=>c.numero).map(c=>`${c.parte?`<a class="tramo-parte" href="#${c.parte.id}">${fmt(c.parte.titulo)}</a>`:''}<div class="via" ${color(c.T)}><span class="numero" aria-hidden="true">${c.numero}</span><a href="#${c.id}">${fmt(c.titulo)}</a><ol class="paradas">${c.lecciones.map(l=>`<li><a href="#${l.id}" data-parada="${l.numero}" data-leccion="${l.id}" aria-label="${l.numero}. ${esc(l.titulo)}"><i>${icono('check','')}</i>${fmt(l.corto)}</a></li>`).join('')}</ol></div>`).join('')}</div><p class="mapa-nota" role="status">Un círculo lleno marca una lección con el ejercicio resuelto.</p></section>`;
 const intro=existsSync('contenido/intro.html')?lee('contenido/intro.html'):'';
 mkdirSync(sitio+'/js',{recursive:true});
 const guion=empaca();writeFileSync(sitio+'/js/curso.js',guion);
@@ -198,7 +201,7 @@ ${html}</article></main>
 <footer class="pie"><a href="#inicio">Volver al inicio</a><button type="button" data-menu>Índice del curso</button><a href="${REPO}" rel="noopener">Código en GitHub</a></footer><div class="cinta-final"></div>
 <dialog id="indice" aria-labelledby="t-indice"><div class="dialogo-alto"><h2 id="t-indice">Índice del curso</h2>${cerrar}</div>
 <a class="retoma" id="continuar" hidden></a><nav class="temario" aria-label="Temario"><a href="#inicio">Portada</a><a href="#motivacion">Juega primero</a><a href="#mapa">Mapa del curso</a>
-${capitulos.map(c=>`<div ${color(c.T)}><a class="nombre" href="#${c.id}">${c.numero?c.numero+'. ':''}${fmt(c.titulo)}</a>${c.lecciones.map(l=>`<a data-leccion="${l.id}" href="#${l.id}"><span>${l.numero}</span>${fmt(l.titulo)}${icono('check')}</a>`).join('')}</div>`).join('')}
+${capitulos.map(c=>`${c.parte?`<a class="nombre-parte" href="#${c.parte.id}">${fmt(c.parte.titulo)}</a>`:''}<div ${color(c.T)}><a class="nombre" href="#${c.id}">${c.numero?c.numero+'. ':''}${fmt(c.titulo)}</a>${c.lecciones.map(l=>`<a data-leccion="${l.id}" href="#${l.id}"><span>${l.numero}</span>${fmt(l.titulo)}${icono('check')}</a>`).join('')}</div>`).join('')}
 </nav><div class="dialogo-pie"><span id="cuenta"></span></div></dialog>
 <dialog id="buscar" aria-labelledby="t-buscar"><div class="dialogo-alto"><h2 id="t-buscar">Buscar en el curso</h2>${cerrar}</div>
 <div class="campo">${icono('buscar','')}<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Un tema, una palabra o una función, por ejemplo corner" aria-label="Tema, palabra o función"></div>

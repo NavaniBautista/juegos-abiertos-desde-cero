@@ -1,3 +1,4 @@
+=== Primera parte. Las piezas | Seis capítulos que siguen la presentación. Empiezan con una caja que suma uno y terminan con el dilema del prisionero en dos renglones de Haskell.
 # sistemas | 1 | Sistemas abiertos | Sistemas | X | Procesos con cables. Qué entra, qué sale y qué se puede conectar.
 ~ Antes de los juegos hace falta un dibujo. Una caja, unos cables a la izquierda y otros a la derecha. Casi todo lo que sigue consiste en conectar cajas como esa.
 

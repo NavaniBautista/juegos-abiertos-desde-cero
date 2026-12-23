@@ -436,7 +436,7 @@ const mil=n=>String(n).replace(/\B(?=(\d{3})+$)/g,',');
 const crece=escena({
  forma:'dos',tam:[[420,310],[420,310]],
  controles:[barra('n','Personas que juegan',2,12,1,'Y')],
- inicio:{n:2,izq:1,der:.25},libre:{izq:1,der:1},cartel:3,ajuste:{der:1},
+ inicio:{n:2,izq:1,der:.25},libre:{izq:1,der:1},cartel:3,ajuste:{der:1,n:6},
  pasos:[
   {ms:900,a:{izq:1}},
   {ms:1500,a:{n:3}},
@@ -866,7 +866,7 @@ const renglon=escena({
 const parentesis=escena({
  tam:[600,350],
  controles:[elige('g','Agrupa primero',['𝒜 con ℬ','ℬ con 𝒞'],'N'),barra('p3','Tercer margen <span class="tP">p″</span>',0,6,1,'P')],
- inicio:{g:[1,0],marcos:0,pares:0,p3:3,iguales:0,t:0},libre:{marcos:1,pares:1,iguales:1,t:4},cartel:3,
+ inicio:{g:[1,0],marcos:0,pares:0,p3:3,iguales:0,t:0},libre:{marcos:1,pares:1,iguales:1,t:4},cartel:3,ajuste:{g:[1,0]},
  pasos:[
   {ms:2600,a:{t:u=>4*u}},
   {ms:1300,a:{marcos:1,pares:1,g:()=>[1,0]}},
@@ -1433,12 +1433,12 @@ const vecindario=escena({
 
 // ---------- 8.4 Los mismos cables aprenden ----------
 const DATOS=[-2,-1,0,1,2].map(x=>[x,2*x+1]);
-const TASAS=[.02,.1,.5];
+const TASAS=[.02,.1,.92];
 const RONDAS=30;
 // Una ronda pasa por los cinco datos y corrige después de cada uno.
 const viaje=TASAS.map(eta=>{let w=-1,b=0;const v=[[w,b]];for(let n=0;n<RONDAS;n++){for(const [x,y] of DATOS){const r=w*x+b-y;w-=eta*r*x;b-=eta*r}v.push([w,b])}return v});
 const fallo=([w,b])=>DATOS.reduce((s,[x,y])=>s+(w*x+b-y)**2,0);
-const corto=v=>Math.abs(v)>=1000?(v<0?'−':'')+'∞':cifra(v,Math.abs(v)<100?2:0);
+const corto=v=>{const a=Math.abs(v),g=v<0?'−':'';return a>=1e6?g+'más de un millón':a>=1000?g+String(Math.round(a)).replace(/\B(?=(\d{3})+$)/g,'\u2009'):cifra(v,a<100?2:0)};
 const aprende=escena({
  forma:'dos',tam:[[450,350],[450,350]],
  controles:[barra('n','Rondas de entrenamiento',0,RONDAS,1,'P'),elige('eta','Tamaño del ajuste',['chico','mediano','grande'],'N'),elige('d','Dato que se muestra',DATOS.map(([x])=>cifra(x)),'X')],
@@ -1668,7 +1668,7 @@ const ONCE=veces(11,i=>i*10);
 const subasta=escena({
  forma:'dos',tam:[[430,360],[430,360]],
  controles:[elige('regla','Quien gana paga',['la segunda postura','la suya'],'R'),elige('plan','Beto',['ofrece lo que vale','ofrece la mitad'],'P'),barra('v','Para Ana vale <span class="tX">x</span>',0,100,20,'X',pesos),barra('b','Postura de Ana <span class="tP">p</span>',0,100,10,'P',pesos)],
- inicio:{regla:[1,0],plan:[1,0],v:60,b:60,linea:0,gan:0,bar:0},libre:{linea:1,gan:1,bar:1.1},cartel:1,
+ inicio:{regla:[1,0],plan:[1,0],v:60,b:60,linea:0,gan:0,bar:0},libre:{linea:1,gan:1,bar:1.1},cartel:2,
  pasos:[
   {ms:1200,a:{linea:0}},
   {ms:1900,a:{linea:1,gan:1},ventana:{linea:[0,.4],gan:[.4,1]}},
@@ -3112,7 +3112,7 @@ function junta(){
   if(n.matches('[data-lab]')){const t='Figura '+n.dataset.numero+'. '+n.getAttribute('aria-label');r.push({a:'fig-'+n.dataset.lab,t,d:en,tipo:'figuras',x:normal(t+' '+en+' '+todos('.relato li',n).map(q=>q.textContent).join(' '))});continue}
   if(n.matches('.taller')){const t=n.getAttribute('aria-label');r.push({a:n.id,t,d:en,tipo:'programas',x:normal(t+' '+llano(n.querySelector('header'))+' '+n.querySelector('textarea').value)});continue}
   if(n.matches('header')){const t=llano(n.querySelector('h2'));r.push({a:n.parentElement.id,t,d:'Capítulo',tipo:'lecciones',x:normal(n.textContent)});continue}
-  r.push({a:n.id,t:en,d:'Lección',tipo:'lecciones',x:normal(llano(n))});
+  r.push({a:n.id,t:en,d:'Lección',tipo:'lecciones',x:normal(llano(n)+' '+n.dataset.corto)});
  }
  return r;
 }

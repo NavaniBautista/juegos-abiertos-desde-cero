@@ -146,12 +146,12 @@ export const vecindario=escena({
 
 // ---------- 8.4 Los mismos cables aprenden ----------
 export const DATOS=[-2,-1,0,1,2].map(x=>[x,2*x+1]);
-export const TASAS=[.02,.1,.5];
+export const TASAS=[.02,.1,.92];
 const RONDAS=30;
 // Una ronda pasa por los cinco datos y corrige después de cada uno.
 export const viaje=TASAS.map(eta=>{let w=-1,b=0;const v=[[w,b]];for(let n=0;n<RONDAS;n++){for(const [x,y] of DATOS){const r=w*x+b-y;w-=eta*r*x;b-=eta*r}v.push([w,b])}return v});
 export const fallo=([w,b])=>DATOS.reduce((s,[x,y])=>s+(w*x+b-y)**2,0);
-const corto=v=>Math.abs(v)>=1000?(v<0?'−':'')+'∞':cifra(v,Math.abs(v)<100?2:0);
+const corto=v=>{const a=Math.abs(v),g=v<0?'−':'';return a>=1e6?g+'más de un millón':a>=1000?g+String(Math.round(a)).replace(/\B(?=(\d{3})+$)/g,'\u2009'):cifra(v,a<100?2:0)};
 export const aprende=escena({
  forma:'dos',tam:[[450,350],[450,350]],
  controles:[barra('n','Rondas de entrenamiento',0,RONDAS,1,'P'),elige('eta','Tamaño del ajuste',['chico','mediano','grande'],'N'),elige('d','Dato que se muestra',DATOS.map(([x])=>cifra(x)),'X')],

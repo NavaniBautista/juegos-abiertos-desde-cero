@@ -42,7 +42,7 @@ const mil=n=>String(n).replace(/\B(?=(\d{3})+$)/g,',');
 export const crece=escena({
  forma:'dos',tam:[[420,310],[420,310]],
  controles:[barra('n','Personas que juegan',2,12,1,'Y')],
- inicio:{n:2,izq:1,der:.25},libre:{izq:1,der:1},cartel:3,ajuste:{der:1},
+ inicio:{n:2,izq:1,der:.25},libre:{izq:1,der:1},cartel:3,ajuste:{der:1,n:6},
  pasos:[
   {ms:900,a:{izq:1}},
   {ms:1500,a:{n:3}},
