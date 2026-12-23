@@ -36,7 +36,8 @@ const capitulos=[],lecciones=[],talleres={},ids=new Set(['inicio','motivacion','
 const unico=id=>{if(ids.has(id))throw Error('Id repetido '+id);ids.add(id);return id};
 const salidas=existsSync('contenido/talleres/salidas.json')?JSON.parse(lee('contenido/talleres/salidas.json')):{};
 let html='',cap=null,lec=null,parte=null,partes=0,pasos=0,figuras=0,ejercicios=0;
-const permalink=(id,t)=>`<a class="enlace-seccion" href="#${id}" aria-label="Enlace a ${esc(t)}" title="Enlace a esta sección">${icono('enlace')}</a>`;
+const rotulo=t=>esc(t.replace(/`/g,''));
+const permalink=(id,t)=>`<a class="enlace-seccion" href="#${id}" aria-label="Enlace a ${rotulo(t)}" title="Enlace a esta sección">${icono('enlace')}</a>`;
 const diapos=s=>s.split(',').map(x=>{const [a,b]=x.trim().split('-');return `<a href="./presentacion.pdf#page=${a}" rel="noopener" target="_blank">${b?`diapositivas ${a} a ${b}`:`diapositiva ${a}`}</a>`}).join(' y ');
 
 function figura(filas,donde){
@@ -52,7 +53,7 @@ function figura(filas,donde){
  if(!pregunta)throw Error('Falta la pregunta de '+id);
  pasos+=relato.length;figuras++;lec.figura??=id;
  const num=donde+(lec.nfig?'bcd'[lec.nfig-1]:'');lec.nfig=(lec.nfig||0)+1;
- return `<figure class="escena" data-lab="${id}" data-numero="${num}" id="${unico('fig-'+id)}" aria-label="${esc(nombre)}"><figcaption><strong><span>Figura ${num}</span>${fmt(nombre)}</strong>${fmt(pie)}</figcaption><div class="herramientas">${medios}<button class="ampliar" type="button" aria-label="Ampliar la figura ${num}" aria-haspopup="dialog" title="Ampliar la figura">${icono('ampliar','')}<span>Ampliar</span></button></div>${panelInicial(id,e,{iconos,pregunta:fmt(pregunta),relato,reto})}</figure>`;
+ return `<figure class="escena" data-lab="${id}" data-numero="${num}" id="${unico('fig-'+id)}" aria-label="${rotulo(nombre)}"><figcaption><strong><span>Figura ${num}</span> ${fmt(nombre)}</strong>${fmt(pie)}</figcaption><div class="herramientas">${medios}<button class="ampliar" type="button" aria-label="Ampliar la figura ${num}" aria-haspopup="dialog" title="Ampliar la figura">${icono('ampliar','')}<span>Ampliar</span></button></div>${panelInicial(id,e,{iconos,pregunta:fmt(pregunta),relato,reto})}</figure>`;
 }
 // Los renglones que cambian entre el código inicial y la solución, para señalarlos en el editor.
 function huecos(a,b){
@@ -75,7 +76,7 @@ function taller(filas,num){
  const esperado=salidas[id];if(esperado===undefined&&!borrador)throw Error('Falta la salida del taller '+id+'. Corre node pruebas/haskell.mjs --anotar');
  const cid='taller-'+id,[antes,despues]=huecos(codigo,solucion),largo=codigo.split('\n').length>34;
  talleres[id]={solucion,esperado:esperado??'',archivo:id+'.hs',antes,despues};lec.taller??=id;
- return `<section class="taller" data-taller="${id}" id="${unico(cid)}" aria-label="Programa ${num}. ${esc(titulo)}"><header><h4><span>Programa ${num}</span>${fmt(titulo)}</h4>${consigna.split(' // ').map(p=>`<p>${fmt(p)}</p>`).join('')}</header>
+ return `<section class="taller" data-taller="${id}" id="${unico(cid)}" aria-label="Programa ${num}. ${rotulo(titulo)}"><header><h4><span>Programa ${num}</span> ${fmt(titulo)}</h4>${consigna.split(' // ').map(p=>`<p>${fmt(p)}</p>`).join('')}</header>
 <div class="ventana"><div class="cinta"><i></i><i></i><i></i><span>Main.hs</span>${antes.length?`<button type="button" class="hueco" data-linea="${antes[0][0]}">Ir a la línea ${antes[0][0]}</button>`:''}<button type="button" class="copia">Copiar</button><button type="button" class="baja" title="Un solo archivo, con todo lo necesario para GHC">Descargar</button></div><div class="editor${largo?' largo':''}"><div class="raya" hidden></div><pre aria-hidden="true"><code>${colorear(codigo)}</code></pre><textarea aria-label="Código del programa ${num}. Con Control y Enter se corre, con Escape se sale del editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="${codigo.split('\n').length+1}">\n${esc(codigo)}</textarea></div></div>
 <div class="ventana consola"><div class="cinta"><i></i><i></i><i></i><span>ghci</span></div><pre class="salida" role="status"></pre><form class="consulta"><label for="q-${id}">ghci&gt;</label><input id="q-${id}" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="escribe una expresión"><button type="submit" aria-label="Evaluar la expresión">${icono('der')}</button></form>${pruebas.length?`<div class="pruebas">${pruebas.map(p=>`<button type="button" class="prueba">${esc(p)}</button>`).join('')}</div>`:''}</div>
 <div class="acciones"><button type="button" class="boton correr">${icono('play')}Correr</button><button type="button" class="linea-boton alto" hidden>${icono('alto')}Detener</button>${codigo===solucion?'':'<button type="button" class="linea-boton ver" aria-pressed="false">Ver solución</button>'}<button type="button" class="linea-boton otra">Restablecer</button><span class="estado" role="status"></span></div>
@@ -148,7 +149,7 @@ for(const r of RUTAS)for(const n of r.paradas||[])if(!cursadas.some(l=>l.numero=
 
 // ---------- Página ----------
 const mapa=`<section class="mapa" id="mapa"><h3>Mapa del curso</h3><p>Son ${cursadas.length} lecciones en ${capitulos.filter(c=>c.numero).length} capítulos. Cada una se puede leer sola. Si no sabes por dónde entrar, elige una ruta.</p><div class="rutas">${RUTAS.map(r=>`<button type="button" data-ruta="${r.id}" aria-pressed="false">${r.nombre}</button>`).join('')}</div>
-<div class="plano">${capitulos.filter(c=>c.numero).map(c=>`${c.parte?`<a class="tramo-parte" href="#${c.parte.id}">${fmt(c.parte.titulo)}</a>`:''}<div class="via" ${color(c.T)}><span class="numero" aria-hidden="true">${c.numero}</span><a href="#${c.id}">${fmt(c.titulo)}</a><ol class="paradas">${c.lecciones.map(l=>`<li><a href="#${l.id}" data-parada="${l.numero}" data-leccion="${l.id}" aria-label="${l.numero}. ${esc(l.titulo)}"><i>${icono('check','')}</i>${fmt(l.corto)}</a></li>`).join('')}</ol></div>`).join('')}</div><p class="mapa-nota" role="status">Un círculo lleno marca una lección con el ejercicio resuelto.</p></section>`;
+<div class="plano">${capitulos.filter(c=>c.numero).map(c=>`${c.parte?`<a class="tramo-parte" href="#${c.parte.id}">${fmt(c.parte.titulo)}</a>`:''}<div class="via" ${color(c.T)}><span class="numero" aria-hidden="true">${c.numero}</span><a href="#${c.id}">${fmt(c.titulo)}</a><ol class="paradas">${c.lecciones.map(l=>`<li><a href="#${l.id}" data-parada="${l.numero}" data-leccion="${l.id}" aria-label="${l.numero}. ${rotulo(l.titulo)}"><i>${icono('check','')}</i>${fmt(l.corto)}</a></li>`).join('')}</ol></div>`).join('')}</div><p class="mapa-nota" role="status">Un círculo lleno marca una lección con el ejercicio resuelto.</p></section>`;
 const intro=existsSync('contenido/intro.html')?lee('contenido/intro.html'):'';
 mkdirSync(sitio+'/js',{recursive:true});
 const guion=empaca();writeFileSync(sitio+'/js/curso.js',guion);
@@ -184,7 +185,7 @@ const pagina=`<!doctype html>
 <a class="salta" href="#motivacion">Saltar al contenido</a>
 <header class="alta"><nav aria-label="Navegación principal">
 <button type="button" id="menuBtn" aria-haspopup="dialog" aria-controls="indice">${icono('menu')} Índice</button>
-<div class="capitulos">${capitulos.filter(c=>c.numero).map(c=>`<a href="#${c.id}" ${color(c.T)} aria-label="${c.numero}. ${esc(c.corto)}"><b>${c.numero}</b><span>${c.corto}</span></a>`).join('')}</div>
+<div class="capitulos">${capitulos.filter(c=>c.numero).map(c=>`<a href="#${c.id}" ${color(c.T)} aria-label="${c.numero}. ${rotulo(c.corto)}"><b>${c.numero}</b><span>${c.corto}</span></a>`).join('')}</div>
 <a href="#inicio" class="nombre-corto">Juegos abiertos</a>
 <div class="fin"><button id="buscarBtn" type="button" aria-label="Buscar en el curso" aria-haspopup="dialog" aria-controls="buscar">${icono('buscar','')}<span>Buscar</span><kbd>/</kbd></button><button id="temaBtn" type="button" aria-label="Modo noche" aria-pressed="false" title="Modo noche">${icono('luna')}${icono('sol')}</button></div>
 </nav><div class="avance"></div></header>
