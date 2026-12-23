@@ -1,5 +1,5 @@
 // Piezas que comparten varias escenas: la tabla de pagos de dos por dos y la cafetería.
-import {C,texto,fuerte,rect,linea,cable,op,cifra,letra,punto,n2} from '../dibujo.js';
+import {C,texto,fuerte,rect,linea,cable,op,cifra,letra,punto} from '../dibujo.js';
 
 export const ACC=['calla','confiesa'];
 export const DILEMA=[[[-1,-1],[-3,0]],[[0,-3],[-2,-2]]];
@@ -9,16 +9,18 @@ export const demanda=(y,D=29)=>Math.max(0,D-2*y);
 export const quietos=(M,i,j)=>[M[i][j][0]>=M[1-i][j][0],M[i][j][1]>=M[i][1-j][1]];
 export const equilibrios=M=>[[0,0],[0,1],[1,0],[1,1]].filter(([i,j])=>quietos(M,i,j).every(Boolean));
 
-// M: pagos. sel: pesos de fila y columna. f1,f2: opacidad de las flechas de cada columna y fila.
+// Un nombre que se enciende poco a poco al elegirlo.
+const nombre=(x,y,s,color,w,ancla='start')=>op(.55*(1-w),texto(x,y,s,C.grafito,16,ancla))+op(w,texto(x,y,s,color,16,ancla,'font-weight="650"'));
+// M: pagos. a1,a2: pesos de fila y columna. f1,f2: opacidad de las flechas de cada columna y fila.
 export function tabla(M,{x=112,y=70,w=146,h=92,filas=ACC,cols=ACC,a1=[0,0],a2=[0,0],f1=[0,0],f2=[0,0],raya=0,verde=0,otra=null,oOtra=0,n1='J_1',n2:nb='J_2',color='Y',t=21}={}){
  let s='';
  const cx=j=>x+w*j+w/2,cy=i=>y+h*i+h/2;
- for(let j=0;j<2;j++){const o=.55+.45*a2[j];s+=letra(cx(j)-38,y-15,nb,C.grafito,18)+op(o,texto(cx(j)-22,y-15,cols[j],a2[j]>.5?C[color+'t']:C.grafito,16,'start',a2[j]>.5?'font-weight="650"':''))}
- for(let i=0;i<2;i++){const o=.55+.45*a1[i];s+=letra(x-88,cy(i)+5,n1,C.grafito,18,'start')+op(o,texto(x-66,cy(i)+5,filas[i],a1[i]>.5?C[color+'t']:C.grafito,16,'start',a1[i]>.5?'font-weight="650"':''))}
+ for(let j=0;j<2;j++)s+=letra(cx(j)-38,y-15,nb,C.grafito,18)+nombre(cx(j)-22,y-15,cols[j],C[color+'t'],a2[j]);
+ for(let i=0;i<2;i++)s+=letra(x-88,cy(i)+5,n1,C.grafito,18,'start')+nombre(x-66,cy(i)+5,filas[i],C[color+'t'],a1[i]);
  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
   const v=a1[i]*a2[j],[p,q]=M[i][j],[b1,b2]=quietos(M,i,j),eq=b1&&b2;
-  s+=rect(x+w*j+3,y+h*i+3,w-6,h-6,eq&&verde>.01?C.Ss:C.caja,C.linea,1.4,9);
-  if(eq)s+=op(verde,rect(x+w*j+3,y+h*i+3,w-6,h-6,'none',C.S,3,9));
+  s+=rect(x+w*j+3,y+h*i+3,w-6,h-6,C.caja,C.linea,1.4,9);
+  if(eq)s+=op(verde,rect(x+w*j+3,y+h*i+3,w-6,h-6,C.Ss,C.S,3,9));
   if(otra&&otra[0]===i&&otra[1]===j)s+=op(oOtra,rect(x+w*j+3,y+h*i+3,w-6,h-6,C.Ps,C.P,3,9));
   s+=op(v,rect(x+w*j+3,y+h*i+3,w-6,h-6,'none',C[color],3.2,9));
   const X=cx(j),Y=cy(i)+t*.36;
