@@ -4,7 +4,7 @@ import {escena} from '../guion.js';
 import {barras} from './seleccion.js';
 
 const SEIS=veces(6,i=>i*20);
-export const dos=v=>'$'+(Number.isInteger(+v.toFixed(2))?cifra(v):v.toFixed(2)).replace('-','−');
+export const dos=v=>{const a=Math.abs(+v.toFixed(2));return (v<-.004?'−$':'$')+(Number.isInteger(a)?a:a.toFixed(2))};
 // Barras de ganancia esperada para cada postura posible. Las negativas cuelgan del eje.
 export function posturas(k,xs,{L=54,R=410,B=276,A=66,tope,mia=-1,crece=1,color='Q',bajo=0}){
  const paso=(R-L)/k.length,cx=i=>L+paso*(i+.5),e=(B-A)/(tope+bajo),y0=B-bajo*e,mx=Math.max(...k),w=Math.min(26,paso*.68);let s='';

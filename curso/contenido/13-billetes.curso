@@ -1,0 +1,48 @@
+# billetes | 13 | Billetes que no se copian | Billetes | Q | Un billete que se gasta un poco cada vez que lo revisan.
+~ Un billete de papel se puede revisar mil veces y sigue igual. Un billete digital es información, y la información se copia. ¿Y si revisarlo lo gastara? Hay una propuesta de dinero cuántico, publicada en diciembre de 2025, que funciona así. Este capítulo toma su idea y le hace una pregunta que el artículo no trata. ¿Cuánto conviene revisar?
+
+## un-secreto | Un secreto o el otro | Memorias | 
+La pieza básica es una **memoria de un solo uso**. Guarda dos secretos y entrega uno, el que le pidas. En ese momento el otro se pierde. No es una regla que alguien vigile. Así está hecha.
+% memorias | Un billete con cuatro memorias | Pulsa un secreto para pedirlo. | ¿Por qué una copia no puede contestar todo?
+- Dos secretos | Una memoria cerrada. Se puede pedir el primero o el segundo.
+- Se pidió el segundo | Contestó 12. El primero ya no existe.
+- Un billete lleva varias | Quien lo emitió sabe qué debe contestar cada una.
+- Quien quiere copiar tiene que leer | De cada memoria consigue solo un secreto. Esta copia conoce el segundo de todas.
+- La revisión | Quien cobra pide secretos al azar. En la segunda memoria pidió el primero y la copia no supo contestar.
+- A veces se cuela | Si por casualidad le piden siempre el segundo, pasa. Con tres memorias eso ocurre una de cada ocho veces.
++ Cobra con la copia y haz que pase abriendo las cuatro memorias. | Hay que pedir el segundo secreto en todas. Al azar ocurre una vez de cada dieciséis.
+@ Memoria de un solo uso. | Es una función que solo se puede llamar una vez,
+= (s_0,s_1)\ \longmapsto\ s_b
+donde $b$ lo escoge quien lee. Si $b$ se elige al azar y quien copió solo conoce uno de los dos secretos, falla la mitad de las veces. Con $k$ memorias, la copia pasa con probabilidad $2^{-k}$.
+@/
+$ memorias | Una memoria que olvida | Esta memoria ya leída entrega su secreto aunque le pidan el otro, y las copias pasan siempre. Haz que conteste solo si lo que se pide, `pide`, coincide con lo que se pidió la primera vez, `b`.
+λ lee False (Nueva 11 12)
+λ [pasa 4 copia, pasa 4 bueno]
+§ Viene de | [otm_billz](https://github.com/neverlocal/otm_billz), una biblioteca en Rust, y [el artículo de Genovese y Stambler](https://arxiv.org/abs/2512.21304) que implementa.
+§ Aquí cambia | Solo está la idea de las memorias. No hay firmas, ni física cuántica, ni seguridad de verdad.
+§ Comprobado | El artículo acota la probabilidad de gastar dos veces por 2^(−2k), porque tienen que colarse dos copias. Con una sola, la cuenta de aquí es 2^(−k).
+? Un billete bueno tiene 40 memorias y cada revisión abre 2. ¿Cuántas veces se puede cobrar con él antes de que haya que reponerlo? | 20 | 40 | Las que sean | 0 | Cada memoria sirve una vez. Es el precio de este sistema. Los billetes se gastan al usarse. | ¿Qué le pasa a una memoria abierta?
+
+## revisar | Cuánto conviene revisar | Revisar | 
+Abrir muchas memorias atrapa más copias y gasta más el billete. Quien cobra tiene que decidir cuántas, sin saber si el billete que le dan es bueno. Quien paga tampoco sabe cuánto lo van a revisar. Eso ya es un juego.
+% inspeccion | Dos personas que no se ven las cartas | El billete vale $100. Quien cobra gana $20 con una venta buena, y a quien descubren con una copia le cuesta $50. | ¿Por qué siempre quedan algunas copias?
+- Si nadie copia | Reponer cada memoria abierta cuesta $2.50. Con puros billetes buenos, lo mejor es no abrir ninguna.
+- Si nadie revisa | Una copia pasa siempre y deja $100.
+- Dos memorias bastan | La copia se cuela una de cada cuatro veces. En promedio, intentarlo cuesta $12.50.
+- Nadie se queda quieto | Sin copias no conviene revisar, y sin revisión conviene copiar. Con diez copias por cada cien billetes, a quien cobra le da lo mismo abrir una que dos.
+- El equilibrio a escondidas | Abre una memoria la tercera parte de las veces y dos las demás. Así copiar no deja nada, pero tampoco cuesta. Siempre habrá algunas copias.
+- Una regla anunciada | Si el local avisa que siempre abre dos, y lo cumple, a nadie le conviene copiar. Quien cobra gana $15 en lugar de $10.50.
++ Si 30 de cada 100 billetes fueran copias, ¿cuántas memorias convendría abrir? | Tres, que dejan $2.75. Con dos queda $1.50 y con cuatro, $2.13.
+La regla anunciada gana por la misma razón que la promesa del capítulo 11. Quien se compromete antes no tiene que adivinar. El local renuncia a decidir en cada venta, y a cambio las copias desaparecen.
+@ Cuántas memorias anunciar. | Si el billete vale $V$ y la multa es $M$, copiar no conviene cuando
+= V\,2^{-k}\le M\,(1-2^{-k})\qquad\Longleftrightarrow\qquad 2^k\ge 1+\frac VM
+El número crece despacio. Para un billete de $100 con multa de $50 son 2. Para uno mil veces más valioso, con la misma multa, son 11.
+@/
+$ billete | Que copiar tenga un costo | A quien descubren con una copia no le pasa nada, así que siempre conviene intentarlo. Réstale la `multa` en los casos en que la copia no pasa.
+λ [(k, pagador Copia k) | k <- aperturas]
+λ generateIsEq (evaluate aEscondidas (pureAction Original :- pureAction 2 :- Nil) void)
+: Cómo se encontró ese equilibrio | El motor revisa estrategias, no las inventa. Las probabilidades 10 %, un tercio y dos tercios salen de pedir que a cada quien le dé lo mismo lo que mezcla. Después el motor las confirmó.
+§ Viene de | Una pregunta nuestra. El artículo demuestra la seguridad del billete y no estudia qué le conviene a quien lo usa.
+§ Aquí cambia | Los precios son inventados. Con otros números cambian las cantidades, no la forma del resultado.
+§ Comprobado | Este modelo da los mismos veredictos aquí y en Open Game Engine.
+? El local anuncia que siempre abre dos memorias. Un día hay mucha gente y nadie ve cuántas abre. ¿Qué le conviene hacer? | Abrir dos, porque lo prometió | No abrir ninguna, y por eso el anuncio solo sirve si alguien puede comprobarlo | Abrir seis para compensar | 1 | Si todos pagan con billetes buenos, abrir memorias solo cuesta. La regla funciona mientras se pueda comprobar que se cumple. | Mira lo que gana quien cobra cuando no hay copias.

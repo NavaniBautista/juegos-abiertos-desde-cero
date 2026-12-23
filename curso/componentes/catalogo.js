@@ -9,4 +9,5 @@ import {revisar,senal,idioma,informe} from './escenas/profesional.js';
 import {subasta,reserva,sorteo} from './escenas/subastas.js';
 import {compromiso,extorsion,fila} from './escenas/compromisos.js';
 import {validadores,soborno,retiro,veto} from './escenas/protocolos.js';
-export const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables,interior,curry,etiquetas,enfoque,cuerdas,renglon,parentesis,paralelo,puntas,identidad,esquina,ensamble,pelar,seleccion,reparam,nash,motor,observa,precios:cadenaPrecios,vecindario,aprende,revisar,senal,idioma,informe,subasta,reserva,sorteo,compromiso,extorsion,fila,validadores,soborno,retiro,veto};
+import {memorias,inspeccion} from './escenas/billetes.js';
+export const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables,interior,curry,etiquetas,enfoque,cuerdas,renglon,parentesis,paralelo,puntas,identidad,esquina,ensamble,pelar,seleccion,reparam,nash,motor,observa,precios:cadenaPrecios,vecindario,aprende,revisar,senal,idioma,informe,subasta,reserva,sorteo,compromiso,extorsion,fila,validadores,soborno,retiro,veto,memorias,inspeccion};
