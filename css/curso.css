@@ -134,7 +134,7 @@ p strong,li strong{font-weight:700}
 :is(h2,h3) .enlace-seccion{opacity:0;position:absolute;left:-2.4rem;top:calc(.6em - .88rem)}
 :is(h2,h3) .enlace-seccion:focus-visible{opacity:1}
 .al-margen{font:400 1.03rem/1.5 var(--sf);color:var(--grafito);border-left:3px solid var(--cap);padding:.1rem 0 .1rem 1rem;margin:1.4rem 0}
-.al-margen b{color:var(--capt);margin-right:.25em}
+.al-margen>b:first-child{color:var(--capt);margin-right:.25em}
 .puntos{list-style:none;display:grid;gap:.5rem;margin:1.1rem 0}
 .puntos li{position:relative;padding-left:1.55rem}
 .puntos li:before{content:"";position:absolute;left:.12rem;top:.52em;width:.72em;height:.72em;background:var(--cap);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
@@ -235,7 +235,7 @@ svg .mt{font-family:var(--mt);font-variant-ligatures:none}
 .relato ol{list-style:none;display:grid}
 .relato li{grid-area:1/1;visibility:hidden;opacity:0;font-size:1.08rem;line-height:1.5;text-wrap:pretty;transition:opacity .22s}
 .relato li.activo{visibility:visible;opacity:1}
-.relato li strong{display:block;font-weight:680;font-size:1.13rem;color:var(--capt)}
+.relato li>strong{display:block;font-weight:680;font-size:1.13rem;color:var(--capt)}
 .relato li strong :is(b,strong){font-weight:inherit}
 .explora,.reto{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.2rem 1.5rem;border-top:1px solid var(--linea);padding-top:.85rem;margin-top:.9rem}
 :is(.explora,.reto) h4{font:700 1.13rem/1.3 var(--rm);margin:.62rem 0 0}
@@ -484,9 +484,14 @@ dialog::backdrop{background:#10131f73}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{
- .alta,.herramientas,.mando,.tramos,.pregunta,.explora .barra,.explora .elige,.lanzar,.acciones,.consulta,.pruebas,.sigue,.rutas,.mandos-portada,.pie,.juego{display:none!important}
+ .tinta{content-visibility:visible}
+ .falta,.raya,.alta,.salta,.consola,.cinta button,.ejercicio-botones,.mapa-nota,.retoma,.herramientas,.mando,.tramos,.pregunta,.explora .barra,.explora .elige,.lanzar,.acciones,.consulta,.pruebas,.sigue,.rutas,.mandos-portada,.pie,.juego{display:none!important}
  .relato ol{gap:.6rem}.relato li:not(.pregunta){grid-area:auto;visibility:visible;opacity:1}
- .escena,.taller,.plano{width:100%;left:0;transform:none;break-inside:avoid}
+ .escena,.taller,.plano,.parte{width:100%;left:0;transform:none}
+ .escena,.definicion,.caso,.ejercicio,.via{break-inside:avoid}
+ .taller{display:block}.editor{max-height:none!important;overflow:visible!important}
+ .editor textarea{display:none}.editor pre{position:static;overflow:visible}.editor code{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+ .parte,.capitulo{break-before:page}.parte+.capitulo{break-before:auto}.capitulo,.leccion,.parte{margin-top:2.2rem}
  .guion{grid-template-columns:1fr}
  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
