@@ -167,6 +167,7 @@ p strong,li strong{font-weight:700}
 .caso dt{font-weight:650;color:var(--capt)}
 .caso dd{margin:0}
 .tabla{position:relative;overflow-x:auto;margin:1.5rem 0;scrollbar-width:thin}
+.tabla td:first-child .katex{white-space:nowrap}
 table{border-collapse:collapse;width:100%;font-size:1.05rem;line-height:1.45}
 th{text-align:left;font-weight:680;color:var(--tinta)}
 :is(th,td){padding:.62rem .8rem;border-bottom:1px solid var(--linea);vertical-align:top}
