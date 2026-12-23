@@ -160,10 +160,10 @@ const pagina=`<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Juegos abiertos desde cero · Curso animado con Haskell</title>
-<meta name="description" content="Curso animado de teoría de juegos composicional en español. Dibuja los cables, entiende las fórmulas y programa en Haskell, dentro de la página, un motor que encuentra equilibrios de Nash.">
+<meta name="description" content="Curso animado de teoría de juegos composicional en español. ${cursadas.length} lecciones con figuras que se mueven y Haskell que corre en la página, de una caja que suma uno a los modelos con los que se revisan subastas y protocolos.">
 <meta name="theme-color" content="#1e2230">
 <meta property="og:title" content="Juegos abiertos desde cero">
-<meta property="og:description" content="${cursadas.length} lecciones con figuras animadas y Haskell que corre en el navegador. De una caja que suma uno a los equilibrios de Nash.">
+<meta property="og:description" content="${cursadas.length} lecciones con figuras animadas y Haskell que corre en el navegador. Del dilema del prisionero a subastas, sobornos y protocolos de verdad.">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:url" content="${DIRECCION}">
 <meta property="og:image" content="${DIRECCION}assets/portada.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Un lente parametrizado con sus seis cables de colores y el título Juegos abiertos desde cero">
 <meta name="twitter:card" content="summary_large_image">
@@ -181,7 +181,7 @@ const pagina=`<!doctype html>
 <a class="salta" href="#motivacion">Saltar al contenido</a>
 <header class="alta"><nav aria-label="Navegación principal">
 <button type="button" id="menuBtn" aria-haspopup="dialog" aria-controls="indice">${icono('menu')} Índice</button>
-<div class="capitulos">${capitulos.filter(c=>c.numero).map(c=>`<a href="#${c.id}" ${color(c.T)}>${c.corto}</a>`).join('')}</div>
+<div class="capitulos">${capitulos.filter(c=>c.numero).map(c=>`<a href="#${c.id}" ${color(c.T)} aria-label="${c.numero}. ${esc(c.corto)}"><b>${c.numero}</b><span>${c.corto}</span></a>`).join('')}</div>
 <a href="#inicio" class="nombre-corto">Juegos abiertos</a>
 <div class="fin"><button id="buscarBtn" type="button" aria-label="Buscar en el curso" aria-haspopup="dialog" aria-controls="buscar">${icono('buscar','')}<span>Buscar</span><kbd>/</kbd></button><button id="temaBtn" type="button" aria-label="Modo noche" aria-pressed="false" title="Modo noche">${icono('luna')}${icono('sol')}</button></div>
 </nav><div class="avance"></div></header>
@@ -190,7 +190,7 @@ const pagina=`<!doctype html>
 <div class="mandos-portada"><button class="toca" type="button" aria-label="Animar la portada">${iconos.pausa}${iconos.play}</button>${mandoP('portada-p','P','Margen por taza',0,12,S0.p)}${mandoP('portada-x','X','Costo por taza',0,8,S0.x)}</div></div>
 <header class="titulo"><h1>Juegos abiertos<br>desde cero</h1><div class="cinta-colores"></div>
 <p class="subtitulo">Teoría de juegos que se arma por piezas, animada y programada en Haskell</p>
-<p class="firma">Un curso de <b>NeoCats</b>, a partir de su presentación y del <a href="https://cybercat.institute/2024/04/22/open-games-bootcamp-i/" rel="noopener">bootcamp de Daniele Palombi</a> en el CyberCat Institute.</p>
+<p class="firma">Un curso de <b>NeoCats</b>, a partir de su presentación y del <a href="https://cybercat.institute/2024/04/22/open-games-bootcamp-i/" rel="noopener">bootcamp de Daniele Palombi</a> en el CyberCat Institute. La segunda mitad usa el lenguaje de Open Game Engine y modelos publicados por ese instituto y por 20squares.</p>
 <div class="entradas"><a class="boton" href="#motivacion">Empezar</a><a class="linea-boton" href="#mapa">Ver el mapa</a><a class="linea-boton" href="./presentacion.pdf">Las 43 diapositivas</a></div></header>
 <article id="curso"><section id="motivacion" class="intro">${intro.replace('<!--juego-->',marcoJuego(iconos)).replace(/\$\$([^$]+)\$\$/g,(_,m)=>mates(m)).replace(/`([^`]+)`/g,(_,m)=>`<code>${colorear(m)}</code>`)}</section>
 ${mapa}

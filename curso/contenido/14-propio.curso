@@ -1,0 +1,40 @@
+# propio | 14 | Tu propio análisis | Tu análisis | P | Un caso completo, de la pregunta al informe, y un cuaderno para el tuyo.
+~ Ya tienes el lenguaje, el motor y varios modelos de ejemplo. Falta lo más difícil, que es escoger qué preguntar. Este capítulo recorre un caso de principio a fin y después te deja el lugar.
+
+## la-tanda | Una tanda de tres | La tanda | 
+En una tanda varias personas ponen la misma cantidad cada semana, y en cada vuelta una se lleva todo. No hay contrato ni banco. Funciona porque la gente se conoce. ¿En qué orden conviene repartir los turnos?
+% tanda | Tres semanas, tres turnos | Cada quien pone $100 por semana. | ¿Por qué no da lo mismo cobrar primero que al final?
+- La primera semana | Las tres ponen $100 y quien tiene el primer turno se lleva $300.
+- Dos semanas después | Si todas cumplen, cada quien puso $300 y recibió $300. La ventaja es recibirlos juntos.
+- La tentación | Quien cobra primero todavía debe $200. Quien cobra en la segunda semana debe $100, y la última nada.
+- Lo que las detiene | Irse debiendo cuesta la confianza del grupo. Para Ana eso vale $250 y para Beto $120. Es más de lo que deben.
+- Al revés no aguanta | Caro acaba de llegar y no tiene nada que perder. Si cobra primero, le conviene irse.
+- El orden que aguanta | Cobra primero quien más perdería al irse. Quien acaba de entrar cobra al final, cuando ya no debe nada.
++ Encuentra un orden en el que la primera persona cumpla y la segunda se vaya. | Ana, Caro, Beto. Caro cobra en la segunda semana, debe $100 y no perdería nada.
+### Lo que quedó fuera
+El modelo no dice que alguien puede enfermarse, ni que Ana y Caro son primas. Tampoco dice cuánto vale recibir el dinero junto. Eso último se dejó fuera a propósito, porque vale lo mismo con cualquier orden y no ayuda a escoger uno. Es una buena prueba para decidir qué incluir. **Si no cambia la respuesta a tu pregunta, sobra.**
+$ tanda | Encuentra el orden | El modelo está completo. Lo que hay que cambiar es el orden de los turnos, hasta que las dos personas que deciden quieran cumplir.
+λ mapM_ revisa (permutations orden)
+λ [(quien, confianza quien) | quien <- orden]
+? Caro quiere cobrar primero. ¿Qué garantía tendría que dejar para que le convenga quedarse? | $100 | $200 | $300 | 1 | Al cobrar en la primera semana todavía debe $200. Con una garantía de ese tamaño, irse ya no le deja nada. Es la misma cuenta que protegía el puente de la [lección 12.2](#firmas). | ¿Cuánto debe quien cobra primero?
+
+## recorrido | De la pregunta al informe | El método | 
+Los análisis citados en este curso siguen un camino parecido. Empiezan con una pregunta y terminan con una lista de lo que no contestan. Estas son las paradas, con tres casos que ya conoces.
+% metodo | El recorrido de un análisis | Cambia de caso y compara qué dice cada caja. | ¿En qué parte se va más tiempo?
+- La pregunta | Una sola, que se pueda contestar con un sí, un no o un número.
+- El modelo | Quién decide, qué sabe en ese momento y qué gana. Todo en la misma unidad.
+- Las estrategias | Lo que esperas que haga cada quien. También lo que temes que haga.
+- El informe | El motor dice quién querría cambiar, y a qué.
+- De vuelta al modelo | Casi nunca sale bien a la primera. Aquí se va la mayor parte del tiempo.
+- Los límites | Lo que dejaste fuera. Sin esta parte, quien lea el análisis va a creer que contesta más de lo que contesta.
++ Recorre el caso del billete. | La respuesta no fue un número fijo, y eso llevó a una pregunta mejor. ¿Qué pasa si la regla se anuncia?
+### Antes de creerte el resultado
+* ¿Hay una prueba que **debía fallar**, y falló?
+* ¿Coincide con una cuenta que puedes hacer a mano?
+* ¿Cambia la respuesta si mueves un poco los números que inventaste?
+* ¿Preguntaste qué pasaría en las ramas que no se juegan?
+* ¿Está escrito qué quedó fuera?
+$ cuaderno | Tu cuaderno | Es un análisis chico pero completo, con sus cinco partes marcadas. Córrelo como está. Muestra que llegar tarde puede ser un equilibrio aunque a las dos personas les vaya peor así. // Después borra el juego y escribe el tuyo. Lo que escribas se guarda en este navegador, y con **Descargar** te lo llevas en un archivo que también compila con GHC. | abierta
+λ generateOutput (evaluate cita (pureAction Tarde :- pureAction Tarde :- Nil) void)
+λ [(a, b, minutos a b) | a <- [Puntual, Tarde], b <- [Puntual, Tarde]]
+? Tu modelo dice que todo es equilibrio, pruebes lo que pruebes. ¿Qué es lo más probable? | Que encontraste un juego muy estable | Que hay un error, por ejemplo un pago que no depende de la jugada | Que el motor no sirve para ese juego | 1 | Si el pago no depende de lo que hace quien decide, nada le conviene más que lo que ya hace. También pasa con un nombre repetido, como en la [lección 9.4](#informes). | Acuérdate de la prueba que debía fallar.

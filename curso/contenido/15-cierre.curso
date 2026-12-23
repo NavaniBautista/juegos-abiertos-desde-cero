@@ -1,0 +1,87 @@
+# cierre |  | Para tener a mano | Cierre | N | Hojas de referencia, hacia dónde seguir y de dónde salió todo.
+
+## hoja-lentes | Los lentes en una hoja | Los lentes | 39-40
+| Lente | Va de | `getL` | `putL` | En Haskell |
+| parametrizado $\cA$ | $\slens{\tX}{\tS}$ a $\slens{\tY}{\tR}$ con $\slens{\tP}{\tQ}$ | $\tP\times\tX\to\tY$ | $\tP\times\tX\times\tR\to\tS\times\tQ$ | `ParaLens`, `MkLens` |
+| sin parámetros | $\slens{\tX}{\tS}$ a $\slens{\tY}{\tR}$ | $\tX\to\tY$ | $\tX\times\tR\to\tS$ | `Lens`, `nonPara` |
+| en secuencia $\cA\seq\cB$ | $\slens{\tX}{\tS}$ a $\slens{\tZ}{\tT}$ | $\fget'(\pvp,\fget(\pv,\xv))$ | $\fput'$ y luego $\fput$ | `>>>>` |
+| en paralelo $\cA\times\cB$ | $\slens{\tX\times\tXp}{\tS\times\tSp}$ a $\slens{\tY\times\tYp}{\tR\times\tRp}$ | por componentes | por componentes | `####` |
+| desde $f:\tX\to\tS$ | $\slens{\tX}{\tS}$ a $\slens{\uno}{\uno}$ | $\ast$ | $(f(\xv),\ast)$ | `funToCostate` |
+| desde $f:\tP\to\tQ$ | $\slens{\uno}{\uno}$ a $\slens{\uno}{\uno}$ con $\slens{\tP}{\tQ}$ | $\ast$ | $(\ast,f(\pv))$ | `funToParaState` |
+| escalar $\tilde{\yv}$ | $\slens{\uno}{\uno}$ a $\slens{\tY}{\tR}$ | $\tilde{\yv}$ | $(\ast,\ast)$ | `scalarToState` |
+| identidad | $\slens{\tX}{\tS}$ a $\slens{\tX}{\tS}$ | $\xv$ | $(\sv,\ast)$ | `idLens` |
+| esquina | $\slens{\uno}{\uno}$ a $\slens{\tY}{\tR}$ con $\slens{\tY}{\tR}$ | $\yv$ | $(\ast,\rv)$ | `corner` |
+$\cA\seq\cB$ pide que la frontera derecha de $\cA$ sea la izquierda de $\cB$. $\cA\times\cB$ no pide nada.
+
+## hoja-motor | El motor en una hoja | El motor | 
+| Campo | Qué dice |
+| `inputs : x` | lo que la caja observa |
+| `operation : …` | qué hace la caja |
+| `outputs : y` | el nombre de lo que sale |
+| `returns : …` | lo que recibe al final |
+| `feedback : s` | lo que manda de regreso |
+| `:---:` | separa los cables de todo el bloque de sus renglones |
+
+| Operación | Para qué sirve |
+| `dependentDecision "Ana" (\x -> opciones)` | alguien observa `x` y elige de una lista |
+| `dependentEpsilonDecision e "Ana" …` | lo mismo, sin moverse por diferencias de `e` o menos |
+| `nature d` | sortear de una distribución |
+| `liftStochasticForward f` | sortear según lo que entra |
+| `forwardFunction f` | calcular, sin que nadie decida |
+| `addPayoffs "Ana"` | anotar un pago a quien no decide ahí |
+| `a +++ b` | jugar solo una de dos ramas |
+
+| Estrategias y resultados | Para qué sirve |
+| `pureAction a` | jugar siempre `a` |
+| `Kleisli (\x -> playDeterministically …)` | decidir según lo que se observa |
+| `Kleisli (\x -> distFromList [(a, p), …])` | mezclar con probabilidades |
+| `e1 :- e2 :- Nil` | una estrategia por decisión, en orden |
+| `evaluate juego estrategias void` | revisar el juego completo |
+| `generateIsEq …` | decir si es equilibrio y quién se movería |
+| `generateOutput …` | la tabla completa de cada decisión |
+
+## mas-alla | Más allá de los juegos | Más allá | 41
+Los lentes parametrizados sirven para mucho más. La **cibernética categórica** los usa para describir sistemas que actúan, reciben una respuesta y se corrigen. En la [lección 8.4](#aprender) una de esas piezas aprendió sola.
+| Con las mismas piezas | Para empezar |
+| Aprendizaje con gradientes | [Cruttwell y otros, 2021](https://arxiv.org/abs/2103.01931) y [la tesis de Gavranović, 2024](https://arxiv.org/abs/2403.13001) |
+| Programación dinámica | [Hedges y Rodríguez Sakamoto, 2022](https://arxiv.org/abs/2206.04547) |
+| Aprendizaje por refuerzo | [Hedges y Rodríguez Sakamoto, 2024](https://arxiv.org/abs/2404.02688) |
+| Inferencia bayesiana | [Braithwaite, Hedges y St Clere Smithe, 2023](https://arxiv.org/abs/2305.06112) |
+| Servidores | [Videla y Capucci, 2022](https://arxiv.org/abs/2203.15633) |
+| Juegos en forma extensiva | [Capucci, Ghani, Ledent y Nordvall Forsberg, 2021](https://arxiv.org/abs/2105.06763) |
+
+## fuentes | Fuentes y referencias | Fuentes | 42
+El curso sigue la presentación *Juegos abiertos desde cero*, de NeoCats, que a su vez parte del bootcamp de Daniele Palombi. Los capítulos 7 a 14 son nuevos.
+### El punto de partida
+& D. Palombi. [Build Your Own Open Games Engine Bootcamp. Part I: Lenses](https://cybercat.institute/2024/04/22/open-games-bootcamp-i/). CyberCat Institute, 2024.
+### Juegos abiertos
+& N. Ghani, J. Hedges, V. Winschel y P. Zahn. [Compositional Game Theory](https://arxiv.org/abs/1603.04641). LICS, 2018.
+& J. Bolt, J. Hedges y P. Zahn. [Bayesian Open Games](https://arxiv.org/abs/1910.03656). Compositionality 5(9), 2023.
+& M. Capucci, B. Gavranović, J. Hedges y E. F. Rischel. [Towards Foundations of Categorical Cybernetics](https://arxiv.org/abs/2105.06332). 2021.
+& M. Capucci. [Diegetic Representation of Feedback in Open Games](https://arxiv.org/abs/2206.12338). 2022.
+& S. Frey, J. Hedges, J. Tan y P. Zahn. [Composing Games into Complex Institutions](https://doi.org/10.1371/journal.pone.0283361). PLoS ONE 18(3), 2023.
+& J. Hedges. *Towards Compositional Game Theory*. Tesis doctoral, Queen Mary University of London, 2016.
+### Elegir y buscar
+& M. Escardó y P. Oliva. *Selection Functions, Bar Recursion and Backward Induction*. Mathematical Structures in Computer Science 20(2), 2010.
+& J. Hedges, P. Oliva, E. Shprits, V. Winschel y P. Zahn. [Selection Equilibria of Higher-Order Games](https://doi.org/10.1007/978-3-319-51676-9_9). PADL, 2017.
+& J. Hedges. [Monad Transformers for Backtracking Search](https://arxiv.org/abs/1406.2058). MSFP, 2014.
+### Lentes y diagramas
+& R. Piedeleu y F. Zanasi. [An Introduction to String Diagrams for Computer Scientists](https://arxiv.org/abs/2305.08768). 2023.
+& R. Hinze y D. Marsden. *Introducing String Diagrams: The Art of Category Theory*. Cambridge University Press, 2023.
+& B. Fong, D. Spivak y R. Tuyéras. [Backprop as Functor](https://arxiv.org/abs/1711.10455). 2017.
+& B. Fong y M. Johnson. [Lenses and Learners](https://arxiv.org/abs/1903.03671). 2019.
+& G. Cruttwell, B. Gavranović, N. Ghani, P. Wilson y F. Zanasi. [Deep Learning with Parametric Lenses](https://arxiv.org/abs/2404.00408). 2024.
+### Los casos
+& CyberCat Institute. [Open Game Engine](https://github.com/CyberCat-Institute/open-game-engine). Licencia MIT. Sus ejemplos de subastas y de depósitos dieron pie a las lecciones 10.1 a 10.3 y 12.2.
+& 20squares. [credible-commitments](https://github.com/20squares/credible-commitments), [block-validation](https://github.com/20squares/block-validation), [ftx](https://github.com/20squares/ftx) y [dual-governance-public](https://github.com/20squares/dual-governance-public).
+& P. Zahn. [A Software Engine for Game Theoretic Modelling](https://blog.20squares.xyz/open-games-repost/) y [su segunda parte](https://cybercat.institute/2022/06/24/a-software-engine-for-game-theoretic-modelling-part-2/). Explican el lenguaje del motor.
+& F. Genovese y L. Stambler. [Publicly Verifiable Quantum Money with Low Quantum Computational Resources](https://arxiv.org/abs/2512.21304). 2025. Con su biblioteca, [otm_billz](https://github.com/neverlocal/otm_billz).
+& W. Vickrey. *Counterspeculation, Auctions, and Competitive Sealed Tenders*. Journal of Finance 16(1), 1961. De aquí viene la subasta de segundo precio.
+& R. Myerson. *Optimal Auction Design*. Mathematics of Operations Research 6(1), 1981. Explica cuánto debe valer un precio de salida.
+& J. J. Spengler. [Vertical Integration and Antitrust Policy](https://doi.org/10.1086/256964). Journal of Political Economy 58(4), 1950. Los dos márgenes de la lección 8.2.
+### Haskell
+& M. Lipovača. *Learn You a Haskell for Great Good!* No Starch Press, 2011. Se puede leer gratis en línea, y existe una traducción al español, *¡Aprende Haskell por el bien de todos!*
+& [haskell.org](https://www.haskell.org/). Para instalar GHC y para la documentación oficial.
+& L. Augustsson. [MicroHs](https://github.com/augustss/MicroHs). Es el compilador que corre dentro de esta página.
+### Con qué está hecha la página
+Las fórmulas usan [KaTeX](https://katex.org/). Las letras son Latin Modern, Figtree y JetBrains Mono. Los programas se compilan con MicroHs, convertido a WebAssembly. No hay servidor, cuentas ni rastreo.
