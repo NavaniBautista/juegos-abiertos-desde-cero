@@ -26,8 +26,8 @@ export const puntas=escena({
    {T:'Y',ps:[[ex+88,a],[cx,a]],a:0,b:1,v:pesos(Y)},
    {T:'R',ps:[[cx,b],[ex+66,b]],a:2,b:3,v:r,flecha:false}])
   :[[[ex+88,a],[m1,a],0,.7,'Y',1,1],[[m2,a],[cx,a],1,1.5,'Y',k,1],[[cx,b],[m2,b],2.2,2.8,'R',k,1],[[m1,b],[ex+66,b],2.9,3.4,'R',1,0]].map(([p,q,ta,tb,T,o,con])=>{const [x,z]=corriente(t,[{T,ps:[p,q],a:ta,b:tb,v:con?(T==='Y'?pesos(Y):r):undefined,flecha:T==='Y'&&q[0]===cx,tenue:.42}]);return [op(o,x),op(o,z)]}).reduce((s,x)=>[s[0]+x[0],s[1]+x[1]],['','']);
-  let s=marco(ex-22,46,140,152)+puntaIzq(ex-8,64,96,64,{brillo:pulso(t,.02,.35,.1),color:'Y'})+letra(ex+58,a+9,'y',C.Y,26);
-  const brilla=unidos?pulso(t,1,1.6,.18):pulso(t,1.5,2.15,.18);
+  let s=marco(ex-22,46,140,152)+puntaIzq(ex-8,64,96,64,{brillo:pulso(t,.02,.35),color:'Y'})+letra(ex+58,a+9,'y',C.Y,26);
+  const brilla=unidos?pulso(t,1,1.6):pulso(t,1.5,2.15);
   s+=op(k,puntaDer(cx,58,132,144,38,{brillo:brilla,color:'R'})+cable('Y',[[cx,a],[cx+58,a],[cx+58,113]],{g:2.4,r:8})+cable('R',[[cx+58,147],[cx+58,b],[cx,b]],{g:2.4,r:8})+circ(cx+58,130));
   s+=ab+borrar(ex+66,b);
   // Las puntas de los cables sueltos.
@@ -38,7 +38,7 @@ export const puntas=escena({
    :op(fase(t,.62,.8),valor(m1-20,a-22,pesos(Y),'Y'))+op(fase(t,2.72,2.9),valor(m2+20,b+22,r,'R'));
   // Escalar: solo quedan los cables de arriba.
   const [eb,er]=corriente(te,[{T:'P',ps:[[288,268],[288,316]],a:0,b:.8,v:'p'},{T:'Q',ps:[[352,316],[352,268]],a:1.5,b:2.3,v:'q'}].map(c=>({...c,t:14})));
-  s+=op(e,dosPuntas(222,316,196,58,34,{brillo:pulso(te,.8,1.5,.2),color:'Q'})+cable('P',[[288,316],[288,345],[302,345]],{g:2.2,r:6})+cable('Q',[[338,345],[352,345],[352,316]],{g:2.2,r:6})+circ(320,345,'f',15)+eb+er+letra(266,284,'P',C.P,21)+letra(374,284,'Q',C.Q,21)+texto(434,340,'escalar',C.tinta,17,'start','font-weight="650"')+texto(434,361,'cerrado por los dos lados',C.grafito,14,'start'));
+  s+=op(e,dosPuntas(222,316,196,58,34,{brillo:pulso(te,.8,1.5),color:'Q'})+cable('P',[[288,316],[288,345],[302,345]],{g:2.2,r:6})+cable('Q',[[338,345],[352,345],[352,316]],{g:2.2,r:6})+circ(320,345,'f',15)+eb+er+letra(266,284,'P',C.P,21)+letra(374,284,'Q',C.Q,21)+texto(434,340,'escalar',C.tinta,17,'start','font-weight="650"')+texto(434,361,'cerrado por los dos lados',C.grafito,14,'start'));
   return [lamina('',s+ar,{w:640,h:390,desc:'Un estado, un coestado y un escalar'})];
  },
  lee({y}){const Y=Math.round(y);return `El estado anuncia <b class="tY">${pesos(Y)}</b>. El coestado responde <b class="tR">${demanda(Y)}</b> tazas, y el estado borra esa respuesta porque a su izquierda no hay nadie.`},
@@ -56,7 +56,7 @@ export const identidad=escena({
  inicio:{t:0,b:[1,0,0],mira:0,lado:0,jala:0},libre:{t:5.2,mira:1,lado:1,jala:0},cartel:2,
  accion:{nombre:'Comparar',clave:'t',de:0,hasta:5.2,ms:4400,sola:true},
  pasos:[
-  {ms:2200,a:{mira:1}},
+  {ms:2200,a:{mira:u=>u}},
   {ms:4400,a:{t:5.2}},
   {ms:1400,a:{lado:1}},
   {ms:2600,a:{jala:1}},
@@ -134,7 +134,7 @@ export const ensamble=escena({
    {T:'R',ps:[[ux,E(0,.5)[1]],E(.95,.5),E(.95,4.2)],a:1.9,b:3.5,v:cifra(q),halo:true,r:20}]);
   const [m1x,m1y]=E(1.28,3.3),[m1X,m1Y]=E(2.8,2.08),[m2x,m2y]=E(.1,1.36),[m2X,m2Y]=E(1.26,.18),[fx,fy]=E(-.12,3.66),[fX,fY]=E(5.72,-.06),[,uy]=E(0,3.32),[,uY]=E(0,.12);
   let s=op(.22+.78*j,marco(m1x,m1y,m1X-m1x,m1Y-m1y)+marco(m2x,m2y,m2X-m2x,m2Y-m2y));
-  s+=op(.12+.88*u,mover(hd,0,puntaDer(ux,uy,84,uY-uy,36,{brillo:pulso(t,1.5,2,.16),color:'R'})+`<text transform="translate(${ux+42} ${(uy+uY)/2}) rotate(-90)" text-anchor="middle" font-size="19" fill="${C.tinta}">matriz de pagos</text>`));
+  s+=op(.12+.88*u,mover(hd,0,puntaDer(ux,uy,84,uY-uy,36,{brillo:pulso(t,1.5,2),color:'R'})+`<text transform="translate(${ux+42} ${(uy+uY)/2}) rotate(-90)" text-anchor="middle" font-size="19" fill="${C.tinta}">matriz de pagos</text>`));
   s+=op(.6+.4*j,ab);
   s+=op(c,rect(fx,fy,fX-fx,fY-fy,'none',C.tinta,2,14,'stroke-dasharray="7 5"'));
   const T=(x,l,TT)=>letra(E(x,0)[0],E(0,4.2)[1]-30,l,C[TT],23);

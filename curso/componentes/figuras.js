@@ -111,7 +111,7 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   // Una opción distinta cambia letreros y colores de golpe. Se nota aquí y se disuelve. Las escenas con fluida:true
   // no lo necesitan, porque pasan de una opción a la otra poco a poco. Una escena puede avisar de otros cambios de
   // golpe con salto: da una clave por panel, y el panel cuya clave cambia también se disuelve.
-  const lugares=()=>vectores.map(q=>{const w=S[q],i=cual(w);return w[i]>.5?i:-1}),salto=()=>e.salto?e.salto(S):[];
+  const lugares=()=>vectores.map(q=>{const w=S[q],i=cual(w);return w[i]>.02?i:-1}),salto=()=>e.salto?e.salto(S):[];
   function pinta(listo=false){
    const h=lugares(),j=salto();
    if(!listo){

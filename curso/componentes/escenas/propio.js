@@ -72,11 +72,11 @@ export const metodo=escena({
   const w=128,h=116,y=74,x=i=>14+i*151,claro=w=>entre(w*3-2);let s='';
   // Las cajas se encienden en orden: primero llega el cable y luego se abre la caja.
   const llega=[t,t-1,t-2,t-3,t-5],vuelta=fase(t-4,0,.5),ronda=entre((t-4.42)/.58);
-  for(const [i,T] of ['X','Y','P','S'].entries())s+=cable(T,[[x(i)+w+2,y+h/2],[x(i+1)-3,y+h/2]],{u:fase(llega[i+1],0,.4),g:3.4,r:0});
+  for(const [i,T] of ['X','Y','P','S'].entries())s+=cable(T,[[x(i)+w+2,y+h/2],[x(i+1)-3,y+h/2]],{u:fase(llega[i+1],0,.3),g:3.4,r:0});
   // Del informe se regresa al modelo, y se vuelve a pasar por las tres cajas.
   s+=cable('S',[[x(3)+w/2,y+h+4],[x(3)+w/2,y+h+54],[x(1)+w/2,y+h+54],[x(1)+w/2,y+h+6]],{u:vuelta,g:3.4,r:18,tenue:.16})+op(vuelta*4-3,enLinea((x(1)+x(3)+w)/2,y+h+59,'corregir y volver a correr',C.St,15));
   for(const [i,T] of COL.entries()){
-   const o=i?fase(llega[i],.3,1):fase(llega[0],0,.8),X=x(i);
+   const o=i?fase(llega[i],.06,.85):fase(llega[0],0,.8),X=x(i);
    const caja=(b,f,c,g)=>rect(X,y,w,h,C.caja,'none',0,10)+rect(X,y,w,32,f,'none',0,10)+rect(X,y+20,w,12,f)+rect(X,y,w,h,'none',b,g,10)+fuerte(X+w/2,y+22,PARTES[i],c,15.5);
    s+=op(i>0&&i<4?turno(ronda,i-1,3):0,rect(X-7,y-7,w+14,h+14,C[T],'none',0,15,'opacity=".3"'));
    s+=op(.3,caja(C.suave,C.niebla,C.grafito,1.6))+op(o,caja(C[T],C[T+'s'],C[T+'t'],2.6)+caso.map((v,q)=>{const l=FICHAS[q][i];return op(claro(v),l.map((r,j)=>texto(X+w/2,y+58+(3-l.length)*9+j*20,r,C.tinta,14.5)).join(''))}).join(''));

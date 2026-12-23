@@ -30,8 +30,9 @@ export const viaje=t=>{
  return t<a?v*t*t/(2*a):t<=1-b?v*(t-a/2):1-v*(1-t)**2/(2*b);
 };
 export const fase=(t,a,b)=>suave((t-a)/(b-a));
-// Un pulso: sube al llegar a a, se queda y baja al llegar a b.
-export const pulso=(t,a,b,k=.22)=>Math.min(fase(t,a,a+k),1-fase(t,b-k,b));
+// Un destello: se enciende al llegar a a, se queda, y desde b se apaga despacio. Con k=.16 y un segundo por unidad
+// de t, enciende en 160 ms y tarda 240 en apagarse. Más rápido se siente como un parpadeo.
+export const pulso=(t,a,b,k=.16)=>Math.min(fase(t,a,a+k),1-fase(t,b,b+1.5*k));
 // Señala por turnos: mientras u va de 0 a 1, cada una de n cosas se enciende un momento y se apaga.
 export const turno=(u,i,n)=>{const a=(i+.02)/n*.86,b=a+.86/n+.14;return u<=a||u>=b?0:Math.min(suave((u-a)/(b-a)/.42),suave((b-u)/(b-a)/.42))};
 export const cifra=(v,n=2)=>{const r=Math.round(v*10**n)/10**n;return String(Object.is(r,-0)?0:r).replace('-','−')};
@@ -138,7 +139,7 @@ export function corriente(t,cables,{tenue=.26,g=3}={}){
   if(!soloMovil)abajo+=cable(c.T,c.ps,{u:e,tenue:c.tenue??tenue,g:c.g??g,r:c.r??14,flecha:c.flecha??true,halo:c.halo,guion:c.guion});
   if(u>0&&u<1&&c.v!==undefined){
    // La ficha asoma al salir y se mete al llegar. Nunca aparece ni desaparece de golpe.
-   const [x,y]=sobre(k,e),cola=Math.min(.3,70/k.largo),viva=suave(Math.min(u/.13,(1-u)/.1));
+   const [x,y]=sobre(k,e),cola=Math.min(.3,70/k.largo),viva=suave(Math.min(u/.14,(1-u)/.15));
    arriba+=op(.34*viva,linea(tramo(k,Math.max(0,e-cola),e),C[c.T],(c.g??g)+7))+op(viva,ficha(x,y,c.v,c.T,{e:.7+.3*viva,t:c.t??16}));
   }
  }

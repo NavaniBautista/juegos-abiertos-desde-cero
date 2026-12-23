@@ -43,8 +43,8 @@ export const cuerdas=escena({
    {T:'S',ps:[O(uAx-a,uAy),K(0,.55)],a:7.75,b:8.8,v:v.s},
    {T:'Q',ps:[O(K(3.75,0)[0],uAy-h),K(3.75,6.1)],a:7.75,b:8.8,v:pesos(v.q),halo:true}].map(c=>({...c,t:15}));
   const [ab,ar]=corriente(t,cs);
-  let s=caja(gAx-g,gAy-h,2*g,2*h,{nombre:'get',t:19,brillo:pulso(t,1,1.3,.12),color:'Y'})+caja(gBx-g,gBy-h,2*g,2*h,{nombre:'get′',t:19,gris:true,brillo:pulso(t,2.2,2.5,.12),color:'Z'})
-   +caja(gCx-g,gCy-h,2*g,2*h,{nombre:'get',t:19,brillo:pulso(t,5.2,5.5,.12),color:'Y'})+caja(uAx-a,uAy-h,2*a,2*h,{nombre:'put',t:19,brillo:pulso(t,7.65,8.05,.15),color:'S'})+caja(uBx-b,uBy-h,2*b,2*h,{nombre:'put′',t:19,gris:true,brillo:pulso(t,6.3,6.75,.15),color:'R'});
+  let s=caja(gAx-g,gAy-h,2*g,2*h,{nombre:'get',t:19,brillo:pulso(t,1,1.3),color:'Y'})+caja(gBx-g,gBy-h,2*g,2*h,{nombre:'get′',t:19,gris:true,brillo:pulso(t,2.2,2.5),color:'Z'})
+   +caja(gCx-g,gCy-h,2*g,2*h,{nombre:'get',t:19,brillo:pulso(t,5.2,5.5),color:'Y'})+caja(uAx-a,uAy-h,2*a,2*h,{nombre:'put',t:19,brillo:pulso(t,7.65,8.05),color:'S'})+caja(uBx-b,uBy-h,2*b,2*h,{nombre:'put′',t:19,gris:true,brillo:pulso(t,6.3,6.75),color:'R'});
   s+=ab;
   for(const [x,y,T] of [[.9,4.3,'X'],[.9,2.5,'X'],[2.7,5.45,'P'],[4.2,3.3,'P'],[8.3,5.45,'P']]){const [X,Y]=K(x,y);s+=copia(X,Y,T)}
   const et=(T,l,px,py,dx,dy,val,o)=>{const [A,B]=K(px,py);return letra(A+dx,B+dy,l,C[T],24)+op(o,valor(A+dx,B+dy-31,val,T,{t:14}))};
@@ -86,7 +86,7 @@ export const renglon=escena({
   const [ab,ar]=corriente(t,[
    {T:'X',ps:[[40,52],[A[0],52]],a:0,b:.7,v:2},{T:'Y',ps:[[A[0]+w,52],[B[0],52]],a:.75,b:1.35,v:c.y},{T:'Z',ps:[[B[0]+w,52],[430,52]],a:1.4,b:2,v:c.z},
    {T:'T',ps:[[430,84],[B[0]+w,84]],a:2.1,b:2.7,v:c.t},{T:'R',ps:[[B[0],84],[A[0]+w,84]],a:2.9,b:3.6,v:c.r},{T:'S',ps:[[A[0],84],[40,84]],a:4.1,b:5,v:c.s}].map(q=>({...q,t:14})),{g:2.6});
-  let s=caja(A[0],A[1],w,h,{letra:'A',t:34,brillo:Math.max(pulso(t,.66,.9,.08),pulso(t,3.6,4.15,.15)),color:t<2?'Y':'S'})+caja(B[0],B[1],w,h,{letra:'B',t:34,gris:true,brillo:Math.max(pulso(t,1.32,1.56,.08),pulso(t,2.68,2.98,.1)),color:t<2?'Z':'R'})+ab;
+  let s=caja(A[0],A[1],w,h,{letra:'A',t:34,brillo:Math.max(pulso(t,.66,.9),pulso(t,3.6,4.15)),color:t<2?'Y':'S'})+caja(B[0],B[1],w,h,{letra:'B',t:34,gris:true,brillo:Math.max(pulso(t,1.32,1.56),pulso(t,2.68,2.98)),color:t<2?'Z':'R'})+ab;
   // Cada renglón del código deja una igualdad resuelta.
   const fila=(i,y,ps)=>{let x=30,q='';for(const [z,T,tipo] of ps){if(tipo==='f'){const W=Math.max(26,ancho(z,15)+15);q+=ficha(x+W/2,y-5,z,T,{t:15,sombra:false});x+=W+5}else{q+=codigo(x,y,z,T?C[T+'t']:C.tinta,16,'start');x+=z.length*9.62+3}}return op(v[i],mover(0,(1-v[i])*10,q))};
   s+=fila(0,146,[['get p x =',''],[c.y,'Y','f'],['   de ida, 𝒜','N']]);
@@ -157,7 +157,7 @@ export const paralelo=escena({
    {T:'Y',ps:[[L+w,B+26],[D,B+26]],a:1.2,b:2.2,v:pesos(y2)},{T:'R',ps:[[D,B+70],[L+w,B+70]],a:2.5,b:3.4,v:r2},
    {T:'S',ps:[[L,B+70],[I,B+70]],a:3.7,b:4.7,v:r2},{T:'Q',ps:[[L+w-34,B],[L+w-34,218],[478,218],[478,28]],a:3.7,b:4.7,v:pesos(Q*r2),halo:true}].map(c=>({...c,t:15}));
   const [ab,ar]=corriente(t,cs);
-  let s=caja(L,A,w,h,{letra:'A',t:44,brillo:Math.max(pulso(t,1,1.3,.1),pulso(t,3.4,3.8,.12),solo*.8,turno(mira,0,2)),color:'Y'})+caja(L,B,w,h,{letra:'B',t:44,gris:true,brillo:Math.max(pulso(t,1,1.3,.1),pulso(t,3.4,3.8,.12),turno(mira,1,2)),color:'Y'})+ab;
+  let s=caja(L,A,w,h,{letra:'A',t:44,brillo:Math.max(pulso(t,1,1.3),pulso(t,3.4,3.8),solo*.8,turno(mira,0,2)),color:'Y'})+caja(L,B,w,h,{letra:'B',t:44,gris:true,brillo:Math.max(pulso(t,1,1.3),pulso(t,3.4,3.8),turno(mira,1,2)),color:'Y'})+ab;
   const e=(T,l,X,Y)=>letra(X,Y+8,l,C[T],23);
   s+=e('X','x',I-22,A+26)+e('S','s',I-22,A+70)+e('Y','y',D+22,A+26)+e('R','r',D+22,A+70)+e('X','x′',I-22,B+26)+e('S','s′',I-22,B+70)+e('Y','y′',D+22,B+26)+e('R','r′',D+22,B+70);
   s+=letra(L+6,44,'p',C.P,23)+letra(L+w-12,44,'q',C.Q,23)+letra(400,44,'p′',C.P,23)+letra(504,44,'q′',C.Q,23);

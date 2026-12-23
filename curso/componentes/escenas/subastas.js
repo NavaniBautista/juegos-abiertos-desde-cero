@@ -9,10 +9,10 @@ export const dos=v=>{const a=Math.abs(+v.toFixed(2));return (v<-.004?'−$':'$')
 // mia puede caer entre dos barras: el marco se desliza de una a otra. arriba escribe el valor de la barra señalada.
 // bien dice cuáles son las mejores; si no viene, se calcula. rotula dice qué números se escriben cuando hay muchos.
 export function posturas(k,xs,{L=54,R=410,B=276,A=66,tope,mia=-1,foco=1,crece=1,color='Q',bajo=0,arriba=null,bien=null,rotula=()=>true,r=12.5}){
- const paso=(R-L)/k.length,cx=i=>L+paso*(i+.5),e=(B-A)/(tope+bajo),y0=B-bajo*e,mx=Math.max(...k),w=Math.min(26,paso*.68),listo=fase(crece,.9,1.1),falta=1-fase(crece,.8,1.05);
+ const paso=(R-L)/k.length,cx=i=>L+paso*(i+.5),e=(B-A)/(tope+bajo),y0=B-bajo*e,cima=bien||empatan(k),w=Math.min(26,paso*.68),listo=fase(crece,.9,1.1),falta=1-fase(crece,.8,1.05);
  const d=Math.min(.04,.4/k.length),hs=k.map((v,i)=>v*e*fase(crece,i*d,i*d+.5)),cae=(i,h,f)=>rect(cx(i)-w/2,h>=0?y0-h:y0,w,Math.abs(h),f,'none',0,4);let s='';
  for(const [i,v] of k.entries()){
-  const b=(bien?bien[i]:entre(1-(mx-v)/.05))*listo;
+  const b=cima[i]*listo;
   s+=op(falta,cae(i,v*e,C[color+'s']))+op(.34+.66*b,cae(i,hs[i],C[color]));
   s+=op(rotula(i)?1-b:0,texto(cx(i),B+24,xs[i],C.suave,13))+op(b,punto(cx(i),B+19,r,C.P)+fuerte(cx(i),B+19+r*.4,xs[i],'#1e2230',r));
  }
@@ -20,7 +20,8 @@ export function posturas(k,xs,{L=54,R=410,B=276,A=66,tope,mia=-1,foco=1,crece=1,
  return {s:s+linea([[L,y0],[R,y0]],C.suave,1.4)+aro(mia,hs,cx,w,y0,foco)+(arriba?op(foco,fuerte(X,Y-12,arriba(k[Math.round(mia)]),C[color+'t'],15)):''),cx,y:v=>y0-v*e};
 }
 // Las posturas que empatan en lo más alto. Cuando cambian, el panel se disuelve en el siguiente.
-export const mejores=k=>{const m=Math.max(...k);return k.map(v=>m-v<1e-9?1:0).join('')};
+const empatan=k=>{const m=Math.max(...k);return k.map(v=>m-v<1e-6?1:0)};
+export const mejores=k=>empatan(k).join('');
 
 // ---------- 10.1 La misma subasta con dos reglas ----------
 export const PLANES_BETO=[v=>v,v=>v/2];

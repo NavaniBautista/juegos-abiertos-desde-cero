@@ -96,7 +96,7 @@ export const bidireccional=escena({
   const [ab,ar]=corriente(t,[
    {T:'X',ps:[[X0,a],[L,a]],a:0,b:1,v:pesos(c)},{T:'Y',ps:[[R,a],[X1,a]],a:1.25,b:2.2,v:pesos(y)},
    {T:'R',ps:[[X1,b],[R,b]],a:2.4,b:3.3,v:r},{T:'S',ps:[[L,b],[X0,b]],a:3.6,b:4.6,v:r}]);
-  let s=caja(L,88,R-L,144,{brillo:Math.max(pulso(t,1,1.4,.14),pulso(t,3.3,3.75,.14)),color:t<2.3?'Y':'S'})+letra(280,176,'G',C.tinta,50);
+  let s=caja(L,88,R-L,144,{brillo:Math.max(pulso(t,1,1.4),pulso(t,3.3,3.75)),color:t<2.3?'Y':'S'})+letra(280,176,'G',C.tinta,50);
   s+=ab+letra(X0-22,a+8,'X',C.X,27)+letra(X0-22,b+8,'S',C.S,27)+letra(X1+22,a+8,'Y',C.Y,27)+letra(X1+22,b+8,'R',C.R,27);
   const v=(T,q,w,x,y,k)=>op(k,valor(x,y,w,T));
   s+=v('X',0,'costo '+pesos(c),138,a-22,1)+v('Y',0,'precio '+pesos(y),422,a-22,fase(t,2.12,2.28))+v('R',0,r+(r===1?' taza':' tazas'),422,b+24,fase(t,2.35,2.5))+v('S',0,'pedido '+r,138,b+24,fase(t,4.52,4.68));
@@ -131,7 +131,7 @@ export const piezas=escena({
    {T:'R',ps:[[ux,y1+62],[bx+w,y1+62]],a:1.5,b:2.7,v:cifra(p)},{T:'R',ps:[[ux,y2+62],[bx+w,y2+62]],a:1.5,b:2.7,v:cifra(q)}]);
   const cae=fase(t,1.18,1.36);
   let s=op(par,marco(bx-24,y1-26,w+48,h*2+94))+op(par,`<g>${letra(bx+w/2-22,y2+h+52,'J_1',C.grafito,19)}${texto(bx+w/2,y2+h+51,'⊗',C.grafito,18)}${letra(bx+w/2+22,y2+h+52,'J_2',C.grafito,19)}</g>`);
-  s+=caja(bx,y1,w,h,{brillo:pulso(t,2.68,3.18),color:'R'})+letra(bx+w/2,y1+54,'J_1',C.tinta,32)+caja(bx,y2,w,h,{brillo:pulso(t,2.68,3.18),color:'R'})+letra(bx+w/2,y2+54,'J_2',C.tinta,32);
+  s+=caja(bx,y1,w,h,{brillo:pulso(t,2.66,2.94),color:'R'})+letra(bx+w/2,y1+54,'J_1',C.tinta,32)+caja(bx,y2,w,h,{brillo:pulso(t,2.66,2.94),color:'R'})+letra(bx+w/2,y2+54,'J_2',C.tinta,32);
   s+=puntaDer(ux,y1-12,132,h*2+66,34,{brillo:Math.max(pulso(t,1.18,1.7),U[1]*.35),color:'R'})+letra(ux+52,y1+34,'U',C.tinta,34);
   // La pieza U lleva adentro su tablita. La casilla se enciende cuando ya llegaron las dos jugadas.
   for(let a=0;a<2;a++)for(let b=0;b<2;b++){const X=ux+12+b*47,Y=y1+64+a*36,on=a===i&&b===k;s+=rect(X,Y,45,33,C.niebla,C.linea,1,5)+(on?op(cae,rect(X,Y,45,33,C.Rs,C.R,2,5)):'')+LEYES.map((L,z)=>op(U[z],texto(X+22.5,Y+22,L[a][b].map(v=>cifra(v)).join(','),C.Rt,13,'middle',on&&cae>.5?'font-weight="700"':''))).join('')}

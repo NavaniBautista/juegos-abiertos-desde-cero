@@ -95,12 +95,13 @@ const ONCE=veces(11,i=>i*10);
 const queda=(c,s)=>[s/c+100-s,s/c];
 // En pesos: el promedio, o la cantidad segura que a Eva le daría lo mismo si le duele perder (raíz cuadrada).
 export const vale=(riesgo,p,c,s)=>{const [a,b]=queda(c,s);return riesgo?((1-p)*Math.sqrt(a)+p*Math.sqrt(b))**2:(1-p)*a+p*b};
+const enRejilla=({s,c})=>Math.abs(s/10-Math.round(s/10))<1e-6&&Math.abs(c*2-Math.round(c*2))<1e-6;
 const opciones=({p,c,riesgo})=>ONCE.map(x=>mezcla(vale(0,p/100,c,x),vale(1,p/100,c,x),riesgo[1]));
 export const retiro=escena({
  forma:'dos',tam:[[430,350],[430,350]],
  controles:[barra('p','Probabilidad de quiebra',0,100,5,'N',v=>cifra(v)+' %'),barra('c','Dólares de adentro por uno de afuera',1,5,.5,'Q',v=>cifra(v,1)),barra('s','Eva saca',0,100,10,'P',pesos),elige('riesgo','A Eva le importa',['el promedio','no perderlo todo'],'R')],
  inicio:{p:40,c:2,s:0,riesgo:[1,0],crece:0,bar:0},libre:{crece:1,bar:1.1},cartel:4,
- salto:S=>['',mejores(opciones(S))],
+ salto:S=>[enRejilla(S),mejores(opciones(S))],
  pasos:[
   {ms:2600,a:{crece:u=>u}},
   {ms:1900,a:{s:100}},
@@ -112,7 +113,7 @@ export const retiro=escena({
  dibuja({p,c,s,riesgo,crece,bar}){
   const e=2.05,y0=276,[a,b]=queda(c,s),fuera=s/c,sube=fase(crece,0,.5),quiebra=fase(crece,.58,.9);
   // Mientras algo se mueve se escriben enteros. Al llegar, con su decimal si lo tiene.
-  const quieto=Math.abs(s/10-Math.round(s/10))<1e-6&&Math.abs(c*2-Math.round(c*2))<1e-6,$=v=>pesos(+v.toFixed(quieto?1:0));
+  const quieto=enRejilla({s,c}),$=v=>pesos(+v.toFixed(quieto?1:0));
   let g='';
   for(const [i,[x,n]] of [[134,'la plataforma paga'],[298,'la plataforma quiebra']].entries()){
    const h1=fuera*e,h2=(100-s)*e,H=h2*sube,cabe=h=>entre((h-22)/12),adentro=i?1-quiebra:1;
@@ -141,7 +142,7 @@ export const veto=escena({
  inicio:{a:0,b:0,umbral:0,malla:0,eq:0},libre:{umbral:1,malla:1,eq:1},cartel:4,
  salto:({a,b})=>[a+b>=9.99,''],
  pasos:[
-  {ms:2000,a:{umbral:1}},
+  {ms:2000,a:{umbral:u=>u}},
   {ms:2300,a:{a:4,b:6},ventana:{b:[0,.55],a:[.45,1]}},
   {ms:1700,a:{a:8,b:8}},
   {ms:1900,a:{malla:1}},

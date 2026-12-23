@@ -143,15 +143,15 @@ export const informe=escena({
   {ms:1300,a:{desv:1}},
   {ms:2600,a:{mismo:[0,1],desv:()=>0,cae:u=>entre((u-.42)/.58)},ventana:{mismo:[0,.38]}},
   {ms:1400,a:{desv:1}},
-  {ms:1700,a:{m2:[1,0]}}
+  {ms:1500,a:{m2:[1,0]},ventana:{m2:[0,.5]}}
  ],
  dibuja({m1,m2,mismo,volado,cae,desv}){
-  const a=cual(m1),b=cual(m2),f=mismo[1],q1=a===b?1:0,q2=1-q1,X=[128,308],moneda=(x,k,i)=>{
-   // La moneda sube, gira dos veces y media, y cae enseñando su lado.
-   const u=entre((volado-.14*i)/.8),g=Math.cos(5*Math.PI*suave(u)),e=Math.max(.04,Math.abs(g)),y=92-13*4*u*(1-u);
+  const a=cual(m1),b=cual(m2),f=mismo[1],q1=a===b?1:0,q2=1-q1,X=[128,308],moneda=(x,k,i,m)=>{
+   // La moneda sube, gira dos veces y media, y cae enseñando su lado. Al cambiar de lado da media vuelta.
+   const u=entre((volado-.14*i)/.8),g=Math.cos(5*Math.PI*suave(u))*Math.cos(Math.PI*m[1]),e=Math.max(.04,Math.abs(g)),y=92-13*4*u*(1-u);
    return `<g transform="translate(${x} ${y.toFixed(2)}) scale(${e.toFixed(3)} 1)">${punto(0,0,30,C.Ps,C.P,3)}${u>=.9?texto(0,5,LADO[k],C.Pt,14,'middle','font-weight="650"'):fuerte(0,8,'?',C.P,24)}</g>`;
   };
-  let s=texto(X[0],40,'Ana',C.tinta,18)+op(1-f,texto(X[1],40,'Beto',C.tinta,18))+op(f,texto(X[1],40,'Ana',C.Qt,18,'middle','font-weight="650"'))+moneda(X[0],a,0)+moneda(X[1],b,1);
+  let s=texto(X[0],40,'Ana',C.tinta,18)+op(1-f,texto(X[1],40,'Beto',C.tinta,18))+op(f,texto(X[1],40,'Ana',C.Qt,18,'middle','font-weight="650"'))+moneda(X[0],a,0,m1)+moneda(X[1],b,1,m2);
   s+=op(fase(volado,.9,1),texto(218,97,a===b?'coinciden':'difieren',C.grafito,15));
   // Las cuentas. Si el nombre se repite, las dos se vuelven una.
   const cx=[mezcla(X[0],218,f),mezcla(X[1],218,f)],w=mezcla(130,190,f);

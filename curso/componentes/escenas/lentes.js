@@ -1,5 +1,5 @@
 // Capítulo 3. El lente parametrizado: seis cables, dos pasos y un tipo de datos.
-import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,caligrafica,codigo,marco,op,fase,pulso,turno,cual,uno,mezcla,rect,copia,valor,barra,elige,pesos,linea,ancho,entre,ficha} from '../dibujo.js';
+import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,caligrafica,codigo,marco,op,fase,pulso,turno,cual,uno,mezcla,veces,rect,copia,valor,barra,elige,pesos,linea,ancho,entre,ficha} from '../dibujo.js';
 import {escena} from '../guion.js';
 import {demanda} from './comun.js';
 import {ventana} from '../colores.js';
@@ -78,7 +78,7 @@ export const interior=escena({
   const [gx,gy]=K(2,2.4),[ux,uy]=K(3,.65);
   let s=marco(mx,my,Mx-mx,My-my,{r:14})+caligrafica(mx+28,my+38,'A',C.suave,32);
   s+=op(1-corta*.85,a2)+a1;
-  s+=caja(gx-47,gy-26,94,52,{nombre:'get',brillo:pulso(t,1,1.5,.16),color:'Y'})+caja(ux-76,uy-26,152,52,{nombre:'put',brillo:Math.max(pulso(t,3.7,4.15,.16),corta*.8),color:corta>.5?'T':'Q'});
+  s+=caja(gx-47,gy-26,94,52,{nombre:'get',brillo:pulso(t,1,1.5),color:'Y'})+caja(ux-76,uy-26,152,52,{nombre:'put',brillo:Math.max(pulso(t,3.7,4.15),corta*.8),color:corta>.5?'T':'Q'});
   const [cx1,cy1]=K(.75,2.4),[cx2,cy2]=K(2,3.45);
   s+=op(1-corta,copia(cx1,cy1,'X')+copia(cx2,cy2,'P'));
   const et=(T,l,px,py,dx,dy,v,o)=>{const [a,b]=K(px,py);return letra(a+dx,b+dy+8,l,C[T],26)+op(o,valor(a+dx+(dx?Math.sign(dx)*0:0),b+dy-24,v,T))};
@@ -141,16 +141,18 @@ const mini=(w,o)=>{
  const R={X:[[30,140],[150,140]],Y:[[290,140],[410,140]],R:[[410,212],[290,212]],S:[[150,212],[30,212]],P:[[184,28],[184,104]],Q:[[256,104],[256,28]]},L={X:[16,130],Y:[424,130],R:[424,240],S:[16,240],P:[162,44],Q:[280,44]};
  return caja(150,104,140,144,{letra:'A',t:56})+LETRAS.map((T,i)=>{const e=Math.max(w[i],o[i]);return (w[i]>.01?op(w[i]*.35,linea(R[T],C[T],15)):'')+op(.2+.8*e,cable(T,R[T],{g:3+w[i]*1.6})+letra(L[T][0],L[T][1],T.toLowerCase(),C[T],27))}).join('');
 };
+// Enciende por turnos n cosas y al final las apaga. Cada una le pasa la luz a la siguiente.
+const recorre=(u,n)=>veces(n,i=>{const a=.02+i*.9/n,b=.02+(i+1)*.9/n;return Math.min(fase(u,a,a+.07),1-fase(u,b,b+.07))});
 export const etiquetas=escena({
- forma:'con-codigo',tam:[[440,280],[440,280]],
+ forma:'con-codigo',fluida:true,tam:[[440,280],[440,280]],
  controles:[elige('w','Letra',LETRAS.map(T=>`<span class="t${T}">${T.toLowerCase()}</span>`))],
  inicio:{w:[0,0,0,0,0,0],o:[1,1,1,1,1,1],f:[0,0,0,0]},libre:{o:[1,1,1,1,1,1],f:[0,0,0,0]},cartel:0,ajuste:{w:[1,0,0,0,0,0],f:[0,0,0,0]},
  pasos:[
-  {ms:2600,a:{w:u=>uno(Math.min(5,Math.floor(u*6)),6),f:[1,0,0,0]}},
-  {ms:1300,a:{w:()=>[0,0,0,0,0,0],o:[1,1,0,0,1,0],f:[0,1,0,0]}},
+  {ms:3400,a:{w:u=>recorre(u,6),f:[1,0,0,0]},ventana:{f:[0,.1]}},
+  {ms:1300,a:{o:[1,1,0,0,1,0],f:[0,1,0,0]}},
   {ms:1300,a:{o:[1,0,1,1,1,1],f:[0,0,1,0]}},
   {ms:1300,a:{o:[1,1,1,1,1,1],f:[0,1,1,1]}},
-  {ms:3000,a:{f:[1,0,0,1],w:u=>u<.34?[0,0,0,0,1,1]:u<.67?[1,0,0,1,0,0]:u<.99?[0,1,1,0,0,0]:[0,0,0,0,0,0]}}
+  {ms:3200,a:{f:[1,0,0,1],w:u=>{const [p,x,y]=recorre(u,3);return [x,y,y,x,p,p]}},ventana:{f:[0,.1]}}
  ],
  dibuja({w,o,f}){
   const foco=LETRAS.filter((_,j)=>w[j]>.5).map(T=>'foco-'+T.toLowerCase()).join(' ');
@@ -190,7 +192,7 @@ export const enfoque=escena({
   const mira=entre((t-.05)/1.05),rep=entre((t-1.6)/1.45);
   let b=ficha_(16,54,17,1,false)+letra(91,46,'x',C.X,24)+rect(24,106,134,48,'none',C.Y,2.6,8,'stroke-dasharray="6 5"');
   b+=op(fase(t,0,.2),corriente(mira,[{T:'Y',ps:[[166,130],[306,130]],a:0,b:1,v:17}]).join('')+texto(236,120,'get',C.tinta,17,'middle','class="mf"'))+op(fase(mira,.9,1),valor(330,130,17,'Y',{t:16})+letra(362,138,'y',C.Y,24));
-  b+=op(fase(t,1.35,1.6),letra(372,238,'r',C.R,24)+valor(340,230,E,'R',{t:16})+corriente(rep,[{T:'R',ps:[[316,230],[248,230]],a:0,b:.45,v:E}]).join('')+caja(196,208,52,44,{nombre:'put',t:17,brillo:pulso(rep,.45,.68,.07),color:'S'}));
+  b+=op(fase(t,1.35,1.6),letra(372,238,'r',C.R,24)+valor(340,230,E,'R',{t:16})+corriente(rep,[{T:'R',ps:[[316,230],[248,230]],a:0,b:.45,v:E}]).join('')+caja(196,208,52,44,{nombre:'put',t:17,brillo:pulso(rep,.45,.68,.11),color:'S'}));
   b+=op(fase(rep,.6,.8),cable('S',[[196,230],[168,230]],{g:3})+ficha_(16,176,E,1,true)+letra(91,302,'s',C.S,24));
   return [lamina('Un parámetro con un solo valor',a,{w:430,h:310}),lamina('Mirar y reemplazar',b,{w:430,h:310})];
  },

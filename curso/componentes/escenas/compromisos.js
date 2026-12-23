@@ -12,7 +12,7 @@ export const compromiso=escena({
   {ms:2200,a:{abajo:u=>u}},
   {ms:3200,a:{arriba:u=>u}},
   {ms:1700,a:{beto:1}},
-  {ms:1900,a:{ana:1}},
+  {ms:1900,a:{ana:u=>u}},
   // Primero se ve qué haría Ana, y después lo que hace Beto al saberlo.
   {ms:4000,a:{rompe:[0,1],b:[0,1]},ventana:{rompe:[0,.4],b:[.66,1]}}
  ],
@@ -96,14 +96,14 @@ export const fila=escena({
   {ms:2600,a:{traza:u=>u}},
   {ms:2100,a:{t:1,llena:1},ventana:{t:[0,.85],llena:[.75,1]}},
   {ms:2100,a:{t:2,llena:2},ventana:{t:[0,.85],llena:[.75,1]}},
-  {ms:4600,a:{turno:[0,1],t:u=>2*entre((u-.14)/.7),llena:u=>2+fase(u,.42,.52)+fase(u,.77,.87)+fase(u,.88,1)},ventana:{turno:[0,.12]}},
+  {ms:4600,a:{turno:[0,1],t:u=>2*entre((u-.05)/.76),llena:u=>2+fase(u,.36,.46)+fase(u,.74,.84)+fase(u,.87,1)},ventana:{turno:[0,.05]}},
   {ms:2100,a:{b:5,bar:1.1}},
   {ms:2300,a:{a:13,b:13}}
  ],
  dibuja({turno:quien,traza,t,llena,a,b,bar}){
   const z=cual(quien),[d1,d2]=z?[40,50]:[50,40],n1=z?'Beto':'Ana',n2=z?'Ana':'Beto',X=x=>52+(x-60)*2.35,Y=y=>296-(y-40)*2.9;
   const curva=(p,q)=>veces(43,i=>{const x=mezcla(p,q,i/42);return [X(x),Y(K/x)]});
-  const guia=pulso(traza,0,.62,.12),g=fase(traza,0,.3),v=fase(traza,.35,1);
+  const guia=pulso(traza,0,.56,.08),g=fase(traza,0,.3),v=fase(traza,.35,1);
   let s=linea([[52,296],[410,296]],C.suave,1.4)+linea([[52,296],[52,52]],C.suave,1.4)+texto(232,346,'fichas azules en el fondo',C.grafito,15)+texto(56,40,'fichas rojas en el fondo',C.grafito,15,'start');
   s+=op(.28*(1-v),linea(curva(82,208),C.N,2.6))+op(v*9,linea(curva(82,mezcla(82,208,v)),C.N,2.6))+op(.28+.72*fase(traza,.75,1),rotulo(X(97)+44,Y(104)-20,'x · y = 10 000',C.grafito,14));
   for(const v of [100,150,200])s+=texto(X(v),314,v,C.suave,13);for(const v of [50,75,100])s+=texto(44,Y(v)+5,v,C.suave,13,'end');
