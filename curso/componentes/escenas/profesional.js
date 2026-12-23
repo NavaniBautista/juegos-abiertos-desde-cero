@@ -148,7 +148,7 @@ export const informe=escena({
  dibuja({m1,m2,mismo,volado,cae,desv}){
   const a=cual(m1),b=cual(m2),f=mismo[1],q1=a===b?1:0,q2=1-q1,X=[128,308],moneda=(x,k,i)=>{
    // La moneda sube, gira dos veces y media, y cae enseñando su lado.
-   const u=entre((volado-.14*i)/.8),g=Math.cos(5*Math.PI*suave(u)),e=Math.max(.04,Math.abs(g)),y=92-34*4*u*(1-u);
+   const u=entre((volado-.14*i)/.8),g=Math.cos(5*Math.PI*suave(u)),e=Math.max(.04,Math.abs(g)),y=92-13*4*u*(1-u);
    return `<g transform="translate(${x} ${y.toFixed(2)}) scale(${e.toFixed(3)} 1)">${punto(0,0,30,C.Ps,C.P,3)}${u>=.9?texto(0,5,LADO[k],C.Pt,14,'middle','font-weight="650"'):fuerte(0,8,'?',C.P,24)}</g>`;
   };
   let s=texto(X[0],40,'Ana',C.tinta,18)+op(1-f,texto(X[1],40,'Beto',C.tinta,18))+op(f,texto(X[1],40,'Ana',C.Qt,18,'middle','font-weight="650"'))+moneda(X[0],a,0)+moneda(X[1],b,1);
