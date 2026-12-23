@@ -22,19 +22,24 @@ CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 PAGINA = '''<!doctype html><html lang="es"><meta charset="utf-8">
 <link rel="stylesheet" href="/docs/css/katex.min.css"><link rel="stylesheet" href="/docs/css/curso.css">
 <style>html{scrollbar-gutter:auto}body{margin:0}#cuadro{width:880px;background:var(--lamina);padding:14px 14px 0;box-sizing:border-box}
-#cuadro .arte{margin:0;padding:0;border:0;background:none}#cuadro .panel{min-width:0}
+#cuadro .arte{margin:0;padding:0;border:0;background:none}#cuadro .panel{min-width:0;position:relative}
 #cuadro p{margin:0;padding:6px 26px 22px;font:400 25px/1.4 var(--sf);color:var(--texto);height:calc(4.2em + 28px);overflow:hidden;box-sizing:border-box}#cuadro p b{font-family:var(--rm);color:var(--tinta)}
 #hero{width:1200px;background:#1e2230}#hero svg{display:block;width:1200px;height:auto}</style>
 <div id="cuadro"><div class="arte"></div><p></p></div><div id="hero"></div>
 <script type="module">
 import {pintar} from '/curso/componentes/dibujo.js';
 import {catalogo} from '/curso/componentes/catalogo.js';
-import {marcoPortada,DURA} from '/curso/componentes/portada.js';
+import {marcoPortada,DURA,PAUSA} from '/curso/componentes/portada.js';
 let e,relato;const arte=document.querySelector('.arte'),p=document.querySelector('p');
 window.elige=(n,noche,r)=>{document.documentElement.dataset.tema=noche?'noche':'dia';pintar(noche);e=catalogo[n];relato=r;arte.className='arte '+e.forma;return e.pasos.map(x=>x.ms)};
-window.cuadro=(i,u)=>{arte.innerHTML=e.dibuja(e.en(i,u)).map(x=>`<div class="panel">${x}</div>`).join('');p.innerHTML=`<b>${relato[i][0]}.</b> ${relato[i][1]}`};
-window.hero=t=>{document.querySelector('#cuadro').hidden=true;document.querySelector('#hero').innerHTML=marcoPortada('ancho',{p:4,x:2},t)};
-window.DURA=DURA;window.lista=true;
+const pinta=(S,v,V)=>{const a=e.dibuja(S),b=v>0?e.dibuja(V):[];arte.innerHTML=a.map((x,j)=>`<div class="panel">${x}${b[j]?`<div class="foto" style="opacity:${v}">${b[j]}</div>`:''}</div>`).join('')};
+window.cuadro=(i,u)=>{pinta(e.en(i,u),0);p.innerHTML=`<b>${relato[i][0]}.</b> ${relato[i][1]}`};
+// Si un paso empieza en otro momento, el dibujo anterior se disuelve sobre él, como en la página.
+window.salta=(i,de)=>de!==null&&JSON.stringify(e.estados[de])!==JSON.stringify(e.en(i,0));
+window.disuelve=(i,de,v)=>{cuadro(i,0);pinta(e.en(i,0),v,e.estados[de])};
+// Dos vueltas, con margen de 6 y de 4. La segunda termina como empezó la primera, así que el ciclo no se corta.
+window.hero=(k,t)=>{document.querySelector('#cuadro').hidden=true;document.querySelector('#hero').innerHTML=marcoPortada('ancho',{p:[6,4][k],x:2},t,{p:[4,6][k],x:2})};
+window.DURA=DURA;window.PAUSA=PAUSA;window.lista=true;
 </script>'''
 
 class Servidor(http.server.SimpleHTTPRequestHandler):
@@ -65,9 +70,14 @@ async def figura(pagina, nombre, noche, tmp):
     ms = await pagina.evaluate('([n,o,r])=>elige(n,o,r)', [nombre, noche, r])
     pasos = FIGURAS[nombre] or range(len(ms))
     carpeta = tmp/f'{nombre}-{noche}'; carpeta.mkdir()
-    zona, cuadros, k = pagina.locator('#cuadro'), [], 0
+    zona, cuadros, k, antes = pagina.locator('#cuadro'), [], 0, None
     for i in pasos:
         n = max(2, round(ms[i]/1000*FPS))
+        if await pagina.evaluate('([i,a])=>salta(i,a)', [i, antes]):
+            for v in (.8, .5, .2):
+                await pagina.evaluate('([i,a,v])=>disuelve(i,a,v)', [i, antes, v])
+                f = carpeta/f'{k:04}.png'; await zona.screenshot(path=str(f)); k += 1; cuadros.append((f, 1/FPS))
+        antes = i
         for j in range(1, n+1):
             await pagina.evaluate('([i,u])=>cuadro(i,u)', [i, j/n])
             f = carpeta/f'{k:04}.png'; await zona.screenshot(path=str(f)); k += 1
@@ -75,19 +85,20 @@ async def figura(pagina, nombre, noche, tmp):
     gif(carpeta, cuadros, RAIZ/f'imagenes/{nombre}-{"noche" if noche else "dia"}.gif', 880)
 
 async def portada(pagina, tmp):
-    dura = await pagina.evaluate('DURA'); carpeta = tmp/'portada'; carpeta.mkdir()
-    n = 110; cuadros = []
-    for j in range(n):
-        await pagina.evaluate('t=>hero(t)', dura*(j+1)/n)
-        f = carpeta/f'{j:04}.png'; await pagina.locator('#hero').screenshot(path=str(f)); cuadros.append((f, .08 if j < n-1 else 1.6))
+    dura, pausa = await pagina.evaluate('[DURA,PAUSA]'); carpeta = tmp/'portada'; carpeta.mkdir()
+    n = round(dura*FPS); cuadros = []
+    for vuelta in (0, 1):
+        for j in range(1, n+1):
+            await pagina.evaluate('([k,t])=>hero(k,t)', [vuelta, dura*j/n])
+            f = carpeta/f'{vuelta}-{j:04}.png'; await pagina.locator('#hero').screenshot(path=str(f)); cuadros.append((f, 1/FPS if j < n else pausa))
     gif(carpeta, cuadros, RAIZ/'imagenes/curso.gif', 1200)
 
 async def compartir(navegador, url):
-    pagina = await navegador.new_page(viewport={'width': 1200, 'height': 630})
+    pagina = await navegador.new_page(viewport={'width': 1200, 'height': 630}, reduced_motion='reduce')
     await pagina.goto(url+'/docs/index.html'); await pagina.wait_for_timeout(700)
     await pagina.add_style_tag(content='''.alta,.mandos-portada,.entradas,.firma,.subtitulo,article,footer,.cinta-final{display:none!important}html{scrollbar-gutter:auto!important}
       .portada{height:360px}.lente-vivo{height:360px!important}.titulo{max-width:none;padding:26px 60px 0!important}h1{font-size:78px!important;line-height:1!important;white-space:nowrap}.cinta-colores{position:absolute;left:0;right:0;bottom:0;width:100%!important;height:14px!important;margin:0!important}.titulo:after{content:"47 lecciones animadas y Haskell que corre en la página";display:block;font:400 37px/1.3 LMTitulo,serif;margin-top:22px;color:#1e2230}''')
-    await pagina.evaluate("document.querySelector('h1').textContent='Juegos abiertos desde cero';document.querySelector('.toca.tocando')?.click()"); await pagina.wait_for_timeout(500)
+    await pagina.evaluate("document.querySelector('h1').textContent='Juegos abiertos desde cero'"); await pagina.wait_for_timeout(500)
     await pagina.screenshot(path=str(RAIZ/'docs/assets/portada.png')); print('docs/assets/portada.png')
 
 async def main():

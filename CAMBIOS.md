@@ -1,5 +1,17 @@
 # Cambios
 
+## 1.0.1 · 23 de diciembre de 2026
+
+El movimiento de toda la página, revisado figura por figura.
+
+* **Arranque.** Las 47 figuras empiezan desde lo que se ve en pantalla. Antes mostraban el dibujo terminado y al pulsar ▶ se regresaban al principio.
+* **Pasos.** Nada se rebobina. Si un paso empieza en otro momento, un dibujo se disuelve en el otro.
+* **Controles.** El dibujo contesta en cuanto se mueve algo, y las fichas corren encima del resultado sin borrarlo.
+* **Portada.** Es un ciclo continuo. Cada número cambia cuando llega su ficha.
+* **Correcciones.** En el juego del principio, el icono de «Desde cero» crecía hasta deformar los botones. En la figura 1.2, el número 40 no cabía en su control. En la 11.1, el camino amarillo no llegaba al final que se jugaba cuando la promesa se podía romper.
+* **Rendimiento.** Solo se repinta lo que cambia, así que se ve más fluido en teléfonos y computadoras lentas.
+* **Pruebas.** `npm run probar:escenas` también revisa el movimiento.
+
 ## 1.0.0 · 22 de diciembre de 2026
 
 Primera versión del curso.

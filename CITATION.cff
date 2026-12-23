@@ -8,8 +8,8 @@ abstract: >-
   Engine y modelos de subastas, compromisos y protocolos comparados con el motor original.
 authors:
   - name: NeoCats
-version: 1.0.0
-date-released: "2026-12-22"
+version: 1.0.1
+date-released: "2026-12-23"
 url: https://navanibautista.github.io/juegos-abiertos-desde-cero/
 repository-code: https://github.com/NavaniBautista/juegos-abiertos-desde-cero
 keywords:
