@@ -207,6 +207,8 @@ details[open]>summary .baja-icono{transform:rotate(180deg)}
 .panel{position:relative;min-width:0}
 .tinta{content-visibility:auto}
 .tinta.libre{content-visibility:visible}
+/* Mientras se mueve, la figura va en su propia capa y el resto de la página no se vuelve a pintar. */
+.andando .tinta,.andando .tramo[aria-current] i:after{will-change:transform}
 /* El dibujo anterior se disuelve sobre el nuevo, y las fichas de una segunda vuelta corren encima */
 .foto,.capa{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .foto{background:var(--lamina)}

@@ -48,9 +48,29 @@ function retoca(a,b){
  return true;
 }
 
+// Pasa a un dibujo solo lo que cambió respecto al siguiente. Lo que no se mueve se queda como está,
+// y el navegador repinta un pedacito en lugar de la figura entera.
+function cose(a,b){
+ for(const {name,value} of b.attributes)if(a.getAttribute(name)!==value)a.setAttribute(name,value);
+ if(a.attributes.length>b.attributes.length)for(const {name} of [...a.attributes])if(!b.hasAttribute(name))a.removeAttribute(name);
+ let p=a.firstChild,q=b.firstChild;
+ while(q){
+  const luego=q.nextSibling;
+  if(!p)a.append(q);
+  else if(p.nodeName!==q.nodeName){
+   // Apareció o se fue una pieza. Se busca a cuál de las dos cosas se parece más lo que sigue.
+   const sobra=p.nextSibling?.nodeName===q.nodeName;
+   if(sobra){const s=p.nextSibling;p.remove();p=s;continue}
+   a.insertBefore(q,p);
+  }else{if(q.nodeType===1)cose(p,q);else if(p.data!==q.data)p.data=q.data;p=p.nextSibling}
+  q=luego;
+ }
+ while(p){const s=p.nextSibling;p.remove();p=s}
+}
+
 export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
  const visor=document.getElementById('visor'),hueco=visor.querySelector('.visor-hueco');
- const jugadores=[],ritmos=[1,1.5,.6];
+ const jugadores=[],ritmos=[1,1.5,.6],molde=document.createElement('template');
  let activo=null,abierto=null,dormido=null,ritmo=1,habla=false,voces=[];
  const sinte=globalThis.speechSynthesis;
  const calma=()=>Boolean(quietud?.matches);
@@ -120,8 +140,9 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
     tintas.forEach((x,i)=>{
      if(a[i]===visto[i])return;visto[i]=a[i];
      // En las ventanas de código solo cambian las clases, para que el encendido sea gradual.
-     if(x.classList.contains('libre')){const t=document.createElement('template');t.innerHTML=a[i];if(retoca(x,t.content))return}
-     x.innerHTML=a[i];
+     if(x.classList.contains('libre')){molde.innerHTML=a[i];if(retoca(x,molde.content))return;x.innerHTML=a[i];return}
+     if(!x.firstElementChild){x.innerHTML=a[i];return}
+     molde.innerHTML=a[i];cose(x.firstElementChild,molde.content.firstElementChild);
     });
     const l=e.lee({...S,...destino});if(l!==leido){leido=l;lee.innerHTML=l}
    }
@@ -227,9 +248,17 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
    if(k>=0)llena(k,1);
   }
   const acaba=()=>{if(activo===yo)activo=null};
+  // Si alguien interrumpe un paso a la mitad, los controles que iban en camino se acomodan en el lugar más cercano.
+  function asienta(){
+   const s={};
+   for(const {p:q} of barras){const v=valorEn(q,indiceDe(q,S[q.clave]));if(v!==S[q.clave])s[q.clave]=v}
+   for(const q of [...eligen.map(x=>x.p.clave),...e.sueltos])if(Array.isArray(S[q])){const w=S[q],i=cual(w),z=uno(w[i]>.3?i:-1,w.length);if(!igual(w,z))s[q]=z}
+   return s;
+  }
   // Lo que cambió la persona se sigue con el dibujo. Lo que aún no se había mostrado aparece con un fundido.
   function explorar(parche,ms=MANO,luego=acaba){
    suelta();alto();clearTimeout(pendiente);pendiente=setTimeout(juzga,ms+460);
+   parche={...asienta(),...parche};
    corta(toma(vista,Object.keys(vista).filter(q=>!(q in parche))));
    if(!ms||calma()){S={...S,...parche};pinta();luego();return}
    destino=parche;
@@ -243,6 +272,7 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   // El botón de la figura: todo desde el principio. Con un parche, primero se acomoda lo que se eligió.
   function lanzar(parche){
    suelta();alto();
+   parche={...asienta(),...parche};if(!Object.keys(parche).length)parche=null;
    const {clave,ms,de=0,hasta=1}=accion,lista=corta({...vista,[clave]:de});
    if(parche&&!calma()){destino=parche;pinta();lista.push(hacia(parche,Object.keys(parche),460,sale))}else if(parche)S={...S,...parche};
    lista.push({ms:calma()?0:()=>ms/ritmo,paso(u){if(destino){destino=null}S={...S,[clave]:de+(hasta-de)*u};pinta()}});

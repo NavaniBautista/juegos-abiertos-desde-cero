@@ -83,7 +83,10 @@ export const reserva=escena({
   const cuadro=(R,i,j)=>{const a=SEIS[i],b=SEIS[j],p=paga(R,a,b),nadie=Math.max(a,b)<R,sal=!nadie&&Math.min(a,b)<R&&R>0;return rect(x(i),y(j),48,40,nadie?C.niebla:sal?C.Ps:C.Rs,nadie?C.linea:sal?C.P:C.R,1.4,6)+(nadie?texto(x(i)+24,y(j)+26,'—',C.suave,16):fuerte(x(i)+24,y(j)+26,p,sal?C.Pt:C.Rt,15))};
   for(const [i,a] of SEIS.entries()){
    s+=texto(x(i)+24,42,'$'+a,C.suave,13)+texto(74,y(i)+27,'$'+a,C.suave,13,'end');
-   for(const j of SEIS.keys())s+=op(.8,rect(x(i),y(j),48,40,C.niebla,C.linea,1,6))+op(fase(ver,(i+j)*.05,(i+j)*.05+.4),cuadro(20*i0,i,j)+(f>0?op(f,cuadro(20*i0+20,i,j)):''));
+   for(const j of SEIS.keys()){
+    const o=fase(ver,(i+j)*.05,(i+j)*.05+.4),a=cuadro(20*i0,i,j),b=f>0?cuadro(20*i0+20,i,j):a;
+    s+=(o<1?op(.8,rect(x(i),y(j),48,40,C.niebla,C.linea,1,6)):'')+op(o,a+(b===a?'':op(f,b)));
+   }
   }
   s+=texto(240,20,'lo que vale para Ana',C.grafito,14)+`<g transform="translate(24 184) rotate(-90)">${texto(0,0,'lo que vale para Beto',C.grafito,14)}</g>`;
   s+=rect(84,334,14,14,C.Rs,C.R,1.2,3)+texto(104,346,'segunda postura',C.grafito,14,'start')+rect(224,334,14,14,C.Ps,C.P,1.2,3)+texto(244,346,'de salida',C.grafito,14,'start')+rect(322,334,14,14,C.niebla,C.linea,1.2,3)+texto(342,346,'no vende',C.grafito,14,'start');

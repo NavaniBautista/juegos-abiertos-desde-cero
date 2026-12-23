@@ -886,7 +886,7 @@ const renglon=escena({
  controles:[barra('p','<span class="tP">p</span>',0,8,1,'P'),barra('p2','<span class="tP">p′</span>',0,8,1,'P')],
  inicio:{f:[0,0,0,0,0,0,0],p:4,p2:4,dep:0,t:0},libre:{f:[0,0,0,0,0,0,0],dep:0,t:6},cartel:4,ajuste:{f:[0,0,0,0,0,0,0],t:6},
  pasos:[
-  {ms:1200,a:{f:[1,0,0,0,0,0,0]}},
+  {ms:1200,a:{f:[1,0,0,0,0,0,0]},ventana:{f:[0,.2]}},
   {ms:2800,a:{f:[0,0,1,0,0,0,0],t:2},ventana:{f:[0,.15]}},
   {ms:2300,a:{f:[0,0,0,1,1,0,0],t:3.6},ventana:{f:[0,.15]}},
   {ms:2000,a:{f:[0,0,0,0,0,1,0],t:5},ventana:{f:[0,.15]}},
@@ -1821,7 +1821,10 @@ const reserva=escena({
   const cuadro=(R,i,j)=>{const a=SEIS[i],b=SEIS[j],p=paga(R,a,b),nadie=Math.max(a,b)<R,sal=!nadie&&Math.min(a,b)<R&&R>0;return rect(x(i),y(j),48,40,nadie?C.niebla:sal?C.Ps:C.Rs,nadie?C.linea:sal?C.P:C.R,1.4,6)+(nadie?texto(x(i)+24,y(j)+26,'—',C.suave,16):fuerte(x(i)+24,y(j)+26,p,sal?C.Pt:C.Rt,15))};
   for(const [i,a] of SEIS.entries()){
    s+=texto(x(i)+24,42,'$'+a,C.suave,13)+texto(74,y(i)+27,'$'+a,C.suave,13,'end');
-   for(const j of SEIS.keys())s+=op(.8,rect(x(i),y(j),48,40,C.niebla,C.linea,1,6))+op(fase(ver,(i+j)*.05,(i+j)*.05+.4),cuadro(20*i0,i,j)+(f>0?op(f,cuadro(20*i0+20,i,j)):''));
+   for(const j of SEIS.keys()){
+    const o=fase(ver,(i+j)*.05,(i+j)*.05+.4),a=cuadro(20*i0,i,j),b=f>0?cuadro(20*i0+20,i,j):a;
+    s+=(o<1?op(.8,rect(x(i),y(j),48,40,C.niebla,C.linea,1,6)):'')+op(o,a+(b===a?'':op(f,b)));
+   }
   }
   s+=texto(240,20,'lo que vale para Ana',C.grafito,14)+`<g transform="translate(24 184) rotate(-90)">${texto(0,0,'lo que vale para Beto',C.grafito,14)}</g>`;
   s+=rect(84,334,14,14,C.Rs,C.R,1.2,3)+texto(104,346,'segunda postura',C.grafito,14,'start')+rect(224,334,14,14,C.Ps,C.P,1.2,3)+texto(244,346,'de salida',C.grafito,14,'start')+rect(322,334,14,14,C.niebla,C.linea,1.2,3)+texto(342,346,'no vende',C.grafito,14,'start');
@@ -2265,7 +2268,7 @@ const inspeccion=escena({
   s+=op(mixto,vez(1,y0-hs[1]-52,'1 de 3')+vez(2,y0-34,'2 de 3'))+op(claro(mixto),fuerte(230,354,'En promedio, copiar deja $0',C.tinta,16));
   const h=posturas(Bq,SIETE,{tope:22,bajo:Math.max(0,-Math.min(...Bq,0))+.01,mia:k,foco:fase(der,.75,1.05),crece:der,B:276,A:58}),hay=entre(q/1.6);
   // El número va arriba de la barra. Si la barra cuelga, pasa abajo.
-  const D=texto(230,32,'lo que gana quien cobra',C.grafito,15)+h.s+op(fase(der,.75,1.05),Bq.map((v,i)=>numero(h.cx(i),h.y(v)+mezcla(-9,17,entre(.5-v*1.2)),i,dos(v),dos(v),C.Qt)).join(''))+texto(230,330,'memorias que abre',C.grafito,15)+op(claro(1-aviso),op(1-hay*2,texto(230,354,'si nadie paga con copias',C.tinta,16))+op(hay*2-1,texto(230,354,`si ${Math.round(q)} de cada 100 billetes son copias`,C.tinta,16)))+op(claro(aviso),fuerte(230,354,'«Aquí siempre abrimos 2»',C.Pt,17));
+  const D=texto(230,32,'lo que gana quien cobra',C.grafito,15)+h.s+op(fase(der,.75,1.05),Bq.map((v,i)=>numero(h.cx(i),h.y(v)+mezcla(-9,17,entre(-v*4)),i,dos(v),dos(v),C.Qt)).join(''))+texto(230,330,'memorias que abre',C.grafito,15)+op(claro(1-aviso),op(1-hay*2,texto(230,354,'si nadie paga con copias',C.tinta,16))+op(hay*2-1,texto(230,354,`si ${Math.round(q)} de cada 100 billetes son copias`,C.tinta,16)))+op(claro(aviso),fuerte(230,354,'«Aquí siempre abrimos 2»',C.Pt,17));
   return [lamina('',op(.35+.65*entre(izq*4),s),{w:430,h:360,desc:'Ganancia de quien paga con una copia según las memorias que se abren'}),lamina('',op(.35+.65*entre(der*4),D),{w:430,h:360,desc:'Ganancia de quien cobra según las memorias que abre'})];
  },
  lee({k,q}){const K=Math.round(k),Q=Math.round(q/5)*5,B=SIETE.map(i=>ganaCobra(i,Q/100)),m=Math.max(...B),ms=SIETE.filter(i=>Math.abs(B[i]-m)<1e-9);return `Abrir ${K} deja <b>${dos(B[K])}</b> a quien cobra y ${dos(ganaCopia(K))} a quien copia. ${ms.includes(K)?ms.length>1?`Le da lo mismo abrir ${ms.join(' o ')}.`:'A quien cobra no le convendría abrir otra cantidad.':`A quien cobra le convendría abrir ${ms.join(' o ')}.`}`},
@@ -2436,9 +2439,29 @@ function retoca(a,b){
  return true;
 }
 
+// Pasa a un dibujo solo lo que cambió respecto al siguiente. Lo que no se mueve se queda como está,
+// y el navegador repinta un pedacito en lugar de la figura entera.
+function cose(a,b){
+ for(const {name,value} of b.attributes)if(a.getAttribute(name)!==value)a.setAttribute(name,value);
+ if(a.attributes.length>b.attributes.length)for(const {name} of [...a.attributes])if(!b.hasAttribute(name))a.removeAttribute(name);
+ let p=a.firstChild,q=b.firstChild;
+ while(q){
+  const luego=q.nextSibling;
+  if(!p)a.append(q);
+  else if(p.nodeName!==q.nodeName){
+   // Apareció o se fue una pieza. Se busca a cuál de las dos cosas se parece más lo que sigue.
+   const sobra=p.nextSibling?.nodeName===q.nodeName;
+   if(sobra){const s=p.nextSibling;p.remove();p=s;continue}
+   a.insertBefore(q,p);
+  }else{if(q.nodeType===1)cose(p,q);else if(p.data!==q.data)p.data=q.data;p=p.nextSibling}
+  q=luego;
+ }
+ while(p){const s=p.nextSibling;p.remove();p=s}
+}
+
 function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
  const visor=document.getElementById('visor'),hueco=visor.querySelector('.visor-hueco');
- const jugadores=[],ritmos=[1,1.5,.6];
+ const jugadores=[],ritmos=[1,1.5,.6],molde=document.createElement('template');
  let activo=null,abierto=null,dormido=null,ritmo=1,habla=false,voces=[];
  const sinte=globalThis.speechSynthesis;
  const calma=()=>Boolean(quietud?.matches);
@@ -2508,8 +2531,9 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
     tintas.forEach((x,i)=>{
      if(a[i]===visto[i])return;visto[i]=a[i];
      // En las ventanas de código solo cambian las clases, para que el encendido sea gradual.
-     if(x.classList.contains('libre')){const t=document.createElement('template');t.innerHTML=a[i];if(retoca(x,t.content))return}
-     x.innerHTML=a[i];
+     if(x.classList.contains('libre')){molde.innerHTML=a[i];if(retoca(x,molde.content))return;x.innerHTML=a[i];return}
+     if(!x.firstElementChild){x.innerHTML=a[i];return}
+     molde.innerHTML=a[i];cose(x.firstElementChild,molde.content.firstElementChild);
     });
     const l=e.lee({...S,...destino});if(l!==leido){leido=l;lee.innerHTML=l}
    }
@@ -2615,9 +2639,17 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
    if(k>=0)llena(k,1);
   }
   const acaba=()=>{if(activo===yo)activo=null};
+  // Si alguien interrumpe un paso a la mitad, los controles que iban en camino se acomodan en el lugar más cercano.
+  function asienta(){
+   const s={};
+   for(const {p:q} of barras){const v=valorEn(q,indiceDe(q,S[q.clave]));if(v!==S[q.clave])s[q.clave]=v}
+   for(const q of [...eligen.map(x=>x.p.clave),...e.sueltos])if(Array.isArray(S[q])){const w=S[q],i=cual(w),z=uno(w[i]>.3?i:-1,w.length);if(!igual(w,z))s[q]=z}
+   return s;
+  }
   // Lo que cambió la persona se sigue con el dibujo. Lo que aún no se había mostrado aparece con un fundido.
   function explorar(parche,ms=MANO,luego=acaba){
    suelta();alto();clearTimeout(pendiente);pendiente=setTimeout(juzga,ms+460);
+   parche={...asienta(),...parche};
    corta(toma(vista,Object.keys(vista).filter(q=>!(q in parche))));
    if(!ms||calma()){S={...S,...parche};pinta();luego();return}
    destino=parche;
@@ -2631,6 +2663,7 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   // El botón de la figura: todo desde el principio. Con un parche, primero se acomoda lo que se eligió.
   function lanzar(parche){
    suelta();alto();
+   parche={...asienta(),...parche};if(!Object.keys(parche).length)parche=null;
    const {clave,ms,de=0,hasta=1}=accion,lista=corta({...vista,[clave]:de});
    if(parche&&!calma()){destino=parche;pinta();lista.push(hacia(parche,Object.keys(parche),460,sale))}else if(parche)S={...S,...parche};
    lista.push({ms:calma()?0:()=>ms/ritmo,paso(u){if(destino){destino=null}S={...S,[clave]:de+(hasta-de)*u};pinta()}});
