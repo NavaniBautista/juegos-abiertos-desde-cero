@@ -1562,7 +1562,7 @@ return {PLANES,pagoPlan,nashPlan,creible,observa,cuentas,mejor,cadenaPrecios,zon
 })();
 const m_escenas_profesional_js=(()=>{
 // Capítulo 9. El motor profesional: contextos, azar, lenguaje e informes.
-const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,codigo,op,fase,turno,suave,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,puntaDer,puntaIzq,marco,mover,veces}=m_dibujo_js;
+const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,codigo,op,fase,suave,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,puntaDer,puntaIzq,marco,veces}=m_dibujo_js;
 const {escena}=m_guion_js;
 const {ventana}=m_colores_js;
 const {barras}=m_escenas_seleccion_js;
@@ -2133,7 +2133,7 @@ const retiro=escena({
   const D=op(.35+.65*entre(bar*4),op(claro(riesgo[0]),texto(230,32,'lo que queda en promedio',C.grafito,15))+op(claro(riesgo[1]),texto(230,32,'dinero seguro que le daría lo mismo',C.grafito,15))+G.s+op(foco,k.map((v,i)=>texto(G.cx(i),G.y(v)-9,cifra(v,0),C.Qt,13)).join(''))+texto(230,334,'cuánto saca',C.grafito,15));
   return [lamina('',g,{w:430,h:350,desc:'Lo que le queda a Eva si la plataforma paga y si quiebra'}),lamina('',D,{w:430,h:350,desc:'Lo que vale para Eva cada cantidad que podría sacar'})];
  },
- lee({p,c,s,riesgo}){const z=cual(riesgo),P=Math.round(p/5)*5,K=Math.round(c*2)/2,S=Math.round(s/10)*10,k=ONCE.map(x=>vale(z,P/100,K,x)),m=Math.max(...k),i=ONCE.filter((_,j)=>Math.abs(k[j]-m)<1e-9),igual=i.length>1;return `${igual?'Con estos números le da lo mismo sacar mucho, poco o nada.':`Lo mejor es ${i[0]?`sacar ${pesos(i[0])}`:'no sacar nada'}.`} ${z?'':`Con ese costo, sacar todo conviene a partir de <b>${cifra(100*(1-1/K),0)} %</b>.`}`},
+ lee({p,c,riesgo}){const z=cual(riesgo),P=Math.round(p/5)*5,K=Math.round(c*2)/2,k=ONCE.map(x=>vale(z,P/100,K,x)),m=Math.max(...k),i=ONCE.filter((_,j)=>Math.abs(k[j]-m)<1e-9),igual=i.length>1;return `${igual?'Con estos números le da lo mismo sacar mucho, poco o nada.':`Lo mejor es ${i[0]?`sacar ${pesos(i[0])}`:'no sacar nada'}.`} ${z?'':`Con ese costo, sacar todo conviene a partir de <b>${cifra(100*(1-1/K),0)} %</b>.`}`},
  meta:({p,c,riesgo})=>cual(riesgo)===0&&Math.round(c*2)===8&&Math.round(p/5)===15
 });
 

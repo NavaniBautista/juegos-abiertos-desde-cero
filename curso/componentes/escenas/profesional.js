@@ -1,5 +1,5 @@
 // Capítulo 9. El motor profesional: contextos, azar, lenguaje e informes.
-import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,codigo,op,fase,turno,suave,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,puntaDer,puntaIzq,marco,mover,veces} from '../dibujo.js';
+import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,codigo,op,fase,suave,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,puntaDer,puntaIzq,marco,veces} from '../dibujo.js';
 import {escena} from '../guion.js';
 import {ventana} from '../colores.js';
 import {barras} from './seleccion.js';
