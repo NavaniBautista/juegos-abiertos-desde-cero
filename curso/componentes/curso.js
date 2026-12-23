@@ -71,12 +71,19 @@ function lugar(){
  }
 }
 const pide=()=>{if(!pedido)pedido=requestAnimationFrame(lugar)};
-function lleva(hash=location.hash,foco=false){
+// Al pulsar un enlace, lo cercano se alcanza deslizando la página. A lo lejano se llega de un salto y solo se desliza
+// el último tramo: se nota hacia dónde se fue sin recorrer todo el curso.
+function lleva(hash=location.hash,foco=false,desliza=false){
  if(!hash||hash.length>90)return;
  const n=id(decodeURIComponent(hash.slice(1)));if(!n||n.closest('dialog'))return;
  for(let p=n;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
  if(foco){const h=n.matches('section')?n.querySelector('h2,h3,h4')||n:n;h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
- if(n.id==='inicio')scrollTo(0,0);else n.scrollIntoView({block:'start',behavior:'instant'});
+ const va=modo=>n.id==='inicio'?scrollTo({top:0,behavior:modo}):n.scrollIntoView({block:'start',behavior:modo});
+ if(desliza&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const d=n.id==='inicio'?-scrollY:n.getBoundingClientRect().top;
+  if(Math.abs(d)>innerHeight*1.4)scrollBy({top:d-Math.sign(d)*innerHeight*.4,behavior:'instant'});
+  va('smooth');
+ }else va('instant');
  pide();
 }
 // ---------- Búsqueda ----------
@@ -138,7 +145,7 @@ function navegacion(){
   if(!a||e.defaultPrevented||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button||!id(a.hash.slice(1)))return;
   e.preventDefault();const d=a.closest('dialog');if(d)d.close();
   if(location.hash!==a.hash){try{history.pushState(null,'',a.hash)}catch{location.hash=a.hash}}
-  lleva(a.hash,Boolean(d)||e.detail===0);
+  lleva(a.hash,Boolean(d)||e.detail===0,true);
  });
  addEventListener('hashchange',()=>lleva());addEventListener('popstate',()=>lleva());
  addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide);

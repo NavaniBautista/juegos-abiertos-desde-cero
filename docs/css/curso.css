@@ -237,8 +237,9 @@ svg .mt{font-family:var(--mt);font-variant-ligatures:none}
 .tramo.hecho i:after{transform:none;opacity:.5}
 .tramo[aria-current] i,.tramo:hover i{height:8px}
 .relato ol{list-style:none;display:grid}
-.relato li{grid-area:1/1;visibility:hidden;opacity:0;font-size:1.08rem;line-height:1.5;text-wrap:pretty;transition:opacity .22s}
-.relato li.activo{visibility:visible;opacity:1}
+/* El texto de antes se va y luego entra el siguiente. Nunca se leen los dos encimados. */
+.relato li{grid-area:1/1;visibility:hidden;opacity:0;font-size:1.08rem;line-height:1.5;text-wrap:pretty;transition:opacity .1s,visibility 0s .1s}
+.relato li.activo{visibility:visible;opacity:1;transition:opacity .26s .08s,visibility 0s .08s}
 .relato li>strong{display:block;font-weight:680;font-size:1.13rem;color:var(--capt)}
 .relato li strong :is(b,strong){font-weight:inherit}
 .explora,.reto{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.2rem 1.5rem;border-top:1px solid var(--linea);padding-top:.85rem;margin-top:.9rem}
@@ -270,7 +271,8 @@ input[type=range]::-moz-range-thumb{height:16px;width:16px;border-radius:50%;bac
 .logro .icono{display:inline-block;vertical-align:-.2em;margin-right:.4rem;width:1.1rem;height:1.1rem;stroke-width:2.8}
 .reto.logrado .meta{color:var(--suave)}
 .vacio{background:var(--lamina);border-radius:14px}
-.en-guion .lee{visibility:hidden}
+.lee{transition:opacity .18s,visibility 0s}
+.en-guion .lee{opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s}
 
 /* Ventanas de código, como en las diapositivas */
 .ventana{background:#1c1e23;color:#e8e8e8;border-radius:10px;overflow:hidden;font-family:var(--mt);font-variant-ligatures:none;min-width:0}
@@ -285,9 +287,10 @@ input[type=range]::-moz-range-thumb{height:16px;width:16px;border-radius:50%;bac
 code b{color:#fff;font-weight:700}code em{color:#5eead4;font-style:normal;font-weight:700}code i{color:#9aa1ad}code s{color:#f0d9a8;text-decoration:none}:is(code,.salida) u{text-decoration:none}
 code b.cx{color:#6db0ff}code b.cs{color:#4ade80}code b.cy{color:#f67fbf}code b.cr{color:#c9a9ff}code b.co{color:#ffd98a}
 .kp{color:#ffc53d}.kq{color:#ff7a7a}.kx{color:#6db0ff}.ks{color:#4ade80}.ky{color:#f67fbf}.kr{color:#c9a9ff}.kz{color:#22d3ee}.kt{color:#fb9a4b}
-.fila{display:block;margin:0 calc(-1*var(--orilla,1.05rem));padding:0 var(--orilla,1.05rem);position:relative;transition:background-color .2s,opacity .2s}
+.fila{display:block;margin:0 calc(-1*var(--orilla,1.05rem));padding:0 var(--orilla,1.05rem);position:relative;transition:background-color .2s,opacity .2s,box-shadow .2s}
 .fila.activa{background:#343a4c;box-shadow:inset 4px 0 #ffc53d}
 .tenue .fila:not(.activa){opacity:.5}
+.ventana u{transition:background-color .18s,box-shadow .18s,-webkit-text-fill-color .18s}
 .fila small{font:500 .84em var(--sf);color:#ffd98a;margin-left:1.5em}
 .escena .ventana pre{font-size:clamp(.78rem,1.1vw,1rem)}
 .quieta{margin:1.5rem 0}
@@ -342,7 +345,7 @@ legend{max-width:100%;font-weight:540}
 .check{display:none}
 .resuelto .check{display:block;color:var(--St);width:1.05em}
 .opciones{display:grid;gap:.3rem;margin:.9rem 0 1.1rem}
-.opciones label{cursor:pointer;display:flex;gap:.75rem;align-items:center;padding:.5rem .7rem;border:1px solid var(--linea);border-radius:.5rem}
+.opciones label{cursor:pointer;display:flex;gap:.75rem;align-items:center;padding:.5rem .7rem;border:1px solid var(--linea);border-radius:.5rem;transition:border-color .16s,background-color .16s}
 .opciones label>span{min-width:0}
 .opciones input{margin:0;accent-color:var(--cap);width:1.05rem;height:1.05rem;flex:none}
 .opciones label:has(:checked){border-color:var(--cap);background:var(--caps)}
@@ -398,6 +401,13 @@ legend{max-width:100%;font-weight:540}
 .referencia{font-size:1.04rem;margin:1.05rem 0;line-height:1.56;padding-left:1.6rem;text-indent:-1.6rem}
 .pie{display:flex;align-items:center;max-width:calc(var(--medida) + 3.2rem);justify-content:space-between;font-weight:550;padding:1.6rem 1.6rem 1.8rem;margin:0 auto;gap:.5rem;flex-wrap:wrap}
 .cinta-final{height:10px;background:var(--cinta)}
+
+/* Lo que aparece al pulsar algo asoma. No cae de golpe. */
+@keyframes asoma{from{opacity:0;transform:translateY(7px)}}
+@keyframes aclara{from{opacity:0}}
+dialog[open]{animation:asoma .24s var(--curva)}
+dialog[open]::backdrop{animation:aclara .24s}
+:is(.pista,.porque):not([hidden]),.logrado .logro:not([hidden]){animation:asoma .3s var(--curva)}
 
 /* Ventanas emergentes */
 dialog{padding:0;border:1px solid var(--linea);color:var(--texto);background:var(--papel);border-radius:14px;width:min(42rem,calc(100vw - 2rem));box-shadow:0 18px 70px #0f132433;max-height:calc(100dvh - 3rem);overscroll-behavior:contain}

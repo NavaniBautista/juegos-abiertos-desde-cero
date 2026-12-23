@@ -1,5 +1,5 @@
 // Capítulo 4. Conectar lentes: en secuencia y en paralelo.
-import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,caligrafica,codigo,marco,marca,op,fase,pulso,turno,mezcla,copia,valor,barra,elige,pesos,linea,ancho,mover,ficha,trazo} from '../dibujo.js';
+import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,caligrafica,codigo,marco,marca,op,fase,pulso,turno,mezcla,copia,valor,barra,elige,pesos,linea,ancho,mover,ficha,trazo,rect} from '../dibujo.js';
 import {escena} from '../guion.js';
 import {demanda} from './comun.js';
 import {ventana} from '../colores.js';
@@ -89,6 +89,8 @@ export const renglon=escena({
   let s=caja(A[0],A[1],w,h,{letra:'A',t:34,brillo:Math.max(pulso(t,.66,.9),pulso(t,3.6,4.15)),color:t<2?'Y':'S'})+caja(B[0],B[1],w,h,{letra:'B',t:34,gris:true,brillo:Math.max(pulso(t,1.32,1.56),pulso(t,2.68,2.98)),color:t<2?'Z':'R'})+ab;
   // Cada renglón del código deja una igualdad resuelta.
   const fila=(i,y,ps)=>{let x=30,q='';for(const [z,T,tipo] of ps){if(tipo==='f'){const W=Math.max(26,ancho(z,15)+15);q+=ficha(x+W/2,y-5,z,T,{t:15,sombra:false});x+=W+5}else{q+=codigo(x,y,z,T?C[T+'t']:C.tinta,16,'start');x+=z.length*9.62+3}}return op(v[i],mover(0,(1-v[i])*10,q))};
+  // Mientras no se calculan, el lugar de cada igualdad se queda marcado.
+  s+=[[146,170],[182,190],[226,236],[262,220]].map(([y,W],i)=>op(1-v[i]*1.6,rect(30,y-16,W,22,C.niebla,'none',0,6))).join('');
   s+=fila(0,146,[['get p x =',''],[c.y,'Y','f'],['   de ida, 𝒜','N']]);
   s+=fila(1,182,[["get' p' "+c.y+' =',''],[c.z,'Z','f'],['   de ida, ℬ','N']]);
   s+=fila(2,226,[["put' p' "+c.y+' '+c.t+' =',''],['(',''],[c.r,'R','f'],[',',''],[c.q2,'Q','f'],[')','']]);

@@ -813,7 +813,7 @@ return {cables,interior,curry,etiquetas,enfoque};
 })();
 const m_escenas_composicion_js=(()=>{
 // Capítulo 4. Conectar lentes: en secuencia y en paralelo.
-const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,caligrafica,codigo,marco,marca,op,fase,pulso,turno,mezcla,copia,valor,barra,elige,pesos,linea,ancho,mover,ficha,trazo}=m_dibujo_js;
+const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,caligrafica,codigo,marco,marca,op,fase,pulso,turno,mezcla,copia,valor,barra,elige,pesos,linea,ancho,mover,ficha,trazo,rect}=m_dibujo_js;
 const {escena}=m_guion_js;
 const {demanda}=m_escenas_comun_js;
 const {ventana}=m_colores_js;
@@ -903,6 +903,8 @@ const renglon=escena({
   let s=caja(A[0],A[1],w,h,{letra:'A',t:34,brillo:Math.max(pulso(t,.66,.9),pulso(t,3.6,4.15)),color:t<2?'Y':'S'})+caja(B[0],B[1],w,h,{letra:'B',t:34,gris:true,brillo:Math.max(pulso(t,1.32,1.56),pulso(t,2.68,2.98)),color:t<2?'Z':'R'})+ab;
   // Cada renglón del código deja una igualdad resuelta.
   const fila=(i,y,ps)=>{let x=30,q='';for(const [z,T,tipo] of ps){if(tipo==='f'){const W=Math.max(26,ancho(z,15)+15);q+=ficha(x+W/2,y-5,z,T,{t:15,sombra:false});x+=W+5}else{q+=codigo(x,y,z,T?C[T+'t']:C.tinta,16,'start');x+=z.length*9.62+3}}return op(v[i],mover(0,(1-v[i])*10,q))};
+  // Mientras no se calculan, el lugar de cada igualdad se queda marcado.
+  s+=[[146,170],[182,190],[226,236],[262,220]].map(([y,W],i)=>op(1-v[i]*1.6,rect(30,y-16,W,22,C.niebla,'none',0,6))).join('');
   s+=fila(0,146,[['get p x =',''],[c.y,'Y','f'],['   de ida, 𝒜','N']]);
   s+=fila(1,182,[["get' p' "+c.y+' =',''],[c.z,'Z','f'],['   de ida, ℬ','N']]);
   s+=fila(2,226,[["put' p' "+c.y+' '+c.t+' =',''],['(',''],[c.r,'R','f'],[',',''],[c.q2,'Q','f'],[')','']]);
@@ -3367,12 +3369,19 @@ function lugar(){
  }
 }
 const pide=()=>{if(!pedido)pedido=requestAnimationFrame(lugar)};
-function lleva(hash=location.hash,foco=false){
+// Al pulsar un enlace, lo cercano se alcanza deslizando la página. A lo lejano se llega de un salto y solo se desliza
+// el último tramo: se nota hacia dónde se fue sin recorrer todo el curso.
+function lleva(hash=location.hash,foco=false,desliza=false){
  if(!hash||hash.length>90)return;
  const n=id(decodeURIComponent(hash.slice(1)));if(!n||n.closest('dialog'))return;
  for(let p=n;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
  if(foco){const h=n.matches('section')?n.querySelector('h2,h3,h4')||n:n;h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
- if(n.id==='inicio')scrollTo(0,0);else n.scrollIntoView({block:'start',behavior:'instant'});
+ const va=modo=>n.id==='inicio'?scrollTo({top:0,behavior:modo}):n.scrollIntoView({block:'start',behavior:modo});
+ if(desliza&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const d=n.id==='inicio'?-scrollY:n.getBoundingClientRect().top;
+  if(Math.abs(d)>innerHeight*1.4)scrollBy({top:d-Math.sign(d)*innerHeight*.4,behavior:'instant'});
+  va('smooth');
+ }else va('instant');
  pide();
 }
 // ---------- Búsqueda ----------
@@ -3434,7 +3443,7 @@ function navegacion(){
   if(!a||e.defaultPrevented||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button||!id(a.hash.slice(1)))return;
   e.preventDefault();const d=a.closest('dialog');if(d)d.close();
   if(location.hash!==a.hash){try{history.pushState(null,'',a.hash)}catch{location.hash=a.hash}}
-  lleva(a.hash,Boolean(d)||e.detail===0);
+  lleva(a.hash,Boolean(d)||e.detail===0,true);
  });
  addEventListener('hashchange',()=>lleva());addEventListener('popstate',()=>lleva());
  addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide);
