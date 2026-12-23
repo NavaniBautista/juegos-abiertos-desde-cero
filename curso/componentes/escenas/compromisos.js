@@ -5,7 +5,7 @@ import {posturas} from './subastas.js';
 
 // ---------- 11.1 Una promesa con dientes ----------
 export const compromiso=escena({
- tam:[680,360],
+ tam:[680,360],fluida:true,
  controles:[elige('b','Beto',['coopera','traiciona'],'P'),elige('rompe','La promesa de Ana',['se cumple sola','se puede romper'],'N')],
  inicio:{abajo:0,arriba:0,beto:0,ana:0,b:[1,0],rompe:[1,0]},libre:{abajo:1,arriba:1,beto:1,ana:1},cartel:3,
  pasos:[

@@ -7,7 +7,7 @@ import {posturas,mejores} from './subastas.js';
 // Cobra quien vota por el bloque que queda en la punta.
 export const votacion=(tarde,a,b)=>{const p=tarde?[a,b]:[4,4],n=[4,5].map(k=>p.filter(x=>x===k).length),gana=n[0]===n[1]?0:n[0]>n[1]?4:5;return {p,n,gana,cobra:p.map(x=>x===gana?2:0)}};
 export const validadores=escena({
- tam:[680,330],
+ tam:[680,330],fluida:true,
  controles:[elige('tarde','El bloque 5',['no existe','llegó tarde'],'N'),elige('v1','Validador 1 vota por el',['4','5'],'P'),elige('v2','Validador 2 vota por el',['4','5'],'P')],
  inicio:{tarde:[1,0],v1:[1,0],v2:[1,0],nuevo:0,votos:0,paga:0},libre:{nuevo:1,votos:1,paga:1},cartel:4,
  accion:{nombre:'Repetir la votación',clave:'votos',de:0,hasta:1,ms:1900},

@@ -108,13 +108,14 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
     f.animate([{opacity:1},{opacity:0}],{duration:ms/Math.max(1,ritmo),easing:'ease-in-out',fill:'forwards'}).finished.then(()=>f.remove(),()=>f.remove());
    }
   }
-  // Una opción distinta cambia letreros y colores de golpe. Se nota aquí y se disuelve. Una escena puede avisar
-  // de otros cambios así con salto: da una clave por panel, y el panel cuya clave cambia también se disuelve.
+  // Una opción distinta cambia letreros y colores de golpe. Se nota aquí y se disuelve. Las escenas con fluida:true
+  // no lo necesitan, porque pasan de una opción a la otra poco a poco. Una escena puede avisar de otros cambios de
+  // golpe con salto: da una clave por panel, y el panel cuya clave cambia también se disuelve.
   const lugares=()=>vectores.map(q=>{const w=S[q],i=cual(w);return w[i]>.5?i:-1}),salto=()=>e.salto?e.salto(S):[];
   function pinta(listo=false){
    const h=lugares(),j=salto();
    if(!listo){
-    if(huella){if(h.some((x,i)=>x!==huella[i]&&x>=0&&huella[i]>=0))funde(200);else{const q=j.map((x,i)=>x!==brinco[i]?i:-1).filter(i=>i>=0);if(q.length)funde(180,q)}}
+    if(huella){if(!e.fluida&&h.some((x,i)=>x!==huella[i]&&x>=0&&huella[i]>=0))funde(200);else{const q=j.map((x,i)=>x!==brinco[i]?i:-1).filter(i=>i>=0);if(q.length)funde(180,q)}}
     const a=e.dibuja(S);
     tintas.forEach((x,i)=>{
      if(a[i]===visto[i])return;visto[i]=a[i];
