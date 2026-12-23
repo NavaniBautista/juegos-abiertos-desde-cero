@@ -2060,7 +2060,7 @@ const memorias=escena({
  zonas:S=>[S.m1,S.m2,S.m3,S.m4].flatMap((m,i)=>[0,1].map(j=>({panel:0,x:MX(i)+6,y:MY+30+j*46,w:MW-12,h:40,nombre:`Pedir el ${j?'segundo':'primer'} secreto de la memoria ${i+1}`,puesta:m[j+1]>.5,parche:{['m'+(i+1)]:m[j+1]>.5?CERRADA:j?SEGUNDO:PRIMERO}}))),
  dibuja({tipo,m1,m2,m3,m4,todas,veredicto}){
   const f=tipo[1],ms=[m1,m2,m3,m4],copia=cual(tipo)===1,{abiertas,pasa}=revision(copia,ms);
-  let s=op(todas,rect(40,58,600,212,C.Ps,C.P,2.2,16)+fuerte(62,88,f>.5?'copia de un billete':'billete',C.Pt,17,'start')+texto(618,88,'cien pesos',C.Pt,15,'end'));
+  let s=op(entre(todas*2-1),rect(40,58,600,212,C.Ps,C.P,2.2,16)+fuerte(62,88,f>.5?'copia de un billete':'billete',C.Pt,17,'start')+texto(618,88,'cien pesos',C.Pt,15,'end'));
   for(const [i,m] of ms.entries()){
    const x=MX(i),abierta=1-m[0],falla=f>.5&&m[1]>.5;
    let c=rect(x,MY,MW,MH,C.caja,falla?C.Q:abierta>.5?C.suave:C.borde,falla?3:2,10)+texto(x+MW/2,MY+21,`memoria ${i+1}`,C.grafito,13);
@@ -2072,9 +2072,9 @@ const memorias=escena({
     c+=op(otro,linea([[x+20,y+20],[x+MW-20,y+20]],C.raya||C.linea,2)+texto(x+MW/2,y+25,'perdido',C.suave,13,'middle',`stroke="${C.niebla}" stroke-width="6" paint-order="stroke"`));
    }
    // La primera memoria empieza sola y en grande.
-   s+=i?op(todas,c):mover(mezcla(150,x,todas),mezcla(70,MY,todas),mover(-x,-MY,c),mezcla(1.6,1,todas));
+   s+=i?op(entre(todas*2-1),c):mover(mezcla(150,x,todas),mezcla(70,MY,todas),mover(-x,-MY,c),mezcla(1.6,1,todas));
   }
-  s+=op(1-todas,texto(392,138,'Guarda dos secretos.',C.tinta,18,'start')+texto(392,168,'Se puede pedir uno.',C.tinta,18,'start')+texto(392,198,'El otro se pierde.',C.tinta,18,'start'));
+  s+=op(1-entre(todas*3),texto(392,138,'Guarda dos secretos.',C.tinta,18,'start')+texto(392,168,'Se puede pedir uno.',C.tinta,18,'start')+texto(392,198,'El otro se pierde.',C.tinta,18,'start'));
   s+=op(todas*f*(1-veredicto),texto(340,304,'quien copió ya leyó el segundo secreto de cada memoria',C.grafito,16));
   if(abiertas)s+=op(veredicto,(pasa&&copia?no(236,304,13):si(236,304,13))+fuerte(258,310,pasa?(copia?'La copia se coló':'El billete pasó la revisión'):'La copia quedó descubierta',pasa&&copia?C.Qt:C.St,18,'start'));
   s+=op(todas,texto(340,342,abiertas?`${abiertas===1?'Una memoria abierta':abiertas+' memorias abiertas'}. Una copia se cuela ${abiertas===1?'1 de cada 2':'1 de cada '+2**abiertas} veces.`:'Todavía no se abre ninguna memoria.',C.grafito,15));

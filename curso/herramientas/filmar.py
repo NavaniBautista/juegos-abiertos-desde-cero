@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Filma las figuras del curso para el README y la imagen que se ve al compartir el enlace.
+
+    python3 curso/herramientas/filmar.py                 todo
+    python3 curso/herramientas/filmar.py subasta         una figura
+    python3 curso/herramientas/filmar.py compartir       solo docs/assets/portada.png
+
+Necesita Playwright con Chrome y ffmpeg. Cada figura es una función del tiempo, así que se piden los
+cuadros uno por uno y siempre salen iguales.
+"""
+import asyncio, http.server, os, re, shutil, subprocess, sys, tempfile, threading
+from functools import partial
+from pathlib import Path
+from playwright.async_api import async_playwright
+
+RAIZ = Path(__file__).resolve().parents[2]
+FPS = 12.5
+# figura: pasos que se filman
+FIGURAS = {'bidireccional': None, 'idioma': [0, 1, 2, 3, 4], 'subasta': [1, 2, 3, 5, 6], 'memorias': None}
+CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
+
+PAGINA = '''<!doctype html><html lang="es"><meta charset="utf-8">
+<link rel="stylesheet" href="/docs/css/katex.min.css"><link rel="stylesheet" href="/docs/css/curso.css">
+<style>html{scrollbar-gutter:auto}body{margin:0}#cuadro{width:880px;background:var(--lamina);padding:14px 14px 0;box-sizing:border-box}
+#cuadro .arte{margin:0;padding:0;border:0;background:none}#cuadro .panel{min-width:0}
+#cuadro p{margin:0;padding:6px 26px 22px;font:400 25px/1.4 var(--sf);color:var(--texto);height:calc(4.2em + 28px);overflow:hidden;box-sizing:border-box}#cuadro p b{font-family:var(--rm);color:var(--tinta)}
+#hero{width:1200px;background:#1e2230}#hero svg{display:block;width:1200px;height:auto}</style>
+<div id="cuadro"><div class="arte"></div><p></p></div><div id="hero"></div>
+<script type="module">
+import {pintar} from '/curso/componentes/dibujo.js';
+import {catalogo} from '/curso/componentes/catalogo.js';
+import {marcoPortada,DURA} from '/curso/componentes/portada.js';
+let e,relato;const arte=document.querySelector('.arte'),p=document.querySelector('p');
+window.elige=(n,noche,r)=>{document.documentElement.dataset.tema=noche?'noche':'dia';pintar(noche);e=catalogo[n];relato=r;arte.className='arte '+e.forma;return e.pasos.map(x=>x.ms)};
+window.cuadro=(i,u)=>{arte.innerHTML=e.dibuja(e.en(i,u)).map(x=>`<div class="panel">${x}</div>`).join('');p.innerHTML=`<b>${relato[i][0]}.</b> ${relato[i][1]}`};
+window.hero=t=>{document.querySelector('#cuadro').hidden=true;document.querySelector('#hero').innerHTML=marcoPortada('ancho',{p:4,x:2},t)};
+window.DURA=DURA;window.lista=true;
+</script>'''
+
+class Servidor(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith('/filmar'):
+            cuerpo = PAGINA.encode()
+            self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(cuerpo))); self.end_headers(); self.wfile.write(cuerpo)
+        else:
+            super().do_GET()
+    def log_message(self, *a): pass
+
+def relato(nombre):
+    """Los pasos de la figura, tal como los cuenta la página ya construida."""
+    h = (RAIZ/'docs/index.html').read_text(encoding='utf8')
+    fig = h[h.index(f'id="fig-{nombre}"'):]
+    fig = fig[:fig.index('</figure>')]
+    return re.findall(r'<li data-voz="[^"]*">\s*<strong>(.*?)</strong>\s*<span>(.*?)</span></li>', fig, re.S)
+
+def gif(carpeta, cuadros, salida, ancho):
+    lista = carpeta/'lista.txt'
+    lista.write_text(''.join(f"file '{c}'\nduration {d:.3f}\n" for c, d in cuadros) + f"file '{cuadros[-1][0]}'\n")
+    filtro = f'scale={ancho}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle'
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', str(lista), '-vf', filtro, '-fps_mode', 'vfr', '-loop', '0', str(salida)], check=True)
+    print(salida.relative_to(RAIZ), round(salida.stat().st_size/1024), 'KB')
+
+async def figura(pagina, nombre, noche, tmp):
+    r = relato(nombre)
+    ms = await pagina.evaluate('([n,o,r])=>elige(n,o,r)', [nombre, noche, r])
+    pasos = FIGURAS[nombre] or range(len(ms))
+    carpeta = tmp/f'{nombre}-{noche}'; carpeta.mkdir()
+    zona, cuadros, k = pagina.locator('#cuadro'), [], 0
+    for i in pasos:
+        n = max(2, round(ms[i]/1000*FPS))
+        for j in range(1, n+1):
+            await pagina.evaluate('([i,u])=>cuadro(i,u)', [i, j/n])
+            f = carpeta/f'{k:04}.png'; await zona.screenshot(path=str(f)); k += 1
+            cuadros.append((f, 1/FPS if j < n else 1.9))
+    gif(carpeta, cuadros, RAIZ/f'imagenes/{nombre}-{"noche" if noche else "dia"}.gif', 880)
+
+async def portada(pagina, tmp):
+    dura = await pagina.evaluate('DURA'); carpeta = tmp/'portada'; carpeta.mkdir()
+    n = 110; cuadros = []
+    for j in range(n):
+        await pagina.evaluate('t=>hero(t)', dura*(j+1)/n)
+        f = carpeta/f'{j:04}.png'; await pagina.locator('#hero').screenshot(path=str(f)); cuadros.append((f, .08 if j < n-1 else 1.6))
+    gif(carpeta, cuadros, RAIZ/'imagenes/curso.gif', 1200)
+
+async def compartir(navegador, url):
+    pagina = await navegador.new_page(viewport={'width': 1200, 'height': 630})
+    await pagina.goto(url+'/docs/index.html'); await pagina.wait_for_timeout(700)
+    await pagina.add_style_tag(content='''.alta,.mandos-portada,.entradas,.firma,.subtitulo,article,footer,.cinta-final{display:none!important}html{scrollbar-gutter:auto!important}
+      .portada{height:360px}.lente-vivo{height:360px!important}.titulo{max-width:none;padding:26px 60px 0!important}h1{font-size:78px!important;line-height:1!important;white-space:nowrap}.cinta-colores{position:absolute;left:0;right:0;bottom:0;width:100%!important;height:14px!important;margin:0!important}.titulo:after{content:"47 lecciones animadas y Haskell que corre en la página";display:block;font:400 37px/1.3 LMTitulo,serif;margin-top:22px;color:#1e2230}''')
+    await pagina.evaluate("document.querySelector('h1').textContent='Juegos abiertos desde cero';document.querySelector('.toca.tocando')?.click()"); await pagina.wait_for_timeout(500)
+    await pagina.screenshot(path=str(RAIZ/'docs/assets/portada.png')); print('docs/assets/portada.png')
+
+async def main():
+    pide = sys.argv[1:]
+    s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), partial(Servidor, directory=str(RAIZ)))
+    threading.Thread(target=s.serve_forever, daemon=True).start(); url = f'http://127.0.0.1:{s.server_port}'
+    tmp = Path(tempfile.mkdtemp(prefix='filmar-'))
+    async with async_playwright() as p:
+        nav = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'])
+        pagina = await nav.new_page(viewport={'width': 1300, 'height': 1000})
+        await pagina.goto(url+'/filmar'); await pagina.wait_for_function('window.lista'); await pagina.evaluate('document.fonts.ready')
+        for n in FIGURAS:
+            if not pide or n in pide:
+                for noche in (False, True): await figura(pagina, n, noche, tmp)
+        if not pide or 'portada' in pide: await portada(pagina, tmp)
+        if not pide or 'compartir' in pide: await compartir(nav, url)
+        await nav.close()
+    shutil.rmtree(tmp)
+
+asyncio.run(main())
