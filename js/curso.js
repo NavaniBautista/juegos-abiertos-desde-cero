@@ -1568,7 +1568,7 @@ const aprende=escena({
   D+=texto(237,316,`error total ${num(fallo([w,b]))}`,C.tinta,16)+texto(237,338,`recta ${num(w)} · x ${b<0?'−':'+'} ${num(Math.abs(b))}`,C.Pt,16);
   return [lamina('',s+ar,{w:450,h:350,desc:'Dos lentes con pesos como parámetros, conectados a una caja de error'}),lamina('',D,{w:450,h:350,desc:'Cinco datos y la recta que propone el modelo'})];
  },
- lee({n,eta}){const v=viaje[cual(eta)][Math.round(n)],e=fallo(v);return `${Math.round(n)?`Después de ${Math.round(n)} ${Math.round(n)===1?'ronda':'rondas'} la recta es`:'Antes de empezar, la recta es'} <b>${corto(v[0])}x ${v[1]<0?'−':'+'} ${corto(Math.abs(v[1]))}</b>. ${e<.01?'Ya casi es 2x + 1, la que generó los datos.':e>200?'El ajuste es tan grande que cada corrección empeora el error.':'Los datos salieron de 2x + 1.'}`},
+ lee({n,eta}){const v=viaje[cual(eta)][Math.round(n)],e=fallo(v),recta=`${corto(v[0])}x ${v[1]<0?'−':'+'} ${corto(Math.abs(v[1]))}`;return `${Math.round(n)?`Después de ${Math.round(n)} ${Math.round(n)===1?'ronda':'rondas'} la recta es`:'Antes de empezar, la recta es'} <b>${recta}</b>${recta==='2x + 1'?', la que generó los datos.':e<.01?'. Ya casi es 2x + 1, la que generó los datos.':e>200?'. El ajuste es tan grande que cada corrección empeora el error.':'. Los datos salieron de 2x + 1.'}`},
  meta:({n,eta})=>fallo(viaje[cual(eta)][Math.round(n)])>200
 });
 
