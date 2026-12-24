@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync,readdirSync,existsSync,mkdirSync} from 'node:
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {empaca} from './empacar.mjs';
-import {mates,fmt,esc,voz,ecuacion} from './marcado.mjs';
+import {formulas,fmt,esc,voz,ecuacion} from './marcado.mjs';
 import {colorear,ventana} from './componentes/colores.js';
 import {panelInicial,enRitmo} from './componentes/figuras.js';
 import {RITMOS} from './componentes/dibujo.js';
@@ -197,7 +197,7 @@ const pagina=`<!doctype html>
 <p class="subtitulo">Teoría de juegos que se arma por piezas, animada y programada en Haskell</p>
 <p class="firma">Un curso de <b>NeoCats</b>, a partir de su presentación y del <a href="https://cybercat.institute/2024/04/22/open-games-bootcamp-i/" rel="noopener">bootcamp de Daniele Palombi</a> en el CyberCat Institute. La segunda mitad usa el lenguaje de Open Game Engine y modelos publicados por ese instituto y por 20squares.</p>
 <div class="entradas"><a class="boton" href="#motivacion">Empezar</a><a class="linea-boton" href="#mapa">Ver el mapa</a><a class="linea-boton" href="./presentacion.pdf">Las 43 diapositivas</a></div></header>
-<article id="curso"><section id="motivacion" class="intro">${intro.replace('<!--juego-->',marcoJuego(iconos)).replace(/\$\$([^$]+)\$\$/g,(_,m)=>mates(m)).replace(/`([^`]+)`/g,(_,m)=>`<code>${colorear(m)}</code>`)}</section>
+<article id="curso"><section id="motivacion" class="intro">${formulas(intro.replace('<!--juego-->',marcoJuego(iconos)),'$$').replace(/`([^`]+)`/g,(_,m)=>`<code>${colorear(m)}</code>`)}</section>
 ${mapa}
 ${html}</article></main>
 <footer class="pie"><a href="#inicio">Volver al inicio</a><button type="button" data-menu>Índice del curso</button><a href="${REPO}" rel="noopener">Código en GitHub</a></footer><div class="cinta-final"></div>

@@ -108,8 +108,8 @@ export function punta(x,y,a,color,k=12){
 }
 // Un cable de tipo T. u es la fracción encendida; el resto queda tenue.
 export function cable(T,ps,{u=1,tenue=.26,g=3,r=14,flecha=true,guion='',halo=false,color}={}){
- const c=camino(ps,r),col=color||C[T],[x,y,a]=sobre(c,1),fin=flecha?Math.max(0,1-9/c.largo):1;
- const base=o=>op(o,linea(tramo(c,0,fin),col,g,'none',guion?`stroke-dasharray="${guion}"`:'')+(flecha?punta(x,y,a,col,4+g*2.8):''));
+ const c=camino(ps,r),col=color||C[T],[x,y,a]=sobre(c,1),fin=Math.max(0,1-9*flecha/c.largo);
+ const base=o=>op(o,linea(tramo(c,0,fin),col,g,'none',guion?`stroke-dasharray="${guion}"`:'')+op(+flecha,punta(x,y,a,col,4+g*2.8)));
  return (halo?linea(tramo(c,.03,fin-.01),C.lamina,g+7):'')+(u>=1?base(1):base(tenue)+(u>0?linea(tramo(c,0,Math.min(u,fin)),col,g):''));
 }
 export const flecha=(x,y,X,Y,color=C.grafito,g=1.8,guion='')=>cable('N',[[x,y],[X,Y]],{color,g,guion});

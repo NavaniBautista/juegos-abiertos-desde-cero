@@ -5,6 +5,9 @@
 * **El dilema del principio.** Las dos personas deciden al mismo tiempo y a ciegas. Antes, la otra se ponía a pensar cuando ya habías contestado, como si lo supiera. Los pagos quedan siempre a la vista en su tabla de cuatro casillas, que enciende la que salió y marca con la que se compara. Salen de la misma tabla que usa el resto del curso.
 * **Los personajes se mueven.** Respiran, ladean la cabeza mientras lo piensan, y el pelo y el humo los siguen. Quien confiesa se acerca y habla. Quien calla niega con la cabeza y no le sale globo. A quien le toca cárcel se le cierra una reja con una barra por año, y quien sale libre salta junto a la puerta abierta. Son los mismos dibujos, doblados sobre una malla.
 * **Una prueba para el juego.** `npm run probar:juego` comprueba que el dibujo no delata ninguna respuesta antes de tiempo, que las sentencias son las de la tabla y que nada brinca.
+* **Menos texto.** Se fue la lista de la introducción que repetía la guía de estudio, y el juego ya no repite la moraleja que tiene debajo. Dos programas dejaron de señalar con un comentario la línea que el editor ya marca.
+* **Signos en su lugar.** En pantallas angostas, el punto o la coma que sigue a una fórmula podía caer solo al renglón de abajo.
+* **Dibujos.** En la 1.2, la caja que no hace nada se ve como un cable derecho de punta a punta.
 
 ## 1.0.4 · 23 de diciembre de 2026
 

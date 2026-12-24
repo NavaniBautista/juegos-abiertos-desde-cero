@@ -15,11 +15,15 @@ export const mates=(t,displayMode=false)=>{
  try{return katex.renderToString(t,{throwOnError:true,displayMode,macros:{...macros},trust:x=>x.command==='\\htmlClass',strict:k=>k==='htmlExtension'?'ignore':'error',output:'htmlAndMathml'})}
  catch(e){console.error('Revisa la fórmula:',t);throw e}
 };
-const llano=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/[❶❷❸]/g,c=>`<span class="marca">${'❶❷❸'.indexOf(c)+1}</span>`)
+// El navegador puede partir el renglón entre una fórmula y el punto que la sigue. Por eso los signos van en el mismo trozo
+// que su fórmula o que su número de paso. Una fórmula larga sí se parte, pero solo donde KaTeX la divide.
+const junta=(abre,x,cierra)=>abre||cierra?`<span class="junto">${abre}${x.replaceAll('</span><span class="base">','</span><wbr><span class="base">')}${cierra}</span>`:x;
+const llano=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/([(¿¡«]*)([❶❷❸])([.,;:?!)»]*)/g,(_,a,c,b)=>junta(a,`<span class="marca">${'❶❷❸'.indexOf(c)+1}</span>`,b))
  .replace(/\[([^\]]+)\]\((#[\w.-]+|\.\/[\w./#=-]+|https:\/\/[^)\s]+)\)/g,(_,t,u)=>`<a href="${u}"${u.startsWith('#')?'':' rel="noopener"'}>${t}</a>`);
 // «$6 la taza» es un precio, no una fórmula: un número seguido de espacio o puntuación.
 const precios=s=>s.replace(/\$(\d+)(?=[\s,.;:)?]|$)/g,'\uE000$1');
-export const fmt=s=>precios(s).split(/(\$[^$]+\$|`[^`]+`)/g).map(p=>p[0]==='$'&&p.length>1?mates(p.slice(1,-1)):p[0]==='`'&&p.length>1?`<code>${colorear(p.slice(1,-1))}</code>`:llano(p)).join('').replaceAll('\uE000','$');
+export const formulas=(s,signo)=>s.replace(signo==='$$'?/([(¿¡«]*)\$\$([^$]+)\$\$([.,;:?!)»]*)/g:/^([(¿¡«]*)\$([^$]+)\$([.,;:?!)»]*)$/,(_,a,m,b)=>junta(a,mates(m),b));
+export const fmt=s=>precios(s).split(/([(¿¡«]*\$[^$]+\$[.,;:?!)»]*|`[^`]+`)/g).map((p,i)=>i%2===0?llano(p):p[0]==='`'?`<code>${colorear(p.slice(1,-1))}</code>`:formulas(p)).join('').replaceAll('\uE000','$');
 export const ecuacion=s=>`<div class="ecuacion"><div class="formula">${mates(s,true)}</div></div>`;
 
 // Lectura en voz alta de fórmulas cortas.

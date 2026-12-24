@@ -39,10 +39,11 @@ export const procesos=escena({
 // ---------- 1.2 Conectar ----------
 const CAJAS=[['Sumar 1',n=>n+1],['Doblar',n=>2*n],['Cambiar signo',n=>-n],['Sumar 0',n=>n]];
 const pista=(y,i,j,n,t,{junta=1,o=1,recta=0}={})=>{
- const d=(1-junta)*46,xa=112-d,xb=322+d,F=CAJAS[i],G=CAJAS[j],a=F[1](n),b=G[1](a);
+ // Sumar 0 no hace nada: su caja se vuelve un cable derecho, y al cable que llega se le va la flecha.
+ const d=(1-junta)*46,xa=112-d,xb=322+d,F=CAJAS[i],G=CAJAS[j],a=F[1](n),b=G[1](a),llega=F=>F[0]==='Sumar 0'?1-recta:1;
  const [ab,ar]=corriente(t,[
-  {T:'Z',ps:[[18-d*.2,y],[xa,y]],a:0,b:.9,v:sig(n)},
-  {T:'Z',ps:[[xa+126,y],[xb,y]],a:1.05,b:1.95,v:sig(a),tenue:junta>.9?.26:.12},
+  {T:'Z',ps:[[18-d*.2,y],[xa,y]],a:0,b:.9,v:sig(n),flecha:llega(F)},
+  {T:'Z',ps:[[xa+126,y],[xb,y]],a:1.05,b:1.95,v:sig(a),tenue:junta>.9?.26:.12,flecha:llega(G)},
   {T:'Z',ps:[[xb+126,y],[542+d*.2,y]],a:2.1,b:3,v:sig(b)}]);
  const una=(x,F,br)=>F[0]==='Sumar 0'&&recta>.01?op(1-recta,caja(x,y-30,126,60,{nombre:F[0],brillo:br,color:'Z'}))+op(recta,cable('Z',[[x-2,y],[x+128,y]],{flecha:false})+marco(x+6,y-24,114,48)):caja(x,y-30,126,60,{nombre:F[0],t:F[0].length>9?15:17,brillo:br,color:'Z'});
  return op(o,una(xa,F,pulso(t,.9,1.1))+una(xb,G,pulso(t,1.95,2.15))+ab+valor(60-d*.35,y-22,sig(n),'Z',{t:17})+op(fase(t,2.82,3),valor(500,y-22,sig(b),'Z',{t:17}))+ar);

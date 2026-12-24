@@ -2,7 +2,6 @@
 sumar1 :: Int -> Int
 sumar1 n = n + 1
 
--- Cambia esta línea para que entregue el doble.
 doblar :: Int -> Int
 doblar n = n
 

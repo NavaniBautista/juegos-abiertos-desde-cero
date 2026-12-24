@@ -157,7 +157,7 @@ export function jugar(){
   n++;siempre+=condena(1,b);espera(a);marca();
   empieza({en:t=>instante(r,t),avisa:DICTA,fin:FIN},()=>{
    espera(-1);marca(a,b);otra.hidden=false;
-   di(`<p>${relata(a,b)}</p>`+(n<3?'':`<p>Llevas ${n} rondas y ${suma(tot[0])}. ${siempre===tot[0]?'Confesar siempre fue lo que más te convenía contra lo que hizo la otra persona.':`Confesando siempre llevarías ${suma(siempre)}.`} Aun así, si las dos razonan igual, terminan con dos años cada una en vez de uno.</p>`));
+   di(`<p>${relata(a,b)}</p>`+(n<3?'':`<p>Llevas ${n} rondas y ${suma(tot[0])}. ${siempre===tot[0]?'Siempre confesaste, y en ninguna ronda te habría ido mejor callando.':`Confesando siempre llevarías ${suma(siempre)}.`}</p>`));
   });
  }));
  otra.addEventListener('click',()=>{
