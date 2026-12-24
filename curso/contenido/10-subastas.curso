@@ -49,7 +49,7 @@ $ reserva | Nunca menos que el precio de salida | Quien gana paga la segunda pos
 ? Con salida de $60, ¿en cuántos de los 36 casos se paga el precio de salida y no la segunda postura? | 9 | 18 | 27 | 1 | Hace falta que solo una persona llegue a $60. Hay tres valores altos por tres bajos, y dos maneras de repartirlos. | Cuenta los cuadros amarillos.
 
 ## dos-lugares | Uno se subasta y otro se sortea | Sorteo | 
-Hay dos lugares en un curso. Para ser justos, uno se subasta y el otro se sortea entre quienes perdieron la subasta. Con un solo lugar, el segundo precio hacía que todos dijeran la verdad. ¿Sigue funcionando?
+Tres personas quieren entrar a un curso y quedan dos lugares. Para cada una, un lugar puede valer $20, $30 o $60, con la misma probabilidad. Para ser justos, uno se subasta y el otro se sortea entre quienes perdieron la subasta. Con un solo lugar, el segundo precio hacía que todos dijeran la verdad. ¿Sigue funcionando?
 % sorteo | Una subasta y un sorteo | A la izquierda, una ronda. A la derecha, lo que Ana espera ganar con cada postura si las demás personas dicen la verdad. | ¿Qué cambia cuando perder también da algo?
 - Tres personas, dos lugares | Para Ana y para Beto un lugar vale $60. Para Caro, $30.
 - El primero se subasta | Se lo lleva la postura más alta y paga la segunda. Aquí hay empate, así que quien gane el volado paga $60.

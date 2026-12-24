@@ -28,7 +28,7 @@ export const compromiso=escena({
   s+=op(.18+.82*fase(abajo,0,.35),rama(74,188,238,262,fase(abajo,.3,.8)*(1-fase(ana,0,.5)))+op(fase(arriba,0,.3),dice(156,245,'no promete'))+texto(330,204,'el dilema de siempre',C.grafito,15)+[[2,2],[0,3],[3,0],[1,1]].map(([p,q],i)=>{const x=250+(i%2)*84,y=218+(i>>1)*48;return rect(x,y,80,44,C.caja,C.linea,1.4,7)+(i===3?op(ya,rect(x,y,80,44,C.Ss,C.S,2.6,7)):'')+fuerte(x+40,y+28,`${p}, ${q}`,C.Rt,17)}).join('')+op(ya,texto(434,264,'las dos personas traicionan',C.grafito,14,'start')+texto(434,284,'y ganan 1 cada una',C.grafito,14,'start')));
   // Arriba, el juego con promesa. Si se puede romper, la rama de cooperar se abre y Ana decide otra vez.
   const m=[424,mezcla(59,56,r)],f=[mezcla(470,548,r),mezcla(52,30,r)],g=[mezcla(470,548,r),mezcla(128,140,r)];
-  let t=rama(74,164,238,96,fase(ana,.4,1))+dice(156,121,'promete')+texto(262,40,'«Voy a hacer lo mismo que tú»',C.Yt,15);
+  let t=rama(74,164,238,96,fase(ana,.4,1))+dice(156,121,'promete')+texto(128,62,'«Voy a hacer lo mismo que tú»',C.Yt,15);
   t+=rama(286,96,...g,entre(p2*1.25),e2)+dice((286+g[0])/2,(96+g[1])/2+mezcla(19,17,r),'traiciona')+hoja(g[0]+4,g[1],1,1,entre(p2*5-4),e2);
   t+=rama(...m,...f,q2*entre(1-2*r),e1)+hoja(f[0]+4,f[1],2,2,q3*entre(1-3*r),e1);
   t+=op(r,rama(448,64,548,88,q2*entre(2*r-1))+dice(498,94,'rompe')+dice(498,30,'cumple')+hoja(552,88,3,0,q3*entre(6*r-5)));

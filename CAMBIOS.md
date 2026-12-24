@@ -7,7 +7,8 @@
 * **Una prueba para el juego.** `npm run probar:juego` comprueba que el dibujo no delata ninguna respuesta antes de tiempo, que las sentencias son las de la tabla y que nada brinca.
 * **Menos texto.** Se fue la lista de la introducción que repetía la guía de estudio, y el juego ya no repite la moraleja que tiene debajo. Dos programas dejaron de señalar con un comentario la línea que el editor ya marca.
 * **Signos en su lugar.** En pantallas angostas, el punto o la coma que sigue a una fórmula podía caer solo al renglón de abajo.
-* **Dibujos.** En la 1.2, la caja que no hace nada se ve como un cable derecho de punta a punta. En la 8.4, al llegar a 2x + 1 ya no dice que casi es 2x + 1.
+* **Dibujos.** En la 1.2, la caja que no hace nada se ve como un cable derecho de punta a punta. En la 8.4, al llegar a 2x + 1 ya no dice que casi es 2x + 1. En la 10.1, los letreros ya no caen sobre las barras. En la 11.1, la promesa está junto a la rama de Ana, que es quien la hace. En la 13.2, las cantidades ya no llevan un solo decimal.
+* **Un dato que faltaba.** La 10.3 dice cuánto puede valer un lugar para cada persona. Sin eso no se podían rehacer sus cuentas.
 
 ## 1.0.4 · 23 de diciembre de 2026
 

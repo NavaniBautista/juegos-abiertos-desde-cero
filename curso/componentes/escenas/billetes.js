@@ -72,13 +72,13 @@ export const inspeccion=escena({
  dibuja({k,q,der,izq,mixto,aviso}){
   const A=SIETE.map(ganaCopia),Bq=cobra(q),conviene=ganaCopia(Math.round(k))>1e-9,claro=w=>entre(w*3-2);
   const cx=i=>54+356/7*(i+.5),e=218/170,y0=58+112*e,hs=A.map((v,i)=>v*e*fase(izq,i*.04,i*.04+.5)),falta=1-fase(izq,.8,1.05),foco=fase(izq,.75,1.05);
-  // El número de la barra señalada se escribe en negritas y con centavos.
-  const numero=(x,y,i,corto,largo,color)=>{const n=entre(1-Math.abs(k-i));return op(1-n,texto(x,y,corto,color,13))+op(n,texto(x,y,largo,color,13,'middle','font-weight="700"'))};
+  // El número de la barra señalada se escribe en negritas y con centavos. Donde los demás no caben, van en pesos cerrados.
+  const numero=(x,y,i,v,color,corto=v)=>{const n=entre(1-Math.abs(k-i));return op(1-n,texto(x,y,dos(corto),color,13))+op(n,texto(x,y,dos(v),color,13,'middle','font-weight="700"'))};
   // Aquí no importa la barra más alta, sino si queda por encima de cero.
   let s=texto(230,32,'lo que gana quien intenta pasar una copia',C.grafito,15);
   for(const [i,v] of A.entries()){
    const h=hs[i],b=(h,f)=>rect(cx(i)-13,h>0?y0-h:y0,26,Math.abs(h),f,'none',0,4),t=v>0?C.Q:C.N;
-   s+=op(falta,b(v*e,v>0?C.Qs:C.Ns))+op(v>0?1:.45,b(h,t))+op(foco,numero(cx(i),v>0?y0-h-9:y0-h+18,i,dos(+v.toFixed(1)).replace(/(\.\d)0$/,'$1'),dos(+v.toFixed(2)),v>0?C.Qt:C.grafito))+texto(cx(i),300,i,C.suave,13);
+   s+=op(falta,b(v*e,v>0?C.Qs:C.Ns))+op(v>0?1:.45,b(h,t))+op(foco,numero(cx(i),v>0?y0-h-9:y0-h+18,i,+v.toFixed(2),v>0?C.Qt:C.grafito,v<-20?Math.round(v):v))+texto(cx(i),300,i,C.suave,13);
   }
   s+=aro(k,hs,cx,26,y0,foco*(1-mixto))+linea([[54,y0],[410,y0]],C.suave,1.4)+texto(230,330,'memorias que abre quien cobra',C.grafito,15);
   s+=op(foco*claro(1-mixto),fuerte(230,354,conviene?'Conviene copiar':'No conviene copiar',conviene?C.Qt:C.St,16));
@@ -86,7 +86,7 @@ export const inspeccion=escena({
   s+=op(mixto,vez(1,y0-hs[1]-52,'1 de 3')+vez(2,y0-34,'2 de 3'))+op(claro(mixto),fuerte(230,354,'En promedio, copiar deja $0',C.tinta,16));
   const h=posturas(Bq,SIETE,{tope:22,bajo:cuelga(Bq,22),mia:k,foco:fase(der,.75,1.05),crece:der,B:276,A:58}),hay=entre(q/1.6);
   // El número va arriba de la barra. Si la barra cuelga, pasa abajo.
-  const D=texto(230,32,'lo que gana quien cobra',C.grafito,15)+h.s+op(fase(der,.75,1.05),Bq.map((v,i)=>numero(h.cx(i),h.y(v)+mezcla(-9,17,entre(-v*4)),i,dos(v),dos(v),C.Qt)).join(''))+texto(230,330,'memorias que abre',C.grafito,15)+op(claro(1-aviso),op(1-hay*2,texto(230,354,'si nadie paga con copias',C.tinta,16))+op(hay*2-1,texto(230,354,`si ${Math.round(q)} de cada 100 billetes son copias`,C.tinta,16)))+op(claro(aviso),fuerte(230,354,'«Aquí siempre abrimos 2»',C.Pt,17));
+  const D=texto(230,32,'lo que gana quien cobra',C.grafito,15)+h.s+op(fase(der,.75,1.05),Bq.map((v,i)=>numero(h.cx(i),h.y(v)+mezcla(-9,17,entre(-v*4)),i,v,C.Qt)).join(''))+texto(230,330,'memorias que abre',C.grafito,15)+op(claro(1-aviso),op(1-hay*2,texto(230,354,'si nadie paga con copias',C.tinta,16))+op(hay*2-1,texto(230,354,`si ${Math.round(q)} de cada 100 billetes son copias`,C.tinta,16)))+op(claro(aviso),fuerte(230,354,'«Aquí siempre abrimos 2»',C.Pt,17));
   return [lamina('',op(.35+.65*entre(izq*4),s),{w:430,h:360,desc:'Ganancia de quien paga con una copia según las memorias que se abren'}),lamina('',op(.35+.65*entre(der*4),D),{w:430,h:360,desc:'Ganancia de quien cobra según las memorias que abre'})];
  },
  lee({k,q}){const K=Math.round(k),Q=Math.round(q/5)*5,B=SIETE.map(i=>ganaCobra(i,Q/100)),m=Math.max(...B),ms=SIETE.filter(i=>Math.abs(B[i]-m)<1e-9);return `Abrir ${K} deja <b>${dos(B[K])}</b> a quien cobra y ${dos(ganaCopia(K))} a quien copia. ${ms.includes(K)?ms.length>1?`Le da lo mismo abrir ${ms.join(' o ')}.`:'A quien cobra no le convendría abrir otra cantidad.':`A quien cobra le convendría abrir ${ms.join(' o ')}.`}`},

@@ -55,7 +55,10 @@ export const subasta=escena({
    s+=op(gan*g,rect(X(i)-9,Math.min(y(v),y(pago)),18,Math.abs(y(v)-y(pago)),h>0?C.S:C.Q,'none',0,3));
    s+=linea([[X(i)-15,y(o)],[X(i)+15,y(o)]],C.N,3.4+2*ve)+op(1-ve,texto(X(i),310,'$'+w,C.suave,13))+op(ve,texto(X(i),310,'$'+w,C.Nt,14,'middle','font-weight="700"'));
   }
-  s+=linea([[54,y(v)],[398,y(v)]],C.X,2.4,'none','stroke-dasharray="7 5"')+rotulo(396,y(v)-8,'para Ana vale',C.Xt,14,'end')+op(l,linea([[54,y(b)],[54+344*l,y(b)]],C.P,3.4)+rotulo(58,y(b)-8,'su postura',C.Pt,14,'start'));
+  // Cada letrero va donde no hay barras. Si Ana ofrece de menos, su postura se escribe a la derecha, donde pierde.
+  // Si ofrece de más, lo que vale baja un renglón, porque lo que paga de más queda encima.
+  const menos=entre((v-b)/10),debajo=suave(entre((b-v)/10)*entre(v/20)),su=(x,a)=>rotulo(x,y(b)-8,'su postura',C.Pt,14,a);
+  s+=linea([[54,y(v)],[398,y(v)]],C.X,2.4,'none','stroke-dasharray="7 5"')+rotulo(396,y(v)+mezcla(-8,18,debajo),'para Ana vale',C.Xt,14,'end')+op(l,linea([[54,y(b)],[54+344*l,y(b)]],C.P,3.4)+op(1-menos,su(58,'start'))+op(menos,su(396,'end')));
   s+=op(plan[0],texto(226,334,'valor de Beto; él ofrece justo eso',C.grafito,15))+op(plan[1],texto(226,334,'valor de Beto; él ofrece la mitad',C.grafito,15))+linea([[70,38],[100,38]],C.N,3.4)+texto(108,43,'postura de Beto',C.grafito,14,'start');
   const k=ONCE.map(d=>esperado(regla,plan,v,d)),tope=Math.max(12,...k)*1.08,bajo=Math.max(0,-Math.min(...k))*1.05,g=posturas(k,ONCE,{tope,bajo,mia:b/10,foco:fase(bar,.75,1.05),crece:bar,arriba:dos});
   const D=op(.35+.65*entre(bar*4),texto(230,36,'ganancia esperada de cada postura',C.grafito,15)+g.s+texto(222,334,'postura de Ana',C.grafito,15)+letra(286,335,'p',C.P,21));

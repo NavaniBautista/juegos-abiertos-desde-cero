@@ -1807,7 +1807,10 @@ const subasta=escena({
    s+=op(gan*g,rect(X(i)-9,Math.min(y(v),y(pago)),18,Math.abs(y(v)-y(pago)),h>0?C.S:C.Q,'none',0,3));
    s+=linea([[X(i)-15,y(o)],[X(i)+15,y(o)]],C.N,3.4+2*ve)+op(1-ve,texto(X(i),310,'$'+w,C.suave,13))+op(ve,texto(X(i),310,'$'+w,C.Nt,14,'middle','font-weight="700"'));
   }
-  s+=linea([[54,y(v)],[398,y(v)]],C.X,2.4,'none','stroke-dasharray="7 5"')+rotulo(396,y(v)-8,'para Ana vale',C.Xt,14,'end')+op(l,linea([[54,y(b)],[54+344*l,y(b)]],C.P,3.4)+rotulo(58,y(b)-8,'su postura',C.Pt,14,'start'));
+  // Cada letrero va donde no hay barras. Si Ana ofrece de menos, su postura se escribe a la derecha, donde pierde.
+  // Si ofrece de más, lo que vale baja un renglón, porque lo que paga de más queda encima.
+  const menos=entre((v-b)/10),debajo=suave(entre((b-v)/10)*entre(v/20)),su=(x,a)=>rotulo(x,y(b)-8,'su postura',C.Pt,14,a);
+  s+=linea([[54,y(v)],[398,y(v)]],C.X,2.4,'none','stroke-dasharray="7 5"')+rotulo(396,y(v)+mezcla(-8,18,debajo),'para Ana vale',C.Xt,14,'end')+op(l,linea([[54,y(b)],[54+344*l,y(b)]],C.P,3.4)+op(1-menos,su(58,'start'))+op(menos,su(396,'end')));
   s+=op(plan[0],texto(226,334,'valor de Beto; él ofrece justo eso',C.grafito,15))+op(plan[1],texto(226,334,'valor de Beto; él ofrece la mitad',C.grafito,15))+linea([[70,38],[100,38]],C.N,3.4)+texto(108,43,'postura de Beto',C.grafito,14,'start');
   const k=ONCE.map(d=>esperado(regla,plan,v,d)),tope=Math.max(12,...k)*1.08,bajo=Math.max(0,-Math.min(...k))*1.05,g=posturas(k,ONCE,{tope,bajo,mia:b/10,foco:fase(bar,.75,1.05),crece:bar,arriba:dos});
   const D=op(.35+.65*entre(bar*4),texto(230,36,'ganancia esperada de cada postura',C.grafito,15)+g.s+texto(222,334,'postura de Ana',C.grafito,15)+letra(286,335,'p',C.P,21));
@@ -1922,7 +1925,7 @@ const compromiso=escena({
   s+=op(.18+.82*fase(abajo,0,.35),rama(74,188,238,262,fase(abajo,.3,.8)*(1-fase(ana,0,.5)))+op(fase(arriba,0,.3),dice(156,245,'no promete'))+texto(330,204,'el dilema de siempre',C.grafito,15)+[[2,2],[0,3],[3,0],[1,1]].map(([p,q],i)=>{const x=250+(i%2)*84,y=218+(i>>1)*48;return rect(x,y,80,44,C.caja,C.linea,1.4,7)+(i===3?op(ya,rect(x,y,80,44,C.Ss,C.S,2.6,7)):'')+fuerte(x+40,y+28,`${p}, ${q}`,C.Rt,17)}).join('')+op(ya,texto(434,264,'las dos personas traicionan',C.grafito,14,'start')+texto(434,284,'y ganan 1 cada una',C.grafito,14,'start')));
   // Arriba, el juego con promesa. Si se puede romper, la rama de cooperar se abre y Ana decide otra vez.
   const m=[424,mezcla(59,56,r)],f=[mezcla(470,548,r),mezcla(52,30,r)],g=[mezcla(470,548,r),mezcla(128,140,r)];
-  let t=rama(74,164,238,96,fase(ana,.4,1))+dice(156,121,'promete')+texto(262,40,'«Voy a hacer lo mismo que tú»',C.Yt,15);
+  let t=rama(74,164,238,96,fase(ana,.4,1))+dice(156,121,'promete')+texto(128,62,'«Voy a hacer lo mismo que tú»',C.Yt,15);
   t+=rama(286,96,...g,entre(p2*1.25),e2)+dice((286+g[0])/2,(96+g[1])/2+mezcla(19,17,r),'traiciona')+hoja(g[0]+4,g[1],1,1,entre(p2*5-4),e2);
   t+=rama(...m,...f,q2*entre(1-2*r),e1)+hoja(f[0]+4,f[1],2,2,q3*entre(1-3*r),e1);
   t+=op(r,rama(448,64,548,88,q2*entre(2*r-1))+dice(498,94,'rompe')+dice(498,30,'cumple')+hoja(552,88,3,0,q3*entre(6*r-5)));
@@ -2273,13 +2276,13 @@ const inspeccion=escena({
  dibuja({k,q,der,izq,mixto,aviso}){
   const A=SIETE.map(ganaCopia),Bq=cobra(q),conviene=ganaCopia(Math.round(k))>1e-9,claro=w=>entre(w*3-2);
   const cx=i=>54+356/7*(i+.5),e=218/170,y0=58+112*e,hs=A.map((v,i)=>v*e*fase(izq,i*.04,i*.04+.5)),falta=1-fase(izq,.8,1.05),foco=fase(izq,.75,1.05);
-  // El número de la barra señalada se escribe en negritas y con centavos.
-  const numero=(x,y,i,corto,largo,color)=>{const n=entre(1-Math.abs(k-i));return op(1-n,texto(x,y,corto,color,13))+op(n,texto(x,y,largo,color,13,'middle','font-weight="700"'))};
+  // El número de la barra señalada se escribe en negritas y con centavos. Donde los demás no caben, van en pesos cerrados.
+  const numero=(x,y,i,v,color,corto=v)=>{const n=entre(1-Math.abs(k-i));return op(1-n,texto(x,y,dos(corto),color,13))+op(n,texto(x,y,dos(v),color,13,'middle','font-weight="700"'))};
   // Aquí no importa la barra más alta, sino si queda por encima de cero.
   let s=texto(230,32,'lo que gana quien intenta pasar una copia',C.grafito,15);
   for(const [i,v] of A.entries()){
    const h=hs[i],b=(h,f)=>rect(cx(i)-13,h>0?y0-h:y0,26,Math.abs(h),f,'none',0,4),t=v>0?C.Q:C.N;
-   s+=op(falta,b(v*e,v>0?C.Qs:C.Ns))+op(v>0?1:.45,b(h,t))+op(foco,numero(cx(i),v>0?y0-h-9:y0-h+18,i,dos(+v.toFixed(1)).replace(/(\.\d)0$/,'$1'),dos(+v.toFixed(2)),v>0?C.Qt:C.grafito))+texto(cx(i),300,i,C.suave,13);
+   s+=op(falta,b(v*e,v>0?C.Qs:C.Ns))+op(v>0?1:.45,b(h,t))+op(foco,numero(cx(i),v>0?y0-h-9:y0-h+18,i,+v.toFixed(2),v>0?C.Qt:C.grafito,v<-20?Math.round(v):v))+texto(cx(i),300,i,C.suave,13);
   }
   s+=aro(k,hs,cx,26,y0,foco*(1-mixto))+linea([[54,y0],[410,y0]],C.suave,1.4)+texto(230,330,'memorias que abre quien cobra',C.grafito,15);
   s+=op(foco*claro(1-mixto),fuerte(230,354,conviene?'Conviene copiar':'No conviene copiar',conviene?C.Qt:C.St,16));
@@ -2287,7 +2290,7 @@ const inspeccion=escena({
   s+=op(mixto,vez(1,y0-hs[1]-52,'1 de 3')+vez(2,y0-34,'2 de 3'))+op(claro(mixto),fuerte(230,354,'En promedio, copiar deja $0',C.tinta,16));
   const h=posturas(Bq,SIETE,{tope:22,bajo:cuelga(Bq,22),mia:k,foco:fase(der,.75,1.05),crece:der,B:276,A:58}),hay=entre(q/1.6);
   // El número va arriba de la barra. Si la barra cuelga, pasa abajo.
-  const D=texto(230,32,'lo que gana quien cobra',C.grafito,15)+h.s+op(fase(der,.75,1.05),Bq.map((v,i)=>numero(h.cx(i),h.y(v)+mezcla(-9,17,entre(-v*4)),i,dos(v),dos(v),C.Qt)).join(''))+texto(230,330,'memorias que abre',C.grafito,15)+op(claro(1-aviso),op(1-hay*2,texto(230,354,'si nadie paga con copias',C.tinta,16))+op(hay*2-1,texto(230,354,`si ${Math.round(q)} de cada 100 billetes son copias`,C.tinta,16)))+op(claro(aviso),fuerte(230,354,'«Aquí siempre abrimos 2»',C.Pt,17));
+  const D=texto(230,32,'lo que gana quien cobra',C.grafito,15)+h.s+op(fase(der,.75,1.05),Bq.map((v,i)=>numero(h.cx(i),h.y(v)+mezcla(-9,17,entre(-v*4)),i,v,C.Qt)).join(''))+texto(230,330,'memorias que abre',C.grafito,15)+op(claro(1-aviso),op(1-hay*2,texto(230,354,'si nadie paga con copias',C.tinta,16))+op(hay*2-1,texto(230,354,`si ${Math.round(q)} de cada 100 billetes son copias`,C.tinta,16)))+op(claro(aviso),fuerte(230,354,'«Aquí siempre abrimos 2»',C.Pt,17));
   return [lamina('',op(.35+.65*entre(izq*4),s),{w:430,h:360,desc:'Ganancia de quien paga con una copia según las memorias que se abren'}),lamina('',op(.35+.65*entre(der*4),D),{w:430,h:360,desc:'Ganancia de quien cobra según las memorias que abre'})];
  },
  lee({k,q}){const K=Math.round(k),Q=Math.round(q/5)*5,B=SIETE.map(i=>ganaCobra(i,Q/100)),m=Math.max(...B),ms=SIETE.filter(i=>Math.abs(B[i]-m)<1e-9);return `Abrir ${K} deja <b>${dos(B[K])}</b> a quien cobra y ${dos(ganaCopia(K))} a quien copia. ${ms.includes(K)?ms.length>1?`Le da lo mismo abrir ${ms.join(' o ')}.`:'A quien cobra no le convendría abrir otra cantidad.':`A quien cobra le convendría abrir ${ms.join(' o ')}.`}`},
