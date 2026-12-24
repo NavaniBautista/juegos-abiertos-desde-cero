@@ -111,8 +111,8 @@ function punta(x,y,a,color,k=12){
 }
 // Un cable de tipo T. u es la fracción encendida; el resto queda tenue.
 function cable(T,ps,{u=1,tenue=.26,g=3,r=14,flecha=true,guion='',halo=false,color}={}){
- const c=camino(ps,r),col=color||C[T],[x,y,a]=sobre(c,1),fin=flecha?Math.max(0,1-9/c.largo):1;
- const base=o=>op(o,linea(tramo(c,0,fin),col,g,'none',guion?`stroke-dasharray="${guion}"`:'')+(flecha?punta(x,y,a,col,4+g*2.8):''));
+ const c=camino(ps,r),col=color||C[T],[x,y,a]=sobre(c,1),fin=Math.max(0,1-9*flecha/c.largo);
+ const base=o=>op(o,linea(tramo(c,0,fin),col,g,'none',guion?`stroke-dasharray="${guion}"`:'')+op(+flecha,punta(x,y,a,col,4+g*2.8)));
  return (halo?linea(tramo(c,.03,fin-.01),C.lamina,g+7):'')+(u>=1?base(1):base(tenue)+(u>0?linea(tramo(c,0,Math.min(u,fin)),col,g):''));
 }
 const flecha=(x,y,X,Y,color=C.grafito,g=1.8,guion='')=>cable('N',[[x,y],[X,Y]],{color,g,guion});
@@ -304,10 +304,11 @@ const procesos=escena({
 // ---------- 1.2 Conectar ----------
 const CAJAS=[['Sumar 1',n=>n+1],['Doblar',n=>2*n],['Cambiar signo',n=>-n],['Sumar 0',n=>n]];
 const pista=(y,i,j,n,t,{junta=1,o=1,recta=0}={})=>{
- const d=(1-junta)*46,xa=112-d,xb=322+d,F=CAJAS[i],G=CAJAS[j],a=F[1](n),b=G[1](a);
+ // Sumar 0 no hace nada: su caja se vuelve un cable derecho, y al cable que llega se le va la flecha.
+ const d=(1-junta)*46,xa=112-d,xb=322+d,F=CAJAS[i],G=CAJAS[j],a=F[1](n),b=G[1](a),llega=F=>F[0]==='Sumar 0'?1-recta:1;
  const [ab,ar]=corriente(t,[
-  {T:'Z',ps:[[18-d*.2,y],[xa,y]],a:0,b:.9,v:sig(n)},
-  {T:'Z',ps:[[xa+126,y],[xb,y]],a:1.05,b:1.95,v:sig(a),tenue:junta>.9?.26:.12},
+  {T:'Z',ps:[[18-d*.2,y],[xa,y]],a:0,b:.9,v:sig(n),flecha:llega(F)},
+  {T:'Z',ps:[[xa+126,y],[xb,y]],a:1.05,b:1.95,v:sig(a),tenue:junta>.9?.26:.12,flecha:llega(G)},
   {T:'Z',ps:[[xb+126,y],[542+d*.2,y]],a:2.1,b:3,v:sig(b)}]);
  const una=(x,F,br)=>F[0]==='Sumar 0'&&recta>.01?op(1-recta,caja(x,y-30,126,60,{nombre:F[0],brillo:br,color:'Z'}))+op(recta,cable('Z',[[x-2,y],[x+128,y]],{flecha:false})+marco(x+6,y-24,114,48)):caja(x,y-30,126,60,{nombre:F[0],t:F[0].length>9?15:17,brillo:br,color:'Z'});
  return op(o,una(xa,F,pulso(t,.9,1.1))+una(xb,G,pulso(t,1.95,2.15))+ab+valor(60-d*.35,y-22,sig(n),'Z',{t:17})+op(fase(t,2.82,3),valor(500,y-22,sig(b),'Z',{t:17}))+ar);
@@ -3576,7 +3577,7 @@ function jugar(){
   n++;siempre+=condena(1,b);espera(a);marca();
   empieza({en:t=>instante(r,t),avisa:DICTA,fin:FIN},()=>{
    espera(-1);marca(a,b);otra.hidden=false;
-   di(`<p>${relata(a,b)}</p>`+(n<3?'':`<p>Llevas ${n} rondas y ${suma(tot[0])}. ${siempre===tot[0]?'Confesar siempre fue lo que más te convenía contra lo que hizo la otra persona.':`Confesando siempre llevarías ${suma(siempre)}.`} Aun así, si las dos razonan igual, terminan con dos años cada una en vez de uno.</p>`));
+   di(`<p>${relata(a,b)}</p>`+(n<3?'':`<p>Llevas ${n} rondas y ${suma(tot[0])}. ${siempre===tot[0]?'Siempre confesaste, y en ninguna ronda te habría ido mejor callando.':`Confesando siempre llevarías ${suma(siempre)}.`}</p>`));
   });
  }));
  otra.addEventListener('click',()=>{

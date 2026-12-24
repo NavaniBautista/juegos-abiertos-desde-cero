@@ -143,7 +143,7 @@ p strong,li strong{font-weight:700}
 .puntos li:before{content:"";position:absolute;left:.12rem;top:.52em;width:.72em;height:.72em;background:var(--cap);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 .katex{font-size:1.1em;letter-spacing:normal}
 .katex-display{margin:0}
-.katex-display>.katex{white-space:nowrap}
+.katex-display>.katex,.junto{white-space:nowrap}.junto wbr{white-space:normal}
 .ecuacion{margin:1.1em 0;font-size:1.05em}
 .formula{position:relative;overflow:auto;padding:.35em 0;scrollbar-width:thin;scrollbar-color:var(--raya) transparent}
 .formula>.katex-display{min-width:max-content}
@@ -392,7 +392,7 @@ legend{max-width:100%;font-weight:540}
 .oferta .boton.elegido{opacity:1;box-shadow:0 0 0 3px var(--lamina),0 0 0 5px var(--Y)}
 .oferta .libre{color:var(--St)}
 /* Lo que pasó va a todo lo ancho, y su lugar está apartado desde el principio para que nada se mueva al jugar */
-.saldo{grid-column:1/-1;display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem 1.5rem;border-top:1px solid var(--linea);padding-top:.7rem;min-height:6.3rem}
+.saldo{grid-column:1/-1;display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem 1.5rem;border-top:1px solid var(--linea);padding-top:.7rem;min-height:5.1rem}
 .saldo .linea-boton{flex:none;margin-top:.35rem}
 .dicho{transition:opacity .18s}
 .dicho.apagado{opacity:.25}
@@ -489,6 +489,7 @@ dialog::backdrop{background:#10131f73}
  .temario a:hover,#hallazgos a:hover{background:var(--niebla);text-decoration:none}
 }
 @media(max-width:36rem){.cinta span:has(~button){display:none}.cinta i:nth-child(3){margin-right:auto}}
+@media(max-width:21rem){.cinta:has(button) i{display:none}}
 @media(max-width:62rem){.capitulos{display:none}.nombre-corto{display:block}}
 @media(max-width:56rem){
  .taller,.juego{grid-template-columns:minmax(0,1fr);gap:.8rem}
