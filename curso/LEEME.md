@@ -6,7 +6,7 @@ El texto está en `contenido/`, las figuras en `componentes/escenas/` y `generar
 npm run construir     # arma docs/
 npm run comprobar     # dice si docs/ corresponde al código
 npm run ver           # la abre en http://127.0.0.1:8000/
-npm test              # figuras, retos, traductor y programas (necesita GHC)
+npm test              # figuras, juego, retos, traductor y programas (necesita GHC)
 npm run publicar      # sube main, y docs/ a la rama gh-pages
 ```
 
@@ -76,6 +76,14 @@ Cada figura escribe su SVG completo en cada cuadro. `componentes/cose.js` lo com
 Al terminar, `python3 curso/herramientas/letreros.py ejemplo` recorre sus pasos y mueve sus controles. Avisa si un letrero queda encima de otro, si lo cruza una línea o si se sale del cuadro. Mueve los controles de uno en uno, así que conviene probar también sus extremos juntos.
 
 **El color de un cable es su tipo.** P es oro, Q rojo, X azul, S verde, Y magenta, R morado, Z cian y T naranja. Son los colores del LaTeX. Se usan igual en el dibujo, en la fórmula, en el código y en los controles. Cada letra tiene tres tonos: el del cable, el del texto y el del fondo.
+
+## Los personajes de «Juega primero»
+
+`componentes/juega.js` cuenta una ronda como función del tiempo, igual que las figuras. `instante(ronda, t)` dice qué se ve en cada momento. Los pagos salen de `DILEMA`, en `escenas/comun.js`.
+
+`componentes/vivos.js` mueve los dibujos sin volver a dibujarlos. Pone cada imagen sobre una malla y la dobla. En `GENTE` está cuánto sigue cada punto de la imagen a la cabeza, a la respiración o al resorte de lo que cuelga. Para cambiar una imagen hay que volver a escribir esos pesos. Donde no hay WebGL 2, o si la persona pidió menos movimiento, se ven las imágenes de siempre.
+
+`npm run probar:juego` revisa que nada delate una respuesta antes de tiempo y que la malla no se doble sobre sí misma.
 
 ## Los programas
 

@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.1.0 · 24 de diciembre de 2026
+
+* **El dilema del principio.** Las dos personas deciden al mismo tiempo y a ciegas. Antes, la otra se ponía a pensar cuando ya habías contestado, como si lo supiera. Los pagos quedan siempre a la vista en su tabla de cuatro casillas, que enciende la que salió y marca con la que se compara. Salen de la misma tabla que usa el resto del curso.
+* **Los personajes se mueven.** Respiran, ladean la cabeza mientras lo piensan, y el pelo y el humo los siguen. Quien confiesa se acerca y habla. Quien calla niega con la cabeza y no le sale globo. A quien le toca cárcel se le cierra una reja con una barra por año, y quien sale libre salta junto a la puerta abierta. Son los mismos dibujos, doblados sobre una malla.
+* **Una prueba para el juego.** `npm run probar:juego` comprueba que el dibujo no delata ninguna respuesta antes de tiempo, que las sentencias son las de la tabla y que nada brinca.
+
 ## 1.0.4 · 23 de diciembre de 2026
 
 Relectura de las 47 lecciones, con cada figura en todos sus pasos y con los controles al azar.
