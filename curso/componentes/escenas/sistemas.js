@@ -1,5 +1,5 @@
 // Capítulo 1. Cajas, cables y tipos.
-import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,marco,op,fase,pulso,turno,suave,entre,cual,mezcla,rect,punto,si,no,valor,barra,elige,cifra,flecha} from '../dibujo.js';
+import {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,marco,op,fase,pulso,turno,suave,entre,cual,mezcla,rect,punto,si,no,valor,barra,elige,cifra,flecha} from '../dibujo.js';
 import {escena} from '../guion.js';
 
 const sig=v=>typeof v==='number'?cifra(v):v;
@@ -50,24 +50,25 @@ const pista=(y,i,j,n,t,{junta=1,o=1,recta=0}={})=>{
 export const componer=escena({
  tam:[560,246,22],
  controles:[barra('n','Número que entra',-5,40,1,'Z'),elige('f','Primera caja',CAJAS.map(c=>c[0])),elige('g','Segunda caja',CAJAS.map(c=>c[0]))],
- inicio:{t:0,n:40,f:[1,0,0,0],g:[1,0,0,0],junta:0,cierra:0,otra:0,recta:0,sube:0},
- libre:{t:3,junta:1,cierra:0,otra:1,recta:1,sube:1},cartel:3,
+ inicio:{t:0,n:40,f:[1,0,0,0],g:[1,0,0,0],junta:0,cierra:0,otra:0,recta:0},
+ libre:{t:3,junta:1,cierra:0,otra:1,recta:1},cartel:3,
  accion:{nombre:'Enviar otra vez',clave:'t',de:0,hasta:3,ms:3000,sola:true},
  pasos:[
   {ms:1300,a:{junta:1}},
   {ms:3300,a:{t:3}},
-  {ms:2100,a:{sube:1,cierra:1},ventana:{sube:[0,.55],cierra:[.4,1]}},
-  {ms:4200,a:{cierra:0,otra:1,n:()=>3,g:[0,1,0,0],t:u=>u<.2?0:3*(u-.2)/.8},ventana:{cierra:[0,.15],otra:[.05,.2],g:[0,.15]}},
+  {ms:1900,a:{cierra:1}},
+  {ms:4200,a:{cierra:0,otra:1,n:()=>3,g:[0,1,0,0],t:u=>u<.2?0:3*(u-.2)/.8},ventana:{cierra:[0,.1],otra:[.1,.2],g:[0,.1]}},
   {ms:3800,a:{f:[0,0,0,1],g:[1,0,0,0],n:()=>5,recta:1,t:u=>u<.3?0:3*(u-.3)/.7},ventana:{f:[0,.12],g:[0,.12],recta:[.12,.3]}}
  ],
- dibuja({t,n,f,g,junta,cierra,otra,recta,sube}){
-  // Mientras hay una sola fila va en el centro. Sube para hacerle lugar a la de abajo.
-  const v=Math.round(n),i=cual(f),j=cual(g),y1=mezcla(148,84,sube),y2=192;
+ dibuja({t,n,f,g,junta,cierra,otra,recta}){
+  const v=Math.round(n),i=cual(f),j=cual(g),y1=84,y2=192;
   let c=op(cierra,marco(96,y1-48,370,96,{color:C.tinta}))+pista(y1,i,j,v,t,{junta,recta});
   c+=op(cierra,fuerte(280,153,'=',C.tinta,28)+cable('Z',[[18,y2],[206,y2]])+cable('Z',[[354,y2],[542,y2]])+caja(206,y2-28,148,56,{nombre:'Sumar 2',brillo:.6,color:'Z'}));
+  // La fila de abajo se asoma desde el principio, quieta. Deja su lugar mientras se ve la caja que las junta.
+  c+=pista(y2,j,i,v,otra>0?t:0,{o:asoma(otra)*(1-entre(cierra*5)),recta});
   if(otra>.01){
    const a=CAJAS[j][1](CAJAS[i][1](v)),b=CAJAS[i][1](CAJAS[j][1](v)),fin=fase(t,2.86,3);
-   c+=pista(y2,j,i,v,t,{o:otra,recta})+op(otra*fin,a===b?fuerte(500,132,'=',C.St,28):fuerte(500,132,'≠',C.Qt,28));
+   c+=op(otra*fin,a===b?fuerte(500,132,'=',C.St,28):fuerte(500,132,'≠',C.Qt,28));
   }
   c+=op(otra*2-1,texto(280,253,'Arriba un orden, abajo el otro',C.grafito,16));
   return [lamina('',c,{w:560,h:246,y:22,desc:'Dos cajas conectadas en fila'})];

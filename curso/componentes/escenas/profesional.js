@@ -1,5 +1,5 @@
 // Capítulo 9. El motor profesional: contextos, azar, lenguaje e informes.
-import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,codigo,op,fase,suave,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,puntaDer,puntaIzq,marco,veces} from '../dibujo.js';
+import {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,letraBorde,codigo,op,fase,suave,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,puntaDer,puntaIzq,marco,veces} from '../dibujo.js';
 import {escena} from '../guion.js';
 import {ventana} from '../colores.js';
 import {barras} from './seleccion.js';
@@ -162,8 +162,8 @@ export const informe=escena({
   // Al revisar una decisión se suma lo que esa persona gana ahí y lo que gane después. La primera se lleva también lo de la segunda.
   const ahora=[f>.5?1:q1,q2],dev=[f>.5?1:1-q1,1-q2],mal=dev[0]>ahora[0]||dev[1]>ahora[1],engana=f>.5&&!mal;
   s+=linea([[424,30],[424,326]],C.linea,1.4)+texto(530,42,'informe',C.grafito,15);
-  const fila=(y,n,h,d)=>fuerte(446,y,n,C.tinta,16,'start')+texto(446,y+26,`gana ${cifra(h)}`,C.grafito,15,'start')+texto(446,y+48,`si cambia, ${cifra(d)}`,C.grafito,15,'start')+(d>h?no(602,y+26,13):si(602,y+26,13));
-  s+=op(desv,fila(82,'Primera decisión',ahora[0],dev[0])+fila(180,'Segunda decisión',ahora[1],dev[1])+fuerte(530,276,mal?'No es equilibrio':'Es equilibrio',mal?C.Qt:C.St,17)+(engana?texto(530,302,'y no es cierto',C.Qt,15):''));
+  const fila=(y,h,d)=>texto(446,y+26,`gana ${cifra(h)}`,C.grafito,15,'start')+texto(446,y+48,`si cambia, ${cifra(d)}`,C.grafito,15,'start')+(d>h?no(602,y+26,13):si(602,y+26,13));
+  s+=op(asoma(desv),fuerte(446,82,'Primera decisión',C.tinta,16,'start')+fuerte(446,180,'Segunda decisión',C.tinta,16,'start'))+op(desv,fila(82,ahora[0],dev[0])+fila(180,ahora[1],dev[1])+fuerte(530,276,mal?'No es equilibrio':'Es equilibrio',mal?C.Qt:C.St,17)+(engana?texto(530,302,'y no es cierto',C.Qt,15):''));
   return [lamina('',s,{w:640,h:350,desc:'Los pagos de cada decisión caen en la cuenta de quien lleva ese nombre'})];
  },
  lee({m1,m2,mismo}){const a=cual(m1),b=cual(m2);return cual(mismo)?(a===b?'La primera decisión siempre sale limpia. A la segunda sí se le nota que quiere cambiar.':'A la primera se le sumó lo que gana la segunda, así que su cuenta da 1 juegue lo que juegue. El motor no ve que perdió.'):a===b?'Gana la primera persona. A la segunda le convendría cambiar de lado.':'Gana la segunda persona. A la primera le convendría cambiar de lado.'},

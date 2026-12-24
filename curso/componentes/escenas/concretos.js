@@ -1,5 +1,5 @@
 // Capítulos 5 y 6. Lentes concretos y el dilema armado.
-import {C,lamina,caja,puntaDer,puntaIzq,dosPuntas,borrar,corriente,cable,texto,fuerte,letra,codigo,marco,op,fase,pulso,turno,cual,mezcla,rect,punto,valor,barra,elige,cifra,pesos,linea,entre,mover,si,no} from '../dibujo.js';
+import {C,lamina,caja,puntaDer,puntaIzq,dosPuntas,borrar,corriente,cable,asoma,texto,fuerte,letra,codigo,marco,op,fase,pulso,turno,cual,mezcla,rect,punto,valor,barra,elige,cifra,pesos,linea,entre,mover,si,no} from '../dibujo.js';
 import {escena} from '../guion.js';
 import {demanda,tazas,DILEMA,ACC} from './comun.js';
 import {ventana} from '../colores.js';
@@ -38,7 +38,7 @@ export const puntas=escena({
    :op(fase(t,.62,.8),valor(m1-20,a-22,pesos(Y),'Y'))+op(fase(t,2.72,2.9),valor(m2+20,b+22,r,'R'));
   // Escalar: solo quedan los cables de arriba.
   const [eb,er]=corriente(te,[{T:'P',ps:[[288,268],[288,316]],a:0,b:.8,v:'p'},{T:'Q',ps:[[352,316],[352,268]],a:1.5,b:2.3,v:'q'}].map(c=>({...c,t:14})));
-  s+=op(Math.max(.14,e),dosPuntas(222,316,196,58,34,{brillo:pulso(te,.8,1.5),color:'Q'})+cable('P',[[288,316],[288,345],[302,345]],{g:2.2,r:6})+cable('Q',[[338,345],[352,345],[352,316]],{g:2.2,r:6})+circ(320,345,'f',15)+eb+er+letra(266,284,'P',C.P,21)+letra(374,284,'Q',C.Q,21)+texto(434,340,'escalar',C.tinta,17,'start','font-weight="650"')+texto(434,361,'cerrado por los dos lados',C.grafito,14,'start'));
+  s+=op(asoma(e),dosPuntas(222,316,196,58,34,{brillo:pulso(te,.8,1.5),color:'Q'})+cable('P',[[288,316],[288,345],[302,345]],{g:2.2,r:6})+cable('Q',[[338,345],[352,345],[352,316]],{g:2.2,r:6})+circ(320,345,'f',15)+eb+er+letra(266,284,'P',C.P,21)+letra(374,284,'Q',C.Q,21)+texto(434,340,'escalar',C.tinta,17,'start','font-weight="650"')+texto(434,361,'cerrado por los dos lados',C.grafito,14,'start'));
   return [lamina('',s+ar,{w:640,h:364,y:26,desc:'Un estado, un coestado y un escalar'})];
  },
  lee({y}){const Y=Math.round(y);return `El estado anuncia <b class="tY">${pesos(Y)}</b>. El coestado responde <b class="tR">${demanda(Y)}</b> ${tazas(demanda(Y))}, y el estado borra esa respuesta porque a su izquierda no hay nadie.`},
@@ -75,7 +75,7 @@ export const identidad=escena({
   s+=op(fase(t,2.52,2.7),valor(D+34,a,pesos(z),'Y'))+op(fin,valor(26,c,r,'S'))+valor(26,a,'$2','X')+op(fase(t,2.64,2.82),valor(D+34,c,t1,'R'));
   // Abajo, 𝒜 sola como patrón de comparación.
   const Y=264,q=(n,m)=>cable(n,m,{g:2.8});
-  s+=op(Math.max(.14,lado),q('X',[[52,Y],[A[0],Y]])+q('S',[[A[0],Y+46],[52,Y+46]])+q('Y',[[A[0]+A[2],Y],[410,Y]])+q('R',[[410,Y+46],[A[0]+A[2],Y+46]])+caja(A[0],Y-24,A[2],94,{letra:'A',t:44})+valor(26,Y,'$2','X')+valor(26,Y+46,r0,'S')+valor(444,Y,pesos(y1),'Y')+valor(444,Y+46,r0,'R'));
+  s+=op(asoma(lado),q('X',[[52,Y],[A[0],Y]])+q('S',[[A[0],Y+46],[52,Y+46]])+q('Y',[[A[0]+A[2],Y],[410,Y]])+q('R',[[410,Y+46],[A[0]+A[2],Y+46]])+caja(A[0],Y-24,A[2],94,{letra:'A',t:44})+valor(26,Y,'$2','X')+valor(26,Y+46,r0,'S')+valor(444,Y,pesos(y1),'Y')+valor(444,Y+46,r0,'R'));
   const igual=z===y1&&r===r0;
   s+=op(lado*fin,(igual?si(556,Y+22,15):no(556,Y+22,15))+texto(556,Y+58,igual?'hacen lo mismo':'ya no es igual',igual?C.St:C.Qt,16,'middle','font-weight="620"'));
   return [lamina('',s+ar,{w:640,h:322,y:28,desc:'Un lente seguido de otro que debería no cambiar nada'})];

@@ -1,5 +1,5 @@
 // Capítulo 3. El lente parametrizado: seis cables, dos pasos y un tipo de datos.
-import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,caligrafica,codigo,marco,op,fase,pulso,turno,cual,uno,mezcla,veces,rect,copia,valor,barra,elige,pesos,linea,ancho,entre,ficha} from '../dibujo.js';
+import {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,caligrafica,codigo,marco,op,fase,pulso,turno,cual,uno,mezcla,veces,rect,copia,valor,barra,elige,pesos,linea,ancho,entre,ficha} from '../dibujo.js';
 import {escena} from '../guion.js';
 import {demanda,tazas} from './comun.js';
 import {ventana} from '../colores.js';
@@ -190,7 +190,7 @@ export const enfoque=escena({
   // La flecha de get y la caja de put se dibujan cuando les toca, no antes.
   const mira=entre((t-.05)/1.05),rep=entre((t-1.6)/1.45);
   // Lo que todavía no toca se asoma apenas: se ve cuánto falta, pero no lo que va a salir.
-  const asoma=o=>.14+.86*o,g1=fase(t,0,.2),g2=fase(mira,.9,1),g3=fase(t,1.35,1.6),g4=fase(rep,.6,.8);
+  const g1=fase(t,0,.2),g2=fase(mira,.9,1),g3=fase(t,1.35,1.6),g4=fase(rep,.6,.8);
   let b=ficha_(16,54,17,1,false)+letra(91,46,'x',C.X,24)+rect(24,106,134,48,'none',C.Y,2.6,8,'stroke-dasharray="6 5"');
   const [ya,yb]=corriente(mira,[{T:'Y',ps:[[166,126],[306,126]],a:0,b:1,v:17}]),[xa,xb]=corriente(rep,[{T:'X',ps:[[166,146],[222,146],[222,206]],a:0,b:.45,v:'ficha',t:13},{T:'R',ps:[[316,230],[250,230]],a:0,b:.45,v:E}]);
   b+=op(.5+.5*g1,ya)+op(asoma(g1),texto(236,116,'get',C.tinta,17,'middle','class="mf"')+letra(g2>0?362:330,134,'y',C.Y,24))+op(g2,valor(330,126,17,'Y',{t:16}));

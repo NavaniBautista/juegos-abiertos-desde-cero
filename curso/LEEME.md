@@ -58,7 +58,7 @@ export const ejemplo = escena({
 
 `componentes/dibujo.js` trae lo necesario para dibujar: cables, cajas, fichas que viajan, ejes y texto. La figura se da de alta en `componentes/catalogo.js`.
 
-**El cuadro se ajusta al dibujo.** `tam` dice el ancho y el alto. Si el dibujo empieza más abajo, un tercer número recorta lo que sobra arriba: `tam: [560, 246, 22]`, con `y: 22` en la lámina. Mientras haya una sola fila, ponla en el centro y súbela cuando llegue la otra. En la página, las letras de todas las figuras miden lo mismo.
+**El cuadro se ajusta al dibujo.** `tam` dice el ancho y el alto. Si el dibujo empieza más abajo, un tercer número recorta lo que sobra arriba: `tam: [560, 246, 22]`, con `y: 22` en la lámina. Lo que viene después se deja a la vista con `asoma(u)`, que empieza en 0.15 y llega a 1. En la página, las letras de todas las figuras miden lo mismo.
 
 ### Que el movimiento se sienta natural
 

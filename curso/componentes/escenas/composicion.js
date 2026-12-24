@@ -1,5 +1,5 @@
 // Capítulo 4. Conectar lentes: en secuencia y en paralelo.
-import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,letraBorde,caligrafica,codigo,marco,marca,op,fase,pulso,turno,mezcla,copia,valor,barra,elige,pesos,linea,ancho,mover,ficha,trazo,rect} from '../dibujo.js';
+import {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,letraBorde,caligrafica,codigo,marco,marca,op,fase,pulso,turno,mezcla,copia,valor,barra,elige,pesos,linea,ancho,mover,ficha,trazo,rect} from '../dibujo.js';
 import {escena} from '../guion.js';
 import {demanda,seVenden} from './comun.js';
 import {ventana} from '../colores.js';
@@ -107,30 +107,30 @@ export const renglon=escena({
 
 // ---------- 4.3 Los paréntesis se mueven ----------
 export const parentesis=escena({
- tam:[600,338,12],
+ tam:[600,310,12],
  controles:[elige('g','Agrupa primero',['𝒜 con ℬ','ℬ con 𝒞'],'N'),barra('p3','Tercer margen <span class="tP">p″</span>',0,6,1,'P')],
  inicio:{g:[1,0],marcos:0,pares:0,p3:3,iguales:0,t:0},libre:{marcos:1,pares:1,iguales:1,t:4},cartel:3,ajuste:{g:[1,0]},
  pasos:[
   {ms:2600,a:{t:u=>4*u}},
-  {ms:2100,a:{pares:1,marcos:1,g:()=>[1,0]},ventana:{pares:[0,.6],marcos:[.5,1]}},
+  {ms:1500,a:{marcos:1,pares:1,g:()=>[1,0]},ventana:{marcos:[0,.7],pares:[.3,1]}},
   {ms:1700,a:{g:[0,1]}},
   {ms:1300,a:{iguales:1}},
   {ms:3600,a:{g:u=>{const m=(1+Math.cos(2*Math.PI*u))/2;return [1-m,m]}}}
  ],
  dibuja({g,marcos,pares,p3,iguales,t}){
-  const d=g[1],P=[1,2,Math.round(p3)],X=[86,254,422],w=92,y=mezcla(118,60,pares),h=70,pr=[2,3,5,5+P[2]],n=Math.max(0,29-2*pr[3]);
+  const d=g[1],P=[1,2,Math.round(p3)],X=[86,254,422],w=92,y=60,h=70,pr=[2,3,5,5+P[2]],n=Math.max(0,29-2*pr[3]);
   const [ab,ar]=corriente(t,[[24,X[0]],[X[0]+w,X[1]],[X[1]+w,X[2]],[X[2]+w,576]].map(([a,b],i)=>({T:'XYZN'[i],ps:[[a,y+h/2],[b,y+h/2]],a:i,b:i+.9,v:pesos(pr[i])})));
   let s=['A','B','C'].map((l,i)=>caja(X[i],y,w,h,{letra:l,t:38,gris:i===1})).join('')+ab+valor(30,y+11,'$2','X')+op(fase(t,3.72,3.9),valor(572,y+11,pesos(pr[3]),'N'));
   const fx=mezcla(X[0]-18,X[1]-18,d),fw=X[1]+w-X[0]+36;
   s+=op(marcos,marco(fx,y-16,fw,h+32,{color:C.R})+marco(56,y-30,490,h+60,{color:C.tinta}));
-  // Cada margen espera debajo de su caja. Después se agrupan igual que las cajas.
-  const L=[184,300,416].map((x,i)=>mezcla(X[i]+w/2-13,x,pares)),yp=226,ps=['p','p′','p″'],par=fase(pares,.7,1);
+  // Cada margen va debajo de su caja, y se agrupan igual que las cajas. El par se asoma desde el principio.
+  const L=X.map(x=>x+w/2-13),yp=196,ps=['p','p′','p″'],par=asoma(pares);
   s+=ps.map((q,i)=>ficha(L[i],yp,P[i],'P',{t:17,sombra:false})+letra(L[i]+27,yp+8,q,C.P,22)).join('');
   const arco=(a,b,Y,col)=>trazo(`M${a} ${Y-8}v2a8 8 0 0 0 8 8H${b-8}a8 8 0 0 0 8-8v-2`,col,2.6);
   s+=op(par,arco(mezcla(L[0]-20,L[1]-20,d),mezcla(L[1]+44,L[2]+48,d),yp+30,C.R)+arco(L[0]-26,L[2]+54,yp+46,C.tinta));
-  s+=op(par*(1-d),codigo(300,306,"((p, p'), p'')",C.tinta,18))+op(par*d,codigo(300,306,"(p, (p', p''))",C.tinta,18));
-  s+=op(iguales,texto(300,336,`Los dos entregan ${pesos(pr[3])} y pagan ${P.map(q=>pesos(q*n)).join(', ')}`,C.St,16,'middle','font-weight="600"'));
-  return [lamina('',s+ar,{w:600,h:338,y:12,desc:'Tres lentes en fila con dos maneras de agruparlos'})];
+  s+=op(par*(1-d),codigo(300,278,"((p, p'), p'')",C.tinta,18))+op(par*d,codigo(300,278,"(p, (p', p''))",C.tinta,18));
+  s+=op(iguales,texto(300,308,`Los dos entregan ${pesos(pr[3])} y pagan ${P.map(q=>pesos(q*n)).join(', ')}`,C.St,16,'middle','font-weight="600"'));
+  return [lamina('',s+ar,{w:600,h:310,y:12,desc:'Tres lentes en fila con dos maneras de agruparlos'})];
  },
  lee({g,p3}){const n=Math.max(0,29-2*(5+Math.round(p3)));return `${g[1]>.5?"Así lo lee Haskell cuando escribes <code>a &gt;&gt;&gt;&gt; b &gt;&gt;&gt;&gt; c</code>.":"Para obtener este hay que escribir los paréntesis: <code>(a &gt;&gt;&gt;&gt; b) &gt;&gt;&gt;&gt; c</code>."} Los pagos son <b class="tQ">${n}, ${2*n} y ${Math.round(p3)*n}</b> de las dos formas.`},
  meta:({g})=>g[1]>.5

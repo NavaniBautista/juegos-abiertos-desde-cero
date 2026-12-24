@@ -1,5 +1,5 @@
 // Capítulo 7. Quién decide y cómo: selección, reparametrización, producto de Nash y el motor completo.
-import {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,codigo,op,fase,pulso,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,dosPuntas,mover,veces,suave} from '../dibujo.js';
+import {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,codigo,op,fase,pulso,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,dosPuntas,mover,veces,suave} from '../dibujo.js';
 import {escena} from '../guion.js';
 import {ventana} from '../colores.js';
 import {tabla,celdas,DILEMA,ACC,quietos,demanda} from './comun.js';
@@ -155,14 +155,14 @@ export const motor=escena({
   let s=codigo(lx,44,'estrategias',C.tinta,15)+codigo(ax+aw/2,44,'arena',C.tinta,15)+codigo(ex+ew/2,44,'acepta',C.tinta,15)+codigo(rx,44,'equilibrios',C.tinta,15);
   s+=cable('P',[[186,cy],[ax+8,cy]],{g:2.4})+cable('Q',[[ax+aw-8,cy],[ex,cy]],{g:2.4})+cable('P',[[ex+ew,cy],[ex+ew+22,cy]],{g:2.4});
   s+=op(fn,cable('Q',[[ax+aw/2,cy-44],[ax+aw/2,82],[ex+ew/2,82],[ex+ew/2,cy-44]],{g:2.4,guion:'7 6'})+rotulo((ax+aw/2+ex+ew/2)/2,77,'k, la tabla completa',C.Qt,14));
-  s+=dosPuntas(ax,cy-40,aw,80,30,{brillo:pulso(v,.26,.44,.1),color:'Q'})+letra(ax+aw/2,cy+11,'G',C.tinta,34);
+  s+=dosPuntas(ax,cy-40,aw,80,30,{brillo:pulso(v,.26,.4,.1),color:'Q'})+letra(ax+aw/2,cy+11,'G',C.tinta,34);
   s+=caja(ex,cy-40,ew,80,{brillo:pulso(v,.6,.8,.1),color:'P'})+letra(ex+ew/2,cy+12,'ε',C.tinta,38);
   // La lista de la izquierda se va tachando y la de la derecha se va llenando.
   // Cada perfil lleva su propio avance u: sale de la lista, pasa por la arena y por la selección, y se queda o se descarta.
   let salidas=0,arriba='';
   for(const [m,p] of P.entries()){
    const o=fase(filas,m*.16,m*.16+.5),[a,b]=J.M[p[0]][p[1]],bien=quietos(J.M,...p).every(Boolean),u=entre(t-m),f=nom(p),lugar=yy(salidas)+31;
-   s+=op(o*mezcla(mezcla(1,.22,fase(u,0,.12)),bien?.55:.3,fase(u,.8,1)),ficha(lx,yy(m),f,'P',{t:14,sombra:false}))+op(fase(u,.84,1),(bien?si:no)(173,yy(m),9));
+   s+=op(asoma(o)*mezcla(mezcla(1,.22,fase(u,0,.12)),bien?.55:.3,fase(u,.8,1)),ficha(lx,yy(m),f,'P',{t:14,sombra:false}))+op(fase(u,.84,1),(bien?si:no)(173,yy(m),9));
    if(u>0&&u<.32){const w=suave(u/.3);arriba+=op(1-fase(u,.24,.31),ficha(mezcla(lx,ax+26,w),mezcla(yy(m),cy,w),f,'P',{t:14,e:1-.3*fase(u,.18,.31),sombra:u>.03}))}
    if(u>.36&&u<.68){const w=suave((u-.4)/.26);arriba+=op(fase(u,.36,.43)*(1-fase(u,.61,.68)),ficha(mezcla(ax+aw-6,ex+10,w),cy,`${cifra(a)}, ${cifra(b)}`,'Q',{t:14}))}
    if(u>.72&&u<1){const w=suave((u-.76)/.24);arriba+=bien?op(fase(u,.72,.8),ficha(mezcla(ex+ew,rx,w),mezcla(cy,lugar,w),f,'P',{t:14,sombra:u<.96})):op(fase(u,.72,.8)*(1-fase(u,.88,1)),no(mezcla(ex+ew+4,ex+ew+40,w),cy,13))}
