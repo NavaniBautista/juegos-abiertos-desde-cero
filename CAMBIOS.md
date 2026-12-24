@@ -5,10 +5,11 @@
 * **El dilema del principio.** Las dos personas deciden al mismo tiempo y a ciegas. Antes, la otra se ponía a pensar cuando ya habías contestado, como si lo supiera. Los pagos quedan siempre a la vista en su tabla de cuatro casillas, que enciende la que salió y marca con la que se compara. Salen de la misma tabla que usa el resto del curso.
 * **Los personajes se mueven.** Respiran, ladean la cabeza mientras lo piensan, y el pelo y el humo los siguen. Quien confiesa se acerca y habla. Quien calla niega con la cabeza y no le sale globo. A quien le toca cárcel se le cierra una reja con una barra por año, y quien sale libre salta junto a la puerta abierta. Son los mismos dibujos, doblados sobre una malla.
 * **Una prueba para el juego.** `npm run probar:juego` comprueba que el dibujo no delata ninguna respuesta antes de tiempo, que las sentencias son las de la tabla y que nada brinca.
-* **Menos texto.** Se fue la lista de la introducción que repetía la guía de estudio, y el juego ya no repite la moraleja que tiene debajo. Dos programas dejaron de señalar con un comentario la línea que el editor ya marca.
+* **Menos texto.** Se fue la lista de la introducción que repetía la guía de estudio, y el juego ya no repite la moraleja que tiene debajo. La instrucción que aparece bajo cada figura mide menos de la mitad. Dos programas dejaron de señalar con un comentario la línea que el editor ya marca.
 * **Signos en su lugar.** En pantallas angostas, el punto o la coma que sigue a una fórmula podía caer solo al renglón de abajo.
-* **Dibujos.** En la 1.2, la caja que no hace nada se ve como un cable derecho de punta a punta. En la 8.4, al llegar a 2x + 1 ya no dice que casi es 2x + 1. En la 10.1, los letreros ya no caen sobre las barras. En la 11.1, la promesa está junto a la rama de Ana, que es quien la hace. En la 13.2, las cantidades ya no llevan un solo decimal.
+* **Dibujos.** En la 1.2, la caja que no hace nada se ve como un cable derecho de punta a punta. En la 2.4 y la 6.1, los números se leen en el teléfono. En la 8.4, al llegar a 2x + 1 ya no dice que casi es 2x + 1. En la 10.1, los letreros ya no caen sobre las barras. En la 11.1, la promesa está junto a la rama de Ana, que es quien la hace. En la 13.2, las cantidades ya no llevan un solo decimal.
 * **Un dato que faltaba.** La 10.3 dice cuánto puede valer un lugar para cada persona. Sin eso no se podían rehacer sus cuentas.
+* **Fuera del curso.** Las animaciones del README se filmaron de nuevo con los dibujos actuales. La orden para usar el traductor con otro programa fallaba, y ahora una prueba la cuida. Se quitó código que ya nadie usaba.
 
 ## 1.0.4 · 23 de diciembre de 2026
 

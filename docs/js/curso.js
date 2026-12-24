@@ -16,7 +16,6 @@ const C={...dia};
 const pintar=oscuro=>Object.assign(C,oscuro?noche:dia);
 // Dibuja con otra paleta y la devuelve. La portada siempre es oscura, como en el LaTeX.
 function conPaleta(cambios,f){const antes={...C};Object.assign(C,noche,cambios);try{return f()}finally{Object.assign(C,antes)}}
-const TIPOS=['X','Y','R','S','P','Q','Z','T'];
 
 // ---------- Números y tiempo ----------
 // Velocidades de la animación. La primera es con la que empieza todo: las figuras, la portada y el juego del principio.
@@ -191,19 +190,16 @@ const borrar=(x,y,o=1)=>op(o,linea([[x,y-15],[x,y+15]],C.tinta,2.6)+linea([[x-7,
 // ---------- Señales ----------
 const si=(x,y,r=12,o=1)=>op(o,punto(x,y,r,C.S,C.lamina,2)+trazo(`M${n2(x-r*.44)} ${n2(y+r*.02)}l${n2(r*.33)} ${n2(r*.36)} ${n2(r*.56)} ${n2(-r*.7)}`,C.sobre,r*.21));
 const no=(x,y,r=12,o=1)=>op(o,punto(x,y,r,C.Q,C.lamina,2)+trazo(`M${n2(x-r*.36)} ${n2(y-r*.36)}l${n2(r*.72)} ${n2(r*.72)}m0 ${n2(-r*.72)}l${n2(-r*.72)} ${n2(r*.72)}`,C.sobre,r*.21));
-const llave=(x,X,y,h=7,color=C.suave)=>trazo(`M${n2(x)} ${n2(y)}v${h}H${n2((x+X)/2)}v${h}v${-h}H${n2(X)}v${-h}`,color,1.5);
 
 // ---------- Láminas ----------
 // y: la altura en la que empieza la lámina. Sirve para no dejar un hueco arriba cuando el dibujo comienza más abajo.
 const lamina=(titulo,cuerpo,{w=520,h=340,y=0,desc=''}={})=>soloMovil?`<svg viewBox="0 ${y} ${w} ${h}">${loMovil(cuerpo)}</svg>`:`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${xml([titulo,desc].filter(Boolean).join('. '))}" viewBox="0 ${y} ${w} ${h}">${titulo?fuerte(w/2,y+24,titulo,C.tinta,18):''}${cuerpo}</svg>`;
-function ejes({x0=0,x1=1,y0=0,y1=1,xs=[],ys=[],m=[56,48,470,280],nx='',ny='',fx=cifra,fy=cifra,rejilla=true}={}){
+function ejes({x0,x1,y0,y1,xs,ys,m}){
  const [l,u,r,b]=m,x=v=>l+(v-x0)*(r-l)/(x1-x0),y=v=>b-(v-y0)*(b-u)/(y1-y0);
  let a='';
- for(const t of ys)a+=(rejilla?linea([[l,y(t)],[r,y(t)]],C.linea,1):'')+texto(l-10,y(t)+5,fy(t),C.suave,14,'end');
- for(const t of xs)a+=linea([[x(t),b],[x(t),b+5]],C.suave,1)+texto(x(t),b+21,fx(t),C.suave,14);
+ for(const t of ys)a+=linea([[l,y(t)],[r,y(t)]],C.linea,1)+texto(l-10,y(t)+5,cifra(t),C.suave,14,'end');
+ for(const t of xs)a+=linea([[x(t),b],[x(t),b+5]],C.suave,1)+texto(x(t),b+21,cifra(t),C.suave,14);
  a+=linea([[l,b],[r,b]],C.suave,1.3)+linea([[l,u],[l,b]],C.suave,1.3);
- if(nx)a+=texto((l+r)/2,b+42,nx,C.grafito,15);
- if(ny)a+=texto(l-44,u-14,ny,C.grafito,15,'start');
  return {x,y,arte:a,l,u,r,b};
 }
 
@@ -214,7 +210,7 @@ const elige=(clave,nombre,opciones,tipo='N')=>({clase:'elige',clave,nombre,opcio
 const valorEn=(p,i)=>Math.round((p.min+i*p.paso)*1e9)/1e9;
 const indiceDe=(p,v)=>entre(Math.round((v-p.min)/p.paso),0,p.cuenta);
 
-return {C,pintar,conPaleta,TIPOS,RITMOS,n2,entre,mezcla,suave,sale,viaje,fase,pulso,turno,cifra,pesos,veces,junta,uno,cual,xml,texto,fuerte,rotulo,enLinea,letra,letraBorde,caligrafica,funcion,codigo,rect,punto,trazo,linea,op,asoma,mover,lazo,camino,sobre,tramo,punta,cable,flecha,fichasDe,ancho,ficha,valor,corriente,copia,marca,caja,marco,puntaDer,puntaIzq,dosPuntas,borrar,si,no,llave,lamina,ejes,barra,elige,valorEn,indiceDe};
+return {C,pintar,conPaleta,RITMOS,n2,entre,mezcla,suave,sale,viaje,fase,pulso,turno,cifra,pesos,veces,junta,uno,cual,xml,texto,fuerte,rotulo,enLinea,letra,letraBorde,caligrafica,funcion,codigo,rect,punto,trazo,linea,op,asoma,mover,lazo,camino,sobre,tramo,punta,cable,flecha,fichasDe,ancho,ficha,valor,corriente,copia,marca,caja,marco,puntaDer,puntaIzq,dosPuntas,borrar,si,no,lamina,ejes,barra,elige,valorEn,indiceDe};
 })();
 const m_guion_js=(()=>{
 // Una escena es una función pura del estado: ningún cuadro depende del anterior.
@@ -249,7 +245,6 @@ function escena(def){
   }
   return s;
  }
- const quieto=i=>pasos[i].quieto===undefined?estados[i]:en(i,pasos[i].quieto);
  const tocadas=new Set([...controles.map(c=>c.clave),...sueltos]);
  const base={...estados[cartel],...ajuste};
  // Al explorar, lo que no depende de un control pasa a la vista completa.
@@ -257,7 +252,7 @@ function escena(def){
  for(const k of Object.keys(inicio))if(!tocadas.has(k))abierto[k]=k in libre?libre[k]:base[k];
  // En reposo se ve el primer cuadro de la explicación. Así, al pulsar ▶, el movimiento sale de lo que ya está en pantalla.
  const reposo=en(0,0);
- return {controles,sueltos,asas:[],forma:'una',...def,estados,antes,en,quieto,base,abierto,reposo};
+ return {controles,sueltos,asas:[],forma:'una',...def,estados,antes,en,base,abierto,reposo};
 }
 
 return {mezclar,igual,escena};
@@ -577,7 +572,7 @@ const piezas=escena({
   s+=caja(bx,y1,w,h,{brillo:pulso(t,2.66,2.94),color:'R'})+letra(bx+w/2,y1+54,'J_1',C.tinta,32)+caja(bx,y2,w,h,{brillo:pulso(t,2.66,2.94),color:'R'})+letra(bx+w/2,y2+54,'J_2',C.tinta,32);
   s+=puntaDer(ux,y1-12,132,h*2+66,34,{brillo:Math.max(pulso(t,1.18,1.7),U[1]*.35),color:'R'})+letra(ux+52,y1+34,'U',C.tinta,34);
   // La pieza U lleva adentro su tablita. La casilla se enciende cuando ya llegaron las dos jugadas.
-  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const X=ux+12+b*47,Y=y1+64+a*36,on=a===i&&b===k;s+=rect(X,Y,45,33,C.niebla,C.linea,1,5)+(on?op(cae,rect(X,Y,45,33,C.Rs,C.R,2,5)):'')+LEYES.map((L,z)=>op(U[z],texto(X+22.5,Y+22,L[a][b].map(v=>cifra(v)).join(','),C.Rt,13,'middle',on&&cae>.5?'font-weight="700"':''))).join('')}
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const X=ux+8+b*52,Y=y1+60+a*40,on=a===i&&b===k;s+=rect(X,Y,50,37,C.niebla,C.linea,1,5)+(on?op(cae,rect(X,Y,50,37,C.Rs,C.R,2,5)):'')+LEYES.map((L,z)=>op(U[z],texto(X+25,Y+24,L[a][b].map(v=>cifra(v)).join(','),C.Rt,16,'middle',on&&cae>.5?'font-weight="700"':''))).join('')}
   const m=(bx+w+ux)/2;
   s+=ab+letraBorde(m,y1+18,'Y_1',C.Y,20)+letraBorde(m,y1+84,'R_1',C.R,20)+letraBorde(m,y2+18,'Y_2',C.Y,20)+letraBorde(m,y2+84,'R_2',C.R,20);
   s+=op(fase(t,2.6,2.75),valor(bx+w/2,y1-10,cifra(p),'R')+valor(bx+w/2,y2-10,cifra(q),'R'));
@@ -610,9 +605,9 @@ function trozo(src){
  }
  return s;
 }
-// Ventana quieta. activa: renglones encendidos (desde 1). notas: {renglón: texto al margen}.
-function ventana(src,{titulo='Haskell',activa=[],tenue=false,notas={}}={}){
- const filas=colorear(src).split('\n').map((l,i)=>`<span class="fila${activa.includes(i+1)?' activa':''}">${l||' '}${notas[i+1]?`<small>${notas[i+1]}</small>`:''}</span>`).join('');
+// Ventana quieta. activa: renglones encendidos (desde 1).
+function ventana(src,{titulo='Haskell',activa=[],tenue=false}={}){
+ const filas=colorear(src).split('\n').map((l,i)=>`<span class="fila${activa.includes(i+1)?' activa':''}">${l||' '}</span>`).join('');
  return `<div class="ventana${tenue&&activa.length?' tenue':''}"><div class="cinta"><i></i><i></i><i></i><span>${titulo}</span></div><pre><code>${filas}</code></pre></div>`;
 }
 
@@ -1144,7 +1139,7 @@ const ensamble=escena({
   s+=op(.6+.4*j,ab);
   s+=op(c,rect(fx,fy,fX-fx,fY-fy,'none',C.tinta,2,14,'stroke-dasharray="7 5"'));
   const T=(x,l,TT)=>letra(E(x,0)[0],E(0,4.2)[1]-30,l,C[TT],23);
-  const V=(x,v,TT,o)=>op(o,valor(E(x,0)[0],E(0,4.2)[1]-10,v,TT,{t:12.5}));
+  const V=(x,v,TT,o)=>op(o,valor(E(x,0)[0],E(0,4.2)[1]-10,v,TT,{t:14}));
   s+=op(.3+.7*j,T(1.6,'a_1','Y')+T(2.4,'u_1','R')+T(.4,'a_2','Y')+T(.98,'u_2','R')+letra(E(3.3,0)[0],E(0,2.64)[1]+7,'J_1',C.grafito,21)+letra(E(2.6,0)[0],E(0,.75)[1]+7,'J_2',C.grafito,21));
   s+=V(2.42,cifra(p),'R',fase(t,3.42,3.62))+V(1,cifra(q),'R',fase(t,3.42,3.62));
   return [lamina('',s+ar,{w:540,h:420,desc:'Dos esquinas anidadas conectadas a la matriz de pagos'}),`<div>${ventana(DIL,{titulo:'Main.hs',activa:f.map((v,n)=>v>.5?n+1:0).filter(Boolean),tenue:true})}</div>`];
@@ -2534,7 +2529,7 @@ function panelInicial(nombre,e,{iconos,pregunta,relato,reto}){
  const gira=e.forma==='una'&&e.tam[0]>=620?'<p class="gira">Con el teléfono de lado se ve más grande.</p>':'';
  return `<div class="lab"><div class="arte ${e.forma}">${arte}</div>${gira}
 <div class="guion"><div class="mando"><button type="button" class="redondo antes" aria-label="Paso anterior">${iconos.izq}</button><button type="button" class="toca" aria-label="Reproducir la explicación">${iconos.pausa}${iconos.play}${iconos.otra}</button><button type="button" class="redondo despues" aria-label="Paso siguiente">${iconos.der}</button></div>
-<div class="relato"><div class="tramos" role="group" aria-label="Pasos de la explicación">${marcas}</div><ol aria-live="polite"><li class="pregunta activo"><strong>${pregunta}</strong><span>Pulsa ▶ para ver la explicación en ${n} pasos o avanza con las flechas a tu ritmo.</span></li>${dicho}</ol></div></div>
+<div class="relato"><div class="tramos" role="group" aria-label="Pasos de la explicación">${marcas}</div><ol aria-live="polite"><li class="pregunta activo"><strong>${pregunta}</strong><span>Pulsa ▶ para verlo en ${n} pasos.</span></li>${dicho}</ol></div></div>
 <div class="explora"><h4>Explora</h4><div class="mandos">${mandos}${accion}<p class="lee" aria-live="off">${e.lee(S)}</p></div></div>
 <div class="reto"><h4>Reto</h4><p><span class="meta">${reto.texto}</span> <span class="logro" hidden>${iconos.check}${reto.listo}</span></p></div></div>`;
 }
@@ -2564,7 +2559,6 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   const barras=controles.filter(p=>p.clase==='barra').map(p=>{const caja=lab.querySelector('input[data-clave="'+p.clave+'"]');return {p,caja,sale:caja.nextElementSibling,visto:null}});
   const eligen=controles.filter(p=>p.clase==='elige').map(p=>({p,botones:[...lab.querySelectorAll('button[data-clave="'+p.clave+'"]')],visto:null}));
   const vectores=Object.keys(e.reposo).filter(q=>Array.isArray(e.reposo[q]));
-  const final=i=>calma()?e.quieto(i):estados[i];
   let S={...e.reposo},k=-1,modo='reposo',tarea=null,cuadro=0,pendiente=0;
   // destino: a dónde va lo que movió la persona. Los controles y la lectura lo enseñan desde el primer momento.
   let destino=null,capas=[],huella=null,brinco=[],fresco=false;
@@ -2706,7 +2700,7 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
    let dijo=false;
    lista.push({ms,paso(u){
     if(!dijo){dijo=true;di(dicho[i+1])}
-    S={...(u<1?e.en(i,u):final(i))};pinta();llena(i,solo?u*ms()/(ms()+pausa()):u);
+    S={...(u<1?e.en(i,u):estados[i])};pinta();llena(i,solo?u*ms()/(ms()+pausa()):u);
    }});
    if(solo)lista.push({ms:pausa,aguarda:()=>habla&&sinte?.speaking,paso:u=>llena(i,(ms()+u*pausa())/(ms()+pausa()))});
    corre(lista,()=>{llena(i,1);if(solo&&i<n-1)entra(i+1,true);else{luz(i===n-1?'fin':'no');acaba()}});
@@ -2720,7 +2714,7 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   // Avanzar durante un movimiento lo completa. Otra pulsación pasa al paso siguiente.
   function paso(d){
    if(modo==='libre'){entra(Math.max(k,0),false);return}
-   if(d>0&&k>=0&&tarea&&difieren(final(k)).length){alto();sinte?.cancel();corta(final(k));llena(k,1);luz(k===n-1?'fin':'no');acaba();return}
+   if(d>0&&k>=0&&tarea&&difieren(estados[k]).length){alto();sinte?.cancel();corta(estados[k]);llena(k,1);luz(k===n-1?'fin':'no');acaba();return}
    const a=k+d;if(a>=0&&a<n)entra(a,false);
   }
   function suelta(){

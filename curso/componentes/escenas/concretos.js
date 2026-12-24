@@ -138,7 +138,7 @@ export const ensamble=escena({
   s+=op(.6+.4*j,ab);
   s+=op(c,rect(fx,fy,fX-fx,fY-fy,'none',C.tinta,2,14,'stroke-dasharray="7 5"'));
   const T=(x,l,TT)=>letra(E(x,0)[0],E(0,4.2)[1]-30,l,C[TT],23);
-  const V=(x,v,TT,o)=>op(o,valor(E(x,0)[0],E(0,4.2)[1]-10,v,TT,{t:12.5}));
+  const V=(x,v,TT,o)=>op(o,valor(E(x,0)[0],E(0,4.2)[1]-10,v,TT,{t:14}));
   s+=op(.3+.7*j,T(1.6,'a_1','Y')+T(2.4,'u_1','R')+T(.4,'a_2','Y')+T(.98,'u_2','R')+letra(E(3.3,0)[0],E(0,2.64)[1]+7,'J_1',C.grafito,21)+letra(E(2.6,0)[0],E(0,.75)[1]+7,'J_2',C.grafito,21));
   s+=V(2.42,cifra(p),'R',fase(t,3.42,3.62))+V(1,cifra(q),'R',fase(t,3.42,3.62));
   return [lamina('',s+ar,{w:540,h:420,desc:'Dos esquinas anidadas conectadas a la matriz de pagos'}),`<div>${ventana(DIL,{titulo:'Main.hs',activa:f.map((v,n)=>v>.5?n+1:0).filter(Boolean),tenue:true})}</div>`];

@@ -1,5 +1,5 @@
 // Une los módulos de componentes/ en un solo guion clásico, para que la página también abra desde el disco.
-import {readFileSync,readdirSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve,relative} from 'node:path';
 import {Script} from 'node:vm';

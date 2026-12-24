@@ -306,7 +306,7 @@ discount name f = OpenGame
   , evaluate = \_ _ -> [] }
 
 -- ---------------------------------------------------------------------
---  7. Lo que produce el lenguaje [opengame| … |]
+--  7. Lo que produce el lenguaje de los bloques opengame
 -- ---------------------------------------------------------------------
 
 -- | Un renglón. «f» arma la entrada con lo que se sabe y «g» arma el pago

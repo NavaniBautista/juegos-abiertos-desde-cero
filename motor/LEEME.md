@@ -8,15 +8,19 @@ import OpenGames.Preprocessor
 
 data Lado = Aguila | Sol deriving (Eq, Ord, Show)
 
+coincide, difiere :: Lado -> Lado -> Double
+coincide x y = if x == y then 1 else 0
+difiere  x y = if x == y then 0 else 1
+
 volado = [opengame|
 
    operation : dependentDecision "Ana" (const [Aguila, Sol]) ;
    outputs   : a ;
-   returns   : if a == b then 1 else 0 ;
+   returns   : coincide a b ;
 
    operation : dependentDecision "Beto" (const [Aguila, Sol]) ;
    outputs   : b ;
-   returns   : if a == b then 0 else 1 ;
+   returns   : difiere a b ;
 
 |]
 
@@ -36,8 +40,8 @@ Al conectar dos juegos, cada uno se revisa con el otro puesto en su contexto. Po
 `[opengame| … |]` no es Haskell. [`OpenGames.Lenguaje`](src/OpenGames/Lenguaje.hs) lo traduce antes de compilar, y cabal lo hace solo. Para usarlo con otro programa:
 
 ```sh
-cabal install exe:expandir
-ghc -F -pgmF expandir -imotor/src MiModelo.hs
+cabal build expandir
+ghc -F -pgmF "$(cabal list-bin expandir)" -imotor/src MiModelo.hs
 ```
 
 | Campo | Qué dice |

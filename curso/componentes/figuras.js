@@ -48,7 +48,7 @@ export function panelInicial(nombre,e,{iconos,pregunta,relato,reto}){
  const gira=e.forma==='una'&&e.tam[0]>=620?'<p class="gira">Con el teléfono de lado se ve más grande.</p>':'';
  return `<div class="lab"><div class="arte ${e.forma}">${arte}</div>${gira}
 <div class="guion"><div class="mando"><button type="button" class="redondo antes" aria-label="Paso anterior">${iconos.izq}</button><button type="button" class="toca" aria-label="Reproducir la explicación">${iconos.pausa}${iconos.play}${iconos.otra}</button><button type="button" class="redondo despues" aria-label="Paso siguiente">${iconos.der}</button></div>
-<div class="relato"><div class="tramos" role="group" aria-label="Pasos de la explicación">${marcas}</div><ol aria-live="polite"><li class="pregunta activo"><strong>${pregunta}</strong><span>Pulsa ▶ para ver la explicación en ${n} pasos o avanza con las flechas a tu ritmo.</span></li>${dicho}</ol></div></div>
+<div class="relato"><div class="tramos" role="group" aria-label="Pasos de la explicación">${marcas}</div><ol aria-live="polite"><li class="pregunta activo"><strong>${pregunta}</strong><span>Pulsa ▶ para verlo en ${n} pasos.</span></li>${dicho}</ol></div></div>
 <div class="explora"><h4>Explora</h4><div class="mandos">${mandos}${accion}<p class="lee" aria-live="off">${e.lee(S)}</p></div></div>
 <div class="reto"><h4>Reto</h4><p><span class="meta">${reto.texto}</span> <span class="logro" hidden>${iconos.check}${reto.listo}</span></p></div></div>`;
 }
@@ -78,7 +78,6 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   const barras=controles.filter(p=>p.clase==='barra').map(p=>{const caja=lab.querySelector('input[data-clave="'+p.clave+'"]');return {p,caja,sale:caja.nextElementSibling,visto:null}});
   const eligen=controles.filter(p=>p.clase==='elige').map(p=>({p,botones:[...lab.querySelectorAll('button[data-clave="'+p.clave+'"]')],visto:null}));
   const vectores=Object.keys(e.reposo).filter(q=>Array.isArray(e.reposo[q]));
-  const final=i=>calma()?e.quieto(i):estados[i];
   let S={...e.reposo},k=-1,modo='reposo',tarea=null,cuadro=0,pendiente=0;
   // destino: a dónde va lo que movió la persona. Los controles y la lectura lo enseñan desde el primer momento.
   let destino=null,capas=[],huella=null,brinco=[],fresco=false;
@@ -220,7 +219,7 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
    let dijo=false;
    lista.push({ms,paso(u){
     if(!dijo){dijo=true;di(dicho[i+1])}
-    S={...(u<1?e.en(i,u):final(i))};pinta();llena(i,solo?u*ms()/(ms()+pausa()):u);
+    S={...(u<1?e.en(i,u):estados[i])};pinta();llena(i,solo?u*ms()/(ms()+pausa()):u);
    }});
    if(solo)lista.push({ms:pausa,aguarda:()=>habla&&sinte?.speaking,paso:u=>llena(i,(ms()+u*pausa())/(ms()+pausa()))});
    corre(lista,()=>{llena(i,1);if(solo&&i<n-1)entra(i+1,true);else{luz(i===n-1?'fin':'no');acaba()}});
@@ -234,7 +233,7 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   // Avanzar durante un movimiento lo completa. Otra pulsación pasa al paso siguiente.
   function paso(d){
    if(modo==='libre'){entra(Math.max(k,0),false);return}
-   if(d>0&&k>=0&&tarea&&difieren(final(k)).length){alto();sinte?.cancel();corta(final(k));llena(k,1);luz(k===n-1?'fin':'no');acaba();return}
+   if(d>0&&k>=0&&tarea&&difieren(estados[k]).length){alto();sinte?.cancel();corta(estados[k]);llena(k,1);luz(k===n-1?'fin':'no');acaba();return}
    const a=k+d;if(a>=0&&a<n)entra(a,false);
   }
   function suelta(){

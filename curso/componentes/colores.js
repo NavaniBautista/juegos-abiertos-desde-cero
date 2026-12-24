@@ -18,8 +18,8 @@ function trozo(src){
  }
  return s;
 }
-// Ventana quieta. activa: renglones encendidos (desde 1). notas: {renglón: texto al margen}.
-export function ventana(src,{titulo='Haskell',activa=[],tenue=false,notas={}}={}){
- const filas=colorear(src).split('\n').map((l,i)=>`<span class="fila${activa.includes(i+1)?' activa':''}">${l||' '}${notas[i+1]?`<small>${notas[i+1]}</small>`:''}</span>`).join('');
+// Ventana quieta. activa: renglones encendidos (desde 1).
+export function ventana(src,{titulo='Haskell',activa=[],tenue=false}={}){
+ const filas=colorear(src).split('\n').map((l,i)=>`<span class="fila${activa.includes(i+1)?' activa':''}">${l||' '}</span>`).join('');
  return `<div class="ventana${tenue&&activa.length?' tenue':''}"><div class="cinta"><i></i><i></i><i></i><span>${titulo}</span></div><pre><code>${filas}</code></pre></div>`;
 }

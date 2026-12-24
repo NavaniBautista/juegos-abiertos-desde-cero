@@ -36,6 +36,9 @@ for(const [k,t] of Object.entries(casos)){
  // Traducir no debe mover renglones: así GHC señala el lugar correcto.
  else if(!a.startsWith('ERROR')&&a.split('\n').length!==t.split('\n').length)mal.push(k+': cambió el número de renglones');
 }
+// El motor se compila junto con el modelo cuando se llama a GHC a mano. El traductor lo tiene que dejar igual.
+const motor=readFileSync('motor/src/OpenGames.hs','utf8');
+if(haskell(motor)!==motor)mal.push('El traductor cambia motor/src/OpenGames.hs, y así falla la orden de motor/LEEME.md');
 rmSync(dir,{recursive:true});
 if(mal.length){console.error(mal.join('\n\n'));process.exit(1)}
 console.log(`Los dos traductores coinciden en ${n} programas, ${errores} de ellos con errores a propósito.`);

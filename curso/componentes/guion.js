@@ -30,7 +30,6 @@ export function escena(def){
   }
   return s;
  }
- const quieto=i=>pasos[i].quieto===undefined?estados[i]:en(i,pasos[i].quieto);
  const tocadas=new Set([...controles.map(c=>c.clave),...sueltos]);
  const base={...estados[cartel],...ajuste};
  // Al explorar, lo que no depende de un control pasa a la vista completa.
@@ -38,5 +37,5 @@ export function escena(def){
  for(const k of Object.keys(inicio))if(!tocadas.has(k))abierto[k]=k in libre?libre[k]:base[k];
  // En reposo se ve el primer cuadro de la explicación. Así, al pulsar ▶, el movimiento sale de lo que ya está en pantalla.
  const reposo=en(0,0);
- return {controles,sueltos,asas:[],forma:'una',...def,estados,antes,en,quieto,base,abierto,reposo};
+ return {controles,sueltos,asas:[],forma:'una',...def,estados,antes,en,base,abierto,reposo};
 }

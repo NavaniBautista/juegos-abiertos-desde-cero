@@ -134,7 +134,7 @@ export const piezas=escena({
   s+=caja(bx,y1,w,h,{brillo:pulso(t,2.66,2.94),color:'R'})+letra(bx+w/2,y1+54,'J_1',C.tinta,32)+caja(bx,y2,w,h,{brillo:pulso(t,2.66,2.94),color:'R'})+letra(bx+w/2,y2+54,'J_2',C.tinta,32);
   s+=puntaDer(ux,y1-12,132,h*2+66,34,{brillo:Math.max(pulso(t,1.18,1.7),U[1]*.35),color:'R'})+letra(ux+52,y1+34,'U',C.tinta,34);
   // La pieza U lleva adentro su tablita. La casilla se enciende cuando ya llegaron las dos jugadas.
-  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const X=ux+12+b*47,Y=y1+64+a*36,on=a===i&&b===k;s+=rect(X,Y,45,33,C.niebla,C.linea,1,5)+(on?op(cae,rect(X,Y,45,33,C.Rs,C.R,2,5)):'')+LEYES.map((L,z)=>op(U[z],texto(X+22.5,Y+22,L[a][b].map(v=>cifra(v)).join(','),C.Rt,13,'middle',on&&cae>.5?'font-weight="700"':''))).join('')}
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const X=ux+8+b*52,Y=y1+60+a*40,on=a===i&&b===k;s+=rect(X,Y,50,37,C.niebla,C.linea,1,5)+(on?op(cae,rect(X,Y,50,37,C.Rs,C.R,2,5)):'')+LEYES.map((L,z)=>op(U[z],texto(X+25,Y+24,L[a][b].map(v=>cifra(v)).join(','),C.Rt,16,'middle',on&&cae>.5?'font-weight="700"':''))).join('')}
   const m=(bx+w+ux)/2;
   s+=ab+letraBorde(m,y1+18,'Y_1',C.Y,20)+letraBorde(m,y1+84,'R_1',C.R,20)+letraBorde(m,y2+18,'Y_2',C.Y,20)+letraBorde(m,y2+84,'R_2',C.R,20);
   s+=op(fase(t,2.6,2.75),valor(bx+w/2,y1-10,cifra(p),'R')+valor(bx+w/2,y2-10,cifra(q),'R'));
