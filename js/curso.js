@@ -1764,7 +1764,7 @@ function posturas(k,xs,{L=54,R=410,B=276,A=66,tope,mia=-1,foco=1,crece=1,color='
   s+=op(rotula(i)?1-b:0,texto(cx(i),B+24,xs[i],C.suave,13))+op(b,punto(cx(i),B+19,r,C.P)+fuerte(cx(i),B+19+r*.4,xs[i],'#1e2230',r));
  }
  const i=Math.max(0,Math.min(k.length-1,Math.floor(mia))),j=Math.min(k.length-1,i+1),f=Math.max(0,mia-i),X=mezcla(cx(i),cx(j),f),Y=y0-Math.max(0,mezcla(hs[i],hs[j],f));
- return {s:s+linea([[L,y0],[R,y0]],C.suave,1.4)+aro(mia,hs,cx,w,y0,foco)+(arriba?op(foco,fuerte(X,Y-12,arriba(k[Math.round(mia)]),C[color+'t'],15)):''),cx,y:v=>y0-v*e};
+ return {s:s+linea([[L,y0],[R,y0]],C.suave,1.4)+aro(mia,hs,cx,w,y0,foco)+(arriba?op(foco,rotulo(X,Y-12,arriba(k[Math.round(mia)]),C[color+'t'],15)):''),cx,y:v=>y0-v*e};
 }
 // Las posturas que empatan en lo más alto. Cuando cambian, el panel se disuelve en el siguiente.
 const empatan=k=>{const m=Math.max(...k);return k.map(v=>m-v<1e-6?1:0)};
