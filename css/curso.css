@@ -371,11 +371,31 @@ legend{max-width:100%;font-weight:540}
 
 /* Juega primero */
 .juego{margin:2.2rem 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1rem 2rem;align-items:center;background:var(--lamina);border:1px solid var(--linea);border-radius:14px;padding:clamp(.9rem,2.2vw,1.6rem)}
-.juego .sala svg{display:block;width:100%;height:auto;font-family:var(--sf)}
+.sala{position:relative}
+.sala svg{display:block;width:100%;height:auto;font-family:var(--sf)}
+.sala :is(.frente,canvas){position:absolute;inset:0;width:100%;height:100%}
+.sala.viva image{visibility:hidden}
 .juego h3{font-size:1.45rem;padding:0;margin:0 0 .3rem}
-.juego p{margin:.4rem 0;font-size:1.07rem;line-height:1.5}
-.juego .jugadas{display:flex;flex-wrap:wrap;gap:.6rem;margin:.9rem 0 .5rem}
-.juego .dicho{min-height:6.2em}
+.juego p{margin:.4rem 0;font-size:1.05rem;line-height:1.5}
+.oferta{border-collapse:separate;border-spacing:.4rem;width:calc(100% + .8rem);margin:.5rem -.4rem .2rem;table-layout:fixed;font-size:.98rem;line-height:1.3}
+.oferta caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.oferta :is(th,td){padding:0;border:0;vertical-align:middle}
+.oferta thead th{font-weight:550;color:var(--grafito);text-align:center;padding-bottom:.1rem}
+.oferta td:first-child{width:27%}
+.oferta tbody td{text-align:center;border:1.5px solid var(--linea);border-radius:9px;background:var(--papel);padding:.42rem .3rem;transition:border-color .2s,background-color .2s}
+.oferta td b{display:block;font-weight:680;font-size:1.08rem;color:var(--Rt)}
+.oferta td span{color:var(--grafito);font-size:.92rem}
+.oferta .salio{border-color:var(--R);background:var(--Rs)}
+.oferta .seria{border-color:var(--R);border-style:dashed}
+.oferta .boton{width:100%;min-height:3.35rem;padding-inline:.3rem}
+.oferta .boton[aria-disabled=true]{cursor:default;transform:none;opacity:.35}
+.oferta .boton.elegido{opacity:1;box-shadow:0 0 0 3px var(--lamina),0 0 0 5px var(--Y)}
+.oferta .libre{color:var(--St)}
+/* Lo que pasó va a todo lo ancho, y su lugar está apartado desde el principio para que nada se mueva al jugar */
+.saldo{grid-column:1/-1;display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem 1.5rem;border-top:1px solid var(--linea);padding-top:.7rem;min-height:6.3rem}
+.saldo .linea-boton{flex:none;margin-top:.35rem}
+.dicho{transition:opacity .18s}
+.dicho.apagado{opacity:.25}
 
 /* Mapa */
 .mapa{margin:3.4rem 0 2rem}
@@ -481,6 +501,7 @@ dialog::backdrop{background:#10131f73}
 @media(max-width:44rem){
  article{font-size:1.1rem;padding-inline:1.1rem}
  .escena,.taller,.juego,.plano,.parte{width:calc(100vw - 2.2rem)}
+ .saldo{flex-direction:column}
  .alta nav{padding:0 .9rem;gap:.5rem}
  #menuBtn{font-size:0;gap:0;width:2.75rem;justify-content:center}
  #buscarBtn span,#buscarBtn kbd{display:none}
