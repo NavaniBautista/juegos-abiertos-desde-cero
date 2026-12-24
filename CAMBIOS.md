@@ -7,7 +7,7 @@
 * **Una prueba para el juego.** `npm run probar:juego` comprueba que el dibujo no delata ninguna respuesta antes de tiempo, que las sentencias son las de la tabla y que nada brinca.
 * **Menos texto.** Se fue la lista de la introducción que repetía la guía de estudio, y el juego ya no repite la moraleja que tiene debajo. Dos programas dejaron de señalar con un comentario la línea que el editor ya marca.
 * **Signos en su lugar.** En pantallas angostas, el punto o la coma que sigue a una fórmula podía caer solo al renglón de abajo.
-* **Dibujos.** En la 1.2, la caja que no hace nada se ve como un cable derecho de punta a punta.
+* **Dibujos.** En la 1.2, la caja que no hace nada se ve como un cable derecho de punta a punta. En la 8.4, al llegar a 2x + 1 ya no dice que casi es 2x + 1.
 
 ## 1.0.4 · 23 de diciembre de 2026
 
