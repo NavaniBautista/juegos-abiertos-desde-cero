@@ -4,7 +4,7 @@
 
 # La presentación
 
-[Abrir el PDF de 43 diapositivas](juegos-abiertos-desde-cero-1x1.pdf) · [Fuente en LaTeX](juegos-abiertos-desde-cero-1x1.tex) · [Código en Haskell](../codigo/Lentes.hs) · [El curso animado](https://navanibautista.github.io/juegos-abiertos-desde-cero/)
+[Abrir el PDF de 43 diapositivas](juegos-abiertos-desde-cero-1x1.pdf) · [Fuente en LaTeX](juegos-abiertos-desde-cero-1x1.tex) · [Código en Haskell](../codigo/Lentes.hs) · [La página](https://navanibautista.github.io/juegos-abiertos-desde-cero/)
 
 **Si a los dos prisioneros les conviene callar juntos, ¿por qué terminan confesando?** En esta introducción de **NeoCats** a la teoría de juegos composicional, el ejemplo se construye pieza por pieza. Primero dibujas lo que observa y decide cada jugador. Después conectas los pagos y compruebas el equilibrio en Haskell.
 

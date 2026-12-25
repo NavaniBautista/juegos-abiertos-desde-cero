@@ -1,5 +1,5 @@
 // El dilema armado con lentes: cada persona es una esquina, la tabla de pagos es un coestado y el juego es su conexión.
-import {K,LEJOS,n2,fase,suave,mezcla,entre,op,mover,dice,signo,rect,forma,sombra,banda,corre,cuadro,losa} from './trazos.js';
+import {K,LEJOS,n2,fase,suave,entre,op,mover,dice,signo,rect,forma,sombra,banda,corre,cuadro} from './trazos.js';
 import {condena} from '../../curso/componentes/juega.js';
 import {cuarto,NOMBRES} from './dilema.js';
 

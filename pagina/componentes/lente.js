@@ -1,5 +1,5 @@
 // El lente parametrizado: seis cables y dos funciones. Primero cerrado, con los números de una cafetería, y luego abierto.
-import {K,LEJOS,n2,fase,suave,mezcla,entre,op,mover,dice,numero,signo,renglon,rect,sombra,banda,corre,cuadro,copia,pesos,camino,sobre,viaje} from './trazos.js';
+import {K,LEJOS,n2,fase,mezcla,entre,op,dice,renglon,rect,sombra,banda,corre,cuadro,losa,copia,pesos,viaje} from './trazos.js';
 
 // La cafetería compra a x, suma su margen p y anuncia y. A ese precio se venden r tazas; pide s y gana q.
 export const demanda=y=>Math.max(0,29-2*y);
@@ -55,10 +55,10 @@ export const lente={
   // El nombre de la caja: 𝒜, y mientras trabaja, la función que está corriendo.
   const brilla=Math.max(fase(ida,.36,.42)*(1-fase(ida,.5,.6)),fase(vuelta,.33,.39)*(1-fase(vuelta,.47,.57)));
   if(brilla>0)s+=op(brilla,rect(bx+12,by+12,bw-24,bh-24,ida>0&&vuelta<=0?K.Ys:K.Qs,{r:8}));
-  const nombre=1-Math.max(va,vuelve),aA=entre(a/.5);
-  s+=op(nombre,dice(mezcla(490,236,aA),mezcla(622,306,aA),'A',{t:mezcla(208,92,aA),c:'ms'}))+op(va,dice(500,583,'get',{t:126,c:'mf'}))+op(vuelve,dice(500,583,'put',{t:126,c:'mf'}));
+  const aA=entre(a/.5);
+  s+=op(1-Math.max(va,vuelve)*2,dice(mezcla(490,236,aA),mezcla(622,306,aA),'A',{t:mezcla(208,92,aA),c:'ms'}))+op(va*2-1,dice(500,583,'get',{t:126,c:'mf'}))+op(vuelve*2-1,dice(500,583,'put',{t:126,c:'mf'}));
   if(a>0){
-   const o=fase(a,.55,1),dos=(x,y,w,h,fn,f)=>sombra(x,y,w,h,{dx:8,dy:9,r:10})+rect(x,y,w,h,K.blanco,{s:K.tinta,g:7,r:10})+op(1-dentro,dice(x+w/2,y+h/2+20,fn,{t:70,c:'mf'}))+op(dentro,f(x+w/2,y+h/2+16));
+   const o=fase(a,.55,1),dos=(x,y,w,h,fn,f)=>sombra(x,y,w,h,{dx:8,dy:9,r:10})+rect(x,y,w,h,K.blanco,{s:K.tinta,g:7,r:10})+op(1-dentro*2,dice(x+w/2,y+h/2+20,fn,{t:70,c:'mf'}))+op(dentro*2-1,f(x+w/2,y+h/2+16));
    s+=op(o,dos(340,315,200,130,'get',(x,y)=>renglon(x,y,[['p','mi','Pt'],[' + ','mr'],['x','mi','Xt']],{t:60}))+dos(435,595,250,150,'put',(x,y)=>renglon(x,y,[['(','mr'],['r','mi','Rt'],[', ','mr'],['p','mi','Pt'],['·','mr'],['r','mi','Rt'],[')','mr']],{t:56})));
    s+=op(entre(ramas*8),copia(415,262,'P')+copia(245,380,'X'));
   }
@@ -67,7 +67,7 @@ export const lente={
   if(quieto&&cab>=1)s+=ORDEN.map(T=>{if(nace(T)<1)return '';const [i,j]=HORA[T],q=ps(T).map(z=>z.map(c=>entre(c,-120,1120)));return corre(T,q,(t-i)/(j-i),{g:G})}).join('');
   // Las letras: el tipo de cada cable, en la orilla. Con la cafetería, en su lugar va el número.
   const vale={X:pesos(v.x),Y:pesos(v.y),R:v.r,S:v.s,P:pesos(v.p),Q:pesos(v.q)};
-  s+=ORDEN.map(T=>{const u=nace(T),[x,y]=fin(T),e=fase(u,.6,1);return e<=0?'':op(luz(T),op(1-oficio,cuadro(x,y,T,T,{l:m(108,94),c:'mi',e}))+op(oficio,cuadro(x,y,T,vale[T],{l:94,e}))+letrero(T,[x,y],PAPEL[T],pal*e)+letrero(T,[x,y],OFICIO[T],oficio,95))}).join('');
+  s+=ORDEN.map(T=>{const u=nace(T),[x,y]=fin(T),e=fase(u,.6,1);return e<=0?'':op(luz(T),losa(x,y,T,T,vale[T],oficio,{l:mezcla(m(108,94),94,oficio),e})+letrero(T,[x,y],PAPEL[T],pal*e*entre(1-oficio*2))+letrero(T,[x,y],OFICIO[T],entre(oficio*2-1),95))}).join('');
   s+=viajan('X',entre(ida/.34))+viajan('P',entre(ida/.34))+viajan('R',entre(vuelta/.3));
   return mini>0?`<g transform="translate(${n2(500*(1-mezcla(1,.6,mini)))} 0) scale(${n2(mezcla(1,.6,mini)*1e3)/1e3})">${s}</g>`:s;
  },

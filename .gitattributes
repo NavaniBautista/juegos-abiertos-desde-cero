@@ -3,5 +3,7 @@ docs/** linguist-generated
 curso/herramientas/katex.mjs linguist-vendored
 presentacion/** linguist-documentation
 *.curso linguist-documentation
+pagina/pagina.html linguist-documentation
 *.wasm binary
 *.gif binary
+*.mp3 binary

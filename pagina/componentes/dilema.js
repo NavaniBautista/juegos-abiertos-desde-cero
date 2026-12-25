@@ -8,7 +8,7 @@ export const NOMBRES=['calla','confiesa'];
 const X0=170,Y0=198,C=336,PASO=C+72,ORILLA=13,M=(C-2*ORILLA)/448;
 const TX=176,TY=190,LADO=652;                                  // la tabla de n jugadores
 const CUARTO=[6,236],TECHO=26,ALTO=194,ANCHO=218;               // los dos cuartos del juego, en su dibujo de 460 por 268
-export const cuartosDefs=CUARTO.map((x,i)=>`<clipPath id="cuarto-muro-${i}"><rect x="${x}" y="${TECHO}" width="${ANCHO}" height="${ALTO}" rx="8"/></clipPath>`).join('');
+const cuartosDefs=CUARTO.map((x,i)=>`<clipPath id="cuarto-muro-${i}"><rect x="${x}" y="${TECHO}" width="${ANCHO}" height="${ALTO}" rx="8"/></clipPath>`).join('');
 // Un cuarto con su persona, tantas barras como años y la puerta abierta de quien sale libre. u: qué tanto llegó la sentencia.
 export function cuarto(i,anos,u=1){
  const {dibujo,x,y,k,mide:[w,h]}=GENTE[i],a=CUARTO[i];
@@ -28,10 +28,10 @@ const tarjeta=(a,b,o,lisa)=>`<g transform="translate(${n2(mezcla(X0+b*PASO,TX+(b
 // ---------- La tabla de n jugadores ----------
 // En el dilema de n personas, cada confesión le quita un año a quien confiesa y les suma dos a las demás. Si c confiesan,
 // entre todas suman n+c(2n-3) años. El color de una casilla depende solo de c: mientras más confiesan, más oscura.
-export const MAXIMO=10;
+const MAXIMO=10;
 export const anosDe=(quienes,i)=>1-quienes[i]+2*quienes.reduce((s,c,j)=>s+(j===i?0:c),0);
 const TONOS=[[0,[245,240,255]],[.34,[186,158,248]],[.66,[124,58,237]],[1,[38,12,92]]];
-export function tono(v){const u=entre(v),i=Math.max(0,TONOS.findIndex(([a])=>u<=a)-1),[a,p]=TONOS[i],[b,q]=TONOS[i+1]||TONOS[i],t=b>a?(u-a)/(b-a):0;return `rgb(${p.map((x,j)=>Math.round(mezcla(x,q[j],t))).join(' ')})`}
+function tono(v){const u=entre(v),i=Math.max(0,TONOS.findIndex(([a])=>u<=a)-1),[a,p]=TONOS[i],[b,q]=TONOS[i+1]||TONOS[i],t=b>a?(u-a)/(b-a):0;return `rgb(${p.map((x,j)=>Math.round(mezcla(x,q[j],t))).join(' ')})`}
 const unos=n=>{let c=0;while(n){c+=n&1;n>>=1}return c};
 // Cada jugador nuevo agrega una copia de toda la tabla, un tono más oscura. Los impares la duplican a lo ancho y los pares, a lo alto.
 const capa=(x0,y0,w,h)=>{const g={};for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const c=unos(x)+unos(y);(g[c]??=[]).push(`M${x+.04} ${y+.04}h.92v.92h-.92z`)}return Object.entries(g).map(([c,d])=>[Number(c),d.join('')])};
@@ -55,7 +55,7 @@ const rotulos=o=>op(o,[0,1].map(j=>`<text x="${n2(X0+PASO*j+C/2)}" y="${Y0-34}" 
  +`<text transform="translate(${X0-38} ${n2(Y0+PASO*j+C/2)}) rotate(-90)" font-size="42" text-anchor="middle" fill="${K.tinta}"><tspan class="mi" font-size="50">J</tspan><tspan class="mr" font-size="32" dy="9">1</tspan><tspan dy="-9" dx="10" font-weight="600">${NOMBRES[j]}</tspan></text>`).join(''));
 
 // Desde qué lugar se aleja la cámara: el juego del primer paso, en las unidades del muro. ultima: el desenlace más reciente.
-export const camara={x:20,y:230,ancho:960,ultima:[1,1]};
+const camara={x:20,y:230,ancho:960,ultima:[1,1]};
 function zoom(c){
  if(c>=1)return '';
  const {x,y,ancho,ultima:[a,b]}=camara,z0=ancho/460/M,wx=X0+b*PASO+ORILLA-6*M,wy=Y0+a*PASO+ORILLA-TECHO*M;

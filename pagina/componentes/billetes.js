@@ -1,5 +1,5 @@
 // Los billetes con memorias de un solo uso: qué contesta una copia y cuántas memorias hay que abrir.
-import {K,fase,mezcla,entre,op,mover,dice,numero,rect,sombra} from './trazos.js';
+import {K,fase,entre,op,mover,dice,numero,rect,sombra} from './trazos.js';
 
 // ---------- Un secreto o el otro ----------
 // Cuatro memorias con dos secretos cada una. Al pedir uno, el otro se pierde. La copia solo conoce el segundo de cada par.

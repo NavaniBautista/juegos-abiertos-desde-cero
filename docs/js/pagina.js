@@ -298,11 +298,11 @@ function caja(x,y,w,h,{letra='',fn='',nombre='',t,g=7,r=14,f=K.blanco,dx=13,dy=1
   +(letra?dice(cx-k*.06,cy+k*.33,letra,{t:k,c:'ms',color}):'')+(fn?dice(cx,cy+k*.33,fn,{t:k,c:'mf',color}):'')+(nombre?numero(cx,cy+k*.35,nombre,{t:k,color}):'')+mas;
 }
 
-return {K,LEJOS,encima,dice,numero,signo,renglon,rect,punto,trazo,linea,forma,sombra,hoja,GRUESO,banda,corre,copia,largo,cuadro,losa,caja,n2,xml,entre,mezcla,suave,fase,op,mover,camino,sobre,tramo,ancho,viaje,sale,pulso,veces,junta,cifra,pesos,uno,cual};
+return {K,LEJOS,encima,dice,numero,signo,renglon,rect,punto,trazo,linea,forma,sombra,hoja,banda,corre,copia,largo,cuadro,losa,caja,n2,xml,entre,mezcla,suave,fase,op,mover,camino,sobre,tramo,ancho,viaje,sale,pulso,veces,junta,cifra,pesos,uno,cual};
 })();
 const m_pagina_componentes_lente_js=(()=>{
 // El lente parametrizado: seis cables y dos funciones. Primero cerrado, con los números de una cafetería, y luego abierto.
-const {K,LEJOS,n2,fase,suave,mezcla,entre,op,mover,dice,numero,signo,renglon,rect,sombra,banda,corre,cuadro,copia,pesos,camino,sobre,viaje}=m_pagina_componentes_trazos_js;
+const {K,LEJOS,n2,fase,mezcla,entre,op,dice,renglon,rect,sombra,banda,corre,cuadro,losa,copia,pesos,viaje}=m_pagina_componentes_trazos_js;
 
 // La cafetería compra a x, suma su margen p y anuncia y. A ese precio se venden r tazas; pide s y gana q.
 const demanda=y=>Math.max(0,29-2*y);
@@ -358,10 +358,10 @@ const lente={
   // El nombre de la caja: 𝒜, y mientras trabaja, la función que está corriendo.
   const brilla=Math.max(fase(ida,.36,.42)*(1-fase(ida,.5,.6)),fase(vuelta,.33,.39)*(1-fase(vuelta,.47,.57)));
   if(brilla>0)s+=op(brilla,rect(bx+12,by+12,bw-24,bh-24,ida>0&&vuelta<=0?K.Ys:K.Qs,{r:8}));
-  const nombre=1-Math.max(va,vuelve),aA=entre(a/.5);
-  s+=op(nombre,dice(mezcla(490,236,aA),mezcla(622,306,aA),'A',{t:mezcla(208,92,aA),c:'ms'}))+op(va,dice(500,583,'get',{t:126,c:'mf'}))+op(vuelve,dice(500,583,'put',{t:126,c:'mf'}));
+  const aA=entre(a/.5);
+  s+=op(1-Math.max(va,vuelve)*2,dice(mezcla(490,236,aA),mezcla(622,306,aA),'A',{t:mezcla(208,92,aA),c:'ms'}))+op(va*2-1,dice(500,583,'get',{t:126,c:'mf'}))+op(vuelve*2-1,dice(500,583,'put',{t:126,c:'mf'}));
   if(a>0){
-   const o=fase(a,.55,1),dos=(x,y,w,h,fn,f)=>sombra(x,y,w,h,{dx:8,dy:9,r:10})+rect(x,y,w,h,K.blanco,{s:K.tinta,g:7,r:10})+op(1-dentro,dice(x+w/2,y+h/2+20,fn,{t:70,c:'mf'}))+op(dentro,f(x+w/2,y+h/2+16));
+   const o=fase(a,.55,1),dos=(x,y,w,h,fn,f)=>sombra(x,y,w,h,{dx:8,dy:9,r:10})+rect(x,y,w,h,K.blanco,{s:K.tinta,g:7,r:10})+op(1-dentro*2,dice(x+w/2,y+h/2+20,fn,{t:70,c:'mf'}))+op(dentro*2-1,f(x+w/2,y+h/2+16));
    s+=op(o,dos(340,315,200,130,'get',(x,y)=>renglon(x,y,[['p','mi','Pt'],[' + ','mr'],['x','mi','Xt']],{t:60}))+dos(435,595,250,150,'put',(x,y)=>renglon(x,y,[['(','mr'],['r','mi','Rt'],[', ','mr'],['p','mi','Pt'],['·','mr'],['r','mi','Rt'],[')','mr']],{t:56})));
    s+=op(entre(ramas*8),copia(415,262,'P')+copia(245,380,'X'));
   }
@@ -370,7 +370,7 @@ const lente={
   if(quieto&&cab>=1)s+=ORDEN.map(T=>{if(nace(T)<1)return '';const [i,j]=HORA[T],q=ps(T).map(z=>z.map(c=>entre(c,-120,1120)));return corre(T,q,(t-i)/(j-i),{g:G})}).join('');
   // Las letras: el tipo de cada cable, en la orilla. Con la cafetería, en su lugar va el número.
   const vale={X:pesos(v.x),Y:pesos(v.y),R:v.r,S:v.s,P:pesos(v.p),Q:pesos(v.q)};
-  s+=ORDEN.map(T=>{const u=nace(T),[x,y]=fin(T),e=fase(u,.6,1);return e<=0?'':op(luz(T),op(1-oficio,cuadro(x,y,T,T,{l:m(108,94),c:'mi',e}))+op(oficio,cuadro(x,y,T,vale[T],{l:94,e}))+letrero(T,[x,y],PAPEL[T],pal*e)+letrero(T,[x,y],OFICIO[T],oficio,95))}).join('');
+  s+=ORDEN.map(T=>{const u=nace(T),[x,y]=fin(T),e=fase(u,.6,1);return e<=0?'':op(luz(T),losa(x,y,T,T,vale[T],oficio,{l:mezcla(m(108,94),94,oficio),e})+letrero(T,[x,y],PAPEL[T],pal*e*entre(1-oficio*2))+letrero(T,[x,y],OFICIO[T],entre(oficio*2-1),95))}).join('');
   s+=viajan('X',entre(ida/.34))+viajan('P',entre(ida/.34))+viajan('R',entre(vuelta/.3));
   return mini>0?`<g transform="translate(${n2(500*(1-mezcla(1,.6,mini)))} 0) scale(${n2(mezcla(1,.6,mini)*1e3)/1e3})">${s}</g>`:s;
  },
@@ -385,7 +385,7 @@ return {demanda,cafe,AIRE,cables,lente};
 })();
 const m_pagina_componentes_portada_js=(()=>{
 // La portada: un lente del tamaño de la pantalla que hace las cuentas de una cafetería. La persona mueve el margen.
-const {K,op,fase,entre,dice,banda,corre,cuadro,caja,pesos,uno}=m_pagina_componentes_trazos_js;
+const {K,entre,dice,banda,corre,cuadro,caja,pesos}=m_pagina_componentes_trazos_js;
 const {cables,cafe}=m_pagina_componentes_lente_js;
 
 const MARGENES=13;                               // de $0 a $12
@@ -947,7 +947,7 @@ const dilema={
  }
 };
 
-return {NOMBRES,cuartosDefs,cuarto,retrato,MAXIMO,anosDe,tono,camara,dilema};
+return {NOMBRES,cuarto,retrato,anosDe,dilema};
 })();
 const m_pagina_componentes_componer_js=(()=>{
 // Componer lentes: uno después del otro, uno junto al otro y tres en fila.
@@ -960,7 +960,7 @@ const cadena=({p,q,x})=>{const y=x+p,z=y+q,t=demanda(z);return {p,q,x,y,z,t,r:t,
 const A=528,B=650,G=10;                                     // las dos alturas de la fila de cajas y el grueso de sus cables
 const sello=(x,y,n,o)=>op(o,mover(x,y,punto(0,0,27,K.tinta,{s:K.blanco,g:6})+dice(0,13,n,{t:36,peso:700,color:K.blanco}),.6+.4*o));
 const caja=(x,y,w,h,letra,{t=140,fn='',f=0,brillo=0,o=1,dx=.06}={})=>op(o,sombra(x,y,w,h,{dx:10,dy:12,r:12})+rect(x,y,w,h,K.blanco,{s:K.tinta,g:7,r:12})
- +op(brillo,rect(x+10,y+10,w-20,h-20,K.Rs,{r:7}))+op(1-f,dice(x+w/2-t*dx,y+h/2+t*.33,letra,{t,c:'ms'}))+op(f,dice(x+w/2,y+h/2+24,fn,{t:76,c:'mf'})));
+ +op(brillo,rect(x+10,y+10,w-20,h-20,K.Rs,{r:7}))+op(1-f*2,dice(x+w/2-t*dx,y+h/2+t*.33,letra,{t,c:'ms'}))+op(f*2-1,dice(x+w/2,y+h/2+24,fn,{t:76,c:'mf'})));
 const marco=(x,y,w,h,o,{g=7,r=18,punteado=true}={})=>op(o,rect(x,y,w,h,'none',{s:K.blanco,g,r,mas:punteado?'stroke-dasharray="22 15"':''}));
 
 // ---------- Uno después del otro ----------
@@ -1058,7 +1058,7 @@ return {cadena,componer};
 })();
 const m_pagina_componentes_armar_js=(()=>{
 // El dilema armado con lentes: cada persona es una esquina, la tabla de pagos es un coestado y el juego es su conexión.
-const {K,LEJOS,n2,fase,suave,mezcla,entre,op,mover,dice,signo,rect,forma,sombra,banda,corre,cuadro,losa}=m_pagina_componentes_trazos_js;
+const {K,LEJOS,n2,fase,suave,entre,op,mover,dice,signo,rect,forma,sombra,banda,corre,cuadro}=m_pagina_componentes_trazos_js;
 const {condena}=m_curso_componentes_juega_js;
 const {cuarto,NOMBRES}=m_pagina_componentes_dilema_js;
 
@@ -1116,7 +1116,7 @@ return {armar};
 })();
 const m_pagina_componentes_elegir_js=(()=>{
 // Elegir: la función k que ve quien decide, las reglas con las que se elige, el juego abierto y lo que pasa cuando son dos.
-const {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,signo,renglon,rect,sombra,hoja,banda,cuadro,linea,pesos}=m_pagina_componentes_trazos_js;
+const {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,signo,renglon,rect,sombra,hoja,banda,cuadro,losa,linea,pesos}=m_pagina_componentes_trazos_js;
 const {cafe,AIRE}=m_pagina_componentes_lente_js;
 const {condena}=m_curso_componentes_juega_js;
 
@@ -1157,15 +1157,15 @@ function maquina(E,R,abre,yo){
  // En el juego abierto la caja recupera sus cuatro cables de los lados.
  if(abre>0){const a=top+h*.29,b=top+h*.71,x=cx-w/2,z=cx+w/2,c=T=>[T,abre];s+=op(fase(abre,.5,1),banda('X',[[60,a],[x-AIRE,a]])+banda('S',[[x,b],[60+AIRE,b]])+banda('Y',[[z,a],[940-AIRE,a]])+banda('R',[[940,b],[z+AIRE,b]])+cuadro(140,a,'X','X',{l:80,c:'mi'})+cuadro(140,b,'S','S',{l:80,c:'mi'})+cuadro(860,a,'Y','Y',{l:80,c:'mi'})+cuadro(860,b,'R','R',{l:80,c:'mi'}))}
  s+=banda('P',[[i,y0],[i,top-AIRE]])+banda('Q',[[j,top],[j,y0+AIRE]]);
- const l=84-8*u,medio=mezcla((y0+top)/2,PUENTE.top-60,u*(1-abre)),v=n=>op(1-abre,cuadro(i,medio,'P',pesos(n),{l})+cuadro(j,medio,'Q',pesos(gana),{l}))+op(abre,cuadro(i,medio,'P','P',{l:84,c:'mi'})+cuadro(j,medio,'Q','Q',{l:84,c:'mi'}));
- s+=v(q)+sombra(cx-w/2,top,w,h,{dx:10,dy:12,r:12})+rect(cx-w/2,top,w,h,K.blanco,{s:K.tinta,g:7,r:12})+dice(cx-t*.06,top+h/2+t*.33-30*alto,'A',{t,c:'ms'});
+ const l=84-8*u,medio=mezcla((y0+top)/2,PUENTE.top-60,u*(1-abre)),lado=mezcla(l,84,abre);
+ s+=losa(i,medio,'P','P',pesos(q),1-abre,{l:lado})+losa(j,medio,'Q','Q',pesos(gana),1-abre,{l:lado})+sombra(cx-w/2,top,w,h,{dx:10,dy:12,r:12})+rect(cx-w/2,top,w,h,K.blanco,{s:K.tinta,g:7,r:12})+dice(cx-t*.06,top+h/2+t*.33-30*alto,'A',{t,c:'ms'});
  // Lo que ya está fijo se queda adentro: el costo y la respuesta de los clientes.
  if(alto>0)s+=op(alto,cuadro(cx-58,top+h-40,'X','$2',{l:44,t:26})+`<g>${rect(cx-22,top+h-62,106,44,K.R)}<text x="${n2(cx+31)}" y="${n2(top+h-31)}" font-size="28" text-anchor="middle" fill="${K.blanco}"><tspan class="mr">29−2</tspan><tspan class="mi">y</tspan></text></g>`);
  // El lente que se pone encima de los dos cables de arriba.
  if(u>0){
-  const Y=506,H=88,W=330,o=u*(1-abre),neta=E.multa>.5?multa(gana,q):E.imp>.5?impuesto(gana):gana;
+  const Y=506,H=88,W=330,o=fase(u,.6,1)*(1-abre),neta=E.multa>.5?multa(gana,q):E.imp>.5?impuesto(gana):gana;
   s+=op(o,cuadro(i,452,'P',pesos(q),{l:70})+cuadro(j+8,452,'Q',dinero(neta),{l:70})+sombra(cx-W/2,Y,W,H,{dx:9,dy:10,r:10})+rect(cx-W/2,Y,W,H,K.blanco,{s:K.tinta,g:7,r:10})
-   +op(1-E.multa-E.imp,dice(cx,Y+58,'sin cambios',{t:40,peso:600}))+op(E.multa,renglon(cx,Y+58,[['−$20',''],[' si ',''],['p','mi','Pt'],[' > 5','mr']],{t:42}))+op(E.imp,dice(cx,Y+58,'−25 %',{t:44,peso:600})));
+   +op(1-Math.max(E.multa,E.imp)*2,dice(cx,Y+58,'sin cambios',{t:40,peso:600}))+op(E.multa*2-1,renglon(cx,Y+58,[['−$20',''],[' si ',''],['p','mi','Pt'],[' > 5','mr']],{t:42}))+op(E.imp*2-1,dice(cx,Y+58,'−25 %',{t:44,peso:600})));
  }
  return op(o,s);
 }
@@ -1381,7 +1381,7 @@ return {OPCIONES,gana,informe,reparto,conviene,motor};
 })();
 const m_pagina_componentes_subastas_js=(()=>{
 // Las subastas: cuánto conviene ofrecer, el precio de salida y un lugar que se sortea.
-const {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,rect,hoja,cuadro,linea,pesos}=m_pagina_componentes_trazos_js;
+const {K,n2,mezcla,entre,op,dice,numero,rect,hoja,cuadro,linea,pesos}=m_pagina_componentes_trazos_js;
 const {dinero}=m_pagina_componentes_elegir_js;
 
 // ---------- Las cuentas ----------
@@ -1471,7 +1471,7 @@ return {ganaAna,paga,ingreso,precio,ganaSorteo,cimas,subastas};
 })();
 const m_pagina_componentes_compromisos_js=(()=>{
 // Los compromisos: una promesa que se cumple sola, lo que se puede cobrar por ella y cuánto vale ir primero.
-const {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,rect,forma,hoja,sombra,linea,punto}=m_pagina_componentes_trazos_js;
+const {K,fase,suave,mezcla,entre,op,mover,dice,numero,rect,forma,hoja,linea,punto}=m_pagina_componentes_trazos_js;
 const {casilla}=m_pagina_componentes_elegir_js;
 const {retrato}=m_pagina_componentes_dilema_js;
 
@@ -1558,7 +1558,7 @@ return {PAGOS,conCuota,RECIBE,netoFila,compromisos};
 })();
 const m_pagina_componentes_protocolos_js=(()=>{
 // Los protocolos: votar por la punta de una cadena, comprar tres firmas, sacar el dinero a tiempo y repartirse un veto.
-const {K,n2,fase,suave,mezcla,entre,op,dice,numero,rect,sombra,cuadro,linea,forma}=m_pagina_componentes_trazos_js;
+const {K,fase,suave,mezcla,entre,op,dice,numero,rect,sombra,cuadro,linea,forma}=m_pagina_componentes_trazos_js;
 const {retrato}=m_pagina_componentes_dilema_js;
 
 // ---------- Votar ----------
@@ -1644,7 +1644,7 @@ return {votacion,SUELDO,umbral,TENENCIAS,quietos,protocolos};
 })();
 const m_pagina_componentes_billetes_js=(()=>{
 // Los billetes con memorias de un solo uso: qué contesta una copia y cuántas memorias hay que abrir.
-const {K,fase,mezcla,entre,op,mover,dice,numero,rect,sombra}=m_pagina_componentes_trazos_js;
+const {K,fase,entre,op,mover,dice,numero,rect,sombra}=m_pagina_componentes_trazos_js;
 
 // ---------- Un secreto o el otro ----------
 // Cuatro memorias con dos secretos cada una. Al pedir uno, el otro se pierde. La copia solo conoce el segundo de cada par.
@@ -1700,7 +1700,7 @@ return {pasa,MULTA,lugar,billetes};
 })();
 const m_pagina_componentes_tanda_js=(()=>{
 // Una tanda de tres personas, y el recorrido de cualquier análisis.
-const {K,fase,mezcla,entre,op,dice,numero,rect,sombra,forma,cuadro}=m_pagina_componentes_trazos_js;
+const {K,fase,entre,op,dice,numero,rect,sombra,forma,cuadro}=m_pagina_componentes_trazos_js;
 
 // ---------- La tanda ----------
 const QUIEN=['Ana','Beto','Caro'],CONFIANZA=[250,120,0],ORDENES=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
@@ -1904,7 +1904,7 @@ function lector(figuras){
  return yo;
 }
 
-return {guarda,lee,angosto,lector};
+return {guarda,lee,lector};
 })();
 const m_pagina_componentes_voz_js=(()=>{
 // La voz. Cuenta la página y pasa sola de un paso al siguiente. Si alguien se adelanta o regresa mientras suena, lo sigue.

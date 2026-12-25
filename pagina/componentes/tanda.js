@@ -1,5 +1,5 @@
 // Una tanda de tres personas, y el recorrido de cualquier análisis.
-import {K,fase,mezcla,entre,op,dice,numero,rect,sombra,forma,cuadro} from './trazos.js';
+import {K,fase,entre,op,dice,numero,rect,sombra,forma,cuadro} from './trazos.js';
 
 // ---------- La tanda ----------
 export const QUIEN=['Ana','Beto','Caro'],CONFIANZA=[250,120,0],ORDENES=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];

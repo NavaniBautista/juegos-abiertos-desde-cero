@@ -6,7 +6,7 @@ const CLAVE='juegos-abiertos:';
 export const guarda=(k,v)=>{try{v===null?localStorage.removeItem(CLAVE+k):localStorage.setItem(CLAVE+k,v)}catch{}};
 export const lee=k=>{try{return localStorage.getItem(CLAVE+k)}catch{return null}};
 // En el teléfono el muro va arriba y el texto debajo.
-export const angosto=()=>matchMedia('(max-width:899px) and (max-aspect-ratio:1/1)').matches;
+const angosto=()=>matchMedia('(max-width:899px) and (max-aspect-ratio:1/1)').matches;
 
 export function lector(figuras){
  const escenas=[];

@@ -1,5 +1,5 @@
 // Los protocolos: votar por la punta de una cadena, comprar tres firmas, sacar el dinero a tiempo y repartirse un veto.
-import {K,n2,fase,suave,mezcla,entre,op,dice,numero,rect,sombra,cuadro,linea,forma} from './trazos.js';
+import {K,fase,suave,mezcla,entre,op,dice,numero,rect,sombra,cuadro,linea,forma} from './trazos.js';
 import {retrato} from './dilema.js';
 
 // ---------- Votar ----------

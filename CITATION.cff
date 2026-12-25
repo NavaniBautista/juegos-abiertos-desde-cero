@@ -1,15 +1,16 @@
 cff-version: 1.2.0
-message: Si este curso o sus modelos te sirvieron, cítalo así.
+message: Si esta página o sus modelos le sirvieron, cítelos así.
 type: software
-title: "Juegos abiertos desde cero: curso animado de teoría de juegos composicional con Haskell"
+title: "Juegos abiertos desde cero: teoría de juegos composicional, animada y con Haskell"
 abstract: >-
-  Curso interactivo en español sobre juegos abiertos. Incluye 47 lecciones con figuras animadas, programas
-  en Haskell que corren en el navegador, un motor bayesiano sin dependencias compatible con Open Game
-  Engine y modelos de subastas, compromisos y protocolos comparados con el motor original.
+  Página interactiva en español sobre juegos abiertos y lentes parametrizados, con figuras animadas,
+  definiciones, demostraciones y programas en Haskell que corren en el navegador. Incluye un curso de
+  47 lecciones, un motor bayesiano sin dependencias compatible con Open Game Engine y modelos de
+  subastas, compromisos y protocolos comparados con el motor original.
 authors:
   - name: NeoCats
-version: 1.1.0
-date-released: "2026-12-24"
+version: 2.0.0
+date-released: "2026-12-25"
 url: https://navanibautista.github.io/juegos-abiertos-desde-cero/
 repository-code: https://github.com/NavaniBautista/juegos-abiertos-desde-cero
 keywords:

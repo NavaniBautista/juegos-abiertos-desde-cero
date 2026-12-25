@@ -1,5 +1,5 @@
 // La portada: un lente del tamaño de la pantalla que hace las cuentas de una cafetería. La persona mueve el margen.
-import {K,op,fase,entre,dice,banda,corre,cuadro,caja,pesos,uno} from './trazos.js';
+import {K,entre,dice,banda,corre,cuadro,caja,pesos} from './trazos.js';
 import {cables,cafe} from './lente.js';
 
 export const MARGENES=13;                               // de $0 a $12

@@ -8,7 +8,7 @@ export const cadena=({p,q,x})=>{const y=x+p,z=y+q,t=demanda(z);return {p,q,x,y,z
 const A=528,B=650,G=10;                                     // las dos alturas de la fila de cajas y el grueso de sus cables
 const sello=(x,y,n,o)=>op(o,mover(x,y,punto(0,0,27,K.tinta,{s:K.blanco,g:6})+dice(0,13,n,{t:36,peso:700,color:K.blanco}),.6+.4*o));
 const caja=(x,y,w,h,letra,{t=140,fn='',f=0,brillo=0,o=1,dx=.06}={})=>op(o,sombra(x,y,w,h,{dx:10,dy:12,r:12})+rect(x,y,w,h,K.blanco,{s:K.tinta,g:7,r:12})
- +op(brillo,rect(x+10,y+10,w-20,h-20,K.Rs,{r:7}))+op(1-f,dice(x+w/2-t*dx,y+h/2+t*.33,letra,{t,c:'ms'}))+op(f,dice(x+w/2,y+h/2+24,fn,{t:76,c:'mf'})));
+ +op(brillo,rect(x+10,y+10,w-20,h-20,K.Rs,{r:7}))+op(1-f*2,dice(x+w/2-t*dx,y+h/2+t*.33,letra,{t,c:'ms'}))+op(f*2-1,dice(x+w/2,y+h/2+24,fn,{t:76,c:'mf'})));
 const marco=(x,y,w,h,o,{g=7,r=18,punteado=true}={})=>op(o,rect(x,y,w,h,'none',{s:K.blanco,g,r,mas:punteado?'stroke-dasharray="22 15"':''}));
 
 // ---------- Uno después del otro ----------

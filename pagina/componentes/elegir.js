@@ -1,5 +1,5 @@
 // Elegir: la función k que ve quien decide, las reglas con las que se elige, el juego abierto y lo que pasa cuando son dos.
-import {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,signo,renglon,rect,sombra,hoja,banda,cuadro,linea,pesos} from './trazos.js';
+import {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,signo,renglon,rect,sombra,hoja,banda,cuadro,losa,linea,pesos} from './trazos.js';
 import {cafe,AIRE} from './lente.js';
 import {condena} from '../../curso/componentes/juega.js';
 
@@ -40,15 +40,15 @@ function maquina(E,R,abre,yo){
  // En el juego abierto la caja recupera sus cuatro cables de los lados.
  if(abre>0){const a=top+h*.29,b=top+h*.71,x=cx-w/2,z=cx+w/2,c=T=>[T,abre];s+=op(fase(abre,.5,1),banda('X',[[60,a],[x-AIRE,a]])+banda('S',[[x,b],[60+AIRE,b]])+banda('Y',[[z,a],[940-AIRE,a]])+banda('R',[[940,b],[z+AIRE,b]])+cuadro(140,a,'X','X',{l:80,c:'mi'})+cuadro(140,b,'S','S',{l:80,c:'mi'})+cuadro(860,a,'Y','Y',{l:80,c:'mi'})+cuadro(860,b,'R','R',{l:80,c:'mi'}))}
  s+=banda('P',[[i,y0],[i,top-AIRE]])+banda('Q',[[j,top],[j,y0+AIRE]]);
- const l=84-8*u,medio=mezcla((y0+top)/2,PUENTE.top-60,u*(1-abre)),v=n=>op(1-abre,cuadro(i,medio,'P',pesos(n),{l})+cuadro(j,medio,'Q',pesos(gana),{l}))+op(abre,cuadro(i,medio,'P','P',{l:84,c:'mi'})+cuadro(j,medio,'Q','Q',{l:84,c:'mi'}));
- s+=v(q)+sombra(cx-w/2,top,w,h,{dx:10,dy:12,r:12})+rect(cx-w/2,top,w,h,K.blanco,{s:K.tinta,g:7,r:12})+dice(cx-t*.06,top+h/2+t*.33-30*alto,'A',{t,c:'ms'});
+ const l=84-8*u,medio=mezcla((y0+top)/2,PUENTE.top-60,u*(1-abre)),lado=mezcla(l,84,abre);
+ s+=losa(i,medio,'P','P',pesos(q),1-abre,{l:lado})+losa(j,medio,'Q','Q',pesos(gana),1-abre,{l:lado})+sombra(cx-w/2,top,w,h,{dx:10,dy:12,r:12})+rect(cx-w/2,top,w,h,K.blanco,{s:K.tinta,g:7,r:12})+dice(cx-t*.06,top+h/2+t*.33-30*alto,'A',{t,c:'ms'});
  // Lo que ya está fijo se queda adentro: el costo y la respuesta de los clientes.
  if(alto>0)s+=op(alto,cuadro(cx-58,top+h-40,'X','$2',{l:44,t:26})+`<g>${rect(cx-22,top+h-62,106,44,K.R)}<text x="${n2(cx+31)}" y="${n2(top+h-31)}" font-size="28" text-anchor="middle" fill="${K.blanco}"><tspan class="mr">29−2</tspan><tspan class="mi">y</tspan></text></g>`);
  // El lente que se pone encima de los dos cables de arriba.
  if(u>0){
-  const Y=506,H=88,W=330,o=u*(1-abre),neta=E.multa>.5?multa(gana,q):E.imp>.5?impuesto(gana):gana;
+  const Y=506,H=88,W=330,o=fase(u,.6,1)*(1-abre),neta=E.multa>.5?multa(gana,q):E.imp>.5?impuesto(gana):gana;
   s+=op(o,cuadro(i,452,'P',pesos(q),{l:70})+cuadro(j+8,452,'Q',dinero(neta),{l:70})+sombra(cx-W/2,Y,W,H,{dx:9,dy:10,r:10})+rect(cx-W/2,Y,W,H,K.blanco,{s:K.tinta,g:7,r:10})
-   +op(1-E.multa-E.imp,dice(cx,Y+58,'sin cambios',{t:40,peso:600}))+op(E.multa,renglon(cx,Y+58,[['−$20',''],[' si ',''],['p','mi','Pt'],[' > 5','mr']],{t:42}))+op(E.imp,dice(cx,Y+58,'−25 %',{t:44,peso:600})));
+   +op(1-Math.max(E.multa,E.imp)*2,dice(cx,Y+58,'sin cambios',{t:40,peso:600}))+op(E.multa*2-1,renglon(cx,Y+58,[['−$20',''],[' si ',''],['p','mi','Pt'],[' > 5','mr']],{t:42}))+op(E.imp*2-1,dice(cx,Y+58,'−25 %',{t:44,peso:600})));
  }
  return op(o,s);
 }

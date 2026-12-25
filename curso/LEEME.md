@@ -1,12 +1,12 @@
-# La página del curso
+# El curso de 47 lecciones
 
-El texto está en `contenido/`, las figuras en `componentes/escenas/` y `generar.mjs` arma con todo eso la carpeta `docs/`. Solo hace falta Node 22. No hay paquetes que instalar.
+Se publica en [`/curso/`](https://navanibautista.github.io/juegos-abiertos-desde-cero/curso/). El texto está en `contenido/`, las figuras en `componentes/escenas/` y `generar.mjs` arma con todo eso `docs/curso/index.html` y `docs/js/curso.js`. La página principal tiene su propia [guía](../pagina/LEEME.md) y usa de aquí el editor de Haskell, las fórmulas y a los personajes.
 
 ```sh
-npm run construir     # arma docs/
+npm run construir     # arma docs/, con la página y el curso
 npm run comprobar     # dice si docs/ corresponde al código
-npm run ver           # la abre en http://127.0.0.1:8000/
-npm test              # figuras, juego, retos, traductor y programas (necesita GHC)
+npm run ver           # la abre en http://127.0.0.1:8000/curso/
+npm test              # todas las pruebas de Node (necesita GHC)
 npm run publicar      # sube main, y docs/ a la rama gh-pages
 ```
 
@@ -58,6 +58,8 @@ export const ejemplo = escena({
 
 `componentes/dibujo.js` trae lo necesario para dibujar: cables, cajas, fichas que viajan, ejes y texto. La figura se da de alta en `componentes/catalogo.js`.
 
+**El dibujo y sus pasos caben juntos en la pantalla.** El alto que le queda al dibujo es `--cabe`, en `docs/css/piezas.css`. Con una ventana baja, con el teléfono de lado o al ampliar la figura, los controles pasan a la derecha.
+
 **El cuadro se ajusta al dibujo.** `tam` dice el ancho y el alto. Si el dibujo empieza más abajo, un tercer número recorta lo que sobra arriba: `tam: [560, 246, 22]`, con `y: 22` en la lámina. Lo que viene después se deja a la vista con `asoma(u)`, que empieza en 0.15 y llega a 1. En la página, las letras de todas las figuras miden lo mismo.
 
 ### Que el movimiento se sienta natural
@@ -77,7 +79,7 @@ Al terminar, `python3 curso/herramientas/letreros.py ejemplo` recorre sus pasos 
 
 **El color de un cable es su tipo.** P es oro, Q rojo, X azul, S verde, Y magenta, R morado, Z cian y T naranja. Son los colores del LaTeX. Se usan igual en el dibujo, en la fórmula, en el código y en los controles. Cada letra tiene tres tonos: el del cable, el del texto y el del fondo.
 
-## Los personajes de «Juega primero»
+## Los personajes del dilema
 
 `componentes/juega.js` cuenta una ronda como función del tiempo, igual que las figuras. `instante(ronda, t)` dice qué se ve en cada momento. Los pagos salen de `DILEMA`, en `escenas/comun.js`.
 
@@ -90,7 +92,3 @@ Al terminar, `python3 curso/herramientas/letreros.py ejemplo` recorre sus pasos 
 La solución vive en `../codigo/laboratorios` o en `../modelos`. El código con el que empieza la lección vive en `contenido/talleres`, con el mismo nombre. El editor señala los renglones en que difieren. Después de cambiar uno, `npm run anotar` vuelve a guardar la salida esperada.
 
 El compilador es [MicroHs](https://github.com/augustss/MicroHs) convertido a WebAssembly. Corre en un proceso aparte que se tira después de cada programa, y se detiene a los doce segundos. [`haskell-web/compilar.sh`](haskell-web/compilar.sh) lo vuelve a construir.
-
-## Las animaciones del README
-
-`python3 curso/herramientas/filmar.py` las filma desde las mismas figuras. Necesita Playwright con Chrome y ffmpeg.

@@ -67,6 +67,6 @@ El motor original lee estas expresiones con una biblioteca que no acepta todo Ha
 | Informes | en inglés | en español |
 | Dependencias | varias | ninguna |
 
-Los dos suman los pagos **por nombre**. Si dos decisiones llevan el mismo nombre, al revisar la primera se cuentan también los pagos de la segunda. Es útil para quien decide varias veces y una trampa si fue un descuido. La [lección 9.4](https://navanibautista.github.io/juegos-abiertos-desde-cero/#informes) enseña a detectarlo.
+Los dos suman los pagos **por nombre**. Si dos decisiones llevan el mismo nombre, al revisar la primera se cuentan también los pagos de la segunda. Es útil para quien decide varias veces y una trampa si fue un descuido. La [lección 9.4](https://navanibautista.github.io/juegos-abiertos-desde-cero/curso/#informes) enseña a detectarlo.
 
-Los dos revisan solo lo que ocurre durante la partida. Una amenaza que nadie cumpliría puede aparecer como equilibrio. La [lección 11.2](https://navanibautista.github.io/juegos-abiertos-desde-cero/#cuota) trae un ejemplo.
+Los dos revisan solo lo que ocurre durante la partida. Una amenaza que nadie cumpliría puede aparecer como equilibrio. La [lección 11.2](https://navanibautista.github.io/juegos-abiertos-desde-cero/curso/#cuota) trae un ejemplo.

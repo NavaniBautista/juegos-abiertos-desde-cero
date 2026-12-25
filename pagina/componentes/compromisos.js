@@ -1,5 +1,5 @@
 // Los compromisos: una promesa que se cumple sola, lo que se puede cobrar por ella y cuánto vale ir primero.
-import {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,rect,forma,hoja,sombra,linea,punto} from './trazos.js';
+import {K,fase,suave,mezcla,entre,op,mover,dice,numero,rect,forma,hoja,linea,punto} from './trazos.js';
 import {casilla} from './elegir.js';
 import {retrato} from './dilema.js';
 

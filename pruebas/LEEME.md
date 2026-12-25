@@ -3,14 +3,16 @@
 | Qué se comprueba | Cómo se corre | Qué hace falta |
 | --- | --- | --- |
 | Los modelos dicen lo mismo que Open Game Engine | `cabal test` | GHC y cabal |
-| Los 46 programas dan lo mismo en GHC y en la página | `npm run probar:haskell` | GHC y Node 22 |
+| Las figuras de la página se dibujan en todos sus pasos y sus números son los de los modelos | `npm run probar:muros` | Node 22 |
+| Los 17 programas de la página dan lo mismo en GHC y en el navegador | `npm run probar:programas` | GHC y Node 22 |
+| Los 46 programas del curso dan lo mismo en GHC y en el navegador | `npm run probar:haskell` | GHC y Node 22 |
 | Los dos traductores del lenguaje coinciden | `npm run probar:lenguaje` | GHC y Node 22 |
 | Las expresiones sugeridas en cada lección funcionan | `npm run probar:consultas` | Node 22 |
-| Las figuras se dibujan y los retos tienen solución | `npm run probar:escenas` | Node 22 |
-| En el juego del principio nada delata una respuesta y los años son los de la tabla | `npm run probar:juego` | Node 22 |
-| Ningún letrero de las figuras se encima ni se sale | `python3 curso/herramientas/letreros.py` | Python, Playwright y Chrome |
+| Las figuras del curso se dibujan y sus retos tienen solución | `npm run probar:escenas` | Node 22 |
+| En el dilema nada delata una respuesta y los años son los de la tabla | `npm run probar:juego` | Node 22 |
+| Ningún letrero de las figuras del curso se encima ni se sale | `python3 curso/herramientas/letreros.py` | Python, Playwright y Chrome |
 
-`npm test` corre las cinco de Node.
+`npm test` corre las siete de Node.
 
 ## La comparación con el motor original
 

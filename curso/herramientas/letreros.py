@@ -79,7 +79,7 @@ async def main():
         navegador = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         contexto = await navegador.new_context(viewport={'width': 1280, 'height': 900}, reduced_motion='reduce')
         pagina = await contexto.new_page()
-        await pagina.goto(f'http://127.0.0.1:{sitio.server_port}/')
+        await pagina.goto(f'http://127.0.0.1:{sitio.server_port}/curso/')
         await pagina.evaluate('document.fonts.ready.then(() => 0)')
         await pagina.evaluate('() => {' + MIRA + '}')
         figuras = await pagina.evaluate("[...document.querySelectorAll('figure.escena')].map(f => [f.dataset.numero, f.dataset.lab])")

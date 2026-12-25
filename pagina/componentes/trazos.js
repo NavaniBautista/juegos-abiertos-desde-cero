@@ -39,7 +39,7 @@ export const hoja=(x,y,w,h,{f=K.blanco,r=0,dx=13,dy=15}={})=>w<=0||h<=0?'':sombr
 // ---------- Cables ----------
 // Un cable es una línea de color con orilla blanca, así se lee sobre cualquier muro y se nota cuál pasa por encima.
 // de y u: el tramo que se ve, de 0 a 1. punta: de qué tamaño es la flecha. r: qué tan redonda es la vuelta.
-export const GRUESO=10;
+const GRUESO=10;
 const filo=(x,y,a,b,k)=>{const p=(u,h)=>[x+u*Math.cos(a)-h*Math.sin(a),y+u*Math.sin(a)+h*Math.cos(a)];return [p(0,0),p(-k,b),p(-k,-b)]};
 export function banda(T,ps,{g=GRUESO,de=0,u=1,punta=1,r=46,orilla=2+g*.13,color,o=1}={}){
  if(u<=de||o<=.004)return '';

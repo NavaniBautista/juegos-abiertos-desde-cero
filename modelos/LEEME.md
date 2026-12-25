@@ -6,17 +6,17 @@ Cada archivo es un programa completo. Usa el lenguaje de Open Game Engine y corr
 cabal run subasta                       # aquí
 ```
 
-También en la [página del curso](https://navanibautista.github.io/juegos-abiertos-desde-cero/), y en el [motor original](../pruebas/LEEME.md). La excepción es `memorias`, que no es un juego y solo corre aquí.
+También en la [página](https://navanibautista.github.io/juegos-abiertos-desde-cero/#casos), y en el [motor original](../pruebas/LEEME.md). La excepción es `memorias`, que no es un juego y solo corre aquí.
 
 ## Para aprender el lenguaje
 
 | Modelo | Lección | Qué muestra |
 | --- | --- | --- |
-| [cafeteria](cafeteria.hs) | [9.1](https://navanibautista.github.io/juegos-abiertos-desde-cero/#contexto) | El lente de los primeros capítulos, puesto en su contexto |
-| [senal](senal.hs) | [9.2](https://navanibautista.github.io/juegos-abiertos-desde-cero/#creencias) | Azar, información incompleta y regla de Bayes |
-| [dilema](dilema.hs) | [9.3](https://navanibautista.github.io/juegos-abiertos-desde-cero/#lenguaje) | El dilema del prisionero en seis renglones |
-| [nombres](nombres.hs) | [9.4](https://navanibautista.github.io/juegos-abiertos-desde-cero/#informes) | Un nombre repetido que produce un equilibrio falso |
-| [cuaderno](cuaderno.hs) | [14.2](https://navanibautista.github.io/juegos-abiertos-desde-cero/#recorrido) | Una plantilla para tu propio análisis |
+| [cafeteria](cafeteria.hs) | [9.1](https://navanibautista.github.io/juegos-abiertos-desde-cero/curso/#contexto) | El lente de los primeros capítulos, puesto en su contexto |
+| [senal](senal.hs) | [9.2](https://navanibautista.github.io/juegos-abiertos-desde-cero/curso/#creencias) | Azar, información incompleta y regla de Bayes |
+| [dilema](dilema.hs) | [9.3](https://navanibautista.github.io/juegos-abiertos-desde-cero/curso/#lenguaje) | El dilema del prisionero en seis renglones |
+| [nombres](nombres.hs) | [9.4](https://navanibautista.github.io/juegos-abiertos-desde-cero/curso/#informes) | Un nombre repetido que produce un equilibrio falso |
+| [cuaderno](cuaderno.hs) | [14.2](https://navanibautista.github.io/juegos-abiertos-desde-cero/curso/#recorrido) | Una plantilla para tu propio análisis |
 
 ## Casos
 

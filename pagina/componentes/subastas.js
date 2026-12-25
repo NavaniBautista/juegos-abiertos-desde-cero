@@ -1,5 +1,5 @@
 // Las subastas: cuánto conviene ofrecer, el precio de salida y un lugar que se sortea.
-import {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,rect,hoja,cuadro,linea,pesos} from './trazos.js';
+import {K,n2,mezcla,entre,op,dice,numero,rect,hoja,cuadro,linea,pesos} from './trazos.js';
 import {dinero} from './elegir.js';
 
 // ---------- Las cuentas ----------

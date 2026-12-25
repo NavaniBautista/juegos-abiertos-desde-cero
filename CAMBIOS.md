@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.0.0 · 25 de diciembre de 2026
+
+* **Una página nueva.** Son cincuenta pasos, cada uno con una idea y una figura que llena la pantalla. Va del dilema del prisionero a trece casos de verdad. El curso de 47 lecciones sigue completo en `/curso/`, y los enlaces de antes llevan ahí.
+* **Con todo rigor.** Las definiciones y las proposiciones van numeradas. Las nueve proposiciones tienen su demostración al final.
+* **Programas.** Los lentes caben en 38 renglones y un motor que busca equilibrios, en 56. Los modelos de los casos también corren en la página.
+* **Voz.** El botón «Escuchar» cuenta cada paso y pasa solo al siguiente.
+* **En cualquier pantalla.** Las perillas se miden según el dibujo, y el dibujo se ve completo en el teléfono, de pie o de lado, en una tableta y en un monitor. En el curso, cada figura cabe junto con sus pasos, y al ampliarla los controles van a un lado.
+* **El repositorio.** La página vive en `pagina`, con su guía, sus pruebas, su voz y la herramienta que filma las animaciones del README.
+
 ## 1.1.0 · 24 de diciembre de 2026
 
 * **El dilema del principio.** Las dos personas deciden al mismo tiempo y a ciegas. Antes, la otra se ponía a pensar cuando ya habías contestado, como si lo supiera. Los pagos quedan siempre a la vista en su tabla de cuatro casillas, que enciende la que salió y marca con la que se compara. Salen de la misma tabla que usa el resto del curso.

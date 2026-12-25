@@ -1,35 +1,49 @@
 <p align="center">
-  <a href="https://navanibautista.github.io/juegos-abiertos-desde-cero/"><img src="imagenes/curso.gif" width="100%" alt="Un lente parametrizado trabajando. Entran un costo y un margen, sale un precio, regresan las tazas vendidas y sube la ganancia."></a>
+  <a href="https://navanibautista.github.io/juegos-abiertos-desde-cero/"><img src="imagenes/pagina.gif" width="100%" alt="Se mueve el margen de una cafetería y cambian los números de los seis cables de su caja. Después pasan la tabla del dilema, que se duplica con cada jugador, dos cajas conectadas, un equilibrio, una subasta y un billete que no se puede copiar."></a>
 </p>
 
 # Juegos abiertos desde cero
 
-**[Abrir el curso](https://navanibautista.github.io/juegos-abiertos-desde-cero/)** &nbsp;·&nbsp; [Modelos](modelos/LEEME.md) &nbsp;·&nbsp; [Motor](motor/LEEME.md) &nbsp;·&nbsp; [Presentación en LaTeX](presentacion/LEEME.md)
+**[Abrir la página](https://navanibautista.github.io/juegos-abiertos-desde-cero/)** &nbsp;·&nbsp; [Curso completo](https://navanibautista.github.io/juegos-abiertos-desde-cero/curso/) &nbsp;·&nbsp; [Modelos](modelos/LEEME.md) &nbsp;·&nbsp; [Motor](motor/LEEME.md) &nbsp;·&nbsp; [Presentación en LaTeX](presentacion/LEEME.md)
 
-Un curso animado de teoría de juegos, en español. Los juegos se arman con piezas, como un circuito. Cada pieza se dibuja, se escribe como fórmula y se programa en Haskell. El compilador corre dentro de la página, así que no hay que instalar nada.
+Un juego abierto es una caja con seis cables. Cuatro la unen a otras cajas y dos la unen a quien decide. Conectar dos cajas produce otra caja, y con esa sola operación se arman juegos completos y se encuentran sus equilibrios.
 
-Empieza con una caja que suma uno. Termina revisando subastas, sobornos y protocolos con el lenguaje de [Open Game Engine](https://github.com/CyberCat-Institute/open-game-engine), el motor que usan en el CyberCat Institute y en 20squares.
+La página lo desarrolla en cincuenta pasos, del dilema del prisionero a los modelos con los que se analizan subastas y protocolos. Cada paso tiene una idea y una figura. Los conceptos se definen, las proposiciones se demuestran y los programas en Haskell corren ahí mismo, sin instalar nada. También se puede escuchar.
 
 <table>
   <tr>
-    <td width="50%"><a href="https://navanibautista.github.io/juegos-abiertos-desde-cero/#ida-y-vuelta"><picture><source media="(prefers-color-scheme: dark)" srcset="imagenes/bidireccional-noche.gif"><img src="imagenes/bidireccional-dia.gif" alt="Lección 2.3. Una caja recibe un costo, entrega un precio, y de regreso trae las tazas vendidas y el pedido."></picture></a></td>
-    <td width="50%"><a href="https://navanibautista.github.io/juegos-abiertos-desde-cero/#lenguaje"><picture><source media="(prefers-color-scheme: dark)" srcset="imagenes/idioma-noche.gif"><img src="imagenes/idioma-dia.gif" alt="Lección 9.3. Cada campo del lenguaje del motor enciende el cable que le toca en el dibujo."></picture></a></td>
+    <td width="50%"><a href="https://navanibautista.github.io/juegos-abiertos-desde-cero/#componer"><img src="imagenes/componer.gif" alt="Un tostador y una cafetería conectados. Los precios pasan de izquierda a derecha, los pedidos y las ganancias regresan, y las dos cajas se cierran en una."></a></td>
+    <td width="50%"><a href="https://navanibautista.github.io/juegos-abiertos-desde-cero/#elegir"><img src="imagenes/elegir.gif" alt="Una barra por cada margen posible. Una línea baja hasta tocar la más alta. Después se conecta una multa y la mejor barra cambia."></a></td>
   </tr>
   <tr>
-    <td><a href="https://navanibautista.github.io/juegos-abiertos-desde-cero/#sobre-cerrado"><picture><source media="(prefers-color-scheme: dark)" srcset="imagenes/subasta-noche.gif"><img src="imagenes/subasta-dia.gif" alt="Lección 10.1. Lo que gana una persona con cada postura en una subasta de segundo precio y en una de primero."></picture></a></td>
-    <td><a href="https://navanibautista.github.io/juegos-abiertos-desde-cero/#un-secreto"><picture><source media="(prefers-color-scheme: dark)" srcset="imagenes/memorias-noche.gif"><img src="imagenes/memorias-dia.gif" alt="Lección 13.1. Un billete con cuatro memorias de un solo uso y una copia que no sabe contestar."></picture></a></td>
+    <td valign="top"><h3>Conectar</h3>La información avanza y los pagos regresan. Por eso el segundo cobra antes que el primero. Desde afuera, las dos cajas vuelven a ser una caja con seis cables.</td>
+    <td valign="top"><h3>Elegir</h3>Quien decide compara todas sus estrategias. Una multa es otra caja que se conecta en los mismos dos cables, y la decisión cambia sin tocar nada más.</td>
+  </tr>
+  <tr>
+    <td><a href="https://navanibautista.github.io/juegos-abiertos-desde-cero/#subastas"><img src="imagenes/subastas.gif" alt="Lo que gana Ana con cada postura en una subasta de segundo precio. Después, lo que recibe quien vende al subir el precio de salida."></a></td>
+    <td><a href="https://navanibautista.github.io/juegos-abiertos-desde-cero/#compromisos"><img src="imagenes/compromisos.gif" alt="La tabla del dilema. Al publicar una promesa que se cumple sola, dos casillas desaparecen y el equilibrio pasa de 1 y 1 a 2 y 2. Después, Ana cobra una cuota."></a></td>
+  </tr>
+  <tr>
+    <td valign="top"><h3>Subastar</h3>Si quien gana paga la segunda postura, conviene decir la verdad. Un precio de salida de $60 sube lo que se recibe de $30.56 a $47.78 en promedio.</td>
+    <td valign="top"><h3>Prometer</h3>Una promesa que se cumple sola lleva a las dos personas de ganar 1 a ganar 2. Si además tiene precio, la ganancia se la queda quien promete.</td>
   </tr>
 </table>
 
-## Qué hay en el curso
+## Qué hay en la página
 
-Son 47 lecciones en tres partes. Cada una trae una figura que se mueve y se puede tocar, un reto y un ejercicio. Todas menos una traen también un programa que se corre ahí mismo.
+| Sección | Contenido |
+| --- | --- |
+| [Dilema](https://navanibautista.github.io/juegos-abiertos-desde-cero/#dilema) | Juegos en forma normal, equilibrio de Nash y por qué una tabla no alcanza |
+| [Lente](https://navanibautista.github.io/juegos-abiertos-desde-cero/#lente) | La caja de seis cables y sus dos funciones, `get` y `put` |
+| [Componer](https://navanibautista.github.io/juegos-abiertos-desde-cero/#componer) y [armar](https://navanibautista.github.io/juegos-abiertos-desde-cero/#armar) | Una caja después de otra, una junto a otra, y el dilema escrito como un lente |
+| [Elegir](https://navanibautista.github.io/juegos-abiertos-desde-cero/#elegir) | Funciones de selección, juegos abiertos, reparametrización y equilibrio |
+| [Motor](https://navanibautista.github.io/juegos-abiertos-desde-cero/#motor) | Cómo se buscan y cómo se revisan los equilibrios, por partes, con azar y con creencias |
+| [Casos](https://navanibautista.github.io/juegos-abiertos-desde-cero/#casos) | Trece modelos de subastas, promesas, protocolos, billetes y una tanda |
+| [Rigor](https://navanibautista.github.io/juegos-abiertos-desde-cero/#rigor) | Las nueve proposiciones de la página con su demostración |
 
-| Parte | Capítulos | De qué trata |
-| --- | --- | --- |
-| Las piezas | 1 a 6 | Cajas, cables, lentes parametrizados y dos maneras de conectarlos. Sigue la [presentación](presentacion/LEEME.md) y termina con el dilema del prisionero en dos renglones |
-| El motor | 7 a 9 | Cómo se elige, cómo se encuentra un equilibrio de Nash y el lenguaje del motor profesional |
-| Casos de verdad | 10 a 14 | Subastas, promesas, protocolos, billetes que no se copian y un cuaderno para tu propio análisis |
+Se avanza con la rueda, con el dedo o con las flechas ← y →. El botón «Escuchar» cuenta cada paso con voz y pasa solo al siguiente.
+
+El [curso completo](https://navanibautista.github.io/juegos-abiertos-desde-cero/curso/) desarrolla los mismos temas con más calma. Son 47 lecciones en 14 capítulos, cada una con una figura que se controla, un reto y un ejercicio. Todas menos una tienen además un programa.
 
 ## Las preguntas que contestan los modelos
 
@@ -52,9 +66,9 @@ La [guía de los modelos](modelos/LEEME.md) dice qué cambia en cada uno respect
 
 ## Tres maneras de correrlos
 
-**En la página.** Abre una lección y pulsa Correr.
+**En la página.** Abra un [caso](https://navanibautista.github.io/juegos-abiertos-desde-cero/#casos) y oprima Correr.
 
-**En tu computadora.** Hace falta GHC y cabal, que se instalan con [GHCup](https://www.haskell.org/ghcup/). No hay otras dependencias.
+**En su computadora.** Hace falta GHC y cabal, que se instalan con [GHCup](https://www.haskell.org/ghcup/). No hay otras dependencias.
 
 ```sh
 git clone https://github.com/NavaniBautista/juegos-abiertos-desde-cero
@@ -62,7 +76,7 @@ cd juegos-abiertos-desde-cero
 cabal run subasta
 ```
 
-**En Open Game Engine.** Los mismos archivos compilan ahí sin cambiar una letra, menos `memorias`, que no es un juego. Por eso se pueden comparar los resultados.
+**En Open Game Engine**, el motor del CyberCat Institute y de 20squares. Los mismos archivos compilan ahí sin cambiar una letra, menos `memorias`, que no es un juego. Por eso se pueden comparar los resultados.
 
 ```haskell
 dilema = [opengame|
@@ -81,8 +95,8 @@ dilema = [opengame|
 ## Cómo se comprueba
 
 * **Contra el motor original.** Diecisiete modelos se corrieron en Open Game Engine y sus respuestas quedaron anotadas en [veredictos.txt](pruebas/veredictos.txt). `cabal test` exige que aquí salgan las mismas, con los mismos pagos.
-* **En dos compiladores.** Los 46 programas del curso dan la misma salida en GHC y en el Haskell que lleva la página.
-* **Figura por figura.** Se dibujan miles de cuadros en busca de errores, y se comprueba que ningún movimiento se rebobine y que cada reto tenga solución. En el juego del principio, además, que nada delate una respuesta antes de tiempo.
+* **En dos compiladores.** Los programas de la página y los del curso dan la misma salida en GHC y en el Haskell que corre en el navegador.
+* **Cuadro por cuadro.** Las figuras se dibujan completas, también los brincos de un paso a cualquier otro, y los números que muestran se vuelven a calcular.
 
 En [pruebas](pruebas/LEEME.md) está cómo repetirlo todo.
 
@@ -90,22 +104,23 @@ En [pruebas](pruebas/LEEME.md) está cómo repetirlo todo.
 
 | Carpeta | Contenido |
 | --- | --- |
+| [`pagina`](pagina/LEEME.md) | La página principal: su texto, sus figuras, sus programas y su voz |
+| [`curso`](curso/LEEME.md) | El curso de 47 lecciones y el compilador de Haskell que usan los dos |
 | [`modelos`](modelos/LEEME.md) | Los casos, un archivo por modelo |
 | [`motor`](motor/LEEME.md) | El motor bayesiano en un archivo y el traductor de su lenguaje |
 | [`codigo`](codigo) | El código de las lecciones 1 a 8. `Lentes.hs` es el de la presentación |
 | [`pruebas`](pruebas/LEEME.md) | La comparación con el motor original |
-| [`curso`](curso/LEEME.md) | El texto, las figuras y el generador de la página |
-| [`docs`](docs) | La página ya construida |
+| [`docs`](docs) | El sitio ya construido |
 | [`presentacion`](presentacion/LEEME.md) | Las 43 diapositivas, en PDF y en LaTeX |
 
-Para corregir algo o proponer un caso, lee [cómo contribuir](CONTRIBUIR.md). Lo que ha cambiado está en [CAMBIOS.md](CAMBIOS.md).
+Para corregir algo o proponer un caso, vea [cómo contribuir](CONTRIBUIR.md). Lo que ha cambiado está en [CAMBIOS.md](CAMBIOS.md).
 
 ## Citar
 
-GitHub arma la cita con el botón **Cite this repository**, a partir de [CITATION.cff](CITATION.cff). Si usas uno de los modelos, cita también su fuente original. Está en la [guía de los modelos](modelos/LEEME.md) y al final del curso.
+GitHub arma la cita con el botón **Cite this repository**, a partir de [CITATION.cff](CITATION.cff). Si usa uno de los modelos, cite también su fuente original. Está en la [guía de los modelos](modelos/LEEME.md).
 
 ## Créditos
 
-El curso es de **NeoCats**. Parte de su presentación y de [*Build Your Own Open Games Engine Bootcamp. Part I: Lenses*](https://cybercat.institute/2024/04/22/open-games-bootcamp-i/), de Daniele Palombi. La representación de estados, escalares y coestados sigue la [tesis de Bruno Gavranović](https://arxiv.org/abs/2403.13001).
+De **NeoCats**, a partir de su presentación y de [*Build Your Own Open Games Engine Bootcamp. Part I: Lenses*](https://cybercat.institute/2024/04/22/open-games-bootcamp-i/), de Daniele Palombi. La representación de estados, escalares y coestados sigue la [tesis de Bruno Gavranović](https://arxiv.org/abs/2403.13001).
 
-Los casos parten de [Open Game Engine](https://github.com/CyberCat-Institute/open-game-engine), del trabajo publicado por [20squares](https://github.com/20squares) y del [artículo de Genovese y Stambler](https://arxiv.org/abs/2512.21304) sobre dinero cuántico. El Haskell de la página es [MicroHs](https://github.com/augustss/MicroHs), de Lennart Augustsson. Las licencias de lo que no es nuestro están en [LICENCIAS-DE-TERCEROS.md](LICENCIAS-DE-TERCEROS.md).
+Los casos parten de [Open Game Engine](https://github.com/CyberCat-Institute/open-game-engine), del trabajo publicado por [20squares](https://github.com/20squares) y del [artículo de Genovese y Stambler](https://arxiv.org/abs/2512.21304) sobre dinero cuántico. El Haskell de la página es [MicroHs](https://github.com/augustss/MicroHs), de Lennart Augustsson, y su voz la genera una máquina, con [Supertonic 3](https://github.com/supertone-inc/supertonic). Las licencias de lo que no es nuestro están en [LICENCIAS-DE-TERCEROS.md](LICENCIAS-DE-TERCEROS.md).
