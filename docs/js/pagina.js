@@ -1108,6 +1108,269 @@ const armar={
 
 return {armar};
 })();
+const m_pagina_componentes_elegir_js=(()=>{
+// Elegir: la función k que ve quien decide, las reglas con las que se elige, el juego abierto y lo que pasa cuando son dos.
+const {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,signo,renglon,rect,sombra,hoja,banda,cuadro,linea,pesos}=m_pagina_componentes_trazos_js;
+const {cafe,AIRE}=m_pagina_componentes_lente_js;
+const {condena}=m_curso_componentes_juega_js;
+
+// ---------- La función k ----------
+// Con el costo y los clientes fijos, la cafetería se reduce a una ganancia por cada margen.
+const MARGENES=13,GANA=Array.from({length:MARGENES},(_,p)=>cafe({p,x:2}).q);
+// Dos maneras de cambiar la recompensa antes de que llegue a quien decide.
+const multa=(q,p)=>p>5?q-20:q,impuesto=q=>q*.75;
+const dinero=v=>Number.isInteger(v)?pesos(v):'$'+v.toFixed(2);
+const TOPE=90;                                                // hasta cuántos pesos caben en la hoja
+const HOJA={maquina:[60,46,880,440],cerca:[50,118,900,728],puente:[60,40,880,362],juego:[60,60,880,880]},YO=[372,118,256,207];
+const mez=(a,b,u)=>a.map((x,i)=>mezcla(x,b[i],u));
+const columna=(R,p)=>R[0]+26+(R[2]-52)/MARGENES*(p+.5);
+
+function grafica(R,E,letras=1){
+ const [x,y,w,h]=R,paso=(w-52)/MARGENES,base=y+h-82,esc=(h-150)/TOPE,g=paso*.74,l=mezcla(46,52,entre((h-440)/288)),t=mezcla(27,36,entre((h-362)/366)),solo=Math.max(E.puente,E.multa,E.imp);
+ let s='';
+ if(E.luz>0)s+=op(E.luz,rect(columna(R,E.p)-paso/2,y+14,paso,h-14,K.Ps));
+ GANA.forEach((q,p)=>{
+  const u=fase(E.visto,p,p+.85),v=mezcla(mezcla(q,multa(q,p),E.multa),impuesto(q),E.imp),cabe=fase(v-E.alto,-.9,0),luz=1-.8*E.filtro*(1-cabe),X=columna(R,p),a=Math.max(0,v*esc*u),b=q*esc*u;
+  if(b-a>1)s+=rect(X-g/2,base-b,g,b-a,K.Qs)+linea([[X-g/2,base-a],[X-g/2,base-b],[X+g/2,base-b],[X+g/2,base-a]],K.Q,2.5,{mas:'stroke-dasharray="7 6"'});
+  s+=op(luz,rect(X-g/2,base-a,g,a,K.Q)+(letras>0?op(letras*entre(u*2-1)*(1-solo*(1-cabe)),numero(X,base-Math.max(a,b)-12,solo>.5?dinero(v):q,{t:solo>.5?34:t,color:K.Qt})):''));
+  s+=op(luz,mover(X,y+h-43,rect(-l/2,-l/2,l,l,K.P,{s:K.tinta,g:6*E.filtro*cabe})+op(letras,numero(0,l*.24,p,{t:l*.62}))));
+ });
+ s+=linea([[x+18,base],[x+w-18,base]],K.tinta,4);
+ if(letras>0)s+=op(letras,renglon(x+w-30,y+58,[['k','mi'],[' : ','mr'],['P','mi','Pt'],[' → ','mr'],['Q','mi','Qt']],{t:46,ancla:'end'}));
+ if(E.lin>0){const Y=base-E.alto*esc,v=dinero(Math.round(E.alto*2)/2),an=v.length*20+30;s+=op(E.lin,linea([[x+18,Y],[x+w-18,Y]],K.tinta,6)+op(letras,rect(x+18,Y-52,an,52,K.tinta)+numero(x+18+an/2,Y-13,v,{t:38,color:K.blanco})))}
+ return s;
+}
+
+// ---------- La caja que hace las cuentas ----------
+const MAQUINA={top:660,w:216,h:178},PUENTE={top:716,w:196,h:124},ABIERTO={top:590,w:240,h:240};
+function maquina(E,R,abre,yo){
+ const {cerca,puente:u,p}=E,cx=mezcla(columna(R,p),500,abre),m=(a,b,c)=>mezcla(mezcla(a,b,u),c,abre),w=m(MAQUINA.w,PUENTE.w,ABIERTO.w),h=m(MAQUINA.h,PUENTE.h,ABIERTO.h),top=m(MAQUINA.top,PUENTE.top,ABIERTO.top)+300*cerca*(1-abre)*(1-u),o=1-entre(cerca*2.2)*(1-abre)*(1-u);
+ if(o<=0)return '';
+ const y0=mezcla(R[1]+R[3],yo[1]+yo[3],abre),i=cx-54,j=cx+54,q=Math.round(E.p),gana=GANA[q],t=(h<150?h*.86:h*.66),alto=entre((h-150)/28)*(1-abre);
+ let s='';
+ // En el juego abierto la caja recupera sus cuatro cables de los lados.
+ if(abre>0){const a=top+h*.29,b=top+h*.71,x=cx-w/2,z=cx+w/2,c=T=>[T,abre];s+=op(fase(abre,.5,1),banda('X',[[60,a],[x-AIRE,a]])+banda('S',[[x,b],[60+AIRE,b]])+banda('Y',[[z,a],[940-AIRE,a]])+banda('R',[[940,b],[z+AIRE,b]])+cuadro(140,a,'X','X',{l:80,c:'mi'})+cuadro(140,b,'S','S',{l:80,c:'mi'})+cuadro(860,a,'Y','Y',{l:80,c:'mi'})+cuadro(860,b,'R','R',{l:80,c:'mi'}))}
+ s+=banda('P',[[i,y0],[i,top-AIRE]])+banda('Q',[[j,top],[j,y0+AIRE]]);
+ const l=84-8*u,medio=mezcla((y0+top)/2,PUENTE.top-60,u*(1-abre)),v=n=>op(1-abre,cuadro(i,medio,'P',pesos(n),{l})+cuadro(j,medio,'Q',pesos(gana),{l}))+op(abre,cuadro(i,medio,'P','P',{l:84,c:'mi'})+cuadro(j,medio,'Q','Q',{l:84,c:'mi'}));
+ s+=v(q)+sombra(cx-w/2,top,w,h,{dx:10,dy:12,r:12})+rect(cx-w/2,top,w,h,K.blanco,{s:K.tinta,g:7,r:12})+dice(cx-t*.06,top+h/2+t*.33-30*alto,'A',{t,c:'ms'});
+ // Lo que ya está fijo se queda adentro: el costo y la respuesta de los clientes.
+ if(alto>0)s+=op(alto,cuadro(cx-58,top+h-40,'X','$2',{l:44,t:26})+`<g>${rect(cx-22,top+h-62,106,44,K.R)}<text x="${n2(cx+31)}" y="${n2(top+h-31)}" font-size="28" text-anchor="middle" fill="${K.blanco}"><tspan class="mr">29−2</tspan><tspan class="mi">y</tspan></text></g>`);
+ // El lente que se pone encima de los dos cables de arriba.
+ if(u>0){
+  const Y=506,H=88,W=330,o=u*(1-abre),neta=E.multa>.5?multa(gana,q):E.imp>.5?impuesto(gana):gana;
+  s+=op(o,cuadro(i,452,'P',pesos(q),{l:70})+cuadro(j+8,452,'Q',dinero(neta),{l:70})+sombra(cx-W/2,Y,W,H,{dx:9,dy:10,r:10})+rect(cx-W/2,Y,W,H,K.blanco,{s:K.tinta,g:7,r:10})
+   +op(1-E.multa-E.imp,dice(cx,Y+58,'sin cambios',{t:40,peso:600}))+op(E.multa,renglon(cx,Y+58,[['−$20',''],[' si ',''],['p','mi','Pt'],[' > 5','mr']],{t:42}))+op(E.imp,dice(cx,Y+58,'−25 %',{t:44,peso:600})));
+ }
+ return op(o,s);
+}
+
+// ---------- Dos personas ----------
+// Los pagos de tres juegos. La primera acción es el renglón y la segunda, la columna.
+const JUEGOS=[
+ {acciones:['calla','confiesa'],pagos:(a,b)=>[-condena(a,b),-condena(b,a)]},
+ {acciones:['tacos','pizza'],pagos:(a,b)=>a===b?(a?[1,2]:[2,1]):[0,0]},
+ {acciones:['águila','sol'],pagos:(a,b)=>a===b?[1,0]:[0,1]}];
+// Lo que acepta cada quien con argmax cuando la otra persona no se mueve, y los pares que aceptan las dos.
+const acepta=({pagos},a,b)=>[pagos(a,b)[0]>=pagos(1-a,b)[0],pagos(a,b)[1]>=pagos(a,1-b)[1]];
+const equilibrios=j=>[[0,0],[0,1],[1,0],[1,1]].filter(([a,b])=>acepta(j,a,b).every(Boolean));
+const X0=232,Y0=184,C=272,PASO=322;
+const pago=v=>v<0?'–'+-v:String(v);
+function mesa({juego,rev},o){
+ const J=JUEGOS[Math.round(juego)];let s='';
+ // Primero revisa quien elige el renglón, una columna a la vez. Luego, quien elige la columna, un renglón a la vez.
+ const uno=b=>fase(rev,b*.2,b*.2+.2),dos=a=>fase(rev,.42+a*.2,.62+a*.2),fin=fase(rev,.86,1);
+ for(const a of [0,1])for(const b of [0,1]){
+  const x=X0+b*PASO,y=Y0+a*PASO,[u,v]=J.pagos(a,b),[si,no]=acepta(J,a,b),p=si?uno(b):0,q=no?dos(a):0,m=C/2,ambos=si&&no?fin:0;
+  if(ambos>0)s+=op(ambos,rect(x-15,y-15,C+30,C+30,K.tinta));
+  s+=sombra(x,y,C,C,{dx:9,dy:11,o:ambos?0:.3})+rect(x,y,C,C,K.blanco)
+   +rect(x,a?y:y+C*(1-p),m,C*p,K.P)+rect(b?x+m:x+m+m*(1-q),y,m*q,C,K.P)
+   +linea([[x+m,y+22],[x+m,y+C-22]],K.tinta,4)
+   +numero(x+m/2,y+m+34,pago(u),{t:98,color:p>.5?K.tinta:K.R})+numero(x+m*1.5,y+m+34,pago(v),{t:98,color:q>.5?K.tinta:K.R});
+  if(ambos>0)s+=op(ambos,rect(x+m-112,y+C-14,224,54,K.tinta)+dice(x+m,y+C+25,'equilibrio',{t:39,peso:650,color:K.blanco}));
+ }
+ const J_=(i,n)=>`<tspan class="mi" font-size="50">J</tspan><tspan class="mr" font-size="32" dy="9">${i}</tspan><tspan dy="-9" dx="10" font-weight="600">${n}</tspan>`;
+ s+=[0,1].map(i=>`<text x="${X0+PASO*i+C/2}" y="${Y0-36}" font-size="42" text-anchor="middle" fill="${K.blanco}">${J_(2,J.acciones[i])}</text><text transform="translate(${X0-46} ${Y0+PASO*i+C/2}) rotate(-90)" font-size="42" text-anchor="middle" fill="${K.blanco}">${J_(1,J.acciones[i])}</text>`).join('');
+ return op(o,s);
+}
+
+const elegir={
+ alt:'Una hoja con trece barras rojas, la ganancia de cada margen, y debajo la caja de la cafetería que las calcula. Una línea baja hasta la barra más alta. Después, la hoja se vuelve la persona que decide, conectada al lente, y al final aparece la tabla de dos personas con lo que acepta cada una.',
+ inicio:{p:0,visto:0,luz:1,cerca:0,lin:0,alto:90,filtro:0,abre:0,puente:0,multa:0,imp:0,mesa:0,juego:0,rev:0},
+ pasos:[
+  {ms:7200,a:{p:u=>u<.84?u/.84*12:mezcla(12,4,suave((u-.88)/.12)),visto:u=>13*entre(u/.84)}},
+  {ms:2600,a:{p:6,luz:0,cerca:1,lin:1,alto:78,filtro:1},ventana:{p:[0,.3],luz:[0,.2],cerca:[0,.35],lin:[.3,.4],alto:[.4,.8],filtro:[.8,1]}},
+  {ms:1000,a:{alto:60}},
+  {ms:1700,a:{abre:1,alto:78}},
+  {ms:5000,a:{abre:0,cerca:0,puente:1,multa:1,alto:75,p:5,luz:1},ventana:{abre:[0,.24],cerca:[0,.24],puente:[.03,.3],luz:[.26,.32],multa:[.36,.46],alto:[.68,.8],p:[.82,.96]}},
+  {ms:4200,a:{mesa:1,rev:u=>u,luz:0,lin:0},ventana:{mesa:[0,.2],rev:[.22,1]}},
+  {ms:700,a:{}}
+ ],
+ dibuja(E){
+  const {cerca,puente,abre,mesa:m}=E;let s='';
+  if(m<1){
+   const R=mez(mez(HOJA.maquina,HOJA.cerca,cerca),HOJA.puente,puente),a=suave(abre),yo=mez(R,YO,a),z=yo[2]/R[2];
+   const hojas=mez(R,HOJA.juego,a);
+   let t=hoja(...hojas);
+   // El juego abierto es el lente de abajo con quien elige encima.
+   if(abre>0)t+=op(fase(abre,.6,1),rect(300,84,400,790,'none',{s:K.tinta,g:6,r:20,mas:'stroke-dasharray="22 15"'})+dice(772,168,'G',{t:104,c:'ms'}));
+   t+=maquina(E,R,a,yo);
+   t+=a<=0?grafica(R,E):op(fase(abre,.3,.8),sombra(yo[0],yo[1],yo[2],yo[3],{dx:10,dy:12}))+`<g transform="translate(${n2(yo[0]-R[0]*z)} ${n2(yo[1]-R[1]*yo[3]/R[3])}) scale(${n2(z*1e4)/1e4} ${n2(yo[3]/R[3]*1e4)/1e4})">${rect(...R,K.blanco)}${grafica(R,{...E,lin:E.lin},1-entre(abre*2.5))}</g>`+op(a,rect(...yo,'none',{s:K.tinta,g:7}))+op(fase(abre,.6,1),rect(yo[0]-16,yo[1]-26,72,66,K.tinta)+signo(yo[0]+20,yo[1]+20,'ε',{t:58,color:K.blanco}));
+   s+=op(1-entre(m*2.4),t);
+  }
+  if(m>.4)s+=mesa(E,entre((m-.4)/.6));
+  return s;
+ },
+ cuenta(E,k){
+  if(k===1||k===2){const n=GANA.filter(q=>q>=Math.round(E.alto)).length;return E.cerca>.9?[n,n===1?'margen aceptado':'márgenes aceptados']:null}
+  if(k===6||k===5&&E.rev>.86){const n=equilibrios(JUEGOS[Math.round(E.juego)]).length;return [n,n===1?'equilibrio':'equilibrios']}
+  return null;
+ },
+ extremos:{0:[{p:0},{p:12}],2:[{alto:30},{alto:90},{alto:78}],4:[{multa:0,imp:0,alto:78,p:6},{multa:0,imp:1,alto:58.5,p:6}],6:[{juego:1},{juego:2},{juego:2,rev:.5}]},
+ alEncender(yo,el){
+  const [margen,minimo]=['margen','minimo'].map(n=>el.querySelector(`input[name=${n}]`)),reglas=[...el.querySelectorAll('[data-regla]')],juegos=[...el.querySelectorAll('[data-juego]')];
+  this.pinta=(S,k)=>{
+   for(const [b,v] of [[margen,S.p],[minimo,S.alto]]){const n=Math.round(v);if(document.activeElement!==b&&Number(b.value)!==n)b.value=n;const t='$'+n;if(b.nextElementSibling.value!==t)b.nextElementSibling.value=t}
+   const cual=S.multa>.5?1:S.imp>.5?2:0;reglas.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===cual)));
+   juegos.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.round(S.juego))));
+  };
+  margen.addEventListener('input',()=>yo.pon({p:Number(margen.value),visto:13},0));
+  minimo.addEventListener('input',()=>yo.pon({alto:Number(minimo.value)},0));
+  const REGLAS=[{multa:0,imp:0,alto:78,p:6},{multa:1,imp:0,alto:75,p:5},{multa:0,imp:1,alto:58.5,p:6}];
+  reglas.forEach((b,i)=>b.addEventListener('click',()=>yo.pon(REGLAS[i],900)));
+  juegos.forEach((b,i)=>b.addEventListener('click',()=>yo.lleva({juego:i,rev:0},{rev:1},2600)));
+ }
+};
+
+return {MARGENES,multa,JUEGOS,acepta,equilibrios,elegir};
+})();
+const m_pagina_componentes_motor_js=(()=>{
+// El motor profesional: revisar una propuesta en lugar de buscar entre todas, el contexto de cada pieza, su lenguaje y el azar.
+const {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,signo,rect,forma,sombra,hoja,banda,cuadro,linea,pesos}=m_pagina_componentes_trazos_js;
+const {cadena}=m_pagina_componentes_componer_js;
+const {AIRE}=m_pagina_componentes_lente_js;
+
+// El tostador y la cafetería fijan sus márgenes sobre el mismo café. Once opciones cada quien, de $0 a $10.
+const OPCIONES=11;
+const opciones=Array.from({length:OPCIONES},(_,i)=>i);
+const gana=(p,q)=>{const v=cadena({p,q,x:2});return [v.gp,v.gq]};
+const mejor=v=>v.indexOf(Math.max(...v));
+// Lo que diría el informe de una propuesta: lo que gana cada quien, su mejor desviación y lo que ganaría con ella.
+function informe(p,q){
+ const uno=opciones.map(d=>gana(d,q)[0]),dos=opciones.map(d=>gana(p,d)[1]),fila=(v,yo)=>{const m=mejor(v);return {yo,gana:v[yo],mejor:v[m]>v[yo]?m:yo,seria:v[m],v}};
+ return [fila(uno,p),fila(dos,q)];
+}
+
+// ---------- Los 121 perfiles ----------
+function malla({busca,lupa,ver,p,q}){
+ const L=mezcla(66,43,lupa),X0=512-L*OPCIONES/2,Y0=mezcla(178,132,lupa),P=Math.round(p),Q=Math.round(q),lado=L*.86,filas=informe(P,Q),tope=filas.map(f=>Math.max(1,...f.v));
+ const casa=(a,b)=>[X0+L*(b+.5),Y0+L*(a+.5)],celda=(a,b,f,o,g=0)=>{const [x,y]=casa(a,b);return rect(x-lado/2,y-lado/2,lado,lado,f,{s:K.blanco,g,mas:o<1?`opacity="${n2(o)}"`:''})};
+ let s=op(1-lupa,`<path d="${opciones.flatMap(a=>opciones.map(b=>{const [x,y]=casa(a,b);return `M${n2(x-lado/2)} ${n2(y-lado/2)}h${n2(lado)}v${n2(lado)}h${n2(-lado)}z`})).join('')}" fill="none" stroke="${K.blanco}" stroke-width="2.5" opacity=".4"/>`);
+ for(const a of opciones)for(const b of opciones){
+  const u=entre(busca*121-(a*OPCIONES+b)),cruz=a===P||b===Q,k=a===P&&b===Q?1:b===Q?filas[0].v[a]/tope[0]:filas[1].v[b]/tope[1];
+  if(u>0)s+=celda(a,b,K.P,u*mezcla(1,cruz?.26+.74*Math.max(0,k):.13,lupa));
+ }
+ const halla=fase(busca,.96,1)*(1-lupa);if(halla>0)s+=op(halla,celda(4,4,K.P,1,8));
+ if(lupa>0){
+  s+=op(lupa,celda(P,Q,K.P,1,7));
+  // Una flecha hacia lo que cada quien preferiría.
+  const [x,y]=casa(P,Q);
+  if(filas[0].mejor!==P){const [,y1]=casa(filas[0].mejor,Q),t=Math.sign(y1-y);s+=banda('',[[x,y+t*lado*.62],[x,y1+t*lado*.3]],{g:7,color:K.blanco,orilla:0,u:ver,o:entre(ver*3)})}
+  if(filas[1].mejor!==Q){const [x1]=casa(P,filas[1].mejor),t=Math.sign(x1-x);s+=banda('',[[x+t*lado*.62,y],[x1+t*lado*.3,y]],{g:7,color:K.blanco,orilla:0,u:ver,o:entre(ver*3)})}
+ }
+ const t=L*.44;
+ s+=opciones.map(i=>numero(X0-26,Y0+L*(i+.5)+t*.34,i,{t,color:K.blanco})+numero(X0+L*(i+.5),Y0-16,i,{t,color:K.blanco})).join('');
+ s+=`<text transform="translate(${n2(X0-64)} ${n2(Y0+L*5.5)}) rotate(-90)" font-size="38" font-weight="600" text-anchor="middle" fill="${K.blanco}">tostador</text>`+dice(X0+L*OPCIONES,Y0-58,'cafetería',{t:38,peso:600,color:K.blanco,ancla:'end'});
+ // El informe, un renglón por persona.
+ if(ver>0)s+=[['Tostador',668],['Cafetería',744]].map(([n,Y],i)=>{const f=filas[i],u=fase(ver,.3*i,.3*i+.6);return op(u,dice(112,Y+13,n,{t:38,peso:600,color:K.blanco,ancla:'start'})+cuadro(384,Y,'P',pesos(f.yo),{l:60})+cuadro(500,Y,'Q',pesos(f.gana),{l:60})
+  +(f.mejor===f.yo?dice(566,Y+13,'no cambia',{t:38,peso:600,color:K.blanco,ancla:'start'}):banda('',[[562,Y],[650,Y]],{g:7,color:K.blanco,orilla:0})+cuadro(706,Y,'P',pesos(f.mejor),{l:60})+cuadro(822,Y,'Q',pesos(f.seria),{l:60})))}).join('');
+ return s;
+}
+
+// ---------- El contexto de una pieza ----------
+const CX=[355,645],W=160,H=170,T0=612,A=662,B=732;
+const picoIzq=(x,y,w,h)=>[[x,y],[x+w*.34,y-h/2],[x+w,y-h/2],[x+w,y+h/2],[x+w*.34,y+h/2]],picoDer=(x,y,w,h)=>[[x,y-h/2],[x+w*.66,y-h/2],[x+w,y],[x+w*.66,y+h/2],[x,y+h/2]];
+const pico=(ps,dx=9,dy=11)=>forma(ps.map(([x,y])=>[x+dx,y+dy]),'#0d1020',{mas:'opacity=".3"'})+forma(ps,K.blanco,{s:K.tinta,g:7});
+function piezas({foco,marcos}){
+ const v=cadena({p:4,q:4,x:2}),cx=mezcla(CX[0],CX[1],foco),k=opciones.map(d=>gana(d,4)[0]),m=(A+B)/2,y0=140,h=250,w=344,x0=cx-w/2,paso=(w-36)/OPCIONES;
+ let s='';
+ s+=banda('X',[[140,A],[CX[0]-W/2-AIRE,A]])+banda('S',[[CX[0]-W/2,B],[140+AIRE,B]])+banda('Y',[[CX[0]+W/2,A],[CX[1]-W/2-AIRE,A]])+banda('R',[[CX[1]-W/2,B],[CX[0]+W/2+AIRE,B]])+banda('Z',[[CX[1]+W/2,A],[860-AIRE,A]])+banda('T',[[860,B],[CX[1]+W/2+AIRE,B]]);
+ s+=[[207,A,'X',pesos(v.x)],[207,B,'S',v.s],[500,A,'Y',pesos(v.y)],[500,B,'R',v.r],[793,A,'Z',pesos(v.z)],[793,B,'T',v.t]].map(([x,y,T,q])=>cuadro(x,y,T,q,{l:58})).join('');
+ s+=banda('P',[[cx-50,y0+h],[cx-50,T0-22]])+banda('Q',[[cx+50,T0],[cx+50,y0+h+AIRE]])+cuadro(cx-50,498,'P','$4',{l:72})+cuadro(cx+54,498,'Q','$36',{l:72});
+ s+=pico(picoIzq(18,m,122,150))+numero(98,m+15,'$2',{t:44,color:K.Xt})+pico(picoDer(860,m,122,150))+`<text x="909" y="${m+11}" font-size="33" text-anchor="middle" fill="${K.tinta}"><tspan class="mr">29−2</tspan><tspan class="mi" fill="${K.Zt}">z</tspan></text>`;
+ // La pieza que se revisa crece y lleva un marco dorado.
+ s+=[0,1].map(i=>{const u=i?foco:1-foco;return mover(CX[i],T0+H/2,op(u,rect(-W/2-13,-H/2-13,W+26,H+26,K.P,{r:20}))+sombra(-W/2,-H/2,W,H,{dx:9,dy:11,r:12})+rect(-W/2,-H/2,W,H,K.blanco,{s:K.tinta,g:7,r:12})+dice(-7,38,'AB'[i],{t:116,c:'ms'}),1+.06*u)}).join('');
+ // La función k que ve esa pieza: sus once opciones, con todo lo demás fijo.
+ s+=hoja(x0,y0,w,h,{dx:9,dy:11})+k.map((q,d)=>{const x=x0+18+paso*(d+.5),a=q*4.1,o=d===4?1:.24;return op(o,rect(x-paso*.36,y0+h-56-a,paso*.72,a,K.Q)+rect(x-paso*.4,y0+h-46,paso*.8,paso*.8,K.P))}).join('')+linea([[x0+16,y0+h-54],[x0+w-16,y0+h-54]],K.tinta,4)+numero(x0+18+paso*4.5,y0+h-66-36*4.1,'36',{t:32,color:K.Qt})+rect(x0-16,y0-24,72,62,K.tinta);
+ s+=op(1-foco,signo(x0+20,y0+20,'ε',{t:56,color:K.blanco}))+op(foco,signo(x0+20,y0+20,'ε′',{t:56,color:K.blanco}));
+ // Lo que ya pasó y lo que falta, vistos desde ella.
+ const marco=(a,b,n)=>rect(a,T0-44,b-a,H+88,'none',{s:K.blanco,g:6,r:18,mas:'stroke-dasharray="20 14"'})+dice((a+b)/2,T0+H+98,n,{t:42,peso:650,color:K.blanco});
+ return s+op(marcos,marco(5,mezcla(156,452,foco),'historia')+marco(mezcla(548,844,foco),995,'futuro'));
+}
+
+// ---------- El lenguaje ----------
+// Cada renglón de un bloque es un cable, y el cable sale de su renglón.
+const TARJETA={x:24,w:656,h:80},PAGOS=806;
+function tarjeta(y,nombre,sale,entra,u){
+ const {x,w,h}=TARJETA,fila=(i,T,campo,valor)=>rect(x,y+i*h,194,h,K[T])+dice(x+97,y+i*h+h/2+10,campo,{t:30,c:'mt',color:K.blanco})+dice(x+214,y+i*h+h/2+10,valor,{t:29,c:'mt',ancla:'start'});
+ return op(u,sombra(x,y,w,h*3,{dx:9,dy:11})+rect(x,y,w,h*3,K.blanco)+fila(0,'N','operation',`dependentDecision "${nombre}"`)+fila(1,'Y','outputs',sale)+fila(2,'R','returns',entra)+linea([[x+194,y+h],[x+w,y+h]],K.raya,2.5)+linea([[x+194,y+2*h],[x+w,y+2*h]],K.raya,2.5));
+}
+function bloque(u){
+ const {x,w,h}=TARJETA,D=x+w,ys=[176,566],v=fase(u,.35,.7),r=fase(u,.6,1);
+ let s=dice(x,130,'[opengame|',{t:42,c:'mt',color:K.blanco,ancla:'start'})+dice(x,878,'|]',{t:42,c:'mt',color:K.blanco,ancla:'start'});
+ s+=ys.map((y,i)=>banda('Y',[[D,y+h*1.5],[PAGOS-AIRE,y+h*1.5]],{u:v})+banda('R',[[PAGOS,y+h*2.5],[D+AIRE,y+h*2.5]],{u:r})+op(v,cuadro(741,y+h*1.5,'Y','ab'[i],{l:58,c:'mi'}))+op(r,cuadro(741,y+h*2.5,'R','u_'+(i+1),{l:58,c:'mi'}))).join('');
+ s+=pico([[PAGOS,206],[PAGOS+92,206],[PAGOS+172,491],[PAGOS+92,776],[PAGOS,776]])+signo(PAGOS+72,512,'U',{t:120})+dice(PAGOS+74,570,'pagos',{t:34,peso:600,color:K.gris});
+ return s+tarjeta(ys[0],'Ana','a','fst (pagos a b)',fase(u,0,.3))+tarjeta(ys[1],'Beto','b','snd (pagos a b)',fase(u,.12,.42));
+}
+
+// ---------- Azar y creencias ----------
+// Cien teléfonos usados, setenta buenos. La revisión acierta con probabilidad a. Cuántos hay de cada clase en cada dictamen.
+const reparto=a=>({bb:70*a,bm:30*(1-a),mb:70*(1-a),mm:30*a});
+const conviene=(b,m)=>Math.abs(b-m)<1e-9?'da lo mismo':b>m?'conviene comprar':'conviene pasar';
+function cien({cien:u,separa,acierto}){
+ const a=acierto/100,n1=70*a,n2_=30*(1-a),L=49,puesto=(lado,j)=>[(lado?552:58)+(j%8)*L+L/2,186+Math.floor(j/8)*L+L/2],junto=i=>[164+(i%10)*68+34,150+Math.floor(i/10)*68+34];
+ // Quien cambia de dictamen se forma al final de su grupo, así los demás no se mueven de su lugar.
+ const lugar=(lado,j)=>{const i=Math.max(0,Math.floor(j+1e-9)),f=suave(Math.max(0,j)-i),p=puesto(lado,i),q=puesto(lado,i+1);return f>0?[mezcla(p[0],q[0],f),mezcla(p[1],q[1],f)]:p};
+ let s='';
+ for(let i=0;i<100;i++){
+  const bueno=i<70,j=i-70,izq=suave(entre(bueno?n1-i:n2_-j)),p=junto(i),A_=lugar(0,bueno?i:n1+j),B_=lugar(1,bueno?69-i:70-n1+29-j),t=fase(separa,.35*(i%10)/10,.35*(i%10)/10+.6),e=fase(u,.6*i/100,.6*i/100+.3),l=mezcla(56,40,t);
+  const x=mezcla(p[0],mezcla(B_[0],A_[0],izq),t),y=mezcla(p[1],mezcla(B_[1],A_[1],izq),t);
+  if(e>0)s+=op(e,bueno?rect(x-l/2,y-l/2,l,l,K.blanco):rect(x-l/2+2.5,y-l/2+2.5,l-5,l-5,'none',{s:K.blanco,g:5}));
+ }
+ const fin=fase(separa,.8,1),r=reparto(Math.round(acierto)/100);
+ s+=op(fin,[[254,'dictamen bueno',r.bb,r.bm],[748,'dictamen malo',r.mb,r.mm]].map(([x,t,b,m])=>dice(x,158,t,{t:42,peso:650,color:K.blanco})+dice(x,706,`${Math.round(b)} de ${Math.round(b+m)} sirven`,{t:46,c:'rm',peso:700,color:K.blanco})+dice(x,760,conviene(b,m),{t:36,peso:600,color:K.blanco})).join(''));
+ return s+op(fase(u,.7,1),rect(608,44,34,34,K.blanco)+dice(656,73,'sirve',{t:34,peso:600,color:K.blanco,ancla:'start'})+rect(767,46.5,29,29,'none',{s:K.blanco,g:5})+dice(812,73,'no sirve',{t:34,peso:600,color:K.blanco,ancla:'start'}));
+}
+
+const motor={
+ alt:'Una cuadrícula de 121 casillas, una por cada par de márgenes. Después solo quedan encendidos un renglón y una columna, los de la propuesta que se revisa. Luego, dos cajas conectadas con los marcos de su historia y su futuro, un bloque de código cuyos renglones son cables de colores y cien cuadros que se separan según el dictamen de una revisión.',
+ inicio:{busca:0,lupa:0,ver:0,p:3,q:3,red:1,cad:0,marcos:0,foco:0,campos:0,cien:0,separa:0,acierto:80},
+ pasos:[
+  {ms:4200,a:{busca:u=>u}},
+  {ms:2400,a:{lupa:1,ver:1},ventana:{lupa:[0,.45],ver:[.5,1]}},
+  {ms:2000,a:{red:0,cad:1,marcos:1},ventana:{red:[0,.25],cad:[.2,.5],marcos:[.6,1]}},
+  {ms:1700,a:{foco:1}},
+  {ms:2600,a:{cad:0,marcos:0,campos:u=>u},ventana:{cad:[0,.2],marcos:[0,.1],campos:[.15,1]}},
+  {ms:4600,a:{campos:0,cien:u=>u,separa:u=>u},ventana:{campos:[0,.12],cien:[.1,.45],separa:[.55,1]}}
+ ],
+ dibuja(E){
+  const {red,cad,campos,cien:c}=E;
+  return op(red,red>0?malla(E):'')+op(cad,cad>0?mover(30,24,piezas(E),.94):'')+(campos>0?op(entre(campos*4),mover(26,24,bloque(campos),.95)):'')+(c>0?op(entre(c*8),cien(E)):'');
+ },
+ cuenta(E,k){
+  if(k===0)return [Math.min(121,Math.round(E.busca*121)),'perfiles recorridos'];
+  if(k===1){const f=informe(Math.round(E.p),Math.round(E.q));return [2*OPCIONES,f.every(x=>x.mejor===x.yo)?'cuentas. Es un equilibrio':'cuentas']}
+  return k===5&&E.cien>.5?[100,'teléfonos usados']:null;
+ },
+ extremos:{1:[{p:0,q:0},{p:10,q:10},{p:4,q:4},{p:0,q:10}],5:[{acierto:50},{acierto:100},{acierto:70},{acierto:63.3}]},
+ alEncender(yo,el){
+  const bs=['tostador','cafeteria','acierto'].map(n=>el.querySelector(`input[name=${n}]`)),claves=['p','q','acierto'];
+  this.pinta=S=>bs.forEach((b,i)=>{const n=Math.round(S[claves[i]]);if(document.activeElement!==b&&Number(b.value)!==n)b.value=n;const t=i<2?'$'+n:n+' %';if(b.nextElementSibling.value!==t)b.nextElementSibling.value=t});
+  bs.forEach((b,i)=>b.addEventListener('input',()=>yo.pon({[claves[i]]:Number(b.value)},i<2?0:450)));
+ }
+};
+
+return {OPCIONES,gana,informe,reparto,conviene,motor};
+})();
 const m_pagina_componentes_figuras_js=(()=>{
 // Los muros de la página, por nombre. El generador los usa para dejar escrito el primer cuadro de cada uno.
 const {portada}=m_pagina_componentes_portada_js;
@@ -1115,7 +1378,9 @@ const {dilema}=m_pagina_componentes_dilema_js;
 const {lente}=m_pagina_componentes_lente_js;
 const {componer}=m_pagina_componentes_componer_js;
 const {armar}=m_pagina_componentes_armar_js;
-const figuras={portada,dilema,lente,componer,armar};
+const {elegir}=m_pagina_componentes_elegir_js;
+const {motor}=m_pagina_componentes_motor_js;
+const figuras={portada,dilema,lente,componer,armar,elegir,motor};
 
 return {figuras};
 })();
@@ -1457,15 +1722,15 @@ const detener=()=>turno?.('alto');
 // ---------- Mensajes del compilador, en español ----------
 const casos=[
  [/type mismatch\s+expected: ([\s\S]+?)\n\s+actual:\s+([^\n]+)/,(_,a,b)=>`Los tipos no coinciden. Se esperaba <code>${a.trim()}</code> y llegó <code>${b.trim()}</code>.`],
- [/undefined value: (\S+)/,(_,n)=>`No conozco el nombre <code>${n}</code>. Revisa cómo está escrito o si falta definirlo.`],
+ [/undefined value: (\S+)/,(_,n)=>`No conozco el nombre <code>${n}</code>. Puede estar mal escrito o sin definir.`],
  [/undefined (?:type|type constructor|class): (\S+)/,(_,n)=>`No conozco el tipo <code>${n}</code>.`],
  [/undefined (?:constructor|pattern): (\S+)/,(_,n)=>`No conozco el constructor <code>${n}</code>.`],
  [/no instance for \(?Show \(?(.*-&gt;.*?)\)*\s*(?:\n|$)/,(_,t)=>`No se puede mostrar una función (<code>${t}</code>). Le falta algún argumento.`],
- [/no instance for \(Show (.+?)\)\s*(?:\n|$)/,(_,t)=>`Haskell no sabe cómo mostrar un valor de tipo <code>${t}</code>. Agrega <code>deriving Show</code> a su definición.`],
+ [/no instance for \(Show (.+?)\)\s*(?:\n|$)/,(_,t)=>`Haskell no sabe cómo mostrar un valor de tipo <code>${t}</code>. Hace falta <code>deriving Show</code> en su definición.`],
  [/no instance for \(IsString (.+?)\)\s*(?:\n|$)/,(_,t)=>`Aquí hay un texto entre comillas, pero ${/^[a-z]\w*$/.test(t)?'se necesita otra cosa':`se necesita un <code>${t}</code>`}.`],
  [/no instance for \((?:Num|Fractional) (.+?)\)\s*(?:\n|$)/,(_,t)=>`Aquí hay un número, pero se necesita <code>${t}</code>.`],
  [/no instance for \((.+?)\)\s*(?:\n|$)/,(_,t)=>`Falta la instancia <code>${t}</code>.`],
- [/error: syntax/,()=>'No pude leer el programa a partir de aquí. Revisa paréntesis, comas, flechas y sangría.'],
+ [/error: syntax/,()=>'No pude leer el programa a partir de aquí. Suele ser un paréntesis, una coma, una flecha o la sangría.'],
  [/occurs check[^\n]*: (.+)/,(_,t)=>`Un tipo tendría que contenerse a sí mismo (<code>${t}</code>). Suele faltar o sobrar un argumento.`],
  [/_ cannot be used as a variable/,()=>'Aquí queda un hueco <code>_</code> por completar.'],
  [/Module not found: (\S+)/,(_,m)=>`No encuentro el módulo <code>${m}</code>.`],
@@ -1493,16 +1758,17 @@ function autonomo(codigo,motor){
   return pragmas+'\nmodule Main where\n\n'+suyas+'\n\n'+cuerpo(m)+'\n\n-- ===== Tu programa =====\n'+cuerpo(c).replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n')+'\n';
  }
  // Lo que el programa oculta de un módulo con hiding se quita también de la copia.
- const ocultos=[...codigo.matchAll(/^import (?:Arena|Juegos) hiding \((.*)\)\s*$/gm)].flatMap(m=>m[1].split(',').map(x=>x.trim().replace(/^\((.+)\)$/,'$1')));
+ const ocultos=[...codigo.matchAll(/^import (?:Arena|Juegos|Lentes) hiding \((.*)\)\s*$/gm)].flatMap(m=>m[1].split(',').map(x=>x.trim().replace(/^\((.+)\)$/,'$1')));
  const literal=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const oculta=s=>ocultos.reduce((t,n)=>t.split(/\n(?=\n*-- \| )/).filter(b=>!new RegExp('^\\(?'+literal(n)+'\\)? +::','m').test(b)).join('\n').replace(/^infixr 4 .*$/m,l=>{const v=l.slice(9).split(',').map(x=>x.trim()).filter(x=>x!==n);return v.length?'infixr 4 '+v.join(', '):''}),s);
- const quita=s=>oculta(s.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import (Arena|Juegos)\b.*\n/gm,''));
+ const quita=s=>oculta(s.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import (Arena|Juegos|Lentes)\b.*\n/gm,''));
  const usa=importa(codigo),piezas=[];
  const juegos=usa.some(l=>/^import Juegos\b/.test(l)),arena=juegos||usa.some(l=>/^import Arena\b/.test(l));
- const otras=usa.filter(l=>!/^import (Arena|Juegos)\b/.test(l));
+ const otras=usa.filter(l=>!/^import (Arena|Juegos|Lentes)\b/.test(l));
  if(arena)piezas.push(quita(motor['Arena.hs']));
  if(juegos)piezas.push(quita(motor['Juegos.hs']));
- return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+codigo.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^import .*\n/gm,'').trim()+'\n';
+ if(usa.some(l=>/^import Lentes\b/.test(l)))piezas.push(quita(motor['Lentes.hs']));
+ return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+codigo.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import .*\n/gm,'').trim()+'\n';
 }
 
 // Una expresión se evalúa en un módulo aparte que importa el programa.
@@ -1593,7 +1859,7 @@ function talleres(datos,motor,almacen){
     if(r.estado!==0){falla(r);return false}
     escribe(limpia(r.texto)||'<span class="nada">El programa terminó sin escribir nada.</span>');
     const bien=normal(r.texto)===normal(d.esperado);
-    avisa(t,bien?'':`Corrió en ${(r.ms/1000).toFixed(1)} s. Compara con la salida que buscamos.`);
+    avisa(t,bien?'':`Corrió en ${(r.ms/1000).toFixed(1)} s. La salida es distinta de la que se espera.`);
     if(bien)logra(true);
     return bien;
    });
@@ -1620,7 +1886,7 @@ function talleres(datos,motor,almacen){
   });
   $('.copia',t).addEventListener('click',async e=>{
    const b=e.currentTarget;
-   try{await navigator.clipboard.writeText(ed.valor);b.textContent='Copiado'}catch{ed.area.select();b.textContent='Usa Ctrl+C'}
+   try{await navigator.clipboard.writeText(ed.valor);b.textContent='Copiado'}catch{ed.area.select();b.textContent='Con Ctrl+C'}
    setTimeout(()=>{b.textContent='Copiar'},1600);
   });
   $('.baja',t).addEventListener('click',()=>{

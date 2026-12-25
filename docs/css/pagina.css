@@ -1,7 +1,7 @@
 /* La página principal: muros de un solo color, los cables del LaTeX a todo lo ancho y los enunciados en sus cuadros.
    Las letras, los colores y los programas vienen de piezas.css. Los muros son iguales de día y de noche. */
 :root{
- --mP:#eba300;--mQ:#e0201b;--mX:#0052cc;--mS:#00a33a;--mY:#e6178a;--mR:#7c3aed;--mN:#1e2230;--mE:#0f766e;
+ --mP:#eba300;--mQ:#e0201b;--mX:#0052cc;--mS:#00a33a;--mY:#e6178a;--mR:#7c3aed;--mN:#1e2230;--mE:#0f766e;--mV:#3b1a7a;
  --alto:3.5rem;--sube:4.5rem;--caida:13px 15px 0 rgba(13,16,32,.3);--ope-s:#f5f1fe;scrollbar-gutter:auto
 }
 :root[data-tema=noche]{--ope-s:#221b38}
@@ -69,6 +69,8 @@ h2{font-size:clamp(1.95rem,3.1vw,2.85rem);line-height:1.08;letter-spacing:-.024e
 .cuadro.ope{padding:0 1.25rem 1.05rem;border:3px solid var(--mR);background:var(--ope-s)}
 .cuadro.ope h3{margin:0 -1.25rem .75rem;padding:.42rem 1.25rem .5rem;background:var(--mR);color:#fff;font-size:1.13rem;line-height:1.35}
 .cuadro a{color:inherit}
+/* El nombre de un campo, con el color de su cable */
+:is(.paso,.explica) code:is(.X,.Y,.R,.S){color:#fff}code.X{background:var(--mX)}code.Y{background:var(--mY)}code.R{background:var(--mR)}code.S{background:var(--mS)}
 .formula{overflow-x:auto;overflow-y:hidden;padding:.1rem 0;scrollbar-width:thin}
 .katex-display,.katex-display>.katex{text-align:left}
 

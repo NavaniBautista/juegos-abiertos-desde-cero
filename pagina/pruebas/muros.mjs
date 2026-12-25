@@ -7,6 +7,8 @@ import {trocea} from '../../curso/componentes/cose.js';
 import {condena} from '../../curso/componentes/juega.js';
 import {cafe} from '../componentes/lente.js';
 import {anosDe} from '../componentes/dilema.js';
+import {GANA,multa,impuesto,JUEGOS,equilibrios} from '../componentes/elegir.js';
+import {informe,reparto,conviene,OPCIONES} from '../componentes/motor.js';
 
 const fallas=new Set(),pide=(v,m)=>{if(!v)fallas.add(m)};
 let cuadros=0,pasos=0;
@@ -46,5 +48,18 @@ for(let n=2;n<=10;n++){
  pide(equilibrios.length===1&&equilibrios[0].c===n,`con ${n} personas el único equilibrio debe ser que todas confiesen`);
  pide(cuantas===1&&equilibrios[0]?.suma===tope,`con ${n} personas la casilla más oscura debe ser la del equilibrio`);
 }
+// Elegir: la barra más alta, las que alcanzan una línea, la multa, el impuesto y los tres juegos.
+const mejores=v=>v.flatMap((q,p)=>q===Math.max(...v)?[p]:[]).join();
+pide(GANA.every((q,p)=>q===p*(25-2*p)),'k(p) debe ser p(25−2p)');
+pide(GANA.filter(q=>q>=60).length===6&&!GANA.some(q=>q>78),'con $60 se aceptan seis márgenes y por encima de $78, ninguno');
+pide(mejores(GANA.map(multa))==='5'&&mejores(GANA.map(impuesto))==='6','con la multa conviene 5 y con el impuesto sigue conviniendo 6');
+pide(JUEGOS.map(j=>equilibrios(j).length).join()==='1,2,0'&&equilibrios(JUEGOS[0]).join()==='1,1','los tres juegos deben tener 1, 2 y 0 equilibrios');
+// El motor: un solo equilibrio entre 121 perfiles, lo que dice el informe de la propuesta inicial y los cien teléfonos.
+const pares=[];for(let p=0;p<OPCIONES;p++)for(let q=0;q<OPCIONES;q++)if(informe(p,q).every(f=>f.mejor===f.yo))pares.push([p,q].join());
+pide(pares.join(' ')==='4,4','el único equilibrio de la cadena debe ser (4, 4)');
+pide(informe(3,3).every(f=>f.gana===39&&f.mejor===5&&f.seria===45),'con $3 y $3 cada quien gana 39 y con 5 ganaría 45');
+pide(11**10===25937424601,'11 a la 10');
+{const r=reparto(.8),n=x=>Math.round(x);pide([r.bb,r.bm,r.mb,r.mm].map(n).join()==='56,6,14,24','con 80 % los teléfonos se reparten 56, 6, 14 y 24')}
+pide([.8,.7,.6].map(a=>conviene(reparto(a).mb,reparto(a).mm)).join()==='conviene pasar,da lo mismo,conviene comprar','la decisión con dictamen malo cambia en 70 %');
 if(fallas.size){console.error([...fallas].slice(0,30).join('\n'));process.exit(1)}
 console.log(`Muros: ${Object.keys(figuras).length} figuras, ${pasos} pasos y ${cuadros} cuadros sin errores. Las cuentas cuadran.`);

@@ -4,8 +4,8 @@
 //   <enunciado tipo id titulo>   un cuadro de color: def definición, prop proposición, ope operación, res resultado, ojo advertencia
 //   [[id]]          el nombre de un enunciado, con su enlace
 //   <arte/>         el dibujo del muro, en su primer cuadro
-//   <programa id>   un programa de programas/, con su editor y su consola
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+//   <programa id>   un programa de programas/ o de modelos/, con su editor y su consola
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {empaca} from '../curso/empacar.mjs';
@@ -15,6 +15,7 @@ import {colorear,ventana} from '../curso/componentes/colores.js';
 import {fondo,frente,VACIA,HABLA} from '../curso/componentes/juega.js';
 import {figuras} from './componentes/figuras.js';
 import {estados} from './componentes/muro.js';
+import {modulos} from './modulos.mjs';
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const SITIO='https://navanibautista.github.io/juegos-abiertos-desde-cero/',REPO='https://github.com/NavaniBautista/juegos-abiertos-desde-cero',docs='../docs/';
@@ -58,12 +59,13 @@ s=s.replace(/(<section class="(?:portada|escena)"[^>]*data-figura="(\w+)"[^>]*>)
 s=s.replace('<cuartos/>',()=>`<div class="sala" role="img" aria-label="Dos cuartos separados. En el del jugador 1 hay una chica de coletas turquesa. En el del jugador 2, un hombre de lentes redondos que fuma."><div class="fondo">${fondo(VACIA)}</div><div class="frente">${frente(VACIA,HABLA.usted.nombres)}</div></div>`);
 s=s.replace(/<codigo en="(\d+)" titulo="([^"]+)">([\s\S]*?)<\/codigo>/g,(_,n,t,c)=>`<div class="tablilla" data-ver="${n}">${ventana(llano(c),{titulo:t})}</div>`);
 s=enunciados(s);
+s=s.replace(/\[\[([\w-]+)\]\]/g,(_,id)=>{if(!nombres[id])throw Error('No existe el enunciado '+id);return `<a href="#${id}">${nombres[id].replace(/^./,c=>c.toLowerCase())}</a>`});
 // ---------- Programas ----------
 // Un comentario que cita un enunciado tiene que citar el que es: «Definición 3 (Lente parametrizado)».
 const titulos=Object.fromEntries([...s.matchAll(/<b>((?:Definición|Proposición) \d+) \(([^)]+)\)\.<\/b>|<h3>(Definición \d+)\. ([^<$]+)/g)].map(m=>[m[1]||m[3],(m[2]||m[4]).trim()]));
-const salidas=JSON.parse(lee('programas/salidas.json')),talleres={};let programas=0;
+const salidas={...JSON.parse(lee('../curso/contenido/talleres/salidas.json')),...JSON.parse(lee('programas/salidas.json'))},talleres={};let programas=0;
 s=s.replace(/<programa id="([\w-]+)"(?: pruebas="([^"]*)")?>([\s\S]*?)<\/programa>/g,(_,id,pruebas,dentro)=>{
- const codigo=lee(`programas/${id}.hs`).replace(/\n+$/,''),num=++programas,esperado=salidas[id];if(esperado===undefined)throw Error('Falta la salida de '+id+'. Corre npm run anotar');
+ const codigo=lee([`programas/${id}.hs`,`../modelos/${id}.hs`].find(existsSync)).replace(/\n+$/,''),num=++programas,esperado=salidas[id];if(esperado===undefined)throw Error('Falta la salida de '+id+'. Corre npm run anotar');
  for(const [,cita,titulo] of codigo.matchAll(/^-- ((?:Definición|Proposición) \d+)(?: \(([^)]+)\)|\. ([^.\n]+))/gm))if(!titulos[cita]||titulo&&titulos[cita]!==titulo)throw Error(`${id}.hs cita «${cita}${titulo?` (${titulo})`:''}» y en la página es «${titulos[cita]}»`);
  const renglones=codigo.split('\n').filter(l=>l.trim()&&!/^\s*--|^\{-#|^module /.test(l)).length;
  talleres[id]={solucion:codigo,esperado,archivo:id+'.hs',antes:[],despues:[]};
@@ -72,11 +74,10 @@ ${consola(id,pruebas?llano(pruebas).split(' // '):[])}
 ${buscada(esperado,false,['La salida esperada','El programa da la salida esperada.'])}</div>
 ${editor(codigo,num)}</section>`;
 });
-const motor={};
+const motor=modulos();
 s=s.replace('<datos/>',()=>`<script type="application/json" id="datos-talleres">${json(talleres)}</script>
 <script type="application/json" id="datos-motor">${json(motor)}</script>
 <script type="text/plain" id="obrero">${lee('../curso/componentes/obrero.js').replaceAll('</','<\\/')}</script>`);
-s=s.replace(/\[\[([\w-]+)\]\]/g,(_,id)=>{if(!nombres[id])throw Error('No existe el enunciado '+id);return `<a href="#${id}">${nombres[id].replace(/^./,c=>c.toLowerCase())}</a>`});
 // Se traduce el texto que está entre etiquetas. Los guiones, los dibujos y el código ya escrito se quedan como están.
 s=s.split(/(<(?:script|style|pre|svg|title|textarea|button type="button" class="prueba")\b[\s\S]*?<\/(?:script|style|pre|svg|title|textarea|button)>)/).map((x,i)=>i%2?x:x.split(/(<[^>]+>)/).map((y,j)=>j%2?y:texto(y)).join('')).join('');
 for(const [,id] of s.matchAll(/href="#([^"]+)"/g))if(!s.includes(` id="${id}"`))throw Error('Falta #'+id);

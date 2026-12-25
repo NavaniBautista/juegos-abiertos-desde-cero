@@ -6,7 +6,7 @@ export const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll(
 const c=(t,b)=>`\\htmlClass{t${t}}{${b}}`;
 const macros={'\\fget':'\\mathsf{get}','\\fput':'\\mathsf{put}','\\sym':'\\mathsf{sym}','\\idm':'\\mathsf{id}','\\uno':'\\mathbf{1}','\\seq':'\\mathbin{;}','\\argmax':'\\operatorname*{arg\\,max}',
  '\\lens':'\\begin{pmatrix}#1\\\\#2\\end{pmatrix}','\\slens':'\\bigl(\\begin{smallmatrix}#1\\\\#2\\end{smallmatrix}\\bigr)',
- '\\cA':'\\mathscr{A}','\\cD':'\\mathscr{D}','\\cB':'\\mathscr{B}','\\cC':'\\mathscr{C}','\\cF':'\\mathscr{F}','\\cS':'\\mathscr{S}','\\R':'\\mathbb{R}','\\Pow':'\\mathcal{P}','\\cn':'\\text{callar}','\\cf':'\\text{confesar}','\\eps':'\\varepsilon','\\mk':'\\htmlClass{marca}{\\text{#1}}'};
+ '\\cA':'\\mathscr{A}','\\cD':'\\mathscr{D}','\\cB':'\\mathscr{B}','\\cC':'\\mathscr{C}','\\cF':'\\mathscr{F}','\\cE':'\\mathscr{E}','\\cG':'\\mathscr{G}','\\cH':'\\mathscr{H}','\\cS':'\\mathscr{S}','\\R':'\\mathbb{R}','\\Pow':'\\mathcal{P}','\\cn':'\\text{callar}','\\cf':'\\text{confesar}','\\eps':'\\varepsilon','\\mk':'\\htmlClass{marca}{\\text{#1}}'};
 for(const T of 'PQXSYRZT'){
  macros['\\t'+T]=c(T,T);macros['\\t'+T+'p']=c(T,T+"'");
  const v=T.toLowerCase();macros['\\'+v+'v']=c(T,v);macros['\\'+v+'vp']=c(T,v+"'");

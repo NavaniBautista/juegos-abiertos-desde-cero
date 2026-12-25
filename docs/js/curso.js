@@ -3043,15 +3043,15 @@ const detener=()=>turno?.('alto');
 // ---------- Mensajes del compilador, en español ----------
 const casos=[
  [/type mismatch\s+expected: ([\s\S]+?)\n\s+actual:\s+([^\n]+)/,(_,a,b)=>`Los tipos no coinciden. Se esperaba <code>${a.trim()}</code> y llegó <code>${b.trim()}</code>.`],
- [/undefined value: (\S+)/,(_,n)=>`No conozco el nombre <code>${n}</code>. Revisa cómo está escrito o si falta definirlo.`],
+ [/undefined value: (\S+)/,(_,n)=>`No conozco el nombre <code>${n}</code>. Puede estar mal escrito o sin definir.`],
  [/undefined (?:type|type constructor|class): (\S+)/,(_,n)=>`No conozco el tipo <code>${n}</code>.`],
  [/undefined (?:constructor|pattern): (\S+)/,(_,n)=>`No conozco el constructor <code>${n}</code>.`],
  [/no instance for \(?Show \(?(.*-&gt;.*?)\)*\s*(?:\n|$)/,(_,t)=>`No se puede mostrar una función (<code>${t}</code>). Le falta algún argumento.`],
- [/no instance for \(Show (.+?)\)\s*(?:\n|$)/,(_,t)=>`Haskell no sabe cómo mostrar un valor de tipo <code>${t}</code>. Agrega <code>deriving Show</code> a su definición.`],
+ [/no instance for \(Show (.+?)\)\s*(?:\n|$)/,(_,t)=>`Haskell no sabe cómo mostrar un valor de tipo <code>${t}</code>. Hace falta <code>deriving Show</code> en su definición.`],
  [/no instance for \(IsString (.+?)\)\s*(?:\n|$)/,(_,t)=>`Aquí hay un texto entre comillas, pero ${/^[a-z]\w*$/.test(t)?'se necesita otra cosa':`se necesita un <code>${t}</code>`}.`],
  [/no instance for \((?:Num|Fractional) (.+?)\)\s*(?:\n|$)/,(_,t)=>`Aquí hay un número, pero se necesita <code>${t}</code>.`],
  [/no instance for \((.+?)\)\s*(?:\n|$)/,(_,t)=>`Falta la instancia <code>${t}</code>.`],
- [/error: syntax/,()=>'No pude leer el programa a partir de aquí. Revisa paréntesis, comas, flechas y sangría.'],
+ [/error: syntax/,()=>'No pude leer el programa a partir de aquí. Suele ser un paréntesis, una coma, una flecha o la sangría.'],
  [/occurs check[^\n]*: (.+)/,(_,t)=>`Un tipo tendría que contenerse a sí mismo (<code>${t}</code>). Suele faltar o sobrar un argumento.`],
  [/_ cannot be used as a variable/,()=>'Aquí queda un hueco <code>_</code> por completar.'],
  [/Module not found: (\S+)/,(_,m)=>`No encuentro el módulo <code>${m}</code>.`],
@@ -3079,16 +3079,17 @@ function autonomo(codigo,motor){
   return pragmas+'\nmodule Main where\n\n'+suyas+'\n\n'+cuerpo(m)+'\n\n-- ===== Tu programa =====\n'+cuerpo(c).replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n')+'\n';
  }
  // Lo que el programa oculta de un módulo con hiding se quita también de la copia.
- const ocultos=[...codigo.matchAll(/^import (?:Arena|Juegos) hiding \((.*)\)\s*$/gm)].flatMap(m=>m[1].split(',').map(x=>x.trim().replace(/^\((.+)\)$/,'$1')));
+ const ocultos=[...codigo.matchAll(/^import (?:Arena|Juegos|Lentes) hiding \((.*)\)\s*$/gm)].flatMap(m=>m[1].split(',').map(x=>x.trim().replace(/^\((.+)\)$/,'$1')));
  const literal=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const oculta=s=>ocultos.reduce((t,n)=>t.split(/\n(?=\n*-- \| )/).filter(b=>!new RegExp('^\\(?'+literal(n)+'\\)? +::','m').test(b)).join('\n').replace(/^infixr 4 .*$/m,l=>{const v=l.slice(9).split(',').map(x=>x.trim()).filter(x=>x!==n);return v.length?'infixr 4 '+v.join(', '):''}),s);
- const quita=s=>oculta(s.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import (Arena|Juegos)\b.*\n/gm,''));
+ const quita=s=>oculta(s.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import (Arena|Juegos|Lentes)\b.*\n/gm,''));
  const usa=importa(codigo),piezas=[];
  const juegos=usa.some(l=>/^import Juegos\b/.test(l)),arena=juegos||usa.some(l=>/^import Arena\b/.test(l));
- const otras=usa.filter(l=>!/^import (Arena|Juegos)\b/.test(l));
+ const otras=usa.filter(l=>!/^import (Arena|Juegos|Lentes)\b/.test(l));
  if(arena)piezas.push(quita(motor['Arena.hs']));
  if(juegos)piezas.push(quita(motor['Juegos.hs']));
- return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+codigo.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^import .*\n/gm,'').trim()+'\n';
+ if(usa.some(l=>/^import Lentes\b/.test(l)))piezas.push(quita(motor['Lentes.hs']));
+ return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+codigo.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import .*\n/gm,'').trim()+'\n';
 }
 
 // Una expresión se evalúa en un módulo aparte que importa el programa.
@@ -3179,7 +3180,7 @@ function talleres(datos,motor,almacen){
     if(r.estado!==0){falla(r);return false}
     escribe(limpia(r.texto)||'<span class="nada">El programa terminó sin escribir nada.</span>');
     const bien=normal(r.texto)===normal(d.esperado);
-    avisa(t,bien?'':`Corrió en ${(r.ms/1000).toFixed(1)} s. Compara con la salida que buscamos.`);
+    avisa(t,bien?'':`Corrió en ${(r.ms/1000).toFixed(1)} s. La salida es distinta de la que se espera.`);
     if(bien)logra(true);
     return bien;
    });
@@ -3206,7 +3207,7 @@ function talleres(datos,motor,almacen){
   });
   $('.copia',t).addEventListener('click',async e=>{
    const b=e.currentTarget;
-   try{await navigator.clipboard.writeText(ed.valor);b.textContent='Copiado'}catch{ed.area.select();b.textContent='Usa Ctrl+C'}
+   try{await navigator.clipboard.writeText(ed.valor);b.textContent='Copiado'}catch{ed.area.select();b.textContent='Con Ctrl+C'}
    setTimeout(()=>{b.textContent='Copiar'},1600);
   });
   $('.baja',t).addEventListener('click',()=>{

@@ -1,3 +1,4 @@
 {
- "lentes": "((Callar,Callar),(-1,-1))\n((Callar,Confesar),(-3,0))\n((Confesar,Callar),(0,-3))\n((Confesar,Confesar),(-2,-2))"
+ "lentes": "((Callar,Callar),(-1,-1))\n((Callar,Confesar),(-3,0))\n((Confesar,Callar),(0,-3))\n((Confesar,Confesar),(-2,-2))",
+ "motor": "[(Confesar,Confesar)]\n[(Tacos,Tacos),(Pizza,Pizza)]\n[]\n([6],[5])\n[(4,4)]"
 }

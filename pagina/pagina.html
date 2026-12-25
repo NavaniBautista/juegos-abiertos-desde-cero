@@ -22,7 +22,7 @@
 <script defer src="./js/pagina.js"></script>
 </head>
 <body>
-<header class="cabecera"><a href="#inicio"><i class="cal" aria-hidden="true">A</i><span>Juegos abiertos</span></a><nav aria-label="Secciones"><a href="#dilema" style="--c:var(--mP)">Dilema</a><a href="#lente" style="--c:var(--mN)">Lente</a><a href="#componer" style="--c:var(--mE)">Componer</a><a href="#armar" style="--c:var(--mP)">Armar</a><a href="./curso/" class="fuera">Curso completo</a></nav><button type="button" class="tema" aria-label="Modo noche" aria-pressed="false">{{luna}}{{sol}}</button></header>
+<header class="cabecera"><a href="#inicio"><i class="cal" aria-hidden="true">A</i><span>Juegos abiertos</span></a><nav aria-label="Secciones"><a href="#dilema" style="--c:var(--mP)">Dilema</a><a href="#lente" style="--c:var(--mN)">Lente</a><a href="#componer" style="--c:var(--mE)">Componer</a><a href="#armar" style="--c:var(--mP)">Armar</a><a href="#elegir" style="--c:var(--mX)">Elegir</a><a href="#motor" style="--c:var(--mR)">Motor</a><a href="./curso/" class="fuera">Curso completo</a></nav><button type="button" class="tema" aria-label="Modo noche" aria-pressed="false">{{luna}}{{sol}}</button></header>
 <main>
 <section class="portada" id="inicio" data-figura="portada">
 <div class="muro"><arte/></div>
@@ -167,7 +167,7 @@ $$\begin{aligned}\fget(\ast,\xv)&=\ast\\ \fput(\ast,\xv,\ast)&=(f(\xv),\ast)\end
 <div class="paso"><h2>El dilema, en un renglón</h2>
 <p>Dos esquinas en paralelo y, a continuación, los pagos.</p>
 <enunciado tipo="prop" id="dilema-lente" titulo="El dilema como lente"><p>El lente</p>
-$$\cD=(\mathscr{E}\times\mathscr{E})\seq\cF_U$$
+$$\cD=(\cE\times\cE)\seq\cF_U$$
 <p>está cerrado por los dos lados. Solo conserva los cables de arriba, y su regreso es la tabla: entra $(a_1,a_2)$ y sale $U(a_1,a_2)$.</p></enunciado>
 <p>Todo juego en forma normal se arma igual, con una esquina por jugador.</p></div>
 
@@ -182,9 +182,106 @@ $$\cD=(\mathscr{E}\times\mathscr{E})\seq\cF_U$$
 <p>Cambie los pagos y vuelva a correrlo. Después intente conectar dos cables de distinto tipo: el compilador dirá en qué renglón está el error.</p>
 </programa>
 
-<section class="sigue parada" id="sigue"><h2>El recorrido continúa en el curso completo</h2>
-<p>Falta conectar lentes, armar el dilema con ellos, elegir y encontrar equilibrios. Todo eso está en el curso, con una figura y un programa por lección.</p>
-<p class="losas"><a href="./curso/#composicion" style="--c:var(--mR)"><b>4</b> Composición</a><a href="./curso/#concretos" style="--c:var(--mS)"><b>5</b> Lentes concretos</a><a href="./curso/#todo-junto" style="--c:var(--mY)"><b>6</b> El dilema como lente</a><a href="./curso/#elegir" style="--c:var(--mQ)"><b>7</b> Elegir</a><a href="./curso/#profesional" style="--c:var(--mX)"><b>9</b> El motor</a><a href="./curso/#subastas" style="--c:var(--mP);--sobre:#1e2230"><b>10</b> Subastas</a></p></section>
+<section class="escena" id="elegir" data-figura="elegir" style="--muro:var(--mX)">
+<div class="muro"><arte/><p class="cuenta" hidden></p>
+<div class="mando"><label class="tira" data-en="0" hidden style="--c:var(--mP)">Margen <input type="range" name="margen" min="0" max="12" step="1" value="0"><output>$0</output></label><label class="tira" data-en="2" hidden style="--c:var(--mQ)">Ganancia mínima <input type="range" name="minimo" min="30" max="90" step="1" value="60"><output>$60</output></label>
+<div class="tira dos-o-mas" data-en="4" hidden role="group" aria-label="Lo que se cobra a la cafetería"><button type="button" data-regla="0" aria-pressed="false">Sin cambios</button><button type="button" data-regla="1" aria-pressed="true">Multa</button><button type="button" data-regla="2" aria-pressed="false">Impuesto</button></div>
+<div class="tira dos-o-mas" data-en="6" hidden role="group" aria-label="El juego"><button type="button" data-juego="0" aria-pressed="true">El dilema</button><button type="button" data-juego="1" aria-pressed="false">La cena</button><button type="button" data-juego="2" aria-pressed="false">Águila o sol</button></div></div></div>
+<div class="pasos">
+<div class="paso" data-juega><h2>Una ganancia por margen</h2>
+<p>La cafetería vuelve a su lugar. El café cuesta $2 y los clientes ya se conocen. Con eso fijo, la caja solo conserva los dos cables de arriba, y a cada margen le corresponde una ganancia.</p>
+$$k:\tP\to\tQ\qquad k(\pv)=\pv\,(25-2\pv)$$
+<p>Quien decide no necesita nada más. En la función $k$ está todo lo que puede ocurrirle.</p></div>
+
+<div class="paso"><h2>Elegir la más alta</h2>
+<p>Una línea baja hasta tocar la barra más alta. La mejor respuesta es un margen de $6, que deja $78.</p>
+<enunciado tipo="def" id="seleccion" titulo="Función de selección"><p>Recibe la función $k$ completa y entrega el conjunto de las estrategias aceptables,</p>
+$$\eps:(\tP\to\tQ)\to\Pow(\tP)$$
+<p>La más conocida es</p>
+$$\begin{aligned}\argmax(k)=\{\,\pv :{}&k(\pv)\ge k(\htmlClass{tP}{d})\\ &\text{para toda}\ \htmlClass{tP}{d}\,\}\end{aligned}$$</enunciado></div>
+
+<div class="paso" data-juega><h2>Otras maneras de elegir</h2>
+<p>Quien se conforma con una ganancia mínima $\ell$ usa otra función de selección, que acepta todo lo que llegue a la línea.</p>
+$$\eps_\ell(k)=\{\pv : k(\pv)\ge\ell\}$$
+<p>Mueva la línea. Con $60 se aceptan seis márgenes. Por encima de $78 no se acepta ninguno, y eso también es una respuesta.</p></div>
+
+<div class="paso"><h2>Un juego abierto</h2>
+<enunciado tipo="def" id="juego-abierto" titulo="Juego abierto"><p>Es un par $\cG=(\cA,\eps)$ formado por un lente parametrizado $\cA$ y una función de selección $\eps$ para sus parámetros.</p></enunciado>
+<p>El lente dice qué ocurre con cada jugada. La selección dice cuáles se aceptan. En la figura, quien decide es la caja de arriba.</p>
+<p>Hacia afuera quedan cuatro cables. Por eso los juegos abiertos se conectan igual que los lentes.</p></div>
+
+<div class="paso" data-juega><h2>Cambiar los incentivos</h2>
+<p>Los dos cables de arriba también admiten una caja. Con una multa de $20 a los márgenes mayores que $5, conviene bajar a $5. Un impuesto del 25&nbsp;% encoge todas las barras y no cambia la decisión.</p>
+<enunciado tipo="ope" id="reparam" titulo="Reparametrización"><p>Dadas $b:\tPp\to\tP$ y $u:\tPp\times\tQ\to\tQp$, el lente $\cA$ se vuelve otro con parámetros $\lens{\tPp}{\tQp}$,</p>
+$$\begin{aligned}\fget'(\pvp,\xv)&=\fget(b(\pvp),\xv)\\ \fput'(\pvp,\xv,\rv)&=\bigl(\sv,\ u(\pvp,\qv)\bigr)\end{aligned}$$
+<p>donde $(\sv,\qv)=\fput(b(\pvp),\xv,\rv)$.</p></enunciado></div>
+
+<div class="paso"><h2>Cada quien revisa lo suyo</h2>
+<p>Con dos personas, la estrategia es un par y la recompensa también. $J_1$ compara dentro de cada columna. $J_2$ compara dentro de cada renglón. En dorado queda lo que acepta cada quien.</p>
+<enunciado tipo="ope" id="producto-nash" titulo="Producto de Nash $\eps\boxtimes\eps'$"><p>Acepta el par $(\pv,\pvp)$ cuando se cumplen las dos condiciones</p>
+$$\begin{aligned}\pv&\in\eps\bigl(\htmlClass{tP}{d}\mapsto k(\htmlClass{tP}{d},\pvp)_1\bigr)\\ \pvp&\in\eps'\bigl(\htmlClass{tP}{d}\mapsto k(\pv,\htmlClass{tP}{d})_2\bigr)\end{aligned}$$</enunciado>
+<p>Al conectar dos juegos abiertos se conectan sus lentes, y sus selecciones se combinan así.</p>
+$$(\cA,\eps)\seq(\cB,\eps')=(\cA\seq\cB,\ \eps\boxtimes\eps')$$</div>
+
+<div class="paso" data-juega><h2>Tres juegos, un procedimiento</h2>
+<enunciado tipo="prop" id="prop-nash" titulo="Equilibrios"><p>Un perfil es aceptado por $\argmax\boxtimes\argmax$ si y solo si es un equilibrio de Nash, en el sentido de la [[nash]].</p></enunciado>
+<p>El dilema tiene un equilibrio. En la cena, dos personas quieren comer juntas y prefieren platillos distintos, y hay dos. En águila o sol siempre hay alguien que quiere cambiar, y no hay ninguno.</p></div>
+</div></section>
+
+<programa id="motor" pruebas="tabla [Tacos, Pizza] cena // equilibrios negocio 6 clientes // length (estrategias cadena)">
+<h2>Un motor en {{renglones}} renglones</h2>
+<p>El programa anterior ahora es el módulo <code>Lentes</code>. Encima se escriben las definiciones de esta parte, y con eso ya se encuentran equilibrios.</p>
+<p>Primero se resuelven los tres juegos. Después, la cafetería sin multa y con multa. Al final se conectan en serie dos negocios, el tostador y la cafetería, con once márgenes cada uno.</p>
+<p>Cambie los pagos de la cena o el monto de la multa y vuelva a correrlo.</p>
+</programa>
+
+<section class="escena" id="motor" data-figura="motor" style="--muro:var(--mV)">
+<div class="muro"><arte/><p class="cuenta" hidden></p>
+<div class="mando dos"><label class="tira" data-en="1" hidden style="--c:var(--mP)">Tostador <input type="range" name="tostador" min="0" max="10" step="1" value="3"><output>$3</output></label><label class="tira" data-en="1" hidden style="--c:var(--mP)">Cafetería <input type="range" name="cafeteria" min="0" max="10" step="1" value="3"><output>$3</output></label><label class="tira" data-en="5" hidden style="--c:#fff">La revisión acierta <input type="range" name="acierto" min="50" max="100" step="10" value="80"><output>80 %</output></label></div></div>
+<div class="pasos">
+<div class="paso"><h2>El costo de buscar</h2>
+<p>El tostador y la cafetería eligen su margen entre once opciones, de $0 a $10. Son 121 pares. El programa anterior los recorre todos y encuentra un solo equilibrio, con $4 cada quien.</p>
+<p>Con diez negocios en fila serían</p>
+$$11^{10}=25\,937\,424\,601$$
+<p>perfiles. Buscar deja de ser posible muy pronto.</p></div>
+
+<div class="paso" data-juega><h2>Revisar en lugar de buscar</h2>
+<p>El motor profesional pide menos. Usted propone una estrategia por persona y él prueba solo las desviaciones de cada una, con las demás fijas. Son 22 cuentas. Con diez negocios serían 110.</p>
+<p>El informe dice quién cambiaría, a qué margen y cuánto ganaría. Mueva la propuesta hasta que nadie quiera cambiar.</p></div>
+
+<div class="paso"><h2>Todo lo demás es contexto</h2>
+<enunciado tipo="def" id="contexto" titulo="Contexto"><p>Para un juego $\cG:\lens{\tX}{\tS}\to\lens{\tY}{\tR}$ es un par $(\xv,\kappa)$. La <em>historia</em> $\xv\in\tX$ es lo que ya ocurrió. El <em>futuro</em> $\kappa:\tY\to\tR$ dice qué pago corresponde a cada jugada.</p></enunciado>
+<p>En un contexto, el juego vuelve a ser una función $k:\tP\to\tQ$, y se sabe elegir.</p>
+$$k(\pv)=\qv,\quad(\sv,\qv)=\fput\bigl(\pv,\xv,\kappa(\fget(\pv,\xv))\bigr)$$
+<p>Se dice que $\pv$ es un equilibrio de $\cG$ en $(\xv,\kappa)$ si $\pv\in\eps(k)$.</p></div>
+
+<div class="paso"><h2>Por partes</h2>
+<p>Al pasar a la otra caja, lo que era futuro se vuelve historia. Cada pieza se revisa por separado, con el resto en su contexto.</p>
+<enunciado tipo="prop" id="composicionalidad" titulo="Composicionalidad"><p>El par $(\pv,\pvp)$ es un equilibrio de $\cG\seq\cH$ en $(\xv,\kappa)$ si y solo si $\pv$ lo es de $\cG$ y $\pvp$ lo es de $\cH$, cada uno en su contexto:</p>
+$$\begin{aligned}\cG&:\ (\xv,\ \cH\text{ y después }\kappa)\\ \cH&:\ (\fget_{\cG}(\pv,\xv),\ \kappa)\end{aligned}$$</enunciado>
+<p>Por eso el trabajo crece como una suma y no como un producto.</p></div>
+
+<div class="paso"><h2>Cada renglón es un cable</h2>
+<p>Con diez cajas ya no conviene escribir paréntesis. El motor tiene un lenguaje en el que cada bloque de renglones es una caja y cada campo lleva el color de su cable.</p>
+<p><code>operation</code> dice qué va adentro. <code class="X">inputs</code> es lo que se observa y <code class="Y">outputs</code>, lo que se juega. <code class="R">returns</code> es el pago que llega y <code class="S">feedback</code>, el que se devuelve. Un campo vacío se omite.</p>
+<enunciado tipo="ojo" titulo="El pago viene del futuro"><p>El pago de Ana usa <code class="Y">b</code>, que se decide después. Se puede, porque <code class="R">returns</code> se calcula cuando la partida ya terminó.</p></enunciado></div>
+
+<div class="paso" data-juega><h2>Con azar, creencias</h2>
+<p>De cien teléfonos usados sirven setenta. Una revisión rápida acierta ocho de cada diez veces. Con un dictamen bueno sirven 56 de 62, y con uno malo, 14 de 38.</p>
+<enunciado tipo="prop" id="bayes" titulo="Regla de Bayes"><p>Después de observar $\xv$, la probabilidad de cada situación $\theta$ es</p>
+$$\Pr(\theta\mid\xv)=\frac{\Pr(\xv\mid\theta)\,\Pr(\theta)}{\sum_{\theta'}\Pr(\xv\mid\theta')\,\Pr(\theta')}$$</enunciado>
+<p>El motor hace esta cuenta por cada cosa que alguien puede observar. Si la revisión acierta seis de cada diez, ya no cambia ninguna decisión.</p></div>
+</div></section>
+
+<programa id="dilema" pruebas="revisa Confesar Callar // generateOutput (evaluate dilema (pureAction Confesar :- pureAction Confesar :- Nil) void)">
+<h2>El dilema, en el lenguaje del motor</h2>
+<p>El programa propone dos perfiles y pide el informe de cada uno. Si no es un equilibrio, el informe nombra a quien cambiaría, dice a qué acción y cuánto ganaría.</p>
+<p>Es el lenguaje de <a href="https://github.com/CyberCat-Institute/open-game-engine" rel="noopener">Open Game Engine</a>, la biblioteca con la que el CyberCat Institute y 20squares analizan protocolos reales.</p>
+</programa>
+
+<section class="sigue parada" id="sigue"><h2>Los casos reales, por ahora, en el curso completo</h2>
+<p>Con este mismo lenguaje se revisan subastas, depósitos en garantía, sobornos y otros protocolos. Cada caso tiene su figura y su programa.</p>
+<p class="losas"><a href="./curso/#subastas" style="--c:var(--mP);--sobre:#1e2230"><b>10</b> Subastas</a><a href="./curso/#compromisos" style="--c:var(--mS)"><b>11</b> Compromisos y turnos</a><a href="./curso/#protocolos" style="--c:var(--mQ)"><b>12</b> Protocolos</a><a href="./curso/#billetes" style="--c:var(--mX)"><b>13</b> Billetes que no se copian</a><a href="./curso/#propio" style="--c:var(--mY)"><b>14</b> Un análisis propio</a></p></section>
 </main>
 <footer class="pie parada"><p><b>Juegos abiertos desde cero</b> Un recorrido de NeoCats, a partir de su presentación y del <a href="https://cybercat.institute/2024/04/22/open-games-bootcamp-i/" rel="noopener">bootcamp de Daniele Palombi</a> en el CyberCat Institute.</p>
 <p><a href="./curso/">Curso completo, con 47 lecciones</a> <a href="./presentacion.pdf">Las 43 diapositivas</a> <a href="{{repo}}" rel="noopener">Código en GitHub</a></p></footer>

@@ -4,4 +4,6 @@ import {dilema} from './dilema.js';
 import {lente} from './lente.js';
 import {componer} from './componer.js';
 import {armar} from './armar.js';
-export const figuras={portada,dilema,lente,componer,armar};
+import {elegir} from './elegir.js';
+import {motor} from './motor.js';
+export const figuras={portada,dilema,lente,componer,armar,elegir,motor};
