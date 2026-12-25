@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const m_dibujo_js=(()=>{
+const m_curso_componentes_dibujo_js=(()=>{
 // Biblioteca de dibujo. Todo devuelve texto SVG, así la misma función sirve al construir la página y al animarla.
 // Regla del curso: el color de un cable es su tipo. Las letras P Q X S Y R Z T son los colores del LaTeX.
 
@@ -14,6 +14,8 @@ const noche={papel:'#12141c',lamina:'#171a25',tinta:'#eef0f6',grafito:'#b4bac8',
  Ps:'#40340f',Qs:'#47201f',Xs:'#192f4f',Ss:'#143a24',Ys:'#451f35',Rs:'#33264f',Zs:'#0f3a44',Ts:'#452a13',Ns:'#262c3c'};
 const C={...dia};
 const pintar=oscuro=>Object.assign(C,oscuro?noche:dia);
+// Desde dónde se buscan los archivos del sitio. La página principal está en la raíz y el curso completo, en curso/.
+const SITIO={raiz:globalThis.document?.documentElement.dataset.raiz||'./'};
 // Dibuja con otra paleta y la devuelve. La portada siempre es oscura, como en el LaTeX.
 function conPaleta(cambios,f){const antes={...C};Object.assign(C,noche,cambios);try{return f()}finally{Object.assign(C,antes)}}
 
@@ -210,14 +212,14 @@ const elige=(clave,nombre,opciones,tipo='N')=>({clase:'elige',clave,nombre,opcio
 const valorEn=(p,i)=>Math.round((p.min+i*p.paso)*1e9)/1e9;
 const indiceDe=(p,v)=>entre(Math.round((v-p.min)/p.paso),0,p.cuenta);
 
-return {C,pintar,conPaleta,RITMOS,n2,entre,mezcla,suave,sale,viaje,fase,pulso,turno,cifra,pesos,veces,junta,uno,cual,xml,texto,fuerte,rotulo,enLinea,letra,letraBorde,caligrafica,funcion,codigo,rect,punto,trazo,linea,op,asoma,mover,lazo,camino,sobre,tramo,punta,cable,flecha,fichasDe,ancho,ficha,valor,corriente,copia,marca,caja,marco,puntaDer,puntaIzq,dosPuntas,borrar,si,no,lamina,ejes,barra,elige,valorEn,indiceDe};
+return {C,pintar,SITIO,conPaleta,RITMOS,n2,entre,mezcla,suave,sale,viaje,fase,pulso,turno,cifra,pesos,veces,junta,uno,cual,xml,texto,fuerte,rotulo,enLinea,letra,letraBorde,caligrafica,funcion,codigo,rect,punto,trazo,linea,op,asoma,mover,lazo,camino,sobre,tramo,punta,cable,flecha,fichasDe,ancho,ficha,valor,corriente,copia,marca,caja,marco,puntaDer,puntaIzq,dosPuntas,borrar,si,no,lamina,ejes,barra,elige,valorEn,indiceDe};
 })();
-const m_guion_js=(()=>{
+const m_curso_componentes_guion_js=(()=>{
 // Una escena es una función pura del estado: ningún cuadro depende del anterior.
 // Los pasos dicen a qué estado se llega; el reproductor interpola. Así cada instante se puede imprimir y probar.
 // Regla del movimiento: el tiempo nunca corre hacia atrás a la vista. Si un paso empieza en otro momento, el
 // reproductor disuelve un dibujo en el otro. Por eso el valor con el que empieza una función de u es su punto de partida.
-const {mezcla,entre,suave}=m_dibujo_js;
+const {mezcla,entre,suave}=m_curso_componentes_dibujo_js;
 
 const mezclar=(a,b,t)=>Array.isArray(a)?a.map((x,i)=>mezcla(x,b[i],t)):mezcla(a,b,t);
 const igual=(a,b)=>Array.isArray(a)?a.every((x,i)=>Math.abs(x-b[i])<1e-6):Math.abs(a-b)<1e-6;
@@ -257,10 +259,10 @@ function escena(def){
 
 return {mezclar,igual,escena};
 })();
-const m_escenas_sistemas_js=(()=>{
+const m_curso_componentes_escenas_sistemas_js=(()=>{
 // Capítulo 1. Cajas, cables y tipos.
-const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,marco,op,fase,pulso,turno,suave,entre,cual,mezcla,rect,punto,si,no,valor,barra,elige,cifra,flecha}=m_dibujo_js;
-const {escena}=m_guion_js;
+const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,marco,op,fase,pulso,turno,suave,entre,cual,mezcla,rect,punto,si,no,valor,barra,elige,cifra,flecha}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
 
 const sig=v=>typeof v==='number'?cifra(v):v;
 // ---------- 1.1 Una caja que transforma ----------
@@ -392,9 +394,9 @@ const tipos=escena({
 
 return {procesos,componer,tipos};
 })();
-const m_escenas_comun_js=(()=>{
+const m_curso_componentes_escenas_comun_js=(()=>{
 // Piezas que comparten varias escenas: la tabla de pagos de dos por dos y la cafetería.
-const {C,texto,fuerte,rect,linea,cable,op,cifra,letra,punto}=m_dibujo_js;
+const {C,texto,fuerte,rect,linea,cable,op,cifra,letra,punto}=m_curso_componentes_dibujo_js;
 
 const ACC=['calla','confiesa'];
 const DILEMA=[[[-1,-1],[-3,0]],[[0,-3],[-2,-2]]];
@@ -435,11 +437,11 @@ const celdas=(x,y,w,h,n=['calla','confiesa'])=>S=>[0,1,2,3].map(k=>({panel:0,x:x
 
 return {ACC,DILEMA,MULTA,demanda,tazas,seVenden,quietos,equilibrios,nombre,tabla,celdas};
 })();
-const m_escenas_juegos_js=(()=>{
+const m_curso_componentes_escenas_juegos_js=(()=>{
 // Capítulo 2. Del dilema en una tabla al dilema en piezas.
-const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,letra,letraBorde,marco,op,fase,pulso,turno,cual,mezcla,entre,rect,si,valor,barra,elige,cifra,pesos,puntaDer,flecha,veces,trazo}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {tabla,celdas,DILEMA,MULTA,ACC,demanda,seVenden,quietos}=m_escenas_comun_js;
+const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,letra,letraBorde,marco,op,fase,pulso,turno,cual,mezcla,entre,rect,si,valor,barra,elige,cifra,pesos,puntaDer,flecha,veces,trazo}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {tabla,celdas,DILEMA,MULTA,ACC,demanda,seVenden,quietos}=m_curso_componentes_escenas_comun_js;
 
 // ---------- 2.1 La tabla ----------
 const cual2=(M,i,j)=>{const [a,b]=quietos(M,i,j);return a&&b?'Nadie gana si cambia por su cuenta.':!a&&!b?'A las dos personas les conviene cambiar.':a?'A $J_2$ le conviene cambiar.':'A $J_1$ le conviene cambiar.'};
@@ -584,7 +586,7 @@ const piezas=escena({
 
 return {dilema,crece,bidireccional,piezas};
 })();
-const m_colores_js=(()=>{
+const m_curso_componentes_colores_js=(()=>{
 // Colores del código. Las variables p q x s y r z t llevan el color del cable de su tipo, igual que en el LaTeX.
 const CLAVES=new Set('case class data deriving do else if import in infixl infixr infix instance let module newtype of then type where qualified hiding as'.split(' '));
 const limpia=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -613,12 +615,12 @@ function ventana(src,{titulo='Haskell',activa=[],tenue=false}={}){
 
 return {colorear,ventana};
 })();
-const m_escenas_lentes_js=(()=>{
+const m_curso_componentes_escenas_lentes_js=(()=>{
 // Capítulo 3. El lente parametrizado: seis cables, dos pasos y un tipo de datos.
-const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,caligrafica,codigo,marco,op,fase,pulso,turno,cual,uno,mezcla,veces,rect,copia,valor,barra,elige,pesos,linea,ancho,entre,ficha}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {demanda,tazas}=m_escenas_comun_js;
-const {ventana}=m_colores_js;
+const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,caligrafica,codigo,marco,op,fase,pulso,turno,cual,uno,mezcla,veces,rect,copia,valor,barra,elige,pesos,linea,ancho,entre,ficha}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {demanda,tazas}=m_curso_componentes_escenas_comun_js;
+const {ventana}=m_curso_componentes_colores_js;
 
 const LETRAS=['X','Y','R','S','P','Q'];
 const PAPEL={X:'lo que observa',Y:'lo que deja hecho',R:'pago que recibe',S:'pago que devuelve',P:'su estrategia',Q:'su recompensa'};
@@ -820,12 +822,12 @@ const enfoque=escena({
 
 return {cables,interior,curry,etiquetas,enfoque};
 })();
-const m_escenas_composicion_js=(()=>{
+const m_curso_componentes_escenas_composicion_js=(()=>{
 // Capítulo 4. Conectar lentes: en secuencia y en paralelo.
-const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,letraBorde,caligrafica,codigo,marco,marca,op,fase,pulso,turno,mezcla,copia,valor,barra,elige,pesos,linea,ancho,mover,ficha,trazo,rect}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {demanda,seVenden}=m_escenas_comun_js;
-const {ventana}=m_colores_js;
+const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,letraBorde,caligrafica,codigo,marco,marca,op,fase,pulso,turno,mezcla,copia,valor,barra,elige,pesos,linea,ancho,mover,ficha,trazo,rect}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {demanda,seVenden}=m_curso_componentes_escenas_comun_js;
+const {ventana}=m_curso_componentes_colores_js;
 
 const cadena=(p,p2,x)=>{const y=x+p,z=y+p2,t=demanda(z);return {p,p2,x,y,z,t,r:t,q2:p2*t,s:t,q:p*t}};
 // ---------- 4.1 El diagrama de cuerdas ----------
@@ -998,12 +1000,12 @@ const paralelo=escena({
 
 return {cuerdas,renglon,parentesis,paralelo};
 })();
-const m_escenas_concretos_js=(()=>{
+const m_curso_componentes_escenas_concretos_js=(()=>{
 // Capítulos 5 y 6. Lentes concretos y el dilema armado.
-const {C,lamina,caja,puntaDer,puntaIzq,dosPuntas,borrar,corriente,cable,asoma,texto,fuerte,letra,codigo,marco,op,fase,pulso,turno,cual,mezcla,rect,punto,valor,barra,elige,cifra,pesos,linea,entre,mover,si,no}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {demanda,tazas,DILEMA,ACC}=m_escenas_comun_js;
-const {ventana}=m_colores_js;
+const {C,lamina,caja,puntaDer,puntaIzq,dosPuntas,borrar,corriente,cable,asoma,texto,fuerte,letra,codigo,marco,op,fase,pulso,turno,cual,mezcla,rect,punto,valor,barra,elige,cifra,pesos,linea,entre,mover,si,no}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {demanda,tazas,DILEMA,ACC}=m_curso_componentes_escenas_comun_js;
+const {ventana}=m_curso_componentes_colores_js;
 
 const circ=(x,y,l='f',r=17)=>punto(x,y,r,C.caja,C.borde,2)+letra(x,y+7,l,C.tinta,21);
 // ---------- 5.1 Cerrar un lado ----------
@@ -1182,12 +1184,12 @@ const pelar=escena({
 
 return {puntas,identidad,esquina,ensamble,pelar};
 })();
-const m_escenas_seleccion_js=(()=>{
+const m_curso_componentes_escenas_seleccion_js=(()=>{
 // Capítulo 7. Quién decide y cómo: selección, reparametrización, producto de Nash y el motor completo.
-const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,codigo,op,fase,pulso,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,dosPuntas,mover,veces,suave}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {ventana}=m_colores_js;
-const {tabla,celdas,DILEMA,ACC,quietos,demanda}=m_escenas_comun_js;
+const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,codigo,op,fase,pulso,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,dosPuntas,mover,veces,suave}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {ventana}=m_curso_componentes_colores_js;
+const {tabla,celdas,DILEMA,ACC,quietos,demanda}=m_curso_componentes_escenas_comun_js;
 
 const TODOS=veces(13,i=>i);
 const ganancias=(x=2)=>TODOS.map(p=>p*demanda(p+x));
@@ -1364,11 +1366,11 @@ const motor=escena({
 
 return {ganancias,aro,barras,REGLAS,seleccion,LEYES,reparam,JUEGOS,nash,motor};
 })();
-const m_escenas_mas_js=(()=>{
+const m_curso_componentes_escenas_mas_js=(()=>{
 // Capítulo 8. Las mismas piezas en otros juegos: observar, negociar precios, clasificar dilemas y aprender.
-const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,codigo,op,fase,pulso,turno,sale,cual,mezcla,entre,rect,punto,linea,si,ficha,valor,barra,elige,cifra,pesos,puntaDer,veces,junta,ejes,mover}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {tabla,nombre,equilibrios,demanda,seVenden}=m_escenas_comun_js;
+const {C,lamina,caja,corriente,cable,texto,fuerte,rotulo,letra,codigo,op,fase,pulso,turno,sale,cual,mezcla,entre,rect,punto,linea,si,ficha,valor,barra,elige,cifra,pesos,puntaDer,veces,junta,ejes,mover}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {tabla,nombre,equilibrios,demanda,seVenden}=m_curso_componentes_escenas_comun_js;
 
 // ---------- 8.1 La segunda persona ve antes de decidir ----------
 const COMIDA=['tacos','pizza'];
@@ -1569,13 +1571,13 @@ const aprende=escena({
 
 return {PLANES,pagoPlan,nashPlan,creible,observa,cuentas,mejor,cadenaPrecios,zonaDe,vecindario,DATOS,TASAS,viaje,fallo,aprende};
 })();
-const m_escenas_profesional_js=(()=>{
+const m_curso_componentes_escenas_profesional_js=(()=>{
 // Capítulo 9. El motor profesional: contextos, azar, lenguaje e informes.
-const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,letraBorde,codigo,op,fase,suave,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,puntaDer,puntaIzq,marco,veces}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {ventana}=m_colores_js;
-const {barras}=m_escenas_seleccion_js;
-const {demanda}=m_escenas_comun_js;
+const {C,lamina,caja,corriente,cable,asoma,texto,fuerte,rotulo,letra,letraBorde,codigo,op,fase,suave,cual,mezcla,entre,rect,punto,linea,si,no,ficha,valor,barra,elige,cifra,pesos,puntaDer,puntaIzq,marco,veces}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {ventana}=m_curso_componentes_colores_js;
+const {barras}=m_curso_componentes_escenas_seleccion_js;
+const {demanda}=m_curso_componentes_escenas_comun_js;
 
 // ---------- 9.1 Revisar una pieza dentro de su contexto ----------
 const cuenta=(d,o)=>d*demanda(2+d+o);
@@ -1744,11 +1746,11 @@ const informe=escena({
 
 return {revisar,senal,idioma,informe};
 })();
-const m_escenas_subastas_js=(()=>{
+const m_curso_componentes_escenas_subastas_js=(()=>{
 // Capítulo 10. Subastas: decir la verdad, poner un precio de salida y sortear un lugar.
-const {C,lamina,texto,fuerte,rotulo,letra,op,fase,turno,suave,cual,mezcla,entre,rect,punto,linea,barra,elige,pesos,veces}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {aro}=m_escenas_seleccion_js;
+const {C,lamina,texto,fuerte,rotulo,letra,op,fase,turno,suave,cual,mezcla,entre,rect,punto,linea,barra,elige,pesos,veces}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {aro}=m_curso_componentes_escenas_seleccion_js;
 
 const SEIS=veces(6,i=>i*20);
 const dos=v=>{const a=Math.abs(+v.toFixed(2));return (v<-.004?'−$':'$')+(Number.isInteger(a)?a:a.toFixed(2))};
@@ -1889,11 +1891,11 @@ const sorteo=escena({
 
 return {dos,posturas,mejores,cuelga,PLANES_BETO,ganaAna,subasta,paga,ingreso,reserva,precioDe,ganaSorteo,sorteo};
 })();
-const m_escenas_compromisos_js=(()=>{
+const m_curso_componentes_escenas_compromisos_js=(()=>{
 // Capítulo 11. Promesas que se cumplen solas, su precio, y quién va primero en la fila.
-const {C,lamina,texto,fuerte,rotulo,op,fase,pulso,turno,suave,cual,mezcla,entre,rect,punto,linea,valor,barra,elige,cifra,veces,flecha,lazo}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {posturas}=m_escenas_subastas_js;
+const {C,lamina,texto,fuerte,rotulo,op,fase,pulso,turno,suave,cual,mezcla,entre,rect,punto,linea,valor,barra,elige,cifra,veces,flecha,lazo}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {posturas}=m_curso_componentes_escenas_subastas_js;
 
 // ---------- 11.1 Una promesa con dientes ----------
 const compromiso=escena({
@@ -2018,11 +2020,11 @@ const fila=escena({
 
 return {compromiso,conCuota,extorsion,RECIBE,VENTAJA,netoFila,fila};
 })();
-const m_escenas_protocolos_js=(()=>{
+const m_curso_componentes_escenas_protocolos_js=(()=>{
 // Capítulo 12. Votar por una cadena, comprar firmas, sacar el dinero a tiempo y repartirse un veto.
-const {C,lamina,texto,fuerte,rotulo,op,fase,cual,mezcla,entre,suave,viaje,rect,punto,linea,si,valor,barra,elige,cifra,pesos,veces,cable,mover}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {posturas,mejores}=m_escenas_subastas_js;
+const {C,lamina,texto,fuerte,rotulo,op,fase,cual,mezcla,entre,suave,viaje,rect,punto,linea,si,valor,barra,elige,cifra,pesos,veces,cable,mover}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {posturas,mejores}=m_curso_componentes_escenas_subastas_js;
 
 // ---------- 12.1 Votar por la cadena ----------
 // Cobra quien vota por el bloque que queda en la punta.
@@ -2196,12 +2198,12 @@ const veto=escena({
 
 return {votacion,validadores,SUELDO,soborno,vale,retiro,netoVeto,quieren,veto};
 })();
-const m_escenas_billetes_js=(()=>{
+const m_curso_componentes_escenas_billetes_js=(()=>{
 // Capítulo 13. Billetes con memorias de un solo uso: qué guardan y cuánto conviene revisarlos.
-const {C,lamina,texto,fuerte,op,fase,turno,cual,mezcla,entre,rect,linea,si,no,barra,elige,veces,trazo,mover}=m_dibujo_js;
-const {escena}=m_guion_js;
-const {posturas,dos,mejores,cuelga}=m_escenas_subastas_js;
-const {aro}=m_escenas_seleccion_js;
+const {C,lamina,texto,fuerte,op,fase,turno,cual,mezcla,entre,rect,linea,si,no,barra,elige,veces,trazo,mover}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
+const {posturas,dos,mejores,cuelga}=m_curso_componentes_escenas_subastas_js;
+const {aro}=m_curso_componentes_escenas_seleccion_js;
 
 // ---------- 13.1 Un secreto o el otro ----------
 // Cada memoria: [cerrada, se pidió el primero, se pidió el segundo]. La copia solo conoce el segundo.
@@ -2294,10 +2296,10 @@ const inspeccion=escena({
 
 return {revision,memorias,pasaCopia,inspeccion};
 })();
-const m_escenas_propio_js=(()=>{
+const m_curso_componentes_escenas_propio_js=(()=>{
 // Capítulo 14. Un caso completo, la tanda, y el recorrido de cualquier análisis.
-const {C,lamina,texto,fuerte,enLinea,op,fase,turno,cual,mezcla,entre,suave,rect,punto,linea,si,no,ficha,elige,cifra,cable}=m_dibujo_js;
-const {escena}=m_guion_js;
+const {C,lamina,texto,fuerte,enLinea,op,fase,turno,cual,mezcla,entre,suave,rect,punto,linea,si,no,ficha,elige,cifra,cable}=m_curso_componentes_dibujo_js;
+const {escena}=m_curso_componentes_guion_js;
 
 // ---------- 14.1 Una tanda de tres ----------
 const QUIEN=['Ana','Beto','Caro'],CONFIANZA=[250,120,0],DEBE=[200,100,0];
@@ -2387,25 +2389,25 @@ const metodo=escena({
 
 return {ORDENES,tandaDe,tanda,metodo};
 })();
-const m_catalogo_js=(()=>{
-const {procesos,componer,tipos}=m_escenas_sistemas_js;
-const {dilema,crece,bidireccional,piezas}=m_escenas_juegos_js;
-const {cables,interior,curry,etiquetas,enfoque}=m_escenas_lentes_js;
-const {cuerdas,renglon,parentesis,paralelo}=m_escenas_composicion_js;
-const {puntas,identidad,esquina,ensamble,pelar}=m_escenas_concretos_js;
-const {seleccion,reparam,nash,motor}=m_escenas_seleccion_js;
-const {observa,cadenaPrecios,vecindario,aprende}=m_escenas_mas_js;
-const {revisar,senal,idioma,informe}=m_escenas_profesional_js;
-const {subasta,reserva,sorteo}=m_escenas_subastas_js;
-const {compromiso,extorsion,fila}=m_escenas_compromisos_js;
-const {validadores,soborno,retiro,veto}=m_escenas_protocolos_js;
-const {memorias,inspeccion}=m_escenas_billetes_js;
-const {tanda,metodo}=m_escenas_propio_js;
+const m_curso_componentes_catalogo_js=(()=>{
+const {procesos,componer,tipos}=m_curso_componentes_escenas_sistemas_js;
+const {dilema,crece,bidireccional,piezas}=m_curso_componentes_escenas_juegos_js;
+const {cables,interior,curry,etiquetas,enfoque}=m_curso_componentes_escenas_lentes_js;
+const {cuerdas,renglon,parentesis,paralelo}=m_curso_componentes_escenas_composicion_js;
+const {puntas,identidad,esquina,ensamble,pelar}=m_curso_componentes_escenas_concretos_js;
+const {seleccion,reparam,nash,motor}=m_curso_componentes_escenas_seleccion_js;
+const {observa,cadenaPrecios,vecindario,aprende}=m_curso_componentes_escenas_mas_js;
+const {revisar,senal,idioma,informe}=m_curso_componentes_escenas_profesional_js;
+const {subasta,reserva,sorteo}=m_curso_componentes_escenas_subastas_js;
+const {compromiso,extorsion,fila}=m_curso_componentes_escenas_compromisos_js;
+const {validadores,soborno,retiro,veto}=m_curso_componentes_escenas_protocolos_js;
+const {memorias,inspeccion}=m_curso_componentes_escenas_billetes_js;
+const {tanda,metodo}=m_curso_componentes_escenas_propio_js;
 const catalogo={procesos,componer,tipos,dilema,crece,bidireccional,piezas,cables,interior,curry,etiquetas,enfoque,cuerdas,renglon,parentesis,paralelo,puntas,identidad,esquina,ensamble,pelar,seleccion,reparam,nash,motor,observa,precios:cadenaPrecios,vecindario,aprende,revisar,senal,idioma,informe,subasta,reserva,sorteo,compromiso,extorsion,fila,validadores,soborno,retiro,veto,memorias,inspeccion,tanda,metodo};
 
 return {catalogo};
 })();
-const m_cose_js=(()=>{
+const m_curso_componentes_cose_js=(()=>{
 // Pasa un dibujo al siguiente tocando solo lo que cambió. Las figuras escriben su SVG completo en cada cuadro. Aquí se
 // comparan los dos textos, pieza por pieza, y el navegador nada más se entera de lo que de veras se movió.
 const ETIQUETA=/<(\/?)([\w:-]+)([^>]*?)(\/?)>/g,ATRIBUTO=/([\w:-]+)="([^"]*)"/g;
@@ -2478,16 +2480,16 @@ function cose(caja,svg,antes){
 
 return {trocea,cose};
 })();
-const m_figuras_js=(()=>{
+const m_curso_componentes_figuras_js=(()=>{
 // Reproductor de escenas: explicación por pasos, controles que siempre responden y un reto que se comprueba solo.
 //
 // Dos reglas para que el movimiento se sienta natural:
 //   1. El tiempo de una figura solo corre hacia adelante. Para volver a empezar no se rebobina: el dibujo de antes
 //      se disuelve sobre el nuevo, como un corte suave de cine.
 //   2. Lo que mueve la persona contesta de inmediato y se asienta despacio.
-const {RITMOS,xml,entre,suave,sale,valorEn,indiceDe,cual,uno,fichasDe}=m_dibujo_js;
-const {mezclar,igual}=m_guion_js;
-const {cose}=m_cose_js;
+const {RITMOS,xml,entre,suave,sale,valorEn,indiceDe,cual,uno,fichasDe}=m_curso_componentes_dibujo_js;
+const {mezclar,igual}=m_curso_componentes_guion_js;
+const {cose}=m_curso_componentes_cose_js;
 
 // Abre una ventana y detiene la página de atrás. Al cerrarse la última, la página vuelve a correr.
 function muestraDialogo(d){
@@ -2859,7 +2861,7 @@ function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
 
 return {muestraDialogo,quietud,enRitmo,reposa,panelInicial,montar};
 })();
-const m_lenguaje_js=(()=>{
+const m_curso_componentes_lenguaje_js=(()=>{
 // El lenguaje [opengame| … |] de Open Game Engine, traducido a Haskell común.
 // Cada campo conserva su renglón, así un error del compilador se puede señalar donde se escribió.
 //
@@ -2978,10 +2980,11 @@ function expande(codigo){
 
 return {expande};
 })();
-const m_haskell_js=(()=>{
+const m_curso_componentes_haskell_js=(()=>{
 // Laboratorio de Haskell: editor con colores, compilador real en el navegador y retos que se comprueban solos.
-const {colorear}=m_colores_js;
-const {expande}=m_lenguaje_js;
+const {SITIO}=m_curso_componentes_dibujo_js;
+const {colorear}=m_curso_componentes_colores_js;
+const {expande}=m_curso_componentes_lenguaje_js;
 
 const $=(q,e=document)=>e.querySelector(q);
 const limpia=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -2991,7 +2994,7 @@ const normal=s=>s.replace(/[ \t]+$/gm,'').replace(/\n+$/,'').trim();
 const LIMITE=12000;
 let modulo=null,espera=null,fuente=null;
 const local=globalThis.location?.protocol==='file:';
-const base=globalThis.document?new URL('haskell/',document.baseURI).href:'';
+const base=globalThis.document?new URL(SITIO.raiz+'haskell/',document.baseURI).href:'';
 function carga(){
  return modulo??=(async()=>{
   if(local){
@@ -3224,10 +3227,10 @@ function talleres(datos,motor,almacen){
 
 return {calienta,correr,detener,explica,autonomo,celda,editor,talleres};
 })();
-const m_portada_js=(()=>{
+const m_curso_componentes_portada_js=(()=>{
 // La portada del LaTeX, encendida: un lente con sus seis cables que hace las cuentas de una cafetería.
-const {cose}=m_cose_js;
-const {RITMOS,C,conPaleta,corriente,caja,texto,fuerte,letra,pulso,fase,suave,mezcla,op,pesos,ancho}=m_dibujo_js;
+const {cose}=m_curso_componentes_cose_js;
+const {RITMOS,C,conPaleta,corriente,caja,texto,fuerte,letra,pulso,fase,suave,mezcla,op,pesos,ancho}=m_curso_componentes_dibujo_js;
 
 const demanda=y=>Math.max(0,29-2*y);
 const cuentas=({p,x})=>{const y=p+x,r=demanda(y);return {p,x,y,r,s:r,q:p*r}};
@@ -3321,11 +3324,11 @@ function encender(){
 
 return {cuentas,DURA,lenteVivo,marcoPortada,encender};
 })();
-const m_vivos_js=(()=>{
+const m_curso_componentes_vivos_js=(()=>{
 // Los dos personajes de «Juega primero», en movimiento. No se vuelven a dibujar: cada imagen se pone sobre una malla y
 // la malla se dobla un poco. Así respiran, mueven la cabeza, el pelo llega tarde a cada gesto y el humo sube ondulando.
 // Si el navegador no tiene WebGL 2 o la página se abrió desde el disco, se quedan las imágenes que ya trae la página.
-const {entre}=m_dibujo_js;
+const {SITIO,entre}=m_curso_componentes_dibujo_js;
 
 const COLUMNAS=30,RENGLONES=26;
 const GRADO=Math.PI/180,ANCHO=COLUMNAS+1,PARTES=['cabeza','suelto','humo','hombros','pecho'];
@@ -3388,7 +3391,7 @@ async function anima(lienzo,gente,W,H){
   const b=gl.createBuffer(),a=gl.getAttribLocation(programa,nombre);
   gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,datos,modo);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);return b;
  };
- const imagenes=await Promise.all(gente.map(async g=>{const m=new Image();m.src=g.dibujo;await m.decode();return m}));
+ const imagenes=await Promise.all(gente.map(async g=>{const m=new Image();m.src=SITIO.raiz+g.dibujo;await m.decode();return m}));
  const quienes=gente.map((g,n)=>{
   const c=cuerpo(g),dibujo=gl.createTexture(),arreglo=gl.createVertexArray();
   gl.bindTexture(gl.TEXTURE_2D,dibujo);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,imagenes[n]);gl.generateMipmap(gl.TEXTURE_2D);
@@ -3414,14 +3417,14 @@ async function anima(lienzo,gente,W,H){
 
 return {COLUMNAS,cuerpo,triangulos,anima};
 })();
-const m_juega_js=(()=>{
+const m_curso_componentes_juega_js=(()=>{
 // Juega primero: el dilema del prisionero contra alguien que contesta al azar.
 // Las dos personas deciden al mismo tiempo y en cuartos separados. Por eso las respuestas se destapan juntas: antes de
 // ese momento el dibujo es el mismo, haya elegido lo que haya elegido cada quien. pruebas/juego.mjs lo comprueba.
-const {RITMOS,C,texto,fuerte,rect,punto,trazo,linea,op,fase,suave,mezcla,entre,veces,n2}=m_dibujo_js;
-const {ACC,DILEMA}=m_escenas_comun_js;
-const {cose}=m_cose_js;
-const {anima}=m_vivos_js;
+const {SITIO,RITMOS,C,texto,fuerte,rect,punto,trazo,linea,op,fase,suave,mezcla,entre,veces,n2}=m_curso_componentes_dibujo_js;
+const {ACC,DILEMA}=m_curso_componentes_escenas_comun_js;
+const {cose}=m_curso_componentes_cose_js;
+const {anima}=m_curso_componentes_vivos_js;
 
 // Los años de quien eligió a, si la otra persona eligió b. 0 es callar y 1 es confesar. Sale de la tabla del curso.
 const condena=(a,b)=>Math.abs(DILEMA[a][b][0]);
@@ -3436,12 +3439,12 @@ const torso=y=>{const i=TORSO.findIndex(([a])=>a>=y);if(i<1)return TORSO[i<0?8:0
 // Quién está en cada cuarto. mide: el tamaño de su imagen. x, y, k: dónde se pone y a qué escala. boca: bajo qué x sale lo
 // que dice. partes: cuánto sigue cada punto de la imagen a la cabeza, al aire que entra y al resorte de lo que cuelga.
 const GENTE=[
- {dibujo:'./assets/tu.webp',mide:[530,440],x:-20,y:33,k:.505,pie:115,boca:115,cuello:[270,196],respira:3.4,ritmo:1.75,vaiven:.9,
+ {dibujo:'assets/tu.webp',mide:[530,440],x:-20,y:33,k:.505,pie:115,boca:115,cuello:[270,196],respira:3.4,ritmo:1.75,vaiven:.9,
   partes(x,y){
    const lado=Math.abs(x-272),t=fase(y,176,212)*baja(lado,torso(y)+2,torso(y)+30),largo=entre((y-70)/370);
    return {cabeza:(1-t)*(1-.55*fase(y,190,440)),suelto:(1-t)*fase(Math.abs(x-255),95,150)*largo**1.3,humo:0,hombros:baja(y,215,440),pecho:(x-272)*.014*Math.exp(-(((y-268)/62)**2))*t};
   }},
- {dibujo:'./assets/otra-persona.webp',mide:[720,604],x:221,y:35,k:.336,pie:345,boca:384,cuello:[430,290],respira:4.6,ritmo:1.4,vaiven:.5,
+ {dibujo:'assets/otra-persona.webp',mide:[720,604],x:221,y:35,k:.336,pie:345,boca:384,cuello:[430,290],respira:4.6,ritmo:1.4,vaiven:.5,
   partes(x,y){
    return {cabeza:baja(y,236,304)*fase(x,284,326),suelto:0,humo:baja(x,282,312)*baja(y,352,388)*entre((384-y)/284)**1.25,hombros:baja(y,330,604),pecho:(x-400)*.01*Math.exp(-(((y-450)/100)**2))};
   }}].map((g,i)=>({...g,suelo:PISO,recorte:[CUARTOS[i]+ANCHO/2,(TECHO+PISO)/2,ANCHO/2-.75,(PISO-TECHO)/2-.75]}));
@@ -3507,7 +3510,7 @@ function rayas(x,n,antes,g){
   return r<4?linea([[q+4+r*7,PISO+13],[q+4+r*7,PISO+13+15*u]],C.R,3):linea([[q-1,PISO+26],[q-1+31*u,PISO+26-11*u]],C.R,3);
  }).join('');
 }
-const cuelga=({x,y,k,mide:[w,h],dibujo,pie},P)=>`<g transform="translate(${n2(pie+P.x)} ${n2(PISO+P.y)}) rotate(${n2(P.ladea+P.cabeza*.35)}) scale(${n2(P.crece*1000)/1000}) translate(${-pie} ${-PISO})"><image href="${dibujo}" x="${x}" y="${y}" width="${n2(w*k)}" height="${n2(h*k)}"/></g>`;
+const cuelga=({x,y,k,mide:[w,h],dibujo,pie},P)=>`<g transform="translate(${n2(pie+P.x)} ${n2(PISO+P.y)}) rotate(${n2(P.ladea+P.cabeza*.35)}) scale(${n2(P.crece*1000)/1000}) translate(${-pie} ${-PISO})"><image href="${SITIO.raiz+dibujo}" x="${x}" y="${y}" width="${n2(w*k)}" height="${n2(h*k)}"/></g>`;
 const recorta=(i,capa,s)=>`<clipPath id="${capa}-${i}">${rect(CUARTOS[i]+.75,TECHO+.75,ANCHO-1.5,PISO-TECHO-1.5,'#000','none',0,9.25)}</clipPath><g clip-path="url(#${capa}-${i})">${s}</g>`;
 const hoja=s=>`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
 // Detrás de los personajes: los cuartos, y la luz de la puerta que se abre para quien sale libre. Con vivos, las imágenes
@@ -3517,12 +3520,12 @@ const fondo=(E,vivos=false)=>hoja(CUARTOS.map((x,i)=>{
  return recorta(i,'pared',rect(x,TECHO,ANCHO,PISO-TECHO,C.niebla)+op(libre,linea([[x,TECHO],[x+20+34*libre,TECHO],[x+52+66*libre,PISO],[x,PISO]],'none',0,C.Ss)+rect(x,TECHO,8*libre,PISO-TECHO,C.S))+cuelga(GENTE[i],vivos?QUIETA:E.poses[i]));
 }).join(''));
 // Delante: la reja, lo que contesta cada quien, su sentencia y la cuenta de los años.
-const frente=E=>hoja(CUARTOS.map((x,i)=>{
+const frente=(E,nombres=['Tú','La otra persona'])=>hoja(CUARTOS.map((x,i)=>{
  const n=E.pena[i],u=E.llega[i],{boca}=GENTE[i],visto=fase(u,.1,.75);
  return recorta(i,'cuarto',op(n*u*.05,rect(x,TECHO,ANCHO,PISO-TECHO,'#0b1020'))+reja(x,n,u))
   +rect(x,TECHO,ANCHO,PISO-TECHO,'none',C.linea,1.5,10)+(n?'':op(visto,rect(x,TECHO,ANCHO,PISO-TECHO,'none',C.S,3,10)))
   +duda(boca,E.piensa,E.t)+respuesta(boca,E.eligio[i],E.abre,E.voz)
-  +texto(x+2,18,i?'La otra persona':'Tú',C.grafito,16,'start')+op(E.eligio[i]<0?0:visto,fuerte(x+ANCHO-2,18,n?suma(n):'sale libre',n?C.Rt:C.St,16,'end'))
+  +texto(x+2,18,nombres[i],C.grafito,16,'start')+op(E.eligio[i]<0?0:visto,fuerte(x+ANCHO-2,18,n?suma(n):'sale libre',n?C.Rt:C.St,16,'end'))
   +rayas(x,E.tot[i],E.antes[i],E.raya)+texto(x+2,H-5,'En total',C.grafito,15,'start')+cuenta(x+62,E.tot[i],E.antes[i],E.raya);
 }).join(''));
 const cuenta=(x,n,antes,g)=>{const dice=q=>fuerte(x,H-5,suma(q),C.grafito,15,'start');return n===antes||g>=1?dice(n):op(1-g*3,dice(antes))+op(g*3-.4,dice(n))};
@@ -3539,14 +3542,26 @@ function relata(a,b){
  const n=condena(a,b),m=condena(1-a,b);
  return `La otra persona ${a===b?'también ':''}${b?'confesó':'calló'} y ${n?`te ${n===1?'toca':'tocan'} ${suma(n)}`:'sales libre'}. ${a?'Callando':'Confesando'} ${m===0?'saldrías libre':m===1?'te tocaría 1 año':'serían '+m}, <strong>un año ${m<n?'menos':'más'}</strong>.`;
 }
-function jugar(){
+// Cómo se le habla a quien juega: de tú en el curso y de usted en la página principal.
+const HABLA={
+ tu:{nombres:['Tú','La otra persona'],ronda:relata,inicio:'Empieza de nuevo. Prueba una regla fija y fíjate en qué pasa contra cada respuesta.',
+  total:(n,mios,siempre)=>`Llevas ${n} rondas y ${suma(mios)}. ${siempre===mios?'Siempre confesaste, y en ninguna ronda te habría ido mejor callando.':`Confesando siempre llevarías ${suma(siempre)}.`}`},
+ usted:{nombres:['Usted, jugador 1','Jugador 2'],inicio:'La cuenta vuelve a cero.',
+  ronda(a,b){
+   const n=condena(a,b),m=condena(1-a,b);
+   return `El jugador 2 ${a===b?'también ':''}${b?'confesó':'calló'}. ${n?`A usted le ${n===1?'corresponde':'corresponden'} ${suma(n)}`:'Usted queda libre'}. De haber ${a?'callado':'confesado'} ${m===0?'quedaría libre':m===1?'sería 1 año':'serían '+m}, <strong>un año ${m<n?'menos':'más'}</strong>.`;
+  },
+  total:(n,mios,siempre)=>`En ${n} rondas acumula ${suma(mios)}. ${siempre===mios?'Siempre confesó, y en ninguna ronda habría sido mejor callar.':`Con confesar siempre serían ${siempre}.`}`}
+};
+// alTerminar: recibe lo que contestó cada quien al acabar una ronda.
+function jugar({habla=HABLA.tu,alTerminar=()=>{}}={}){
  const el=document.getElementById('juego');if(!el)return {repinta(){}};
  const sala=el.querySelector('.sala'),capas=[...sala.children],dicho=el.querySelector('.dicho'),otra=el.querySelector('[data-otra]'),bs=[...el.querySelectorAll('[data-j]')],celdas=[...el.querySelectorAll('[data-c]')];
  const calma=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  // ronda: lo que está pasando, y t en qué segundo va. siempre: los años que llevaría quien solo confiesa.
  let E=VACIA,ronda=null,t=0,avisa=null,n=0,siempre=0,vivos=null,lienzo=null,visible=false,vida=0,debe=0,ult=0,req=0;
- let escrito=[fondo(E),frente(E)];
- const pinta=()=>{[fondo(E,Boolean(vivos)),frente(E)].forEach((s,i)=>cose(capas[i],s,escrito?.[i]));escrito=null};
+ let escrito=[fondo(E),frente(E,habla.nombres)];
+ const pinta=()=>{[fondo(E,Boolean(vivos)),frente(E,habla.nombres)].forEach((s,i)=>cose(capas[i],s,escrito?.[i]));escrito=null};
  const di=h=>{dicho.innerHTML=h;if(!calma?.matches)dicho.animate?.([{opacity:0},{opacity:1}],260)};
  const marca=(a,b)=>celdas.forEach(c=>{c.classList.toggle('salio',c.dataset.c===`${a}${b}`);c.classList.toggle('seria',c.dataset.c===`${1-a}${b}`)});
  // Mientras lo piensan no se puede volver a contestar, y lo que se dijo de la ronda anterior se apaga.
@@ -3574,12 +3589,12 @@ function jugar(){
   n++;siempre+=condena(1,b);espera(a);marca();
   empieza({en:t=>instante(r,t),avisa:DICTA,fin:FIN},()=>{
    espera(-1);marca(a,b);otra.hidden=false;
-   di(`<p>${relata(a,b)}</p>`+(n<3?'':`<p>Llevas ${n} rondas y ${suma(tot[0])}. ${siempre===tot[0]?'Siempre confesaste, y en ninguna ronda te habría ido mejor callando.':`Confesando siempre llevarías ${suma(siempre)}.`}</p>`));
+   di(`<p>${habla.ronda(a,b)}</p>`+(n<3?'':`<p>${habla.total(n,tot[0],siempre)}</p>`));alTerminar(a,b);
   });
  }));
  otra.addEventListener('click',()=>{
   const de=E;n=siempre=0;otra.hidden=true;espera(-1);marca();bs[0].focus({preventScroll:true});
-  di('<p>Empieza de nuevo. Prueba una regla fija y fíjate en qué pasa contra cada respuesta.</p>');
+  di(`<p>${habla.inicio}</p>`);
   // Todo se va por donde llegó.
   empieza({avisa:0,fin:.5,en(t){const v=1-fase(t,0,.5);return v<=0?VACIA:{...de,abre:de.abre*v,llega:de.llega.map(u=>u*v),antes:[0,0],raya:v,poses:de.poses.map(P=>Object.fromEntries(Object.entries(P).map(([q,x])=>[q,mezcla(QUIETA[q],x,v)])))}}},()=>{});
  });
@@ -3597,9 +3612,9 @@ function jugar(){
  return {repinta:pinta};
 }
 
-return {condena,GENTE,LIMPIA,VACIA,instante,fondo,frente,marcoJuego,relata,jugar};
+return {condena,GENTE,LIMPIA,VACIA,instante,reja,fondo,frente,marcoJuego,relata,HABLA,jugar};
 })();
-const m_mapa_js=(()=>{
+const m_curso_componentes_mapa_js=(()=>{
 // Rutas de estudio y avance en el mapa.
 const RUTAS=[
  {id:'todo',nombre:'De principio a fin',texto:'Todo el curso, en orden. Los capítulos 1 a 6 siguen las diapositivas y los demás son nuevos.',paradas:null},
@@ -3627,14 +3642,14 @@ function mapa(resueltas){
 
 return {RUTAS,mapa};
 })();
-const m_curso_js=(()=>{
-const {pintar}=m_dibujo_js;
-const {catalogo}=m_catalogo_js;
-const {montar,muestraDialogo}=m_figuras_js;
-const {talleres}=m_haskell_js;
-const {encender}=m_portada_js;
-const {jugar}=m_juega_js;
-const {mapa}=m_mapa_js;
+const m_curso_componentes_curso_js=(()=>{
+const {pintar}=m_curso_componentes_dibujo_js;
+const {catalogo}=m_curso_componentes_catalogo_js;
+const {montar,muestraDialogo}=m_curso_componentes_figuras_js;
+const {talleres}=m_curso_componentes_haskell_js;
+const {encender}=m_curso_componentes_portada_js;
+const {jugar}=m_curso_componentes_juega_js;
+const {mapa}=m_curso_componentes_mapa_js;
 
 const id=x=>document.getElementById(x),todos=(q,e=document)=>[...e.querySelectorAll(q)];
 const CLAVE='juegos-abiertos:';

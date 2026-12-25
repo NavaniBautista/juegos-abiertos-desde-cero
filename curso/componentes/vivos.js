@@ -1,7 +1,7 @@
 // Los dos personajes de «Juega primero», en movimiento. No se vuelven a dibujar: cada imagen se pone sobre una malla y
 // la malla se dobla un poco. Así respiran, mueven la cabeza, el pelo llega tarde a cada gesto y el humo sube ondulando.
 // Si el navegador no tiene WebGL 2 o la página se abrió desde el disco, se quedan las imágenes que ya trae la página.
-import {entre} from './dibujo.js';
+import {SITIO,entre} from './dibujo.js';
 
 export const COLUMNAS=30,RENGLONES=26;
 const GRADO=Math.PI/180,ANCHO=COLUMNAS+1,PARTES=['cabeza','suelto','humo','hombros','pecho'];
@@ -64,7 +64,7 @@ export async function anima(lienzo,gente,W,H){
   const b=gl.createBuffer(),a=gl.getAttribLocation(programa,nombre);
   gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,datos,modo);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);return b;
  };
- const imagenes=await Promise.all(gente.map(async g=>{const m=new Image();m.src=g.dibujo;await m.decode();return m}));
+ const imagenes=await Promise.all(gente.map(async g=>{const m=new Image();m.src=SITIO.raiz+g.dibujo;await m.decode();return m}));
  const quienes=gente.map((g,n)=>{
   const c=cuerpo(g),dibujo=gl.createTexture(),arreglo=gl.createVertexArray();
   gl.bindTexture(gl.TEXTURE_2D,dibujo);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,imagenes[n]);gl.generateMipmap(gl.TEXTURE_2D);

@@ -1,7 +1,7 @@
 // Juega primero: el dilema del prisionero contra alguien que contesta al azar.
 // Las dos personas deciden al mismo tiempo y en cuartos separados. Por eso las respuestas se destapan juntas: antes de
 // ese momento el dibujo es el mismo, haya elegido lo que haya elegido cada quien. pruebas/juego.mjs lo comprueba.
-import {RITMOS,C,texto,fuerte,rect,punto,trazo,linea,op,fase,suave,mezcla,entre,veces,n2} from './dibujo.js';
+import {SITIO,RITMOS,C,texto,fuerte,rect,punto,trazo,linea,op,fase,suave,mezcla,entre,veces,n2} from './dibujo.js';
 import {ACC,DILEMA} from './escenas/comun.js';
 import {cose} from './cose.js';
 import {anima} from './vivos.js';
@@ -19,12 +19,12 @@ const torso=y=>{const i=TORSO.findIndex(([a])=>a>=y);if(i<1)return TORSO[i<0?8:0
 // Quién está en cada cuarto. mide: el tamaño de su imagen. x, y, k: dónde se pone y a qué escala. boca: bajo qué x sale lo
 // que dice. partes: cuánto sigue cada punto de la imagen a la cabeza, al aire que entra y al resorte de lo que cuelga.
 export const GENTE=[
- {dibujo:'./assets/tu.webp',mide:[530,440],x:-20,y:33,k:.505,pie:115,boca:115,cuello:[270,196],respira:3.4,ritmo:1.75,vaiven:.9,
+ {dibujo:'assets/tu.webp',mide:[530,440],x:-20,y:33,k:.505,pie:115,boca:115,cuello:[270,196],respira:3.4,ritmo:1.75,vaiven:.9,
   partes(x,y){
    const lado=Math.abs(x-272),t=fase(y,176,212)*baja(lado,torso(y)+2,torso(y)+30),largo=entre((y-70)/370);
    return {cabeza:(1-t)*(1-.55*fase(y,190,440)),suelto:(1-t)*fase(Math.abs(x-255),95,150)*largo**1.3,humo:0,hombros:baja(y,215,440),pecho:(x-272)*.014*Math.exp(-(((y-268)/62)**2))*t};
   }},
- {dibujo:'./assets/otra-persona.webp',mide:[720,604],x:221,y:35,k:.336,pie:345,boca:384,cuello:[430,290],respira:4.6,ritmo:1.4,vaiven:.5,
+ {dibujo:'assets/otra-persona.webp',mide:[720,604],x:221,y:35,k:.336,pie:345,boca:384,cuello:[430,290],respira:4.6,ritmo:1.4,vaiven:.5,
   partes(x,y){
    return {cabeza:baja(y,236,304)*fase(x,284,326),suelto:0,humo:baja(x,282,312)*baja(y,352,388)*entre((384-y)/284)**1.25,hombros:baja(y,330,604),pecho:(x-400)*.01*Math.exp(-(((y-450)/100)**2))};
   }}].map((g,i)=>({...g,suelo:PISO,recorte:[CUARTOS[i]+ANCHO/2,(TECHO+PISO)/2,ANCHO/2-.75,(PISO-TECHO)/2-.75]}));
@@ -65,7 +65,7 @@ export function instante({eligio:[a,b],de,tot},t){
 // La reja corre cada vez más rápido, topa y rebota apenas.
 const corre=u=>u<.62?(u/.62)**2:1-.045*Math.sin((u-.62)/.38*Math.PI);
 // Una barra por año, y la cerradura en la última. Entra por el lado del cuarto en el que no está la cara.
-function reja(x,n,u){
+export function reja(x,n,u){
  if(!n||u<=0)return '';
  const largo=n*24+8,X=x+(corre(u)-1)*(largo+8),fin=X+largo-14,hierro=(x,y,w,h)=>rect(x,y,w,h,C.R,C.lamina,1.6,3);
  return hierro(X-20,TECHO+16,largo+22,7)+hierro(X-20,PISO-24,largo+22,7)+veces(n,i=>hierro(X+18+i*24-4,TECHO-6,8,PISO-TECHO+12)).join('')+hierro(fin-8,134,16,24)+punto(fin,142,2.8,C.lamina)+linea([[fin,142],[fin,150]],C.lamina,2.4);
@@ -90,7 +90,7 @@ function rayas(x,n,antes,g){
   return r<4?linea([[q+4+r*7,PISO+13],[q+4+r*7,PISO+13+15*u]],C.R,3):linea([[q-1,PISO+26],[q-1+31*u,PISO+26-11*u]],C.R,3);
  }).join('');
 }
-const cuelga=({x,y,k,mide:[w,h],dibujo,pie},P)=>`<g transform="translate(${n2(pie+P.x)} ${n2(PISO+P.y)}) rotate(${n2(P.ladea+P.cabeza*.35)}) scale(${n2(P.crece*1000)/1000}) translate(${-pie} ${-PISO})"><image href="${dibujo}" x="${x}" y="${y}" width="${n2(w*k)}" height="${n2(h*k)}"/></g>`;
+const cuelga=({x,y,k,mide:[w,h],dibujo,pie},P)=>`<g transform="translate(${n2(pie+P.x)} ${n2(PISO+P.y)}) rotate(${n2(P.ladea+P.cabeza*.35)}) scale(${n2(P.crece*1000)/1000}) translate(${-pie} ${-PISO})"><image href="${SITIO.raiz+dibujo}" x="${x}" y="${y}" width="${n2(w*k)}" height="${n2(h*k)}"/></g>`;
 const recorta=(i,capa,s)=>`<clipPath id="${capa}-${i}">${rect(CUARTOS[i]+.75,TECHO+.75,ANCHO-1.5,PISO-TECHO-1.5,'#000','none',0,9.25)}</clipPath><g clip-path="url(#${capa}-${i})">${s}</g>`;
 const hoja=s=>`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
 // Detrás de los personajes: los cuartos, y la luz de la puerta que se abre para quien sale libre. Con vivos, las imágenes
@@ -100,12 +100,12 @@ export const fondo=(E,vivos=false)=>hoja(CUARTOS.map((x,i)=>{
  return recorta(i,'pared',rect(x,TECHO,ANCHO,PISO-TECHO,C.niebla)+op(libre,linea([[x,TECHO],[x+20+34*libre,TECHO],[x+52+66*libre,PISO],[x,PISO]],'none',0,C.Ss)+rect(x,TECHO,8*libre,PISO-TECHO,C.S))+cuelga(GENTE[i],vivos?QUIETA:E.poses[i]));
 }).join(''));
 // Delante: la reja, lo que contesta cada quien, su sentencia y la cuenta de los años.
-export const frente=E=>hoja(CUARTOS.map((x,i)=>{
+export const frente=(E,nombres=['Tú','La otra persona'])=>hoja(CUARTOS.map((x,i)=>{
  const n=E.pena[i],u=E.llega[i],{boca}=GENTE[i],visto=fase(u,.1,.75);
  return recorta(i,'cuarto',op(n*u*.05,rect(x,TECHO,ANCHO,PISO-TECHO,'#0b1020'))+reja(x,n,u))
   +rect(x,TECHO,ANCHO,PISO-TECHO,'none',C.linea,1.5,10)+(n?'':op(visto,rect(x,TECHO,ANCHO,PISO-TECHO,'none',C.S,3,10)))
   +duda(boca,E.piensa,E.t)+respuesta(boca,E.eligio[i],E.abre,E.voz)
-  +texto(x+2,18,i?'La otra persona':'Tú',C.grafito,16,'start')+op(E.eligio[i]<0?0:visto,fuerte(x+ANCHO-2,18,n?suma(n):'sale libre',n?C.Rt:C.St,16,'end'))
+  +texto(x+2,18,nombres[i],C.grafito,16,'start')+op(E.eligio[i]<0?0:visto,fuerte(x+ANCHO-2,18,n?suma(n):'sale libre',n?C.Rt:C.St,16,'end'))
   +rayas(x,E.tot[i],E.antes[i],E.raya)+texto(x+2,H-5,'En total',C.grafito,15,'start')+cuenta(x+62,E.tot[i],E.antes[i],E.raya);
 }).join(''));
 const cuenta=(x,n,antes,g)=>{const dice=q=>fuerte(x,H-5,suma(q),C.grafito,15,'start');return n===antes||g>=1?dice(n):op(1-g*3,dice(antes))+op(g*3-.4,dice(n))};
@@ -122,14 +122,26 @@ export function relata(a,b){
  const n=condena(a,b),m=condena(1-a,b);
  return `La otra persona ${a===b?'también ':''}${b?'confesó':'calló'} y ${n?`te ${n===1?'toca':'tocan'} ${suma(n)}`:'sales libre'}. ${a?'Callando':'Confesando'} ${m===0?'saldrías libre':m===1?'te tocaría 1 año':'serían '+m}, <strong>un año ${m<n?'menos':'más'}</strong>.`;
 }
-export function jugar(){
+// Cómo se le habla a quien juega: de tú en el curso y de usted en la página principal.
+export const HABLA={
+ tu:{nombres:['Tú','La otra persona'],ronda:relata,inicio:'Empieza de nuevo. Prueba una regla fija y fíjate en qué pasa contra cada respuesta.',
+  total:(n,mios,siempre)=>`Llevas ${n} rondas y ${suma(mios)}. ${siempre===mios?'Siempre confesaste, y en ninguna ronda te habría ido mejor callando.':`Confesando siempre llevarías ${suma(siempre)}.`}`},
+ usted:{nombres:['Usted, jugador 1','Jugador 2'],inicio:'La cuenta vuelve a cero.',
+  ronda(a,b){
+   const n=condena(a,b),m=condena(1-a,b);
+   return `El jugador 2 ${a===b?'también ':''}${b?'confesó':'calló'}. ${n?`A usted le ${n===1?'corresponde':'corresponden'} ${suma(n)}`:'Usted queda libre'}. De haber ${a?'callado':'confesado'} ${m===0?'quedaría libre':m===1?'sería 1 año':'serían '+m}, <strong>un año ${m<n?'menos':'más'}</strong>.`;
+  },
+  total:(n,mios,siempre)=>`En ${n} rondas acumula ${suma(mios)}. ${siempre===mios?'Siempre confesó, y en ninguna ronda habría sido mejor callar.':`Con confesar siempre serían ${siempre}.`}`}
+};
+// alTerminar: recibe lo que contestó cada quien al acabar una ronda.
+export function jugar({habla=HABLA.tu,alTerminar=()=>{}}={}){
  const el=document.getElementById('juego');if(!el)return {repinta(){}};
  const sala=el.querySelector('.sala'),capas=[...sala.children],dicho=el.querySelector('.dicho'),otra=el.querySelector('[data-otra]'),bs=[...el.querySelectorAll('[data-j]')],celdas=[...el.querySelectorAll('[data-c]')];
  const calma=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  // ronda: lo que está pasando, y t en qué segundo va. siempre: los años que llevaría quien solo confiesa.
  let E=VACIA,ronda=null,t=0,avisa=null,n=0,siempre=0,vivos=null,lienzo=null,visible=false,vida=0,debe=0,ult=0,req=0;
- let escrito=[fondo(E),frente(E)];
- const pinta=()=>{[fondo(E,Boolean(vivos)),frente(E)].forEach((s,i)=>cose(capas[i],s,escrito?.[i]));escrito=null};
+ let escrito=[fondo(E),frente(E,habla.nombres)];
+ const pinta=()=>{[fondo(E,Boolean(vivos)),frente(E,habla.nombres)].forEach((s,i)=>cose(capas[i],s,escrito?.[i]));escrito=null};
  const di=h=>{dicho.innerHTML=h;if(!calma?.matches)dicho.animate?.([{opacity:0},{opacity:1}],260)};
  const marca=(a,b)=>celdas.forEach(c=>{c.classList.toggle('salio',c.dataset.c===`${a}${b}`);c.classList.toggle('seria',c.dataset.c===`${1-a}${b}`)});
  // Mientras lo piensan no se puede volver a contestar, y lo que se dijo de la ronda anterior se apaga.
@@ -157,12 +169,12 @@ export function jugar(){
   n++;siempre+=condena(1,b);espera(a);marca();
   empieza({en:t=>instante(r,t),avisa:DICTA,fin:FIN},()=>{
    espera(-1);marca(a,b);otra.hidden=false;
-   di(`<p>${relata(a,b)}</p>`+(n<3?'':`<p>Llevas ${n} rondas y ${suma(tot[0])}. ${siempre===tot[0]?'Siempre confesaste, y en ninguna ronda te habría ido mejor callando.':`Confesando siempre llevarías ${suma(siempre)}.`}</p>`));
+   di(`<p>${habla.ronda(a,b)}</p>`+(n<3?'':`<p>${habla.total(n,tot[0],siempre)}</p>`));alTerminar(a,b);
   });
  }));
  otra.addEventListener('click',()=>{
   const de=E;n=siempre=0;otra.hidden=true;espera(-1);marca();bs[0].focus({preventScroll:true});
-  di('<p>Empieza de nuevo. Prueba una regla fija y fíjate en qué pasa contra cada respuesta.</p>');
+  di(`<p>${habla.inicio}</p>`);
   // Todo se va por donde llegó.
   empieza({avisa:0,fin:.5,en(t){const v=1-fase(t,0,.5);return v<=0?VACIA:{...de,abre:de.abre*v,llega:de.llega.map(u=>u*v),antes:[0,0],raya:v,poses:de.poses.map(P=>Object.fromEntries(Object.entries(P).map(([q,x])=>[q,mezcla(QUIETA[q],x,v)])))}}},()=>{});
  });

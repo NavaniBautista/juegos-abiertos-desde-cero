@@ -1,4 +1,5 @@
 // Laboratorio de Haskell: editor con colores, compilador real en el navegador y retos que se comprueban solos.
+import {SITIO} from './dibujo.js';
 import {colorear} from './colores.js';
 import {expande} from './lenguaje.js';
 
@@ -10,7 +11,7 @@ const normal=s=>s.replace(/[ \t]+$/gm,'').replace(/\n+$/,'').trim();
 const LIMITE=12000;
 let modulo=null,espera=null,fuente=null;
 const local=globalThis.location?.protocol==='file:';
-const base=globalThis.document?new URL('haskell/',document.baseURI).href:'';
+const base=globalThis.document?new URL(SITIO.raiz+'haskell/',document.baseURI).href:'';
 function carga(){
  return modulo??=(async()=>{
   if(local){

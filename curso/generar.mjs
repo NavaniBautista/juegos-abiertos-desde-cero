@@ -1,4 +1,4 @@
-// Lee contenido/ y escribe docs/index.html y docs/js/curso.js. No usa la red ni paquetes.
+// Lee contenido/ y escribe docs/curso/index.html y docs/js/curso.js. No usa la red ni paquetes.
 import {readFileSync,writeFileSync,readdirSync,existsSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -6,7 +6,7 @@ import {empaca} from './empacar.mjs';
 import {formulas,fmt,esc,voz,ecuacion} from './marcado.mjs';
 import {colorear,ventana} from './componentes/colores.js';
 import {panelInicial,enRitmo} from './componentes/figuras.js';
-import {RITMOS} from './componentes/dibujo.js';
+import {RITMOS,SITIO} from './componentes/dibujo.js';
 import {catalogo} from './componentes/catalogo.js';
 import {marcoPortada,DURA} from './componentes/portada.js';
 import {marcoJuego} from './componentes/juega.js';
@@ -14,7 +14,8 @@ import {RUTAS} from './componentes/mapa.js';
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const lee=f=>readFileSync(f,'utf8'),sitio='../docs',borrador=process.argv.includes('--borrador');
-export const DIRECCION='https://navanibautista.github.io/juegos-abiertos-desde-cero/';
+SITIO.raiz='../';
+export const RAIZ='https://navanibautista.github.io/juegos-abiertos-desde-cero/',DIRECCION=RAIZ+'curso/';
 const REPO='https://github.com/NavaniBautista/juegos-abiertos-desde-cero';
 
 const trazos={
@@ -39,7 +40,7 @@ const salidas=existsSync('contenido/talleres/salidas.json')?JSON.parse(lee('cont
 let html='',cap=null,lec=null,parte=null,partes=0,pasos=0,figuras=0,ejercicios=0;
 const rotulo=t=>esc(t.replace(/`/g,''));
 const permalink=(id,t)=>`<a class="enlace-seccion" href="#${id}" aria-label="Enlace a ${rotulo(t)}" title="Enlace a esta sección">${icono('enlace')}</a>`;
-const diapos=s=>s.split(',').map(x=>{const [a,b]=x.trim().split('-');return `<a href="./presentacion.pdf#page=${a}" rel="noopener" target="_blank">${b?`diapositivas ${a} a ${b}`:`diapositiva ${a}`}</a>`}).join(' y ');
+const diapos=s=>s.split(',').map(x=>{const [a,b]=x.trim().split('-');return `<a href="../presentacion.pdf#page=${a}" rel="noopener" target="_blank">${b?`diapositivas ${a} a ${b}`:`diapositiva ${a}`}</a>`}).join(' y ');
 
 function figura(filas,donde){
  const [id,nombre,pie,pregunta]=campos(filas[0].slice(2));
@@ -152,7 +153,7 @@ for(const r of RUTAS)for(const n of r.paradas||[])if(!cursadas.some(l=>l.numero=
 const mapa=`<section class="mapa" id="mapa"><h3>Mapa del curso</h3><p>Son ${cursadas.length} lecciones en ${capitulos.filter(c=>c.numero).length} capítulos. Cada una se puede leer sola. Si no sabes por dónde entrar, elige una ruta.</p><div class="rutas">${RUTAS.map(r=>`<button type="button" data-ruta="${r.id}" aria-pressed="false">${r.nombre}</button>`).join('')}</div>
 <div class="plano">${capitulos.filter(c=>c.numero).map(c=>`${c.parte?`<a class="tramo-parte" href="#${c.parte.id}">${fmt(c.parte.titulo)}</a>`:''}<div class="via" ${color(c.T)}><span class="numero" aria-hidden="true">${c.numero}</span><a href="#${c.id}">${fmt(c.titulo)}</a><ol class="paradas">${c.lecciones.map(l=>`<li><a href="#${l.id}" data-parada="${l.numero}" data-leccion="${l.id}" aria-label="${l.numero}. ${rotulo(l.titulo)}"><i>${icono('check','')}</i>${fmt(l.corto)}</a></li>`).join('')}</ol></div>`).join('')}</div><p class="mapa-nota" role="status">Un círculo lleno marca una lección con el ejercicio resuelto.</p></section>`;
 const intro=existsSync('contenido/intro.html')?lee('contenido/intro.html'):'';
-mkdirSync(sitio+'/js',{recursive:true});
+mkdirSync(sitio+'/js',{recursive:true});mkdirSync(sitio+'/curso',{recursive:true});
 const guion=empaca();writeFileSync(sitio+'/js/curso.js',guion);
 const sello=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
 const motor={'Arena.hs':lee('../codigo/Arena.hs'),'Juegos.hs':lee('../codigo/Juegos.hs'),'OpenGames.hs':lee('../motor/src/OpenGames.hs')};
@@ -160,7 +161,7 @@ const json=o=>JSON.stringify(o).replaceAll('<','\\u003c');
 const mandoP=(id,T,nombre,min,max,v)=>`<div class="barra" style="--c:var(--k${T})"><label for="${id}">${nombre}</label><input id="${id}" type="range" min="${min}" max="${max}" step="1" value="${v}" style="--lleno:${100*(v-min)/(max-min)}%"><output for="${id}">$${v}</output></div>`;
 const S0={p:4,x:2};
 const pagina=`<!doctype html>
-<html lang="es-MX">
+<html lang="es-MX" data-raiz="../">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -170,16 +171,16 @@ const pagina=`<!doctype html>
 <meta property="og:title" content="Juegos abiertos desde cero">
 <meta property="og:description" content="${cursadas.length} lecciones con figuras animadas y Haskell que corre en el navegador. Del dilema del prisionero a subastas, sobornos y protocolos de verdad.">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:url" content="${DIRECCION}">
-<meta property="og:image" content="${DIRECCION}assets/portada.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Un lente parametrizado con sus seis cables de colores y el título Juegos abiertos desde cero">
+<meta property="og:image" content="${RAIZ}assets/portada.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Un lente parametrizado con sus seis cables de colores y el título Juegos abiertos desde cero">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${DIRECCION}">
-<link rel="icon" href="./assets/simbolo.svg" type="image/svg+xml">
-<link rel="preload" href="./css/fonts/lmroman12-bold.otf" as="font" type="font/otf" crossorigin>
-<link rel="preload" href="./css/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./css/katex.min.css">
-<link rel="stylesheet" href="./css/curso.css?v=${sello(lee(sitio+'/css/curso.css'))}">
+<link rel="icon" href="../assets/simbolo.svg" type="image/svg+xml">
+<link rel="preload" href="../css/fonts/lmroman12-bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="../css/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/katex.min.css">
+<link rel="stylesheet" href="../css/curso.css?v=${sello(lee(sitio+'/css/curso.css'))}">
 <script>try{const t=localStorage.getItem('juegos-abiertos:tema');if(t==='noche'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.tema='noche'}catch{}</script>
-<script defer src="./js/curso.js?v=${sello(guion)}"></script>
+<script defer src="../js/curso.js?v=${sello(guion)}"></script>
 <noscript><style>.alta button,.herramientas,.mando,.tramos,.pregunta,.rutas,.mapa-nota,.barra,.elige,.lanzar,.reto,.taller .ventana,.taller .acciones,.ejercicio-botones,.juego,.mandos-portada{display:none!important}.relato ol{gap:.8rem}.relato li:not(.pregunta){grid-area:auto;visibility:visible;opacity:1}.guion{grid-template-columns:1fr}.taller{grid-template-columns:1fr}.taller noscript .ventana{display:block!important}.porque[hidden]{display:block!important}</style></noscript>
 </head>
 <body id="inicio">
@@ -196,7 +197,7 @@ const pagina=`<!doctype html>
 <header class="titulo"><h1>Juegos abiertos<br>desde cero</h1><div class="cinta-colores"></div>
 <p class="subtitulo">Teoría de juegos que se arma por piezas, animada y programada en Haskell</p>
 <p class="firma">Un curso de <b>NeoCats</b>, a partir de su presentación y del <a href="https://cybercat.institute/2024/04/22/open-games-bootcamp-i/" rel="noopener">bootcamp de Daniele Palombi</a> en el CyberCat Institute. La segunda mitad usa el lenguaje de Open Game Engine y modelos publicados por ese instituto y por 20squares.</p>
-<div class="entradas"><a class="boton" href="#motivacion">Empezar</a><a class="linea-boton" href="#mapa">Ver el mapa</a><a class="linea-boton" href="./presentacion.pdf">Las 43 diapositivas</a></div></header>
+<div class="entradas"><a class="boton" href="#motivacion">Empezar</a><a class="linea-boton" href="#mapa">Ver el mapa</a><a class="linea-boton" href="../">El recorrido, paso a paso</a><a class="linea-boton" href="../presentacion.pdf">Las 43 diapositivas</a></div></header>
 <article id="curso"><section id="motivacion" class="intro">${formulas(intro.replace('<!--juego-->',marcoJuego(iconos)),'$$').replace(/`([^`]+)`/g,(_,m)=>`<code>${colorear(m)}</code>`)}</section>
 ${mapa}
 ${html}</article></main>
@@ -215,6 +216,6 @@ ${capitulos.map(c=>`${c.parte?`<a class="nombre-parte" href="#${c.parte.id}">${f
 <script type="text/plain" id="obrero">${lee('componentes/obrero.js').replaceAll('</','<\\/')}</script>
 <noscript><p>Para mover las figuras y correr el código, activa JavaScript. El texto y las soluciones se pueden leer sin él.</p></noscript>
 </body></html>`;
-writeFileSync(sitio+'/index.html',pagina);
+writeFileSync(sitio+'/curso/index.html',pagina);
 writeFileSync(sitio+'/haskell/obrero.js',lee('componentes/obrero.js'));
-console.log(`${cursadas.length} lecciones, ${figuras} figuras con ${pasos} pasos, ${Object.keys(talleres).length} programas, ${ejercicios} ejercicios. index.html pesa ${Math.round(pagina.length/1024)} KB.`);
+console.log(`${cursadas.length} lecciones, ${figuras} figuras con ${pasos} pasos, ${Object.keys(talleres).length} programas, ${ejercicios} ejercicios. curso/index.html pesa ${Math.round(pagina.length/1024)} KB.`);

@@ -11,6 +11,8 @@ const noche={papel:'#12141c',lamina:'#171a25',tinta:'#eef0f6',grafito:'#b4bac8',
  Ps:'#40340f',Qs:'#47201f',Xs:'#192f4f',Ss:'#143a24',Ys:'#451f35',Rs:'#33264f',Zs:'#0f3a44',Ts:'#452a13',Ns:'#262c3c'};
 export const C={...dia};
 export const pintar=oscuro=>Object.assign(C,oscuro?noche:dia);
+// Desde dónde se buscan los archivos del sitio. La página principal está en la raíz y el curso completo, en curso/.
+export const SITIO={raiz:globalThis.document?.documentElement.dataset.raiz||'./'};
 // Dibuja con otra paleta y la devuelve. La portada siempre es oscura, como en el LaTeX.
 export function conPaleta(cambios,f){const antes={...C};Object.assign(C,noche,cambios);try{return f()}finally{Object.assign(C,antes)}}
 

@@ -6,10 +6,11 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
-const hechos=['docs/index.html','docs/js/curso.js','docs/haskell/obrero.js','docs/haskell/mhs-local.js'];
+const hechos=['docs/index.html','docs/js/pagina.js','docs/curso/index.html','docs/js/curso.js','docs/haskell/obrero.js','docs/haskell/mhs-local.js'];
 const comprobar=process.argv.includes('--comprobar'),antes=new Map(hechos.map(f=>[f,existsSync(f)?readFileSync(f):null]));
 execFileSync(process.execPath,['curso/generar.mjs',...process.argv.filter(a=>a==='--borrador')],{stdio:'inherit'});
-// Copia del compilador como texto, para abrir docs/index.html desde el disco, sin servidor.
+execFileSync(process.execPath,['pagina/generar.mjs'],{stdio:'inherit'});
+// Copia del compilador como texto, para abrir la página desde el disco, sin servidor.
 writeFileSync('docs/haskell/mhs-local.js','globalThis.MHS_LOCAL='+JSON.stringify({js:readFileSync('docs/haskell/mhs.js','utf8'),wasm:readFileSync('docs/haskell/mhs.wasm').toString('base64')})+';\n');
 if(comprobar){
  const mal=hechos.filter(f=>!antes.get(f)?.equals(readFileSync(f)));

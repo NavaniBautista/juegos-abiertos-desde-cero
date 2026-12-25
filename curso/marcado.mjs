@@ -17,7 +17,7 @@ export const mates=(t,displayMode=false)=>{
 };
 // El navegador puede partir el renglón entre una fórmula y el punto que la sigue. Por eso los signos van en el mismo trozo
 // que su fórmula o que su número de paso. Una fórmula larga sí se parte, pero solo donde KaTeX la divide.
-const junta=(abre,x,cierra)=>abre||cierra?`<span class="junto">${abre}${x.replaceAll('</span><span class="base">','</span><wbr><span class="base">')}${cierra}</span>`:x;
+export const junta=(abre,x,cierra)=>abre||cierra?`<span class="junto">${abre}${x.replaceAll('</span><span class="base">','</span><wbr><span class="base">')}${cierra}</span>`:x;
 const llano=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/([(¿¡«]*)([❶❷❸])([.,;:?!)»]*)/g,(_,a,c,b)=>junta(a,`<span class="marca">${'❶❷❸'.indexOf(c)+1}</span>`,b))
  .replace(/\[([^\]]+)\]\((#[\w.-]+|\.\/[\w./#=-]+|https:\/\/[^)\s]+)\)/g,(_,t,u)=>`<a href="${u}"${u.startsWith('#')?'':' rel="noopener"'}>${t}</a>`);
 // «$6 la taza» es un precio, no una fórmula: un número seguido de espacio o puntuación.

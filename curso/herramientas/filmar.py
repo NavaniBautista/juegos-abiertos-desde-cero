@@ -53,7 +53,7 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
 
 def relato(nombre):
     """Los pasos de la figura, tal como los cuenta la página ya construida."""
-    h = (RAIZ/'docs/index.html').read_text(encoding='utf8')
+    h = (RAIZ/'docs/curso/index.html').read_text(encoding='utf8')
     fig = h[h.index(f'id="fig-{nombre}"'):]
     fig = fig[:fig.index('</figure>')]
     return re.findall(r'<li data-voz="[^"]*">\s*<strong>(.*?)</strong>\s*<span>(.*?)</span></li>', fig, re.S)
@@ -95,7 +95,7 @@ async def portada(pagina, tmp):
 
 async def compartir(navegador, url):
     pagina = await navegador.new_page(viewport={'width': 1200, 'height': 630}, reduced_motion='reduce')
-    await pagina.goto(url+'/docs/index.html'); await pagina.wait_for_timeout(700)
+    await pagina.goto(url+'/docs/curso/index.html'); await pagina.wait_for_timeout(700)
     await pagina.add_style_tag(content='''.alta,.mandos-portada,.entradas,.firma,.subtitulo,article,footer,.cinta-final{display:none!important}html{scrollbar-gutter:auto!important}
       .portada{height:360px}.lente-vivo{height:360px!important}.titulo{max-width:none;padding:26px 60px 0!important}h1{font-size:78px!important;line-height:1!important;white-space:nowrap}.cinta-colores{position:absolute;left:0;right:0;bottom:0;width:100%!important;height:14px!important;margin:0!important}.titulo:after{content:"47 lecciones animadas y Haskell que corre en la página";display:block;font:400 37px/1.3 LMTitulo,serif;margin-top:22px;color:#1e2230}''')
     await pagina.evaluate("document.querySelector('h1').textContent='Juegos abiertos desde cero'"); await pagina.wait_for_timeout(500)
