@@ -1,7 +1,7 @@
 /* La página principal: muros de un solo color, los cables del LaTeX a todo lo ancho y los enunciados en sus cuadros.
    Las letras, los colores y los programas vienen de piezas.css. Los muros son iguales de día y de noche. */
 :root{
- --mP:#eba300;--mQ:#e0201b;--mX:#0052cc;--mS:#00a33a;--mY:#e6178a;--mR:#7c3aed;--mN:#1e2230;--mE:#0f766e;--mV:#3b1a7a;
+ --mP:#eba300;--mQ:#e0201b;--mX:#0052cc;--mS:#00a33a;--mY:#e6178a;--mR:#7c3aed;--mN:#1e2230;--mE:#0f766e;--mV:#3b1a7a;--mZ:#0e7490;--mT:#d9480f;
  --alto:3.5rem;--sube:4.5rem;--caida:13px 15px 0 rgba(13,16,32,.3);--ope-s:#f5f1fe;scrollbar-gutter:auto
 }
 :root[data-tema=noche]{--ope-s:#221b38}
@@ -10,6 +10,7 @@ body{margin:0;background:var(--papel);color:var(--tinta);font:400 1.1875rem/1.55
 h1,h2,h3,h4,p,pre,ol,ul,figure,dl{margin:0;padding:0}
 h1,h2,h3,h4{font-family:var(--rm);font-weight:700;text-wrap:balance}
 p{text-wrap:pretty}
+section{scroll-margin-top:var(--alto)}
 b,strong{font-weight:680}
 .muro :focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #1e2230}
 
@@ -132,12 +133,23 @@ h2{font-size:clamp(1.95rem,3.1vw,2.85rem);line-height:1.08;letter-spacing:-.024e
 .programa .logro{margin:0}
 .programa .meta-salida{margin:0}
 
+.programa[hidden]{display:none}
+.programa .viene{font-size:1.02rem;color:var(--grafito)}
+.programa .cuadro{--alerta:#ffb27a;--alerta-c:#f08a3c;background:var(--niebla)}
+/* Varios programas en un mismo lugar. Cada losa trae el suyo */
+.programas{background:var(--mN)}
+.programas>.losas{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.9rem;padding:clamp(2.4rem,5vw,4.2rem) clamp(1.25rem,5vw,5rem) 0}
+.programas [role=tab]{min-height:4.6rem;padding:.7rem 1rem;background:var(--c);color:var(--sobre,#fff);border:4px solid transparent;font:700 1.25rem/1.2 var(--rm);text-align:left}
+.programas [role=tab][aria-selected=false]{background:color-mix(in srgb,var(--c) 46%,#1e2230);color:#fff}
+.programas [role=tab][aria-selected=true]{border-color:#fff}
+.programas>.programa{padding-top:clamp(1.8rem,3.6vw,3.2rem)}
+
 /* Losas de color que llevan a otra parte */
 .sigue{padding:clamp(3rem,7vw,6rem) clamp(1.25rem,5vw,5rem)}
 .sigue>p{max-width:40rem;margin-top:1rem}
-.sigue .losas{max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:1rem;margin-top:2rem}
-.losas a{display:flex;flex-direction:column;justify-content:space-between;min-height:9.5rem;padding:.9rem 1.1rem 1rem;background:var(--c);color:var(--sobre,#fff);font-weight:600;line-height:1.2;text-decoration:none}
-.losas b{font:700 3.2rem/1 var(--rm)}
+.sigue .losas{max-width:none;display:grid;grid-template-columns:repeat(7,1fr);gap:.9rem;margin-top:2rem}
+.losas a{display:flex;flex-direction:column;justify-content:space-between;gap:.7rem;min-height:9.5rem;padding:.9rem 1.1rem 1rem;background:var(--c);color:var(--sobre,#fff);font-weight:600;line-height:1.2;text-decoration:none}
+.losas b{font:700 clamp(1.7rem,2.3vw,2.4rem)/1 var(--rm);letter-spacing:-.02em;white-space:nowrap}.losas sup{font-size:.6em;line-height:0}
 
 /* El pie, con la cinta de los seis colores */
 .pie{display:flex;flex-wrap:wrap;gap:.8rem 3rem;justify-content:space-between;padding:2.4rem clamp(1.25rem,5vw,5rem) 2.6rem;border-top:10px solid;border-image:linear-gradient(to right,var(--mX) 0 16.66%,var(--mY) 0 33.33%,var(--mR) 0 50%,var(--mS) 0 66.66%,var(--mP) 0 83.33%,var(--mQ) 0) 1;color:var(--grafito);font-size:1.0625rem}
@@ -147,6 +159,7 @@ h2{font-size:clamp(1.95rem,3.1vw,2.85rem);line-height:1.08;letter-spacing:-.024e
 @media (hover:hover){
  .botones button:not([aria-disabled=true]):hover{background:#fff;color:#1e2230}
  .losas a:hover{text-decoration:underline;text-underline-offset:4px}
+ .programas [role=tab][aria-selected=false]:hover{background:color-mix(in srgb,var(--c) 72%,#1e2230)}
  .programa .linea-boton:hover{background:#fff;color:#1e2230}
  .dos-o-mas button[aria-pressed=false]:hover{background:#e4e7ee}
 }
@@ -197,4 +210,5 @@ h2{font-size:clamp(1.95rem,3.1vw,2.85rem);line-height:1.08;letter-spacing:-.024e
  .ensayo{margin-top:.9rem}.curva{height:4rem}
  .dicho{min-height:3.6rem;font-size:1rem}.juego{gap:.6rem}
 }
+@media (max-width:1050px){.sigue .losas{grid-template-columns:repeat(2,1fr)}.losas a{min-height:7.6rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
