@@ -79,11 +79,14 @@ details[open]>summary .baja-icono{transform:rotate(180deg)}
 .voz[aria-pressed=true]{background:var(--caps);border-color:var(--cap);color:var(--capt)}
 .voz .con,.voz[aria-pressed=true] .sin{display:none}
 .voz[aria-pressed=true] .con{display:block}
-.lab{font:1rem/1.45 var(--sf)}
-.arte{display:grid;gap:.6rem 1.4rem;margin:.8rem 0 .4rem;background:var(--lamina);border:1px solid var(--linea);border-radius:14px;padding:clamp(.7rem,1.8vw,1.3rem)}
+/* El dibujo y sus pasos caben juntos en la pantalla: --cabe es el alto que le queda al dibujo.
+   Mientras se usan los controles de abajo, el dibujo se queda a la vista. */
+.lab{--techo:4rem;--cabe:clamp(13rem,100svh - 15.8rem,34rem);font:1rem/1.45 var(--sf)}
+.arte{position:sticky;top:var(--techo);z-index:2;box-shadow:0 0 0 .5rem var(--papel);display:grid;gap:.6rem 1.4rem;margin:.8rem 0 .4rem;background:var(--lamina);border:1px solid var(--linea);border-radius:14px;padding:clamp(.7rem,1.8vw,1.3rem)}
 .arte.una{justify-items:center}
 /* Las letras miden lo mismo en todas: una figura ancha ocupa más y una alta no pasa de lo que cabe en la pantalla */
-.arte.una .panel{width:100%;max-width:47rem;max-width:min(calc(var(--w)*.084rem),calc(clamp(15rem,100svh - 5rem,34rem)*var(--w)/var(--h)))}
+.arte .panel{width:100%;max-width:calc(var(--cabe)*var(--w)/var(--h));justify-self:center}
+.arte.una .panel{max-width:min(calc(var(--w)*.084rem),calc(var(--cabe)*var(--w)/var(--h)))}
 .gira{display:none}
 .arte.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
 .arte.con-codigo{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center}
@@ -235,14 +238,47 @@ code b.cx{color:#6db0ff}code b.cs{color:#4ade80}code b.cy{color:#f67fbf}code b.c
 @media(max-width:44rem){
  .arte.dos{grid-template-columns:minmax(0,1fr)}
  .arte{padding:.6rem .5rem;border-radius:11px}
- .guion{grid-template-columns:minmax(0,1fr);gap:.5rem}
- .guion .mando{order:2;justify-content:center;gap:1rem}
+ /* En el teléfono, dos dibujos van uno sobre otro y ya no queda lugar para dejarlos fijos */
+ .arte:not(.una){position:relative;top:0}
+ .arte.dos .panel{--cabe:max(14.6rem,(100lvh - 16.2rem)/2)}
+ .arte .ventana pre{line-height:1.45}
  .explora,.reto{grid-template-columns:minmax(0,1fr)}
  :is(.explora,.reto) h4{margin:0}
  .caso>div{grid-template-columns:1fr}
 }
 @media screen and (max-width:44rem) and (orientation:portrait) and (pointer:coarse){.gira{display:block;color:var(--suave);font-size:.92rem;text-align:center;margin:.1rem 0 .5rem}}
+/* Con el teléfono de lado, el dibujo va a la izquierda y sus controles, a la derecha */
+@media(max-height:30rem) and (min-width:36rem){
+ .lab{--cabe:calc(100svh - 6.3rem);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 1.3rem;align-items:start;align-content:start}
+ .lab:has(>.arte:not(.una)){grid-template-columns:minmax(0,2.6fr) minmax(0,1fr)}
+ .lab>.arte{grid-area:1/1/9;margin:.2rem 0;padding:.6rem;gap:.4rem .8rem}
+ .lab>:not(.arte){grid-column:2}
+ .arte:is(.dos,.con-codigo){grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+ .arte .ventana pre{font-size:.62rem!important;line-height:1.4;padding-block:.5rem}
+ .arte .cinta{min-height:1.6rem;padding-block:.2rem}
+ .explora,.reto{grid-template-columns:minmax(0,1fr)}
+ :is(.explora,.reto) h4{margin:0}
+}
+/* En pantallas chicas los botones de los pasos van en el renglón de la barra, y el texto debajo */
+@media(max-width:44rem),(max-height:30rem){
+ .guion{gap:.3rem .8rem;padding-top:.5rem}
+ .relato{display:contents}
+ .tramos{margin:0;gap:.28rem}
+ .relato ol{grid-column:1/-1}
+ .relato li{font-size:1rem;line-height:1.45}
+ .relato li>strong{font-size:1.05rem}
+ .guion .mando{gap:.3rem}
+ .guion .redondo{width:2.2rem;height:2.2rem}
+ .guion .toca{width:2.5rem;height:2.5rem}
+ .guion .toca .icono{width:1.05rem;height:1.05rem}
+ .explora,.reto{padding-top:.6rem;margin-top:.6rem}
+ .barra label,.elige>span{font-size:.95rem}
+ .elige button{min-height:2.1rem;padding:.2rem .8rem;font-size:.95rem}
+ input[type=range]{height:2.3rem}
+ .lee,.reto p{font-size:1rem}
+}
 @media print{
+ .arte{position:static}
  .relato ol{gap:.6rem}.relato li:not(.pregunta){grid-area:auto;visibility:visible;opacity:1}
  .taller{display:block}.editor{max-height:none!important;overflow:visible!important}
  .editor textarea{display:none}.editor pre{position:static;overflow:visible}.editor code{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
