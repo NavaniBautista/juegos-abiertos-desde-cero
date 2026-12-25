@@ -22,7 +22,7 @@
 <script defer src="./js/pagina.js"></script>
 </head>
 <body>
-<header class="cabecera"><a href="#inicio"><i class="cal" aria-hidden="true">A</i><span>Juegos abiertos</span></a><nav aria-label="Secciones"><a href="#dilema" style="--c:var(--mP)">Dilema</a><a href="#lente" style="--c:var(--mN)">Lente</a><a href="#componer" style="--c:var(--mE)">Componer</a><a href="#armar" style="--c:var(--mP)">Armar</a><a href="#elegir" style="--c:var(--mX)">Elegir</a><a href="#motor" style="--c:var(--mR)">Motor</a><a href="./curso/" class="fuera">Curso completo</a></nav><button type="button" class="tema" aria-label="Modo noche" aria-pressed="false">{{luna}}{{sol}}</button></header>
+<header class="cabecera"><a href="#inicio"><i class="cal" aria-hidden="true">A</i><span>Juegos abiertos</span></a><nav aria-label="Secciones"><a href="#dilema" style="--c:var(--mP)">Dilema</a><a href="#lente" style="--c:var(--mN)">Lente</a><a href="#componer" style="--c:var(--mE)">Componer</a><a href="#armar" style="--c:var(--mP)">Armar</a><a href="#elegir" style="--c:var(--mX)">Elegir</a><a href="#motor" style="--c:var(--mR)">Motor</a><a href="#casos" style="--c:var(--mS)">Casos</a><a href="./curso/" class="fuera">Curso completo</a></nav><button type="button" class="tema" aria-label="Modo noche" aria-pressed="false">{{luna}}{{sol}}</button></header>
 <main>
 <section class="portada" id="inicio" data-figura="portada">
 <div class="muro"><arte/></div>
@@ -277,14 +277,199 @@ $$\Pr(\theta\mid\xv)=\frac{\Pr(\xv\mid\theta)\,\Pr(\theta)}{\sum_{\theta'}\Pr(\x
 <h2>El dilema, en el lenguaje del motor</h2>
 <p>El programa propone dos perfiles y pide el informe de cada uno. Si no es un equilibrio, el informe nombra a quien cambiaría, dice a qué acción y cuánto ganaría.</p>
 <p>Es el lenguaje de <a href="https://github.com/CyberCat-Institute/open-game-engine" rel="noopener">Open Game Engine</a>, la biblioteca con la que el CyberCat Institute y 20squares analizan protocolos reales.</p>
+<enunciado tipo="ojo" titulo="Una cuenta por nombre"><p>Los pagos se suman por nombre. Si dos personas se llaman igual comparten la cuenta, y el informe puede aceptar un perfil que no es un equilibrio.</p></enunciado>
 </programa>
 
-<section class="sigue parada" id="sigue"><h2>Los casos reales, por ahora, en el curso completo</h2>
-<p>Con este mismo lenguaje se revisan subastas, depósitos en garantía, sobornos y otros protocolos. Cada caso tiene su figura y su programa.</p>
-<p class="losas"><a href="./curso/#subastas" style="--c:var(--mP);--sobre:#1e2230"><b>10</b> Subastas</a><a href="./curso/#compromisos" style="--c:var(--mS)"><b>11</b> Compromisos y turnos</a><a href="./curso/#protocolos" style="--c:var(--mQ)"><b>12</b> Protocolos</a><a href="./curso/#billetes" style="--c:var(--mX)"><b>13</b> Billetes que no se copian</a><a href="./curso/#propio" style="--c:var(--mY)"><b>14</b> Un análisis propio</a></p></section>
+<section class="sigue parada" id="casos"><h2>Trece casos</h2>
+<p>Con ese lenguaje se revisan subastas, contratos y protocolos. Diez de estos casos vienen de modelos publicados por el CyberCat Institute y por 20squares. Cada uno tiene su figura, su enunciado y su programa.</p>
+<p class="losas"><a href="#caso-subasta" style="--c:var(--mS)"><b>$60</b> Decir la verdad en una subasta</a><a href="#caso-reserva" style="--c:var(--mS)"><b>$47.78</b> Un precio de salida</a><a href="#caso-sorteo" style="--c:var(--mS)"><b>2</b> Un lugar se sortea</a><a href="#caso-compromiso" style="--c:var(--mY)"><b>2 y 2</b> Una promesa que se cumple sola</a><a href="#caso-extorsion" style="--c:var(--mY)"><b>1</b> Una promesa con precio</a><a href="#caso-fila" style="--c:var(--mY)"><b>14.54</b> El valor del turno</a><a href="#caso-validadores" style="--c:var(--mQ)"><b>4 o 5</b> Votar con la mayoría</a><a href="#caso-soborno" style="--c:var(--mQ)"><b>$66 mil</b> El precio de tres firmas</a><a href="#caso-retiro" style="--c:var(--mQ)"><b>50 %</b> Sacar el dinero a tiempo</a><a href="#caso-veto" style="--c:var(--mQ)"><b>10 %</b> Quién carga con el veto</a><a href="#caso-memorias" style="--c:var(--mZ)"><b>1 de 16</b> Un secreto o el otro</a><a href="#caso-billete" style="--c:var(--mZ)"><b>2<sup>k</sup></b> Cuántas memorias abrir</a><a href="#caso-tanda" style="--c:var(--mT)"><b>$300</b> Una tanda de tres</a><a href="#programas-propio" style="--c:var(--mV)"><b>?</b> Su propio análisis</a></p></section>
+
+<section class="escena" id="subastas" data-figura="subastas" style="--muro:var(--mS)">
+<div class="muro"><arte/><p class="cuenta" hidden></p>
+<div class="mando"><label class="tira" data-en="0" hidden style="--c:var(--mP)">Ana ofrece <input type="range" name="postura" min="0" max="100" step="10" value="60"><output>$60</output></label><label class="tira" data-en="2" hidden style="--c:var(--mY)">Precio de salida <input type="range" name="salida" min="0" max="100" step="20" value="60"><output>$60</output></label>
+<div class="tira dos-o-mas" data-en="1" hidden role="group" aria-label="Lo que paga quien gana"><button type="button" data-primera="0" aria-pressed="true">Paga la segunda</button><button type="button" data-primera="1" aria-pressed="false">Paga la suya</button></div>
+<div class="tira dos-o-mas" data-en="3" hidden role="group" aria-label="El precio del lugar subastado"><button type="button" data-corregido="0" aria-pressed="true">Segundo precio</button><button type="button" data-corregido="1" aria-pressed="false">Precio corregido</button></div></div></div>
+<div class="pasos">
+<div class="paso" id="caso-subasta" data-juega><h2>Una subasta en sobre cerrado</h2>
+<p>Ana y Beto entregan una postura en sobre cerrado. Gana la más alta y paga la <b>segunda</b>. Para Ana el objeto vale $60. Para Beto puede valer de $0 a $100, y él ofrece lo que vale.</p>
+<p>En verde está lo que Ana se ahorra en cada caso y en rojo lo que paga de más. Mueva su postura.</p></div>
+
+<div class="paso" data-juega><h2>Decir la verdad</h2>
+<enunciado tipo="def" id="segundo-precio" titulo="Subasta de segundo precio"><p>Si el objeto vale $\xv$ para quien ofrece $\pv$, y la postura ajena más alta es $o$, su ganancia es</p>
+$$k(\pv)=\begin{cases}\xv-o&\text{si }\pv>o\\ 0&\text{si }\pv&lt;o\end{cases}$$</enunciado>
+<enunciado tipo="prop" id="verdad" titulo="La verdad conviene"><p>Ofrecer $\pv=\xv$ es una mejor respuesta, sea cual sea $o$.</p></enunciado>
+<p>La postura solo decide si se gana. No aparece en lo que se paga. Cuando se paga la propia postura, conviene ofrecer la mitad y nadie dice la verdad.</p></div>
+
+<div class="paso" id="caso-reserva" data-juega><h2>Un precio de salida</h2>
+<p>Quien vende puede fijar un mínimo. En dorado se paga la segunda postura y en rosa, el precio de salida. Los cuadros huecos son ventas que no ocurren.</p>
+<p>Con $60 recibe $47.78 en promedio, contra $30.56 si no fija ninguno. A cambio, una de cada cuatro veces se queda con el objeto.</p></div>
+
+<div class="paso" id="caso-sorteo" data-juega><h2>Un lugar se sortea</h2>
+<p>Tres personas quieren entrar a un curso con dos lugares. Uno se subasta. El otro se sortea por $1 entre quienes perdieron. Perder también da algo, y a Ana ya no le conviene ofrecer los $60.</p>
+<enunciado tipo="res" titulo="El precio corregido"><p>Si quien gana paga $\tfrac12(o+1)$, la verdad vuelve a convenir. A quien valora el lugar justo en $o$ le da lo mismo ganar que perder:</p>
+$$o-\tfrac12(o+1)=\tfrac12(o-1)$$</enunciado></div>
+</div></section>
+
+<programas id="subastas" titulo="Los programas de las subastas">
+<caso id="subasta" nombre="Decir la verdad" c="P" pruebas="revisa SegundoPrecio mitad // generateIsEq (evaluate (subasta PrimerPrecio) (mitad :- verdad :- Nil) void)">
+<p>Una estrategia es una función que dice cuánto ofrecer para cada valor, y el informe la revisa valor por valor. Con la segunda postura, decir la verdad es un equilibrio. Con la primera no lo es, y ofrecer la mitad sí.</p>
+<p class="viene">Viene de <a href="https://github.com/CyberCat-Institute/open-game-engine/blob/master/src/Examples/Auctions/SimultaneousBidAuction.hs" rel="noopener">SimultaneousBidAuction</a>, de Open Game Engine. El original da el mismo veredicto.</p>
+</caso>
+<caso id="reserva" nombre="Un precio de salida" c="Y" pruebas="mapM_ revisa [40, 80] // mapM_ revisa [20, 60, 100]">
+<p>La vendedora decide primero y las dos personas ven el precio de salida. Sin él recibe $30.56 en promedio, y el informe le propone $60.</p>
+<p class="viene">Viene de <a href="https://github.com/CyberCat-Institute/open-game-engine/blob/master/src/Examples/Auctions/ChooseReservePrice.hs" rel="noopener">ChooseReservePrice</a>, de Open Game Engine. En los dos el mejor precio de salida es $60.</p>
+</caso>
+<caso id="sorteo" nombre="Un lugar se sortea" c="X" pruebas="revisa (\s -&gt; s / 2) // generateIsEq (evaluate (lugares corregido) (pureAction 20 :- verdad :- verdad :- Nil) void)">
+<p>Con el segundo precio las tres personas ganarían más si mintieran. Con el precio corregido, decir la verdad es un equilibrio.</p>
+<p class="viene">Viene de <a href="https://github.com/CyberCat-Institute/open-game-engine/blob/master/src/Examples/Auctions/SequentialAuction.hs" rel="noopener">SequentialAuction</a>, de Open Game Engine, con los mismos tres valores.</p>
+</caso>
+</programas>
+
+<section class="escena" id="compromisos" data-figura="compromisos" style="--muro:var(--mY)">
+<div class="muro"><arte/><p class="cuenta" hidden></p>
+<div class="mando"><div class="tira dos-o-mas" data-en="0" hidden role="group" aria-label="La promesa de Ana"><button type="button" data-modo="0" aria-pressed="false">Sin promesa</button><button type="button" data-modo="1" aria-pressed="true">Se cumple sola</button><button type="button" data-modo="2" aria-pressed="false">Se puede romper</button></div>
+<label class="tira" data-en="1" hidden style="--c:var(--mP)">Cuota <input type="range" name="cuota" min="0" max="3" step="0.5" value="1"><output>1</output></label>
+<div class="tira dos-o-mas" data-en="2" hidden role="group" aria-label="Quién va primero"><button type="button" data-turno="0" aria-pressed="true">Primero Ana</button><button type="button" data-turno="1" aria-pressed="false">Primero Beto</button></div></div></div>
+<div class="pasos">
+<div class="paso" id="caso-compromiso" data-juega><h2>Una promesa que se cumple sola</h2>
+<p>En una cadena de bloques, Ana puede publicar un programa que haga lo mismo que haga Beto. No hay que creerle a ella. Basta con leer el programa.</p>
+<p>La promesa borra dos casillas del dilema. Entre las dos que quedan, a Beto le conviene cooperar. Si Ana pudiera arrepentirse, todo volvería al principio.</p>
+<enunciado tipo="def" id="eleccion-externa" titulo="Elección externa"><p>Dados dos juegos $\cG$ y $\cH$, el juego $\cG+\cH$ recibe una de dos señales y juega solo la rama que le corresponde. En el motor se escribe <code>+++</code>.</p></enunciado></div>
+
+<div class="paso" id="caso-extorsion" data-juega><h2>Una promesa con precio</h2>
+<p>Quien escribe el programa puede pedir algo a cambio. Ana coopera solo si Beto coopera y además le paga una cuota.</p>
+<p>Sin promesa, Beto ganaría 1. Mientras le quede al menos eso, le conviene pagar. Ana pide exactamente 1 y se queda con toda la ganancia de cooperar.</p>
+<enunciado tipo="ojo" titulo="Quién va primero"><p>Beto habría hecho lo mismo de haber llegado antes. Cuando hay promesas así, lo que se disputa es el turno.</p></enunciado></div>
+
+<div class="paso" id="caso-fila" data-juega><h2>El valor del turno</h2>
+<p>Un fondo con 100 fichas azules y 100 rojas cambia unas por otras sin que nadie lo atienda. Ana entrega 50 azules y Beto 40. Quien va primero recibe un mejor precio.</p>
+<enunciado tipo="def" id="producto-constante" titulo="Producto constante"><p>Si el fondo tiene $a$ fichas de un color y $b$ del otro, quien entrega $d$ de las primeras recibe</p>
+$$b-\frac{a\,b}{a+d}$$</enunciado>
+<p>Ir primero vale 14.54 fichas para cualquiera de los dos. Si el turno se vende al mejor postor, en tarifas enteras, ambos acaban ofreciendo 13 o ambos 14. La ventaja se la queda quien ordena la fila.</p></div>
+</div></section>
+
+<programas id="compromisos" titulo="Los programas de los compromisos">
+<caso id="compromiso" nombre="La promesa" c="Y" pruebas="revisa prometer Traicionar // revisa callarse Traicionar">
+<p>Ana elige primero en cuál de las dos ramas quiere estar. La rama que no se juega también necesita una estrategia, porque Ana tiene que saber qué pasaría en ella.</p>
+<p class="viene">Viene de <a href="https://github.com/20squares/credible-commitments" rel="noopener">credible-commitments</a>, de 20squares. El equilibrio publicado es el mismo, prometer y cooperar.</p>
+</caso>
+<caso id="extorsion" nombre="La cuota" c="P" pruebas="mapM_ revisa [0.5, 1, 3] // generateIsEq (evaluate extorsion (pureAction 1 :- pureAction (Traicionar, 0) :- Nil) void)">
+<p>Beto paga mientras le quede al menos lo que tendría sin promesa. La segunda prueba muestra otro equilibrio, en el que se niega siempre. Es una amenaza que no le convendría cumplir, y el motor solo revisa lo que ocurre durante la partida.</p>
+<p class="viene">Viene de la extorsión ajustable de <a href="https://github.com/20squares/credible-commitments" rel="noopener">credible-commitments</a>, de 20squares.</p>
+</caso>
+<caso id="fila" nombre="El turno" c="Z" pruebas="mapM_ revisa [12, 13] // [reciben AnaPrimero, reciben BetoPrimero]">
+<p>Quien coordina pone primero a quien pague más. Con tarifas iguales de 13 o de 14 nadie quiere cambiar. Con 15 ya conviene ceder el turno.</p>
+<p class="viene">Viene del intercambio automático de <a href="https://github.com/20squares/credible-commitments" rel="noopener">credible-commitments</a>. El análisis publicado encuentra los mismos dos equilibrios.</p>
+</caso>
+</programas>
+
+<section class="escena" id="protocolos" data-figura="protocolos" style="--muro:var(--mQ)">
+<div class="muro"><arte/><p class="cuenta" hidden></p>
+<div class="mando dos"><div class="tira dos-o-mas" data-en="0" hidden role="group" aria-label="El voto de Ana"><span>Ana vota</span><button type="button" data-voto="v1" data-por="0" aria-pressed="true">4</button><button type="button" data-voto="v1" data-por="1" aria-pressed="false">5</button></div><div class="tira dos-o-mas" data-en="0" hidden role="group" aria-label="El voto de Beto"><span>Beto vota</span><button type="button" data-voto="v2" data-por="0" aria-pressed="true">4</button><button type="button" data-voto="v2" data-por="1" aria-pressed="false">5</button></div>
+<label class="tira" data-en="1" hidden style="--c:var(--mT)">Depósito <input type="range" name="deposito" min="0" max="100" step="1" value="40"><output>$40 mil</output></label><label class="tira" data-en="1" hidden style="--c:var(--mP)">Botín <input type="range" name="botin" min="30" max="150" step="30" value="90"><output>$90 mil</output></label>
+<label class="tira" data-en="2" hidden style="--c:#fff">Riesgo <input type="range" name="quiebra" min="0" max="100" step="5" value="40"><output>40 %</output></label><label class="tira" data-en="2" hidden style="--c:#fff">Costo <input type="range" name="costo" min="1" max="5" step="0.5" value="2"><output>$2</output></label>
+<label class="tira" data-en="3" hidden style="--c:#fff">Ana <input type="range" name="ana" min="0" max="8" step="2" value="4"><output>4 %</output></label><label class="tira" data-en="3" hidden style="--c:#fff">Beto <input type="range" name="beto" min="0" max="8" step="2" value="6"><output>6 %</output></label></div></div>
+<div class="pasos">
+<div class="paso" id="caso-validadores" data-juega><h2>Votar con la mayoría</h2>
+<p>Una cadena de bloques crece por votos, y cobra quien vota por el bloque que queda en la punta. Aquí llegaron dos bloques y solo uno puede quedar. Votan Ana y Beto.</p>
+<p>Los dos votos por el 4 son un equilibrio. Los dos por el 5, que llegó tarde, también. No conviene votar por lo que uno cree correcto, sino por lo que cree que votará la otra persona.</p>
+<p>Por eso los protocolos fijan de antemano una regla para escoger la punta.</p></div>
+
+<div class="paso" id="caso-soborno" data-juega><h2>El precio de tres firmas</h2>
+<p>Un puente entre dos redes guarda $90 mil. Para sacarlos hacen falta tres firmas. Quien firma en falso pierde su sueldo, de $2 mil, y la mitad de su depósito.</p>
+<enunciado tipo="def" id="corrupcion" titulo="Costo de corrupción"><p>Con $n$ firmas, sueldo $w$, depósito $d$ y una parte $c$ del depósito como castigo, es</p>
+$$n\,(w+c\,d)$$
+<p>El sistema aguanta mientras ese costo sea al menos tan grande como el botín.</p></enunciado>
+<p>Con $90 mil adentro hace falta un depósito de $56 mil por firmante. Si lo guardado crece, el depósito tiene que crecer.</p></div>
+
+<div class="paso" id="caso-retiro" data-juega><h2>Sacar el dinero a tiempo</h2>
+<p>En noviembre de 2022 la plataforma FTX suspendió los retiros. Quedó una salida, comprar adentro otra moneda que sí se podía sacar, y cada dólar de afuera llegó a costar varios de adentro.</p>
+<enunciado tipo="prop" id="umbral" titulo="El umbral"><p>Si sacar un dólar cuesta $c$ y la quiebra ocurre con probabilidad $q$, a quien solo le importa el promedio le conviene salir cuando</p>
+$$q>1-\frac1c$$</enunciado>
+<p>La cuenta también se lee al revés. Quien paga $4 por cada dólar cree que la quiebra tiene al menos 75&nbsp;% de probabilidad.</p></div>
+
+<div class="paso" id="caso-veto" data-juega><h2>Quién carga con el veto</h2>
+<p>En Lido, un servicio de depósitos, quienes participan pueden frenar una decisión dañina si entre todos bloquean 10&nbsp;% de las fichas. Ana y Beto tienen 8&nbsp;% cada quien. Bloquear cuesta, porque lo bloqueado deja de rendir.</p>
+<p>En dorado están los equilibrios. Cuatro juntan justo 10&nbsp;%, y a cada quien le conviene que la otra persona ponga más. En el quinto nadie bloquea nada y la propuesta pasa.</p>
+<enunciado tipo="ojo" titulo="Un equilibrio no es un buen resultado"><p>Solo dice que nadie puede mejorar por su cuenta. Si se movieran las dos personas a la vez, les iría mejor.</p></enunciado></div>
+</div></section>
+
+<programas id="protocolos" titulo="Los programas de los protocolos">
+<caso id="validadores" nombre="Los votos" c="Q" pruebas="puntas (arbol True (Agrega 3)) [4, 5] // revisa True 3 3">
+<p>La segunda prueba pregunta qué pasa si los dos votan por un bloque viejo. Cobran sin haber mirado los nuevos, y es un equilibrio. La regla de pago tiene un hueco. Para encontrar cosas así sirve un modelo.</p>
+<p class="viene">Viene de <a href="https://github.com/20squares/block-validation" rel="noopener">block-validation</a>, de 20squares.</p>
+</caso>
+<caso id="soborno" nombre="Las firmas" c="T" pruebas="mapM_ (\d -&gt; revisa d 0) [52, 56] // [(d, precio d) | d &lt;- [0, 20, 40, 60]]">
+<p>Cada firmante acepta cuando la mordida paga más que el sueldo y el castigo juntos. Con un depósito de $40 mil hay que ofrecer $23 mil a cada quien, y el ataque todavía deja $21 mil.</p>
+<p class="viene">Viene de <a href="https://github.com/CyberCat-Institute/open-game-engine/blob/master/src/Examples/Staking/AndGateMarkov.hs" rel="noopener">AndGateMarkov</a>, de Open Game Engine, donde la situación se repite en el tiempo.</p>
+</caso>
+<caso id="retiro" nombre="El retiro" c="S" pruebas="revisa 0.5 id 0 // generateIsEq (evaluate (retiro 0.7 4 id) (pureAction 0 :- Nil) void)">
+<p>El último caso cambia la utilidad de Eva por <code>sqrt</code>. A quien le duele más perder que lo que le alegra ganar ya no le conviene dejar todo adentro, aunque el promedio diga que sí.</p>
+<p class="viene">Viene de <a href="https://github.com/20squares/ftx" rel="noopener">ftx</a>, de 20squares, y de <a href="https://hackmd.io/@3hIMf3V6RQWVUTzjzKEQuw/SyM8N6jSo" rel="noopener">su explicación</a>, escrita esa misma semana.</p>
+</caso>
+<caso id="veto" nombre="El veto" c="P" pruebas="revisa 6 6 // [(a, b) | a &lt;- bloqueos, b &lt;- bloqueos, a + b == umbral]">
+<p>El umbral y el costo de bloquear salen del informe publicado: 105 días sin un rendimiento del 4 % anual. Lo que tiene cada persona es un ejemplo.</p>
+<p class="viene">Viene de <a href="https://github.com/20squares/dual-governance-public" rel="noopener">dual-governance-public</a>, el análisis que 20squares publicó en 2025.</p>
+</caso>
+</programas>
+
+<section class="escena" id="billetes" data-figura="billetes" style="--muro:var(--mZ)">
+<div class="muro"><arte/><p class="cuenta" hidden></p>
+<div class="mando"><div class="tira dos-o-mas" data-en="0" hidden role="group" aria-label="El billete que se revisa"><button type="button" data-copia="0" aria-pressed="false">Billete bueno</button><button type="button" data-copia="1" aria-pressed="true">Copia</button></div><button type="button" class="tira" data-en="0" data-revisar hidden>Revisar otra vez</button>
+<label class="tira" data-en="1" hidden style="--c:var(--mP)">Valor del billete <input type="range" name="valor" min="0" max="5" step="1" value="1"><output>$100</output></label></div></div>
+<div class="pasos">
+<div class="paso" id="caso-memorias" data-juega><h2>Un secreto o el otro</h2>
+<p>Un billete digital es información, y la información se copia. Una propuesta de dinero cuántico lo evita con memorias que se gastan al leerse.</p>
+<enunciado tipo="def" id="memoria" titulo="Memoria de un solo uso"><p>Guarda dos secretos y entrega solo uno, el que se le pida. El otro se pierde.</p>
+$$(s_0,s_1)\longmapsto s_b$$</enunciado>
+<p>Quien quiere copiar tiene que leer, y consigue solo un secreto de cada par. Si le piden el otro, no sabe contestar. Con $k$ memorias abiertas al azar, una copia pasa con probabilidad $2^{-k}$.</p></div>
+
+<div class="paso" id="caso-billete" data-juega><h2>Cuántas memorias abrir</h2>
+<p>Abrir memorias atrapa copias y también gasta el billete. Si quien cobra anuncia cuántas abrirá siempre, y se puede comprobar, basta con que copiar no convenga.</p>
+<enunciado tipo="prop" id="revisar" titulo="La revisión que basta"><p>Si el billete vale $V$ y la multa es $M$, copiar no conviene cuando</p>
+$$2^k\ge 1+\frac VM$$</enunciado>
+<p>Aquí la multa es de $50. Los cuadros dorados son $1+V/M$ y cada memoria duplica el marco, que tiene que cubrirlos. Si nadie puede comprobar la regla, siempre quedan algunas copias.</p></div>
+</div></section>
+
+<programas id="billetes" titulo="Los programas de los billetes">
+<caso id="memorias" nombre="Las memorias" c="Z" pruebas="lee False (Nueva 11 12) // [pasa 4 copia, pasa 4 bueno]">
+<p>Leer una memoria la gasta. El programa calcula la probabilidad de que pasen un billete bueno y una copia, con 0, 1, 2 y 3 memorias abiertas.</p>
+<p class="viene">Viene de <a href="https://github.com/neverlocal/otm_billz" rel="noopener">otm_billz</a> y del <a href="https://arxiv.org/abs/2512.21304" rel="noopener">artículo de Genovese y Stambler</a>. Aquí solo está la idea de las memorias, sin firmas ni física cuántica.</p>
+</caso>
+<caso id="billete" nombre="La revisión" c="P" pruebas="[(k, pagador Copia k) | k &lt;- aperturas] // generateIsEq (evaluate aEscondidas (pureAction Original :- pureAction 2 :- Nil) void)">
+<p>A escondidas, el equilibrio necesita azar en las dos estrategias, y una de cada diez veces se paga con una copia. Con la regla anunciada, abrir siempre dos memorias basta para que nadie copie.</p>
+<p class="viene">La pregunta es nuestra. El artículo demuestra la seguridad del billete y no estudia qué le conviene a quien lo usa.</p>
+</caso>
+</programas>
+
+<section class="escena" id="propio" data-figura="tanda" style="--muro:var(--mT)">
+<div class="muro"><arte/><p class="cuenta" hidden></p>
+<div class="mando"><div class="tira dos-o-mas" data-en="0" hidden role="group" aria-label="El orden en que cobran Ana, Beto y Caro"><button type="button" data-orden="0" aria-pressed="true" aria-label="Ana, Beto, Caro">ABC</button><button type="button" data-orden="1" aria-pressed="false" aria-label="Ana, Caro, Beto">ACB</button><button type="button" data-orden="2" aria-pressed="false" aria-label="Beto, Ana, Caro">BAC</button><button type="button" data-orden="3" aria-pressed="false" aria-label="Beto, Caro, Ana">BCA</button><button type="button" data-orden="4" aria-pressed="false" aria-label="Caro, Ana, Beto">CAB</button><button type="button" data-orden="5" aria-pressed="false" aria-label="Caro, Beto, Ana">CBA</button></div></div></div>
+<div class="pasos">
+<div class="paso" id="caso-tanda" data-juega><h2>Una tanda de tres</h2>
+<p>Cada semana las tres personas ponen $100 y una se lleva los $300. No hay contrato ni banco. Quien ya cobró podría dejar de pagar, y solo la detiene la confianza que perdería.</p>
+<p>Para Ana esa confianza vale $250 y para Beto, $120. Caro acaba de llegar y no perdería nada.</p>
+<enunciado tipo="res" titulo="El orden que aguanta"><p>Cobra primero quien más perdería al irse, y al final quien acaba de entrar, cuando ya no debe nada.</p></enunciado></div>
+
+<div class="paso"><h2>De la pregunta al informe</h2>
+<p>Los análisis publicados siguen este recorrido. Casi nunca salen a la primera, y del informe se regresa varias veces al modelo.</p>
+<enunciado tipo="ojo" titulo="Antes de creerle al resultado"><p>Una prueba que debía fallar tiene que fallar. Una cuenta hecha a mano tiene que coincidir. Y conviene mover un poco los números inventados, para ver si la respuesta cambia.</p></enunciado></div>
+</div></section>
+
+<programas id="propio" titulo="El programa de la tanda y un cuaderno">
+<caso id="tanda" nombre="La tanda" c="T" pruebas="mapM_ revisa (permutations orden) // [(quien, confianza quien) | quien &lt;- orden]">
+<p>La tercera persona no decide nada, porque cuando cobra ya puso todo lo suyo. La primera prueba recorre los seis órdenes posibles.</p>
+<p class="viene">El caso es nuestro. Se dejó fuera cuánto vale recibir el dinero junto, porque vale lo mismo con cualquier orden.</p>
+</caso>
+<caso id="cuaderno" nombre="Su propio análisis" c="R" pruebas="generateOutput (evaluate cita (pureAction Tarde :- pureAction Tarde :- Nil) void) // [(a, b, minutos a b) | a &lt;- [Puntual, Tarde], b &lt;- [Puntual, Tarde]]">
+<p>Es un análisis chico y completo, con sus cinco partes marcadas. Muestra que llegar tarde puede ser un equilibrio aunque a las dos personas les vaya peor así. Cámbielo por el suyo.</p>
+<p class="viene">Lo que escriba se guarda en este navegador. Con <b>Descargar</b> se obtiene un solo archivo que también compila con GHC.</p>
+</caso>
+</programas>
+
 </main>
 <footer class="pie parada"><p><b>Juegos abiertos desde cero</b> Un recorrido de NeoCats, a partir de su presentación y del <a href="https://cybercat.institute/2024/04/22/open-games-bootcamp-i/" rel="noopener">bootcamp de Daniele Palombi</a> en el CyberCat Institute.</p>
 <p><a href="./curso/">Curso completo, con 47 lecciones</a> <a href="./presentacion.pdf">Las 43 diapositivas</a> <a href="{{repo}}" rel="noopener">Código en GitHub</a></p></footer>
 <datos/>
-<script>{const h=location.hash.slice(1);if(h&&!document.getElementById(decodeURIComponent(h)))location.replace('./curso/'+location.hash)}</script>
+<script>{const va=()=>{const h=location.hash.slice(1);if(h&&!document.getElementById(decodeURIComponent(h)))location.replace('./curso/'+location.hash)};va();addEventListener('hashchange',va)}</script>
 </body></html>

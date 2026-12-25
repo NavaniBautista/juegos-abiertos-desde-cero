@@ -10,4 +10,10 @@ lector(figuras);
 
 // Los programas guardan lo que se escribe en ellos en el mismo lugar que el curso.
 const datos=q=>JSON.parse(document.getElementById(q).textContent),hechos=new Set((()=>{try{return JSON.parse(lee('talleres'))||[]}catch{return []}})());
-talleres(datos('datos-talleres'),datos('datos-motor'),{talleres:hechos,taller(n){hechos.add(n);guarda('talleres',JSON.stringify([...hechos]))},codigo:n=>lee('codigo:'+n),guarda:(n,v)=>guarda('codigo:'+n,v)});
+const programas=talleres(datos('datos-talleres'),datos('datos-motor'),{talleres:hechos,taller(n){hechos.add(n);guarda('talleres',JSON.stringify([...hechos]))},codigo:n=>lee('codigo:'+n),guarda:(n,v)=>guarda('codigo:'+n,v)});
+// Donde hay varios programas, una losa trae cada uno. Un editor escondido no sabe cuánto mide, así que se vuelve a pintar.
+for(const g of document.querySelectorAll('.programas')){
+ const losas=[...g.querySelectorAll('[role=tab]')];
+ const elige=(l,foco)=>{for(const x of losas){const si=x===l,panel=document.getElementById(x.getAttribute('aria-controls'));x.setAttribute('aria-selected',String(si));x.tabIndex=si?0:-1;panel.hidden=!si;if(si)programas.find(p=>p.t===panel)?.ed.pinta()}if(foco)l.focus()};
+ losas.forEach((l,i)=>{l.addEventListener('click',()=>elige(l));l.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();elige(losas[(i+d+losas.length)%losas.length],true)}})});
+}

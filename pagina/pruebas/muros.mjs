@@ -9,6 +9,16 @@ import {cafe} from '../componentes/lente.js';
 import {anosDe} from '../componentes/dilema.js';
 import {GANA,multa,impuesto,JUEGOS,equilibrios} from '../componentes/elegir.js';
 import {informe,reparto,conviene,OPCIONES} from '../componentes/motor.js';
+import * as sub from '../componentes/subastas.js';
+import * as com from '../componentes/compromisos.js';
+import * as pro from '../componentes/protocolos.js';
+import * as bil from '../componentes/billetes.js';
+import * as tan from '../componentes/tanda.js';
+import * as cSub from '../../curso/componentes/escenas/subastas.js';
+import * as cCom from '../../curso/componentes/escenas/compromisos.js';
+import * as cPro from '../../curso/componentes/escenas/protocolos.js';
+import * as cBil from '../../curso/componentes/escenas/billetes.js';
+import * as cPropio from '../../curso/componentes/escenas/propio.js';
 
 const fallas=new Set(),pide=(v,m)=>{if(!v)fallas.add(m)};
 let cuadros=0,pasos=0;
@@ -61,5 +71,18 @@ pide(informe(3,3).every(f=>f.gana===39&&f.mejor===5&&f.seria===45),'con $3 y $3 
 pide(11**10===25937424601,'11 a la 10');
 {const r=reparto(.8),n=x=>Math.round(x);pide([r.bb,r.bm,r.mb,r.mm].map(n).join()==='56,6,14,24','con 80 % los teléfonos se reparten 56, 6, 14 y 24')}
 pide([.8,.7,.6].map(a=>conviene(reparto(a).mb,reparto(a).mm)).join()==='conviene pasar,da lo mismo,conviene comprar','la decisión con dictamen malo cambia en 70 %');
+// Los casos dan los mismos números que el curso, donde ya se comparan con el motor.
+const igual=(a,b,m)=>pide(JSON.stringify(a)===JSON.stringify(b),m+': aquí '+JSON.stringify(a).slice(0,90)+' y en el curso '+JSON.stringify(b).slice(0,90)),dieces=Array.from({length:11},(_,i)=>i*10),de=(v,f)=>v.map(f);
+igual(de(dieces,b=>sub.ganaAna(0,60,b)),de(dieces,b=>cSub.ganaAna(0,60,b,0)),'segundo precio');igual(de(dieces,b=>sub.ganaAna(1,60,b)),de(dieces,b=>cSub.ganaAna(1,60,b,1)),'primer precio');
+igual(de([0,20,40,60,80,100],sub.ingreso),de([0,20,40,60,80,100],cSub.ingreso),'precio de salida');pide(sub.ingreso(60).toFixed(2)==='47.78'&&sub.ingreso(0).toFixed(2)==='30.56','el precio de salida debe subir el promedio de 30.56 a 47.78');
+for(const z of [0,1])igual(de(dieces.slice(0,7),b=>sub.ganaSorteo(z,60,b)),de(dieces.slice(0,7),b=>cSub.ganaSorteo(z,60,b)),'el lugar sorteado');
+pide(sub.cimas(de(dieces,b=>sub.ganaAna(0,60,b)))[6]&&sub.cimas(de(dieces,b=>sub.ganaAna(1,60,b))).indexOf(true)===3&&!sub.cimas(de(dieces.slice(0,7),b=>sub.ganaSorteo(0,60,b)))[6]&&sub.cimas(de(dieces.slice(0,7),b=>sub.ganaSorteo(1,60,b)))[6],'dónde conviene decir la verdad');
+igual(de([0,.5,1,1.5,3],com.conCuota),de([0,.5,1,1.5,3],cCom.conCuota),'la cuota');igual([com.RECIBE,com.VENTAJA],[cCom.RECIBE,cCom.VENTAJA],'la fila');
+{const t=Array.from({length:21},(_,i)=>i),quieta=x=>t.every(q=>com.netoFila(q,x)<=com.netoFila(x,x)+1e-9);igual(t.filter(quieta),[13,14],'las tarifas iguales en que nadie cambia')}
+igual(de([0,40,56,100],pro.porFirma),de([0,40,56,100],cPro.porFirma),'lo que cuesta una firma');pide(Math.abs(pro.haceFalta(90)-56)<1e-9,'con un botín de 90 el depósito debe ser de 56');pide(pro.umbral(2)===.5&&pro.umbral(4)===.75,'el umbral del retiro');
+igual(pro.TENENCIAS.flatMap(a=>pro.TENENCIAS.filter(b=>pro.quietos(a,b)).map(b=>[a,b])),pro.TENENCIAS.flatMap(a=>pro.TENENCIAS.filter(b=>!cPro.quieren(a,b).some(Boolean)).map(b=>[a,b])),'los equilibrios del veto');pide(pro.TENENCIAS.flatMap(a=>pro.TENENCIAS.filter(b=>pro.quietos(a,b))).length===5,'el veto debe tener cinco equilibrios');
+igual(de([0,1,2,3,4,5],i=>bil.bastan(50*2**i)),[1,2,3,4,5,6],'cada vez que el valor se duplica hace falta una memoria más');for(const i of [0,1,2,3])pide((cBil.ganaCopia(i)<=0)===(i>=bil.bastan(100)),'con '+i+' memorias');
+for(let k=0;k<=6;k++){const m=Array.from({length:2**k},(_,i)=>bil.lugar(i)),w=Math.max(...m.map(p=>p[0]))+1,h=Math.max(...m.map(p=>p[1]))+1;pide(w*h===2**k,'el marco '+k+' no queda lleno')}
+igual(de(tan.ORDENES,tan.tandaDe),de(cPropio.ORDENES,cPropio.tandaDe),'la tanda');
 if(fallas.size){console.error([...fallas].slice(0,30).join('\n'));process.exit(1)}
 console.log(`Muros: ${Object.keys(figuras).length} figuras, ${pasos} pasos y ${cuadros} cuadros sin errores. Las cuentas cuadran.`);

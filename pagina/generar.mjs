@@ -5,6 +5,7 @@
 //   [[id]]          el nombre de un enunciado, con su enlace
 //   <arte/>         el dibujo del muro, en su primer cuadro
 //   <programa id>   un programa de programas/ o de modelos/, con su editor y su consola
+//   <programas id titulo><caso id nombre c pruebas>…</caso>…</programas>   varios programas que se eligen con una losa
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -64,15 +65,21 @@ s=s.replace(/\[\[([\w-]+)\]\]/g,(_,id)=>{if(!nombres[id])throw Error('No existe 
 // Un comentario que cita un enunciado tiene que citar el que es: «Definición 3 (Lente parametrizado)».
 const titulos=Object.fromEntries([...s.matchAll(/<b>((?:Definición|Proposición) \d+) \(([^)]+)\)\.<\/b>|<h3>(Definición \d+)\. ([^<$]+)/g)].map(m=>[m[1]||m[3],(m[2]||m[4]).trim()]));
 const salidas={...JSON.parse(lee('../curso/contenido/talleres/salidas.json')),...JSON.parse(lee('programas/salidas.json'))},talleres={};let programas=0;
-s=s.replace(/<programa id="([\w-]+)"(?: pruebas="([^"]*)")?>([\s\S]*?)<\/programa>/g,(_,id,pruebas,dentro)=>{
+function programa(id,pruebas,dentro,papel=''){
  const codigo=lee([`programas/${id}.hs`,`../modelos/${id}.hs`].find(existsSync)).replace(/\n+$/,''),num=++programas,esperado=salidas[id];if(esperado===undefined)throw Error('Falta la salida de '+id+'. Corre npm run anotar');
  for(const [,cita,titulo] of codigo.matchAll(/^-- ((?:Definición|Proposición) \d+)(?: \(([^)]+)\)|\. ([^.\n]+))/gm))if(!titulos[cita]||titulo&&titulos[cita]!==titulo)throw Error(`${id}.hs cita «${cita}${titulo?` (${titulo})`:''}» y en la página es «${titulos[cita]}»`);
  const renglones=codigo.split('\n').filter(l=>l.trim()&&!/^\s*--|^\{-#|^module /.test(l)).length;
  talleres[id]={solucion:codigo,esperado,archivo:id+'.hs',antes:[],despues:[]};
- return `<section class="programa parada" id="programa-${id}" data-taller="${id}"><div class="explica">${dentro.trim().replaceAll('{{renglones}}',renglones)}${acciones(false)}
+ return `<section class="programa${papel?'':' parada'}" id="programa-${id}" data-taller="${id}"${papel}><div class="explica">${dentro.trim().replaceAll('{{renglones}}',renglones)}${acciones(false)}
 ${consola(id,pruebas?llano(pruebas).split(' // '):[])}
 ${buscada(esperado,false,['La salida esperada','El programa da la salida esperada.'])}</div>
 ${editor(codigo,num)}</section>`;
+}
+s=s.replace(/<programa id="([\w-]+)"(?: pruebas="([^"]*)")?>([\s\S]*?)<\/programa>/g,(_,id,pruebas,dentro)=>programa(id,pruebas,dentro));
+s=s.replace(/<programas id="([\w-]+)" titulo="([^"]+)">([\s\S]*?)<\/programas>/g,(_,grupo,titulo,dentro)=>{
+ const casos=[...dentro.matchAll(/<caso id="([\w-]+)" nombre="([^"]+)" c="(\w)" pruebas="([^"]*)">([\s\S]*?)<\/caso>/g)];if(!casos.length)throw Error('No hay casos en '+grupo);
+ return `<section class="programas parada" id="programas-${grupo}"><div class="losas" role="tablist" aria-label="${titulo}">${casos.map(([,id,n,c],i)=>`<button type="button" role="tab" id="losa-${id}" aria-controls="programa-${id}" aria-selected="${!i}"${i?' tabindex="-1"':''} style="--c:var(--m${c})${c==='P'?';--sobre:#1e2230':''}">${n}</button>`).join('')}</div>
+${casos.map(([,id,n,,p,d],i)=>programa(id,p,`<h2>${n}</h2>${d}`,` role="tabpanel" aria-labelledby="losa-${id}"${i?' hidden':''}`)).join('\n')}</section>`;
 });
 const motor=modulos();
 s=s.replace('<datos/>',()=>`<script type="application/json" id="datos-talleres">${json(talleres)}</script>
@@ -80,6 +87,7 @@ s=s.replace('<datos/>',()=>`<script type="application/json" id="datos-talleres">
 <script type="text/plain" id="obrero">${lee('../curso/componentes/obrero.js').replaceAll('</','<\\/')}</script>`);
 // Se traduce el texto que está entre etiquetas. Los guiones, los dibujos y el código ya escrito se quedan como están.
 s=s.split(/(<(?:script|style|pre|svg|title|textarea|button type="button" class="prueba")\b[\s\S]*?<\/(?:script|style|pre|svg|title|textarea|button)>)/).map((x,i)=>i%2?x:x.split(/(<[^>]+>)/).map((y,j)=>j%2?y:texto(y)).join('')).join('');
+{const mal=/\$\$|<enunciado|<codigo/.exec(s.replace(/<(script|pre|textarea)\b[\s\S]*?<\/\1>/g,''));if(mal)throw Error('Quedó algo sin traducir. En las fórmulas, < se escribe &lt;')}
 for(const [,id] of s.matchAll(/href="#([^"]+)"/g))if(!s.includes(` id="${id}"`))throw Error('Falta #'+id);
 
 mkdirSync(docs+'js',{recursive:true});

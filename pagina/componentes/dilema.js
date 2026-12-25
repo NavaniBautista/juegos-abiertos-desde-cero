@@ -1,5 +1,5 @@
 // El dilema del prisionero: los dos cuartos, la tabla de cuatro desenlaces, la tabla que se duplica y las tres cajas.
-import {K,n2,entre,mezcla,suave,fase,op,mover,dice,numero,signo,rect,forma,hoja,sombra,banda,cuadro,cifra} from './trazos.js';
+import {K,n2,entre,mezcla,suave,fase,op,mover,dice,numero,signo,rect,forma,sombra,banda,cuadro,cifra,largo} from './trazos.js';
 import {SITIO} from '../../curso/componentes/dibujo.js';
 import {GENTE,HABLA,reja,condena,jugar} from '../../curso/componentes/juega.js';
 
@@ -13,6 +13,11 @@ export const cuartosDefs=CUARTO.map((x,i)=>`<clipPath id="cuarto-muro-${i}"><rec
 export function cuarto(i,anos,u=1){
  const {dibujo,x,y,k,mide:[w,h]}=GENTE[i],a=CUARTO[i];
  return `<g clip-path="url(#cuarto-muro-${i})">${rect(a,TECHO,ANCHO,ALTO,K.niebla)}${anos===0?op(u,forma([[a,TECHO],[a+54,TECHO],[a+118,TECHO+ALTO],[a,TECHO+ALTO]],K.Ss)+rect(a,TECHO,8,ALTO,K.S)):''}<image href="${SITIO.raiz+dibujo}" x="${x}" y="${y}" width="${n2(w*k)}" height="${n2(h*k)}"/>${anos>0?reja(a,anos,u):''}</g>`;
+}
+// El retrato de una persona, de ancho w, con su nombre en una placa.
+export function retrato(cx,y,w,i,nombre=''){
+ const k=w/ANCHO,h=ALTO*k,x=cx-w/2,a=largo(nombre,34)+30;
+ return sombra(x-4,y-4,w+8,h+8,{dx:9,dy:11})+mover(x-CUARTO[i]*k,y-TECHO*k,cuarto(i,null,0),k)+rect(x,y,w,h,'none',{s:K.tinta,g:7})+(nombre?rect(x-10,y-16,a,50,K.tinta)+dice(x-10+a/2,y+21,nombre,{t:34,peso:650,color:K.blanco}):'');
 }
 // Los pagos son años perdidos, por eso van en negativo.
 const pago=(a,b)=>condena(a,b)?'–'+condena(a,b):'0';

@@ -8,7 +8,7 @@ import {condena} from '../../curso/componentes/juega.js';
 export const MARGENES=13,GANA=Array.from({length:MARGENES},(_,p)=>cafe({p,x:2}).q);
 // Dos maneras de cambiar la recompensa antes de que llegue a quien decide.
 export const multa=(q,p)=>p>5?q-20:q,impuesto=q=>q*.75;
-const dinero=v=>Number.isInteger(v)?pesos(v):'$'+v.toFixed(2);
+export const dinero=v=>Number.isInteger(v)?pesos(v):(v<0?'−$':'$')+Math.abs(v).toFixed(2);
 const TOPE=90;                                                // hasta cuántos pesos caben en la hoja
 const HOJA={maquina:[60,46,880,440],cerca:[50,118,900,728],puente:[60,40,880,362],juego:[60,60,880,880]},YO=[372,118,256,207];
 const mez=(a,b,u)=>a.map((x,i)=>mezcla(x,b[i],u));
@@ -62,20 +62,22 @@ export const JUEGOS=[
 // Lo que acepta cada quien con argmax cuando la otra persona no se mueve, y los pares que aceptan las dos.
 export const acepta=({pagos},a,b)=>[pagos(a,b)[0]>=pagos(1-a,b)[0],pagos(a,b)[1]>=pagos(a,1-b)[1]];
 export const equilibrios=j=>[[0,0],[0,1],[1,0],[1,1]].filter(([a,b])=>acepta(j,a,b).every(Boolean));
+// Una casilla con los pagos de las dos personas. p y q: qué tanto se ha pintado la mitad de cada una. El dorado crece desde la
+// casilla con la que se compara. ambos: la aceptan las dos.
+export function casilla(x,y,C,a,b,[u,v],p,q,ambos){
+ const m=C/2,pago=v=>v<0?'–'+-v:String(v),t=C*.36;
+ return op(ambos,rect(x-15,y-15,C+30,C+30,K.tinta))+sombra(x,y,C,C,{dx:9,dy:11,o:ambos>0?0:.3})+rect(x,y,C,C,K.blanco)
+  +rect(x,a?y:y+C*(1-p),m,C*p,K.P)+rect(b?x+m:x+m+m*(1-q),y,m*q,C,K.P)+linea([[x+m,y+22],[x+m,y+C-22]],K.tinta,4)
+  +numero(x+m/2,y+m+t*.35,pago(u),{t,color:p>.5?K.tinta:K.R})+numero(x+m*1.5,y+m+t*.35,pago(v),{t,color:q>.5?K.tinta:K.R})
+  +op(ambos,rect(x+m-112,y+C-14,224,54,K.tinta)+dice(x+m,y+C+25,'equilibrio',{t:39,peso:650,color:K.blanco}));
+}
 const X0=232,Y0=184,C=272,PASO=322;
-const pago=v=>v<0?'–'+-v:String(v);
 function mesa({juego,rev},o){
  const J=JUEGOS[Math.round(juego)];let s='';
  // Primero revisa quien elige el renglón, una columna a la vez. Luego, quien elige la columna, un renglón a la vez.
  const uno=b=>fase(rev,b*.2,b*.2+.2),dos=a=>fase(rev,.42+a*.2,.62+a*.2),fin=fase(rev,.86,1);
  for(const a of [0,1])for(const b of [0,1]){
-  const x=X0+b*PASO,y=Y0+a*PASO,[u,v]=J.pagos(a,b),[si,no]=acepta(J,a,b),p=si?uno(b):0,q=no?dos(a):0,m=C/2,ambos=si&&no?fin:0;
-  if(ambos>0)s+=op(ambos,rect(x-15,y-15,C+30,C+30,K.tinta));
-  s+=sombra(x,y,C,C,{dx:9,dy:11,o:ambos?0:.3})+rect(x,y,C,C,K.blanco)
-   +rect(x,a?y:y+C*(1-p),m,C*p,K.P)+rect(b?x+m:x+m+m*(1-q),y,m*q,C,K.P)
-   +linea([[x+m,y+22],[x+m,y+C-22]],K.tinta,4)
-   +numero(x+m/2,y+m+34,pago(u),{t:98,color:p>.5?K.tinta:K.R})+numero(x+m*1.5,y+m+34,pago(v),{t:98,color:q>.5?K.tinta:K.R});
-  if(ambos>0)s+=op(ambos,rect(x+m-112,y+C-14,224,54,K.tinta)+dice(x+m,y+C+25,'equilibrio',{t:39,peso:650,color:K.blanco}));
+  const [si,no]=acepta(J,a,b);s+=casilla(X0+b*PASO,Y0+a*PASO,C,a,b,J.pagos(a,b),si?uno(b):0,no?dos(a):0,si&&no?fin:0);
  }
  const J_=(i,n)=>`<tspan class="mi" font-size="50">J</tspan><tspan class="mr" font-size="32" dy="9">${i}</tspan><tspan dy="-9" dx="10" font-weight="600">${n}</tspan>`;
  s+=[0,1].map(i=>`<text x="${X0+PASO*i+C/2}" y="${Y0-36}" font-size="42" text-anchor="middle" fill="${K.blanco}">${J_(2,J.acciones[i])}</text><text transform="translate(${X0-46} ${Y0+PASO*i+C/2}) rotate(-90)" font-size="42" text-anchor="middle" fill="${K.blanco}">${J_(1,J.acciones[i])}</text>`).join('');

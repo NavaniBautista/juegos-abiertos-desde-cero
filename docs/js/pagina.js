@@ -832,7 +832,7 @@ return {condena,GENTE,LIMPIA,VACIA,instante,reja,fondo,frente,marcoJuego,relata,
 })();
 const m_pagina_componentes_dilema_js=(()=>{
 // El dilema del prisionero: los dos cuartos, la tabla de cuatro desenlaces, la tabla que se duplica y las tres cajas.
-const {K,n2,entre,mezcla,suave,fase,op,mover,dice,numero,signo,rect,forma,hoja,sombra,banda,cuadro,cifra}=m_pagina_componentes_trazos_js;
+const {K,n2,entre,mezcla,suave,fase,op,mover,dice,numero,signo,rect,forma,sombra,banda,cuadro,cifra,largo}=m_pagina_componentes_trazos_js;
 const {SITIO}=m_curso_componentes_dibujo_js;
 const {GENTE,HABLA,reja,condena,jugar}=m_curso_componentes_juega_js;
 
@@ -846,6 +846,11 @@ const cuartosDefs=CUARTO.map((x,i)=>`<clipPath id="cuarto-muro-${i}"><rect x="${
 function cuarto(i,anos,u=1){
  const {dibujo,x,y,k,mide:[w,h]}=GENTE[i],a=CUARTO[i];
  return `<g clip-path="url(#cuarto-muro-${i})">${rect(a,TECHO,ANCHO,ALTO,K.niebla)}${anos===0?op(u,forma([[a,TECHO],[a+54,TECHO],[a+118,TECHO+ALTO],[a,TECHO+ALTO]],K.Ss)+rect(a,TECHO,8,ALTO,K.S)):''}<image href="${SITIO.raiz+dibujo}" x="${x}" y="${y}" width="${n2(w*k)}" height="${n2(h*k)}"/>${anos>0?reja(a,anos,u):''}</g>`;
+}
+// El retrato de una persona, de ancho w, con su nombre en una placa.
+function retrato(cx,y,w,i,nombre=''){
+ const k=w/ANCHO,h=ALTO*k,x=cx-w/2,a=largo(nombre,34)+30;
+ return sombra(x-4,y-4,w+8,h+8,{dx:9,dy:11})+mover(x-CUARTO[i]*k,y-TECHO*k,cuarto(i,null,0),k)+rect(x,y,w,h,'none',{s:K.tinta,g:7})+(nombre?rect(x-10,y-16,a,50,K.tinta)+dice(x-10+a/2,y+21,nombre,{t:34,peso:650,color:K.blanco}):'');
 }
 // Los pagos son años perdidos, por eso van en negativo.
 const pago=(a,b)=>condena(a,b)?'–'+condena(a,b):'0';
@@ -943,7 +948,7 @@ const dilema={
  }
 };
 
-return {NOMBRES,cuartosDefs,cuarto,MAXIMO,anosDe,tono,camara,dilema};
+return {NOMBRES,cuartosDefs,cuarto,retrato,MAXIMO,anosDe,tono,camara,dilema};
 })();
 const m_pagina_componentes_componer_js=(()=>{
 // Componer lentes: uno después del otro, uno junto al otro y tres en fila.
@@ -1119,7 +1124,7 @@ const {condena}=m_curso_componentes_juega_js;
 const MARGENES=13,GANA=Array.from({length:MARGENES},(_,p)=>cafe({p,x:2}).q);
 // Dos maneras de cambiar la recompensa antes de que llegue a quien decide.
 const multa=(q,p)=>p>5?q-20:q,impuesto=q=>q*.75;
-const dinero=v=>Number.isInteger(v)?pesos(v):'$'+v.toFixed(2);
+const dinero=v=>Number.isInteger(v)?pesos(v):(v<0?'−$':'$')+Math.abs(v).toFixed(2);
 const TOPE=90;                                                // hasta cuántos pesos caben en la hoja
 const HOJA={maquina:[60,46,880,440],cerca:[50,118,900,728],puente:[60,40,880,362],juego:[60,60,880,880]},YO=[372,118,256,207];
 const mez=(a,b,u)=>a.map((x,i)=>mezcla(x,b[i],u));
@@ -1173,20 +1178,22 @@ const JUEGOS=[
 // Lo que acepta cada quien con argmax cuando la otra persona no se mueve, y los pares que aceptan las dos.
 const acepta=({pagos},a,b)=>[pagos(a,b)[0]>=pagos(1-a,b)[0],pagos(a,b)[1]>=pagos(a,1-b)[1]];
 const equilibrios=j=>[[0,0],[0,1],[1,0],[1,1]].filter(([a,b])=>acepta(j,a,b).every(Boolean));
+// Una casilla con los pagos de las dos personas. p y q: qué tanto se ha pintado la mitad de cada una. El dorado crece desde la
+// casilla con la que se compara. ambos: la aceptan las dos.
+function casilla(x,y,C,a,b,[u,v],p,q,ambos){
+ const m=C/2,pago=v=>v<0?'–'+-v:String(v),t=C*.36;
+ return op(ambos,rect(x-15,y-15,C+30,C+30,K.tinta))+sombra(x,y,C,C,{dx:9,dy:11,o:ambos>0?0:.3})+rect(x,y,C,C,K.blanco)
+  +rect(x,a?y:y+C*(1-p),m,C*p,K.P)+rect(b?x+m:x+m+m*(1-q),y,m*q,C,K.P)+linea([[x+m,y+22],[x+m,y+C-22]],K.tinta,4)
+  +numero(x+m/2,y+m+t*.35,pago(u),{t,color:p>.5?K.tinta:K.R})+numero(x+m*1.5,y+m+t*.35,pago(v),{t,color:q>.5?K.tinta:K.R})
+  +op(ambos,rect(x+m-112,y+C-14,224,54,K.tinta)+dice(x+m,y+C+25,'equilibrio',{t:39,peso:650,color:K.blanco}));
+}
 const X0=232,Y0=184,C=272,PASO=322;
-const pago=v=>v<0?'–'+-v:String(v);
 function mesa({juego,rev},o){
  const J=JUEGOS[Math.round(juego)];let s='';
  // Primero revisa quien elige el renglón, una columna a la vez. Luego, quien elige la columna, un renglón a la vez.
  const uno=b=>fase(rev,b*.2,b*.2+.2),dos=a=>fase(rev,.42+a*.2,.62+a*.2),fin=fase(rev,.86,1);
  for(const a of [0,1])for(const b of [0,1]){
-  const x=X0+b*PASO,y=Y0+a*PASO,[u,v]=J.pagos(a,b),[si,no]=acepta(J,a,b),p=si?uno(b):0,q=no?dos(a):0,m=C/2,ambos=si&&no?fin:0;
-  if(ambos>0)s+=op(ambos,rect(x-15,y-15,C+30,C+30,K.tinta));
-  s+=sombra(x,y,C,C,{dx:9,dy:11,o:ambos?0:.3})+rect(x,y,C,C,K.blanco)
-   +rect(x,a?y:y+C*(1-p),m,C*p,K.P)+rect(b?x+m:x+m+m*(1-q),y,m*q,C,K.P)
-   +linea([[x+m,y+22],[x+m,y+C-22]],K.tinta,4)
-   +numero(x+m/2,y+m+34,pago(u),{t:98,color:p>.5?K.tinta:K.R})+numero(x+m*1.5,y+m+34,pago(v),{t:98,color:q>.5?K.tinta:K.R});
-  if(ambos>0)s+=op(ambos,rect(x+m-112,y+C-14,224,54,K.tinta)+dice(x+m,y+C+25,'equilibrio',{t:39,peso:650,color:K.blanco}));
+  const [si,no]=acepta(J,a,b);s+=casilla(X0+b*PASO,Y0+a*PASO,C,a,b,J.pagos(a,b),si?uno(b):0,no?dos(a):0,si&&no?fin:0);
  }
  const J_=(i,n)=>`<tspan class="mi" font-size="50">J</tspan><tspan class="mr" font-size="32" dy="9">${i}</tspan><tspan dy="-9" dx="10" font-weight="600">${n}</tspan>`;
  s+=[0,1].map(i=>`<text x="${X0+PASO*i+C/2}" y="${Y0-36}" font-size="42" text-anchor="middle" fill="${K.blanco}">${J_(2,J.acciones[i])}</text><text transform="translate(${X0-46} ${Y0+PASO*i+C/2}) rotate(-90)" font-size="42" text-anchor="middle" fill="${K.blanco}">${J_(1,J.acciones[i])}</text>`).join('');
@@ -1241,7 +1248,7 @@ const elegir={
  }
 };
 
-return {MARGENES,multa,JUEGOS,acepta,equilibrios,elegir};
+return {MARGENES,multa,dinero,JUEGOS,acepta,equilibrios,casilla,elegir};
 })();
 const m_pagina_componentes_motor_js=(()=>{
 // El motor profesional: revisar una propuesta en lugar de buscar entre todas, el contexto de cada pieza, su lenguaje y el azar.
@@ -1371,6 +1378,372 @@ const motor={
 
 return {OPCIONES,gana,informe,reparto,conviene,motor};
 })();
+const m_pagina_componentes_subastas_js=(()=>{
+// Las subastas: cuánto conviene ofrecer, el precio de salida y un lugar que se sortea.
+const {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,rect,hoja,cuadro,linea,pesos}=m_pagina_componentes_trazos_js;
+const {dinero}=m_pagina_componentes_elegir_js;
+
+// ---------- Las cuentas ----------
+const SEIS=[0,20,40,60,80,100],ONCE=Array.from({length:11},(_,i)=>i*10),SIETE=ONCE.slice(0,7),VALE=60;
+// Lo que Ana gana en promedio si el objeto vale v para ella y ofrece b. Con la segunda postura Beto ofrece lo que vale para él;
+// con la primera, la mitad. Los empates se deciden con un volado.
+const ganaAna=(primera,v,b)=>SEIS.reduce((s,w)=>{const o=primera?w/2:w,pago=primera?b:o;return s+(b>o?v-pago:b===o?(v-b)/2:0)},0)/6;
+const paga=(r,a,b)=>Math.max(a,b)<r?0:Math.max(Math.min(a,b),r);
+const ingreso=r=>SEIS.reduce((s,a)=>s+SEIS.reduce((t,b)=>t+paga(r,a,b),0),0)/36;
+// Dos lugares y tres personas: uno se subasta y el otro se sortea por $1 entre quienes perdieron. Las otras dos dicen la verdad.
+const TRES=[20,30,60];
+const precio=(corregido,s)=>corregido?(s+1)/2:s;
+const ganaSorteo=(corregido,v,b)=>{let t=0;for(const x of TRES)for(const y of TRES){const m=Math.max(b,x,y),n=[b,x,y].filter(z=>z===m).length,g=b===m?1/n:0,seg=[b,x,y].sort((p,q)=>q-p)[1];t+=g*(v-precio(corregido,seg))+(1-g)*(v-1)/2}return t/9};
+const cimas=v=>{const m=Math.max(...v);return v.map(x=>m-x<1e-9)};
+
+// ---------- Seis casos ----------
+const Y=p=>756-5.2*p,X=i=>232+i*122;
+function seis({b}){
+ const B=Math.round(b/10)*10;
+ let s=hoja(50,132,900,716)+dice(76,814,'Beto',{t:32,peso:600,ancla:'start'});
+ SEIS.forEach((o,i)=>{
+  const x=X(i),gana=B>o,igual=B===o,y0=Y(Math.max(o,VALE)),h=Math.abs(o-VALE)*5.2,bien=o<VALE;
+  if((gana||igual)&&h>0)s+=op(gana?1:.4,rect(x-44,y0,88,h,bien?K.S:K.Q)+numero(x,y0+h/2+13,(bien?'':'−')+Math.abs(o-VALE)/(gana?1:2),{t:38,color:K.blanco}));
+  s+=op(gana||igual?1:.35,rect(x-52,Y(o)-5,104,10,K.tinta)+cuadro(x,802,'N',pesos(o),{l:54}));
+ });
+ s+=linea([[74,Y(VALE)],[926,Y(VALE)]],K.X,5,{mas:'stroke-dasharray="16 11"'})+dice(922,Y(VALE)-14,'para Ana vale $60',{t:32,peso:600,color:K.Xt,ancla:'end'});
+ return s+linea([[74,Y(b)],[926,Y(b)]],K.P,9)+cuadro(124,Y(b),'P',pesos(B),{l:62});
+}
+// ---------- Las barras de cada postura ----------
+// La función k de una persona que subasta: una barra por postura, y las mejores encendidas. Las negativas cuelgan del eje.
+function posturas(xs,v,base,esc,{bien,t=30}){
+ const paso=836/xs.length;let s=hoja(50,132,900,716);
+ xs.forEach((q,i)=>{
+  const x=82+paso*(i+.5),a=v[i]*esc,g=Math.min(paso*.76,86),luz=.24+.76*bien[i];
+  s+=op(luz,rect(x-g/2,a>0?base-a:base,g,Math.abs(a),K.Q)+cuadro(x,802,'P',q,{l:mezcla(48,58,(11-xs.length)/4)}))+op(.45+.55*bien[i],numero(x,a>=0?base-a-13:base-a+t+4,(Math.round(v[i]*10)/10+'').replace('-','−'),{t:t+6*bien[i],color:K.Qt}));
+ });
+ return s+linea([[72,base],[928,base]],K.tinta,4);
+}
+const pesa=v=>cimas(v).map(Number),mitad=(a,b,u)=>a.map((x,i)=>mezcla(x,b[i],u));
+// ---------- Treinta y seis ventas ----------
+function mosaico({salida}){
+ const r=Math.round(salida/20)*20,L=101,x0=230,y0=196;let s='';
+ for(const [i,a] of SEIS.entries())for(const [j,b] of SEIS.entries()){
+  const x=x0+j*L,y=y0+i*L,p=paga(r,a,b),hay=Math.max(a,b)>=r,sube=hay&&Math.min(a,b)<r;
+  s+=hay?rect(x,y,L-9,L-9,sube?K.Y:K.P)+numero(x+(L-9)/2,y+(L-9)/2+13,pesos(p),{t:36,color:sube?K.blanco:K.tinta}):rect(x+3,y+3,L-15,L-15,'none',{s:K.blanco,g:5});
+ }
+ s+=SEIS.map((v,i)=>numero(x0-22,y0+L*(i+.5)+6,pesos(v),{t:31,color:K.blanco,ancla:'end'})+numero(x0+L*(i+.5)-4,y0-18,pesos(v),{t:31,color:K.blanco})).join('');
+ return s+`<text transform="translate(${x0-116} ${n2(y0+L*3)}) rotate(-90)" font-size="36" font-weight="600" text-anchor="middle" fill="${K.blanco}">vale para Ana</text>`+dice(x0+L*6-9,y0-64,'vale para Beto',{t:36,peso:600,color:K.blanco,ancla:'end'});
+}
+
+const subastas={
+ alt:'Seis casos, uno por cada valor que el objeto puede tener para Beto, con lo que Ana gana o pierde en cada uno. Después, una barra por cada postura posible; treinta y seis cuadros con el pago de cada venta, y las barras de una subasta con un lugar sorteado.',
+ inicio:{casos:1,curva:0,cuadros:0,lugares:0,b:0,primera:0,salida:0,corregido:0},
+ pasos:[
+  {ms:3200,a:{b:60},ventana:{b:[.12,1]}},
+  {ms:1300,a:{casos:0,curva:1},ventana:{casos:[0,.4],curva:[.3,1]}},
+  {ms:3600,a:{curva:0,cuadros:1,salida:60},ventana:{curva:[0,.15],cuadros:[.12,.35],salida:[.5,1]}},
+  {ms:1300,a:{cuadros:0,lugares:1},ventana:{cuadros:[0,.4],lugares:[.3,1]}}
+ ],
+ dibuja(E){
+  const {casos,curva,cuadros,lugares,primera:u,corregido:w}=E;let s='';
+  if(casos>0)s+=op(casos,seis(E));
+  if(curva>0){const a=ONCE.map(d=>ganaAna(0,VALE,d)),b=ONCE.map(d=>ganaAna(1,VALE,d));s+=op(curva,posturas(ONCE,mitad(a,b,u),mezcla(740,372,u),mezcla(26,8.6,u)*(.2+.8*curva),{bien:mitad(pesa(a),pesa(b),u),t:28}))}
+  if(cuadros>0)s+=op(cuadros,mosaico(E));
+  if(lugares>0){const a=SIETE.map(d=>ganaSorteo(0,VALE,d)),b=SIETE.map(d=>ganaSorteo(1,VALE,d));s+=op(lugares,posturas(SIETE,mitad(a,b,w),740,14.6*(.2+.8*lugares),{bien:mitad(pesa(a),pesa(b),w),t:36}))}
+  return s;
+ },
+ cuenta(E,k){
+  if(k===0)return [dinero(ganaAna(0,VALE,Math.round(E.b/10)*10)),'gana Ana en promedio'];
+  if(k===1)return E.curva>.6?(E.primera>.5?['$30','es la mejor postura']:['$60','está entre las mejores']):null;
+  if(k===2)return E.cuadros>.6?[dinero(Math.round(ingreso(Math.round(E.salida/20)*20)*100)/100),'por venta, en promedio']:null;
+  return E.lugares>.6?(E.corregido>.5?['$60','está entre las mejores']:['$40','o $50 es lo mejor']):null;
+ },
+ extremos:{0:[{b:0},{b:100},{b:40}],1:[{primera:1},{primera:.5}],2:[{salida:0},{salida:100}],3:[{corregido:1}]},
+ alEncender(yo,el){
+  const [postura,salida]=['postura','salida'].map(n=>el.querySelector(`input[name=${n}]`)),reglas=[...el.querySelectorAll('[data-primera]')],precios=[...el.querySelectorAll('[data-corregido]')];
+  this.pinta=S=>{
+   for(const [b,v,p] of [[postura,S.b,10],[salida,S.salida,20]]){const n=Math.round(v/p)*p;if(document.activeElement!==b&&Number(b.value)!==n)b.value=n;const t='$'+n;if(b.nextElementSibling.value!==t)b.nextElementSibling.value=t}
+   reglas.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.round(S.primera))));precios.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.round(S.corregido))));
+  };
+  postura.addEventListener('input',()=>yo.pon({b:Number(postura.value)},120));salida.addEventListener('input',()=>yo.pon({salida:Number(salida.value)},0));
+  reglas.forEach((b,i)=>b.addEventListener('click',()=>yo.pon({primera:i},800)));precios.forEach((b,i)=>b.addEventListener('click',()=>yo.pon({corregido:i},800)));
+ }
+};
+
+return {ganaAna,paga,ingreso,precio,ganaSorteo,cimas,subastas};
+})();
+const m_pagina_componentes_compromisos_js=(()=>{
+// Los compromisos: una promesa que se cumple sola, lo que se puede cobrar por ella y cuánto vale ir primero.
+const {K,n2,fase,suave,mezcla,entre,op,mover,dice,numero,rect,forma,hoja,sombra,linea,punto}=m_pagina_componentes_trazos_js;
+const {casilla}=m_pagina_componentes_elegir_js;
+const {retrato}=m_pagina_componentes_dilema_js;
+
+// ---------- La promesa ----------
+// Tres situaciones: sin promesa, con una promesa que se cumple sola y con una que Ana puede romper.
+const PAGOS=[[[2,2],[0,3]],[[3,0],[1,1]]];
+const QUEDAN=[[[1,1],[1,1]],[[1,0],[0,1]],[[1,0],[1,1]]];                         // las casillas que todavía pueden ocurrir
+const ANA=[[[0,0],[1,1]],[[1,0],[0,0]],[[0,0],[1,1]]],BETO=[[[0,1],[0,1]],[[1,0],[0,0]],[[0,0],[0,1]]],FIN=[[0,1],[1,0],[0,1]];
+const X0=232,Y0=184,C=272,PASO=322,MEDIO=C+(PASO-C)/2;
+const dardo=(x,y,ang,o)=>op(o,mover(x,y,`<g transform="rotate(${ang})">${forma([[-46,-20],[8,-20],[8,-38],[50,0],[8,38],[8,20],[-46,20]],K.tinta,{s:K.blanco,g:7})}</g>`,.6+.4*o));
+function promesa({modo:w}){
+ const pesa=f=>w.reduce((s,v,i)=>s+v*f(i),0);let s='';
+ for(const a of [0,1])for(const b of [0,1]){
+  const x=X0+b*PASO,y=Y0+a*PASO,hay=pesa(i=>QUEDAN[i][a][b]);
+  if(hay<1)s+=op(1-hay,rect(x+3,y+3,C-6,C-6,'none',{s:K.blanco,g:6,mas:'stroke-dasharray="22 15"'}));
+  s+=op(hay,mover(x+C/2,y+C/2,casilla(-C/2,-C/2,C,a,b,PAGOS[a][b],pesa(i=>ANA[i][a][b]),pesa(i=>BETO[i][a][b]),a===b?pesa(i=>FIN[i][a]):0),.86+.14*hay));
+ }
+ const v=X0+C/4,h=Y0+C*.27;
+ s+=dardo(v,Y0+MEDIO,90,w[0]+w[2])+dardo(v+PASO,Y0+MEDIO,90,w[0])+dardo(X0+MEDIO,h,0,w[0])+dardo(X0+MEDIO,h+PASO,0,w[0]+w[2])+dardo(X0+MEDIO+16,Y0+MEDIO+18,-135,w[1]);
+ s+=['coopera','traiciona'].map((n,i)=>dice(X0+PASO*i+C/2,Y0-34,'Beto '+n,{t:38,peso:600,color:K.blanco})+op(1-.6*w[1],`<text transform="translate(${X0-40} ${Y0+PASO*i+C/2}) rotate(-90)" font-size="38" font-weight="600" text-anchor="middle" fill="${K.blanco}">Ana ${n}</text>`)).join('');
+ return s+op(w[1]+w[2],rect(662,26,304,66,K.tinta)+dice(814,70,'espejo b = b',{t:34,c:'mt',color:K.blanco})+op(w[2],linea([[676,60],[952,60]],K.Y,7)));
+}
+// ---------- La cuota ----------
+// Beto paga mientras le quede al menos el punto que tendría sin promesa. Si le piden más, se niega y la promesa traiciona.
+const conCuota=c=>c<=1?[2+c,2-c]:[1,1];
+const ALTO=172,PISO=826;
+function cuota({c}){
+ const niega=fase(c,1.02,1.4),torre=(x,i)=>{
+  const vale=mezcla(conCuota(Math.min(c,1))[i],1,niega),propio=i?vale:Math.min(vale,2),extra=vale-propio;let s='';
+  for(let j=0;j<Math.ceil(propio-1e-6);j++){const h=Math.min(1,propio-j)*ALTO;s+=rect(x-120,PISO-j*ALTO-h+4,240,h-8,K.R,{s:K.blanco,g:6})}
+  if(extra>.03)s+=rect(x-120,PISO-2*ALTO-extra*ALTO+4,240,extra*ALTO-8,K.P,{s:K.blanco,g:6});
+  if(vale<2-.03)s+=rect(x-117,PISO-2*ALTO+6,234,(2-vale)*ALTO-10,'none',{s:K.blanco,g:5,mas:'stroke-dasharray="17 12"'});
+  return s+numero(x,PISO-ALTO/2+32,Math.round(vale*100)/100,{t:92,color:K.blanco})+(extra>.3?dice(x,PISO-2*ALTO-extra*ALTO/2+14,'la cuota',{t:38,peso:650}):'');
+ };
+ return retrato(264,118,150,0,'Ana')+retrato(736,118,150,1,'Beto')+torre(264,0)+torre(736,1)+linea([[70,PISO-ALTO],[930,PISO-ALTO]],K.blanco,6,{mas:'stroke-dasharray="20 14"'})+dice(500,PISO-ALTO-18,'sin promesa',{t:34,peso:600,color:K.blanco});
+}
+// ---------- El turno ----------
+// Un fondo con 100 fichas de cada color que mantiene fijo su producto. Ana entrega 50 azules y Beto 40.
+const FIJO=1e4,sale=(x,d)=>FIJO/x-FIJO/(x+d);
+const RECIBE=[[sale(100,50),sale(150,40)],[sale(140,50),sale(100,40)]],VENTAJA=RECIBE[0][0]-RECIBE[1][0];
+// Lo que le queda a Ana si las tarifas son a y b. Pasa primero quien paga más, y un empate se decide con un volado.
+const netoFila=(a,b)=>a>b?RECIBE[0][0]-a:a<b?RECIBE[1][0]:(RECIBE[0][0]-a+RECIBE[1][0])/2;
+const FX=v=>150+(v-88)*6.6,FY=v=>748-(v-46)*8.7;
+const curva=(p,q)=>Array.from({length:41},(_,i)=>{const x=mezcla(p,q,i/40);return [FX(x),FY(FIJO/x)]});
+function fila({turno,t}){
+ const beto=turno>.5,[d1,d2]=beto?[40,50]:[50,40],T=beto?['Z','P']:['P','Z'],n=beto?['Beto','Ana']:['Ana','Beto'],u=[suave(entre(t)),suave(entre(t-1))],aqui=100+d1*u[0]+d2*u[1];
+ let s=hoja(50,132,900,716)+linea([[130,196],[130,776],[912,776]],K.tinta,5)+dice(908,824,'fichas azules en el fondo',{t:32,peso:600,color:K.Xt,ancla:'end'})+dice(206,190,'fichas rojas en el fondo',{t:32,peso:600,color:K.Qt,ancla:'start'});
+ s+=linea(curva(91,205),K.tinta,5);
+ [[100,d1],[100+d1,d2]].forEach(([x0,d],i)=>{
+  if(u[i]<=0)return;const x=x0+d*u[i],y0=FY(FIJO/x0),y1=FY(FIJO/x),f=fase(u[i],.55,1),r=FIJO/x0-FIJO/x;
+  s+=linea(curva(x0,x),K[T[i]],12)+linea([[FX(x0),y0],[FX(x)+34,y0]],K[T[i]],3,{mas:'stroke-dasharray="10 8"'})+op(f,rect(FX(x)+18,y0,96,y1-y0,K[T[i]])+dice(FX(x)+66,(y0+y1)/2-8,n[i],{t:31,peso:650,color:T[i]==='P'?K.tinta:K.blanco})+numero(FX(x)+66,(y0+y1)/2+30,r.toFixed(2),{t:34,color:T[i]==='P'?K.tinta:K.blanco}));
+ });
+ return s+punto(FX(aqui),FY(FIJO/aqui),17,K.tinta,{s:K.blanco,g:6});
+}
+
+const compromisos={
+ alt:'La tabla de un dilema en la que una promesa borra dos casillas, así que las dos personas cooperan. Luego, dos torres de cuadros morados que muestran lo que gana cada quien según la cuota, y una curva sobre la que se mueven dos intercambios.',
+ inicio:{tabla:1,torres:0,plano:0,modo:[1,0,0],c:0,turno:0,t:0},
+ pasos:[
+  {ms:3600,a:{modo:[0,1,0]},ventana:{modo:[.5,.85]}},
+  {ms:3000,a:{tabla:0,torres:1,c:1},ventana:{tabla:[0,.2],torres:[.16,.4],c:[.55,1]}},
+  {ms:4200,a:{torres:0,plano:1,t:u=>2*u},ventana:{torres:[0,.14],plano:[.1,.26],t:[.3,1]}}
+ ],
+ dibuja(E){return op(E.tabla,E.tabla>0?promesa(E):'')+op(E.torres,E.torres>0?cuota(E):'')+op(E.plano,E.plano>0?fila(E):'')},
+ cuenta(E,k){
+  if(k===0)return [E.modo[1]>.5?'2 y 2':'1 y 1','es lo que ganan'];
+  if(k===1){const c=Math.round(E.c*2)/2;return E.torres>.5?[String(c),c>1?'de cuota. Beto se niega':'de cuota. Beto paga']:null}
+  return E.t>1.9?[VENTAJA.toFixed(2),'más recibe quien va primero']:null;
+ },
+ extremos:{0:[{modo:[1,0,0]},{modo:[0,0,1]}],1:[{c:0},{c:.5},{c:1.5},{c:3}],2:[{turno:1},{turno:1,t:1}]},
+ alEncender(yo,el){
+  const modos=[...el.querySelectorAll('[data-modo]')],turnos=[...el.querySelectorAll('[data-turno]')],barra=el.querySelector('input[name=cuota]');
+  this.pinta=S=>{
+   const m=S.modo.indexOf(Math.max(...S.modo));modos.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===m)));turnos.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.round(S.turno))));
+   const c=Math.round(S.c*2)/2;if(document.activeElement!==barra&&Number(barra.value)!==c)barra.value=c;if(barra.nextElementSibling.value!==String(c))barra.nextElementSibling.value=c;
+  };
+  modos.forEach((b,i)=>b.addEventListener('click',()=>yo.pon({modo:[0,1,2].map(j=>j===i?1:0)},800)));
+  turnos.forEach((b,i)=>b.addEventListener('click',()=>yo.lleva({turno:i,t:0},{t:2},2800)));
+  barra.addEventListener('input',()=>yo.pon({c:Number(barra.value)},260));
+ }
+};
+
+return {PAGOS,conCuota,RECIBE,netoFila,compromisos};
+})();
+const m_pagina_componentes_protocolos_js=(()=>{
+// Los protocolos: votar por la punta de una cadena, comprar tres firmas, sacar el dinero a tiempo y repartirse un veto.
+const {K,n2,fase,suave,mezcla,entre,op,dice,numero,rect,sombra,cuadro,linea,forma}=m_pagina_componentes_trazos_js;
+const {retrato}=m_pagina_componentes_dilema_js;
+
+// ---------- Votar ----------
+// Cobra 2 quien vota por el bloque que queda en la punta. Con un voto y un voto no hay punta y nadie cobra.
+const votacion=(a,b)=>a===b?[2,2]:[0,0];
+const LADO=136,BLOQUES={1:[108,480],2:[292,480],3:[476,480],4:[676,320],5:[676,640]};
+const liga=(a,b)=>{const [x,y]=BLOQUES[a],[u,v]=BLOQUES[b],p=[x-LADO/2-3,y],q=[u+LADO/2+20,v+(y-v)*.12],an=Math.atan2(q[1]-p[1],q[0]-p[0]),h=(k,m)=>[q[0]-k*Math.cos(an)-m*Math.sin(an),q[1]-k*Math.sin(an)+m*Math.cos(an)];return linea([p,h(12,0)],K.blanco,6)+forma([[q[0],q[1]],h(26,13),h(26,-13)],K.blanco)};
+function votos({v1,v2}){
+ const van=[v1,v2],n5=v1+v2,gana4=fase(1-n5,.2,.9),gana5=fase(n5-1,.2,.9),brilla={4:gana4,5:gana5};
+ let s=liga(2,1)+liga(3,2)+liga(4,3)+liga(5,3);
+ for(const [b,[x,y]] of Object.entries(BLOQUES)){
+  const u=brilla[b]??1;s+=sombra(x-LADO/2,y-LADO/2,LADO,LADO,{dx:9,dy:11})+rect(x-LADO/2,y-LADO/2,LADO,LADO,K.blanco)+op(brilla[b]??0,rect(x-LADO/2,y-LADO/2,LADO,LADO,K.P))+(b>3&&u>0?op(u,rect(x-LADO/2-7,y-LADO/2-7,LADO+14,LADO+14,'none',{s:K.tinta,g:9})):'')+numero(x,y+26,b,{t:76});
+ }
+ // Cada validador se para junto al bloque por el que vota.
+ van.forEach((v,i)=>{const y=mezcla(BLOQUES[4][1],BLOQUES[5][1],suave(v))+(i?70:-70),paga=2*Math.max(gana4,gana5);s+=retrato(834,y-52,118,i,'')+cuadro(944,y,'R',Math.round(paga),{l:70})});
+ return s+dice(944,BLOQUES[4][1]-160,'cobra',{t:32,peso:600,color:K.blanco})+dice(BLOQUES[5][0],BLOQUES[5][1]+112,'llegó tarde',{t:32,peso:600,color:K.blanco});
+}
+// ---------- Comprar las firmas ----------
+const SUELDO=2,CASTIGO=.5,porFirma=d=>SUELDO+CASTIGO*d,haceFalta=b=>(b/3-SUELDO)/CASTIGO;
+const miles=v=>`$${Math.round(v*10)/10} mil`;
+function firmas({d,b}){
+ const D=Math.round(d),B=Math.round(b/10)*10,base=738,k=3.55,h=porFirma(d)*k,alto=3*h,botin=b*k;let s='';
+ for(let i=0;i<3;i++){const y=base-(i+1)*h;s+=rect(170,y+3,270,Math.max(4,h-6),K.T,{s:K.blanco,g:5})+rect(170,y+3,270,SUELDO*k,K.S)+(h>54?dice(305,y+h/2+15,'firma '+(3-i),{t:34,peso:600,color:K.blanco}):'')}
+ s+=rect(560,base-botin+3,270,botin-6,K.P,{s:K.blanco,g:5})+linea([[140,base-botin],[860,base-botin]],K.blanco,5,{mas:'stroke-dasharray="18 13"'});
+ const sube=(x,y,t)=>numero(x,y-18,t,{t:54,color:K.blanco});
+ return s+sube(305,Math.min(base-alto,Math.abs(alto-botin)<70&&alto<botin?base-botin:1e4),miles(porFirma(D)*3))+sube(695,base-botin,miles(B))+dice(305,base+44,'las tres firmas',{t:38,peso:600,color:K.blanco})+dice(695,base+44,'el botín',{t:38,peso:600,color:K.blanco});
+}
+// ---------- Sacar el dinero ----------
+// Quedarse deja 100(1−q) en promedio. Sacarlo todo, si cada dólar de afuera cuesta c de adentro, deja 100/c.
+const umbral=c=>1-1/c;
+function salida({q,c}){
+ const Q=Math.round(q/5)*5,C_=Math.round(c*2)/2,L=37,uno=100-Q,dos=100/C_;
+ const cien=(x0,cuantos)=>{let s='';for(let i=0;i<100;i++){const x=x0+(i%10)*L,y=214+Math.floor(i/10)*L,u=entre(cuantos-i);s+=u>=.999?rect(x,y,L-7,L-7,K.blanco):rect(x+2,y+2,L-11,L-11,'none',{s:K.blanco,g:3.5,mas:'opacity=".62"'})+op(u,rect(x,y,(L-7)*u,L-7,K.blanco))}return s};
+ const pie=(x,v,t,gana)=>numero(x,658,'$'+Math.round(v*10)/10,{t:74,color:K.blanco})+dice(x,702,t,{t:36,peso:600,color:K.blanco})+(gana?rect(x-104,724,208,56,K.tinta)+dice(x,764,'conviene',{t:38,peso:650,color:K.blanco}):'');
+ return dice(257,186,'si se queda',{t:42,peso:650,color:K.blanco})+dice(743,186,'si lo saca',{t:42,peso:650,color:K.blanco})+cien(74,100-q)+cien(560,100/c)+pie(257,uno,'en promedio',uno>dos+1e-9)+pie(743,dos,'seguros',dos>uno+1e-9);
+}
+// ---------- El veto ----------
+const TENENCIAS=[0,2,4,6,8],COSTO=.0115,netoVeto=(mio,otro)=>(mio+otro>=10?0:-8)-COSTO*mio;
+const mejorVeto=otro=>TENENCIAS.reduce((m,x)=>netoVeto(x,otro)>netoVeto(m,otro)+1e-9?x:m,0);
+const quietos=(a,b)=>netoVeto(mejorVeto(b),b)<=netoVeto(a,b)+1e-9&&netoVeto(mejorVeto(a),a)<=netoVeto(b,a)+1e-9;
+function vetar({a,b}){
+ const A=Math.round(a/2)*2,B=Math.round(b/2)*2,L=106,x0=244,y0=190;let s='';
+ for(const [i,p] of TENENCIAS.entries())for(const [j,q] of TENENCIAS.entries()){
+  const x=x0+j*L,y=y0+i*L,l=L-10,frena=p+q>=10,eq=quietos(p,q);
+  s+=(frena?rect(x,y,l,l,eq?K.P:K.blanco):rect(x+3,y+3,l-6,l-6,'none',{s:eq?K.P:K.blanco,g:eq?10:5}))+numero(x+l/2,y+l/2+13,p+q+' %',{t:34,color:frena?K.tinta:K.blanco});
+ }
+ s+=rect(x0+b/2*L-8,y0+a/2*L-8,L+6,L+6,'none',{s:K.tinta,g:11});
+ s+=TENENCIAS.map((v,i)=>numero(x0-22,y0+L*(i+.5)+5,v+' %',{t:31,color:K.blanco,ancla:'end'})+numero(x0+L*(i+.5)-5,y0-18,v+' %',{t:31,color:K.blanco})).join('');
+ s+=`<text transform="translate(${x0-112} ${y0+L*2.5}) rotate(-90)" font-size="38" font-weight="600" text-anchor="middle" fill="${K.blanco}">Ana bloquea</text>`+dice(x0+L*5-10,y0-68,'Beto bloquea',{t:38,peso:600,color:K.blanco,ancla:'end'});
+ const ma=mejorVeto(B),mb=mejorVeto(A),va=netoVeto(ma,B)>netoVeto(A,B)+1e-9,vb=netoVeto(mb,A)>netoVeto(B,A)+1e-9;
+ return s+dice(500,768,va&&vb?`Ana pasaría a ${ma} % y Beto a ${mb} %`:va?`Ana pasaría a ${ma} %`:vb?`Beto pasaría a ${mb} %`:'Nadie quiere cambiar',{t:40,peso:650,color:K.blanco});
+}
+
+const protocolos={
+ alt:'Una cadena de bloques que se divide en dos y dos validadores que votan. Después, la pila de lo que cuestan tres firmas junto a la del botín; dos cuadrículas de cien dólares, los que quedan al esperar y los que quedan al salir, y una tabla de cinco por cinco con lo que bloquean dos personas.',
+ inicio:{cadena:1,pilas:0,dolares:0,tabla:0,v1:0,v2:1,d:0,b:90,q:0,c:2,a:0,o:0},
+ pasos:[
+  {ms:2600,a:{v2:0},ventana:{v2:[.5,.9]}},
+  {ms:3000,a:{cadena:0,pilas:1,d:40},ventana:{cadena:[0,.2],pilas:[.15,.35],d:[.45,1]}},
+  {ms:3000,a:{pilas:0,dolares:1,q:40},ventana:{pilas:[0,.2],dolares:[.15,.35],q:[.45,1]}},
+  {ms:3000,a:{dolares:0,tabla:1,a:4,o:6},ventana:{dolares:[0,.2],tabla:[.15,.35],a:[.45,.7],o:[.72,1]}}
+ ],
+ dibuja(E){return op(E.cadena,E.cadena>0?votos(E):'')+op(E.pilas,E.pilas>0?firmas(E):'')+op(E.dolares,E.dolares>0?salida(E):'')+op(E.tabla,E.tabla>0?vetar({a:E.a,b:E.o}):'')},
+ cuenta(E,k){
+  if(k===0){const [x]=votacion(Math.round(E.v1),Math.round(E.v2));return [`${x} y ${x}`,x?'es lo que cobran':'cobran. No hay punta']}
+  if(k===1){const g=Math.round(E.b/10)*10-3*porFirma(Math.round(E.d));return E.pilas>.5?(g>0?[miles(g),'le quedan a quien ataca']:['Segura','porque atacar no deja nada']):null}
+  if(k===2)return E.dolares>.5?[Math.round(100*umbral(Math.round(E.c*2)/2))+' %','es el riesgo desde el que conviene salir']:null;
+  const t=Math.round(E.a/2)*2+Math.round(E.o/2)*2;return E.tabla>.5?[t+' %',t>=10?'La propuesta se frena':'La propuesta pasa']:null;
+ },
+ extremos:{0:[{v1:1,v2:1},{v1:1,v2:0},{v1:.5,v2:.5}],1:[{d:0},{d:100,b:150},{d:56},{d:100,b:30}],2:[{q:100,c:1},{q:0,c:5},{q:50,c:2}],3:[{a:8,o:8},{a:0,o:0},{a:2,o:2}]},
+ alEncender(yo,el){
+  const vs=[...el.querySelectorAll('[data-voto]')],NOMBRES=[['deposito','d',1,v=>'$'+v+' mil'],['botin','b',30,v=>'$'+v+' mil'],['quiebra','q',5,v=>v+' %'],['costo','c',.5,v=>'$'+v],['ana','a',2,v=>v+' %'],['beto','o',2,v=>v+' %']],barras=NOMBRES.map(([n])=>el.querySelector(`input[name=${n}]`));
+  this.pinta=S=>{
+   vs.forEach(b=>b.setAttribute('aria-pressed',String(Math.round(S[b.dataset.voto])===Number(b.dataset.por))));
+   barras.forEach((b,i)=>{const [,q,p,di]=NOMBRES[i],n=Math.round(S[q]/p)*p,t=di(n);if(document.activeElement!==b&&Number(b.value)!==n)b.value=n;if(b.nextElementSibling.value!==t)b.nextElementSibling.value=t});
+  };
+  vs.forEach(b=>b.addEventListener('click',()=>yo.pon({[b.dataset.voto]:Number(b.dataset.por)},700)));
+  barras.forEach((b,i)=>b.addEventListener('input',()=>yo.pon({[NOMBRES[i][1]]:Number(b.value)},180)));
+ }
+};
+
+return {votacion,SUELDO,umbral,TENENCIAS,quietos,protocolos};
+})();
+const m_pagina_componentes_billetes_js=(()=>{
+// Los billetes con memorias de un solo uso: qué contesta una copia y cuántas memorias hay que abrir.
+const {K,fase,mezcla,entre,op,mover,dice,numero,rect,sombra}=m_pagina_componentes_trazos_js;
+
+// ---------- Un secreto o el otro ----------
+// Cuatro memorias con dos secretos cada una. Al pedir uno, el otro se pierde. La copia solo conoce el segundo de cada par.
+const SECRETOS=[[11,12],[21,22],[31,32],[41,42]],L=188,CX=[146,382,618,854],FILA=[214,430];
+const pasa=(copia,pide)=>!copia||pide.every(x=>x>.5);
+function memorias({copia,pide,u}){
+ const es=copia>.5;let s=dice(CX[0]-L/2,FILA[0]-24,'primer secreto',{t:36,peso:600,color:K.blanco,ancla:'start'})+dice(CX[0]-L/2,FILA[1]+L+48,'segundo secreto',{t:36,peso:600,color:K.blanco,ancla:'start'});
+ SECRETOS.forEach((par,i)=>{const v=fase(u,.06+i*.2,.06+i*.2+.2);par.forEach((n,j)=>{
+  const x=CX[i]-L/2,y=FILA[j],pedido=Math.round(pide[i])===j,sabe=!es||j===1;
+  s+=op(1-v,sombra(x,y,L,L,{dx:9,dy:11})+rect(x,y,L,L,K.blanco)+numero(CX[i],y+L/2+32,'?',{t:92,color:K.gris}));
+  if(v<=0)return;
+  s+=op(v,pedido?sabe?mover(CX[i],y+L/2,sombra(-L/2,-L/2,L,L,{dx:9,dy:11})+rect(-L/2,-L/2,L,L,K.P)+numero(0,30,n,{t:88}),.9+.1*v):rect(x,y,L,L,K.Q,{s:K.blanco,g:8})+numero(CX[i],y+L/2+30,'no',{t:74,color:K.blanco}):rect(x+3,y+3,L-6,L-6,'none',{s:K.blanco,g:5,mas:'stroke-dasharray="18 13" opacity=".75"'}));
+ })});
+ const f=fase(u,.88,1),bien=pasa(es,pide);
+ return s+op(f,rect(300,726,400,84,K.tinta)+dice(500,784,bien?'El billete pasa':'No pasa',{t:46,peso:680,color:K.blanco}));
+}
+// ---------- Cuántas abrir ----------
+// Copiar no conviene cuando 2^k ≥ 1+V/M. Cada memoria duplica el marco; tiene que cubrir todos los cuadros dorados.
+const MULTA=50,bastan=v=>Math.ceil(Math.log2(1+v/MULTA)-1e-9);
+const MARCO=[[1,1],[2,1],[2,2],[4,2],[4,4],[8,4],[8,8]],P=78,GX=188,GY=166;
+// El lugar de cada cuadro: los primeros 2^k llenan justo el marco k.
+const lugar=i=>{let x=0,y=0;for(let b=0;b<3;b++){x|=(i>>2*b&1)<<b;y|=(i>>2*b+1&1)<<b}return [x,y]};
+function cuantas({v}){
+ const V=50*2**v,k=bastan(50*2**Math.round(v)),n=1+V/MULTA;let s='';
+ for(let i=0;i<64;i++){const [x,y]=lugar(i),u=entre(n-i),X=GX+x*P,Y=GY+y*P;s+=rect(X+2,Y+2,P-12,P-12,'none',{s:K.blanco,g:3.5,mas:'opacity=".5"'})+(u>0?op(u,rect(X,Y,P-8,P-8,K.P)):'')}
+ const [w,h]=MARCO[k];
+ return s+rect(GX-10,GY-10,w*P+12,h*P+12,'none',{s:K.tinta,g:12})+rect(GX+w*P-(k?34:20),GY+h*P-14,k>3?150:136,58,K.tinta)+`<text x="${GX+w*P-(k?34:20)+(k>3?75:68)}" y="${GY+h*P+28}" font-size="40" font-weight="700" text-anchor="middle" fill="${K.blanco}"><tspan class="rm">2</tspan><tspan class="rm" font-size="26" dy="-14">${k}</tspan><tspan class="rm" dy="14"> = ${2**k}</tspan></text>`;
+}
+
+const billetes={
+ alt:'Cuatro memorias con dos secretos cada una. Al revisar un billete se pide uno de cada par, y una copia no sabe contestar el primero. Después, una cuadrícula en la que un marco se duplica con cada memoria hasta cubrir los cuadros dorados.',
+ inicio:{memo:1,reja:0,copia:1,pide:[1,0,1,1],u:0,v:0},
+ pasos:[
+  {ms:3200,a:{u:u=>u}},
+  {ms:3200,a:{memo:0,reja:1,v:1},ventana:{memo:[0,.2],reja:[.15,.35],v:[.6,1]}}
+ ],
+ dibuja(E){return op(E.memo,E.memo>0?memorias(E):'')+op(E.reja,E.reja>0?cuantas(E):'')},
+ cuenta(E,k){
+  if(k===0)return E.copia>.5?['1 de 16','copias pasa la revisión']:['Siempre','pasa un billete bueno'];
+  const n=bastan(50*2**Math.round(E.v));return E.reja>.5?[n,n===1?'memoria basta':'memorias bastan']:null;
+ },
+ extremos:{0:[{copia:0},{pide:[1,1,1,1]},{pide:[0,0,0,0],copia:0}],1:[{v:0},{v:3},{v:5},{v:4.4}]},
+ alEncender(yo,el){
+  const quien=[...el.querySelectorAll('[data-copia]')],otra=el.querySelector('[data-revisar]'),valor=el.querySelector('input[name=valor]');
+  this.pinta=S=>{quien.forEach(b=>b.setAttribute('aria-pressed',String(Math.round(S.copia)===Number(b.dataset.copia))));const n=Math.round(S.v),t='$'+50*2**n;if(document.activeElement!==valor&&Number(valor.value)!==n)valor.value=n;if(valor.nextElementSibling.value!==t)valor.nextElementSibling.value=t};
+  const revisa=c=>yo.lleva({copia:c,pide:[0,0,0,0].map(()=>Math.random()<.5?0:1),u:0},{u:1},2200);
+  quien.forEach(b=>b.addEventListener('click',()=>revisa(Number(b.dataset.copia))));otra.addEventListener('click',()=>revisa(Math.round(yo.S.copia)));
+  valor.addEventListener('input',()=>yo.pon({v:Number(valor.value)},420));
+ }
+};
+
+return {pasa,MULTA,lugar,billetes};
+})();
+const m_pagina_componentes_tanda_js=(()=>{
+// Una tanda de tres personas, y el recorrido de cualquier análisis.
+const {K,fase,mezcla,entre,op,dice,numero,rect,sombra,forma,cuadro}=m_pagina_componentes_trazos_js;
+
+// ---------- La tanda ----------
+const QUIEN=['Ana','Beto','Caro'],CONFIANZA=[250,120,0],ORDENES=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+// Quien cobra en el turno t todavía debe 200, 100 o nada. Se va si la confianza que perdería vale menos.
+function tandaDe(o){const va=[0,1].map(t=>CONFIANZA[o[t]]<200-100*t);return {va,recibe:[300,va[0]?200:300,300-100*va[0]-100*va[1]]}}
+const COL=[336,470,604],REN=[232,428,624],L=122;
+function semanas({orden,sem,juicio}){
+ const o=ORDENES[Math.round(orden)],{va,recibe}=tandaDe(o);let s=dice(153,REN[0]-26,'semana',{t:32,peso:600,color:K.blanco})+['1','2','3'].map((n,w)=>dice(COL[w],REN[0]-26,n,{t:36,c:'rm',peso:700,color:K.blanco})).join('')+op(juicio,dice(752,REN[0]-26,'debe',{t:32,peso:600,color:K.blanco})+dice(890,REN[0]-26,'perdería',{t:32,peso:600,color:K.blanco}));
+ o.forEach((q,t)=>{
+  const y=REN[t],m=y+L/2,fuera=t<2&&va[t];
+  s+=sombra(50,y,206,L,{dx:9,dy:11})+rect(50,y,206,L,K.blanco)+dice(153,m+16,QUIEN[q],{t:50,peso:680});
+  for(const w of [0,1,2]){
+   const u=fase(sem,w,w+.7),x=COL[w]-L/2;if(u<=0){s+=rect(x+3,y+3,L-6,L-6,'none',{s:K.blanco,g:4,mas:'opacity=".5"'});continue}
+   s+=op(u,w===t?rect(x-5,y-5,L+10,L+10,K.P,{s:K.blanco,g:6})+numero(COL[w],m+16,'$'+recibe[t],{t:46}):fuera&&w>t?rect(x+3,y+3,L-6,L-6,'none',{s:K.tinta,g:6,mas:'stroke-dasharray="16 11"'})+dice(COL[w],m+11,'nada',{t:32,peso:650,color:K.tinta}):rect(x,y,L,L,K.S)+numero(COL[w],m+13,'$100',{t:37,color:K.blanco}));
+  }
+  s+=op(juicio,cuadro(752,m-24,'Q','$'+(200-100*t),{l:62})+cuadro(898,m-24,'X','$'+CONFIANZA[q],{l:62})+dice(825,m+52,fuera?'se va':'cumple',{t:38,peso:700,color:fuera?K.tinta:K.blanco}));
+ });
+ return s;
+}
+// ---------- El recorrido ----------
+const PARTES=[['X','Pregunta','una sola, con respuesta clara'],['Y','Modelo','quién decide, qué sabe y qué gana'],['P','Estrategias','lo que se espera y lo que se teme'],['S','Informe','quién querría cambiar, y a qué'],['N','Límites','lo que se dejó fuera']];
+const recorrido=u=>PARTES.map(([T,n,d],i)=>{const y=96+i*166,v=fase(u,i*.16,i*.16+.3);return op(v,sombra(70,y,140,140,{dx:9,dy:11})+rect(70,y,140,140,K[T],{s:K.blanco,g:7})+numero(140,y+94,i+1,{t:76,color:T==='P'?K.tinta:K.blanco})+dice(246,y+62,n,{t:54,c:'rm',peso:700,color:K.blanco,ancla:'start'})+dice(248,y+112,d,{t:35,peso:560,color:K.blanco,ancla:'start'}))}).join('')
+ // Del informe casi siempre se regresa al modelo.
+ +op(fase(u,.86,1),`<path d="M856 ${96+3*166+70}h54V${96+166+70}h-44" fill="none" stroke="${K.blanco}" stroke-width="8"/>`+forma([[846,96+166+70],[874,96+166+53],[874,96+166+87]],K.blanco));
+
+const tanda={
+ alt:'Tres renglones, uno por persona, con lo que pone, lo que recibe y lo que debe en cada una de las tres semanas de una tanda. Después, las cinco partes de un análisis: pregunta, modelo, estrategias, informe y límites.',
+ inicio:{reparto:1,camino:0,orden:0,sem:0,juicio:0},
+ pasos:[
+  {ms:4400,a:{sem:u=>3*entre(u/.75),juicio:1},ventana:{juicio:[.82,1]}},
+  {ms:3000,a:{reparto:0,camino:u=>u},ventana:{reparto:[0,.2],camino:[.12,1]}}
+ ],
+ dibuja(E){return op(E.reparto,E.reparto>0?semanas(E):'')+(E.camino>0?recorrido(E.camino):'')},
+ cuenta(E,k){if(k||E.juicio<.5)return null;const {va}=tandaDe(ORDENES[Math.round(E.orden)]);return va.some(Boolean)?['No aguanta','este orden']:['Aguanta','este orden']},
+ extremos:{0:ORDENES.map((_,orden)=>({orden}))},
+ alEncender(yo,el){
+  const bs=[...el.querySelectorAll('[data-orden]')];
+  this.pinta=S=>bs.forEach(b=>b.setAttribute('aria-pressed',String(Math.round(S.orden)===Number(b.dataset.orden))));
+  bs.forEach(b=>b.addEventListener('click',()=>yo.lleva({orden:Number(b.dataset.orden),sem:0,juicio:0},{sem:3.6,juicio:1},2600)));
+ }
+};
+
+return {QUIEN,tandaDe,tanda};
+})();
 const m_pagina_componentes_figuras_js=(()=>{
 // Los muros de la página, por nombre. El generador los usa para dejar escrito el primer cuadro de cada uno.
 const {portada}=m_pagina_componentes_portada_js;
@@ -1380,7 +1753,12 @@ const {componer}=m_pagina_componentes_componer_js;
 const {armar}=m_pagina_componentes_armar_js;
 const {elegir}=m_pagina_componentes_elegir_js;
 const {motor}=m_pagina_componentes_motor_js;
-const figuras={portada,dilema,lente,componer,armar,elegir,motor};
+const {subastas}=m_pagina_componentes_subastas_js;
+const {compromisos}=m_pagina_componentes_compromisos_js;
+const {protocolos}=m_pagina_componentes_protocolos_js;
+const {billetes}=m_pagina_componentes_billetes_js;
+const {tanda}=m_pagina_componentes_tanda_js;
+const figuras={portada,dilema,lente,componer,armar,elegir,motor,subastas,compromisos,protocolos,billetes,tanda};
 
 return {figuras};
 })();
@@ -1493,11 +1871,15 @@ function lector(figuras){
  }
  const modo=()=>calma?.matches?'auto':'smooth';
  // Lleva la lectura a un paso y lo deja a la vista, sin que lo tape su muro.
- function ve(p){
+ function ve(p,golpe){
   if(p.matches('.portada'))return scrollTo({top:0,behavior:modo()});
   const r=p.getBoundingClientRect(),barra=$('.cabecera').offsetHeight,techo=angosto()&&p.matches('.paso')?barra+$('.muro',p.closest('.escena')).offsetHeight:barra,hueco=innerHeight-techo;
-  scrollTo({top:scrollY+r.top-techo-Math.max(0,(hueco-r.height)/2),behavior:modo()});
+  scrollTo({top:scrollY+r.top-techo-Math.max(0,(hueco-r.height)/2),behavior:golpe||Math.abs(r.top)>innerHeight*3?'instant':modo()});
  }
+ // Un enlace a un paso, o a un enunciado, lo deja a la vista completo. El navegador lo escondería debajo de su muro.
+ const destino=h=>{try{return h.length>1?document.getElementById(decodeURIComponent(h.slice(1)))?.closest('.paso'):null}catch{return null}};
+ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]'),p=a&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey?destino(a.hash):null;if(p){e.preventDefault();history.pushState(null,'',a.hash);ve(p)}});
+ {const p=destino(location.hash);if(p)addEventListener('load',()=>requestAnimationFrame(()=>ve(p,true)))}
  const pide=()=>{if(!pedido)pedido=requestAnimationFrame(mira)};
  addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide);mira();
  // Con las flechas ← y → se avanza de paso en paso, para dar la clase desde el pizarrón.
@@ -1920,7 +2302,13 @@ lector(figuras);
 
 // Los programas guardan lo que se escribe en ellos en el mismo lugar que el curso.
 const datos=q=>JSON.parse(document.getElementById(q).textContent),hechos=new Set((()=>{try{return JSON.parse(lee('talleres'))||[]}catch{return []}})());
-talleres(datos('datos-talleres'),datos('datos-motor'),{talleres:hechos,taller(n){hechos.add(n);guarda('talleres',JSON.stringify([...hechos]))},codigo:n=>lee('codigo:'+n),guarda:(n,v)=>guarda('codigo:'+n,v)});
+const programas=talleres(datos('datos-talleres'),datos('datos-motor'),{talleres:hechos,taller(n){hechos.add(n);guarda('talleres',JSON.stringify([...hechos]))},codigo:n=>lee('codigo:'+n),guarda:(n,v)=>guarda('codigo:'+n,v)});
+// Donde hay varios programas, una losa trae cada uno. Un editor escondido no sabe cuánto mide, así que se vuelve a pintar.
+for(const g of document.querySelectorAll('.programas')){
+ const losas=[...g.querySelectorAll('[role=tab]')];
+ const elige=(l,foco)=>{for(const x of losas){const si=x===l,panel=document.getElementById(x.getAttribute('aria-controls'));x.setAttribute('aria-selected',String(si));x.tabIndex=si?0:-1;panel.hidden=!si;if(si)programas.find(p=>p.t===panel)?.ed.pinta()}if(foco)l.focus()};
+ losas.forEach((l,i)=>{l.addEventListener('click',()=>elige(l));l.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();elige(losas[(i+d+losas.length)%losas.length],true)}})});
+}
 
 return {};
 })();

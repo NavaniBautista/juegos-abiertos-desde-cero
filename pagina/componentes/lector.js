@@ -33,11 +33,15 @@ export function lector(figuras){
  }
  const modo=()=>calma?.matches?'auto':'smooth';
  // Lleva la lectura a un paso y lo deja a la vista, sin que lo tape su muro.
- function ve(p){
+ function ve(p,golpe){
   if(p.matches('.portada'))return scrollTo({top:0,behavior:modo()});
   const r=p.getBoundingClientRect(),barra=$('.cabecera').offsetHeight,techo=angosto()&&p.matches('.paso')?barra+$('.muro',p.closest('.escena')).offsetHeight:barra,hueco=innerHeight-techo;
-  scrollTo({top:scrollY+r.top-techo-Math.max(0,(hueco-r.height)/2),behavior:modo()});
+  scrollTo({top:scrollY+r.top-techo-Math.max(0,(hueco-r.height)/2),behavior:golpe||Math.abs(r.top)>innerHeight*3?'instant':modo()});
  }
+ // Un enlace a un paso, o a un enunciado, lo deja a la vista completo. El navegador lo escondería debajo de su muro.
+ const destino=h=>{try{return h.length>1?document.getElementById(decodeURIComponent(h.slice(1)))?.closest('.paso'):null}catch{return null}};
+ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]'),p=a&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey?destino(a.hash):null;if(p){e.preventDefault();history.pushState(null,'',a.hash);ve(p)}});
+ {const p=destino(location.hash);if(p)addEventListener('load',()=>requestAnimationFrame(()=>ve(p,true)))}
  const pide=()=>{if(!pedido)pedido=requestAnimationFrame(mira)};
  addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide);mira();
  // Con las flechas ← y → se avanza de paso en paso, para dar la clase desde el pizarrón.
