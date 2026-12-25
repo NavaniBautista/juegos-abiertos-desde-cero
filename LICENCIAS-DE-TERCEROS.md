@@ -1,6 +1,6 @@
 # Licencias de terceros
 
-Esto es lo que el repositorio incluye o usa y no fue escrito para el curso.
+Esto es lo que el repositorio incluye o usa y no fue escrito para él.
 
 | Qué | Dónde está | De quién es | Licencia |
 | --- | --- | --- | --- |
@@ -9,12 +9,22 @@ Esto es lo que el repositorio incluye o usa y no fue escrito para el curso.
 | Figtree | `docs/css/fonts/figtree.woff2` | The Figtree Project Authors | [SIL OFL 1.1](docs/css/OFL-Figtree.txt) |
 | JetBrains Mono | `docs/css/fonts/jetbrains-mono-*` | The JetBrains Mono Project Authors | [SIL OFL 1.1](docs/css/OFL-JetBrains-Mono.txt) |
 | MicroHs, convertido a WebAssembly | `docs/haskell` | Lennart Augustsson | [Apache 2.0](docs/haskell/LICENCIA-MicroHs.txt) |
-| Dibujo de «Tú» en «Juega primero» | `docs/assets/tu.webp` | Autoría por anotar. El personaje es Hatsune Miku, de Crypton Future Media | Por confirmar |
-| Dibujo de «La otra persona» en «Juega primero» | `docs/assets/otra-persona.webp` | Autoría por anotar | Por confirmar |
+| Dibujo del jugador 1, en el dilema | `docs/assets/tu.webp` | Autoría por anotar. El personaje es Hatsune Miku, de Crypton Future Media | Por confirmar |
+| Dibujo del jugador 2, en el dilema | `docs/assets/otra-persona.webp` | Autoría por anotar | Por confirmar |
+
+## Con qué se grabó la voz
+
+Las grabaciones de `docs/voz` se generaron para esta página con modelos que no están en el repositorio. [`pagina/herramientas/narrar.py`](pagina/herramientas/narrar.py) los descarga si hacen falta.
+
+| Qué | De quién es | Licencia |
+| --- | --- | --- |
+| [Supertonic 3](https://github.com/supertone-inc/supertonic), la voz | Supertone Inc. | Pesos con BigScience Open RAIL-M y código con MIT. Pide decir que la voz es generada por una máquina, y la página lo dice |
+| [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), que transcribe cada grabación para revisarla | NVIDIA | CC BY 4.0 |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), que hace funcionar los dos anteriores | k2-fsa | Apache 2.0 |
 
 ## Trabajo en el que se basa
 
-El código de estos proyectos **no** está copiado aquí. Se tomaron sus ideas, sus nombres o sus parámetros, y se cita la fuente en cada lección.
+El código de estos proyectos **no** está copiado aquí. Se tomaron sus ideas, sus nombres o sus parámetros, y se cita la fuente en cada caso.
 
 | Proyecto | Qué se tomó | Licencia del original |
 | --- | --- | --- |
@@ -25,4 +35,4 @@ El código de estos proyectos **no** está copiado aquí. Se tomaron sus ideas, 
 | [ftx](https://github.com/20squares/ftx) | La pregunta | Sin licencia |
 | [otm_billz](https://github.com/neverlocal/otm_billz) | La idea, a través de su artículo | Sin licencia. El artículo es CC BY 4.0 |
 
-Si encuentras algo mal atribuido, [abre un aviso](https://github.com/NavaniBautista/juegos-abiertos-desde-cero/issues) y se corrige.
+Si encuentra algo mal atribuido, [abra un aviso](https://github.com/NavaniBautista/juegos-abiertos-desde-cero/issues) y se corrige.

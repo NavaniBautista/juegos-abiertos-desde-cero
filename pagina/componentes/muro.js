@@ -26,6 +26,7 @@ export function en({a={},ventana={}},de,u){
 
 // Enciende el muro de una sección. Devuelve lo que la página necesita para manejarlo.
 export function enciende(el,def){
+ const muro=el.querySelector('.muro'),mando=el.querySelector('.muro>.mando');
  const arte=el.querySelector('.muro .dibujo'),cuenta=el.querySelector('.cuenta'),mandos=[...el.querySelectorAll('.muro [data-en]')],tablillas=[...el.querySelectorAll('.muro [data-ver]')],fin=estados(def);
  let k=0,S=fin[0],marcha=null,req=0,ult=0,visible=false,estrenado=false,escrito=def.dibuja(fin[0]),leido='';
  const vivo=()=>visible&&!calma?.matches&&Boolean(def.pasos[k].vivo);
@@ -46,6 +47,14 @@ export function enciende(el,def){
  const sigue=()=>{if(!req&&(marcha||vivo()))req=requestAnimationFrame(late);else if(!req)ult=0};
  const corre=(ms,f,fin)=>{marcha={ms:calma?.matches?0:ms,t:0,en:f,fin};sigue()};
  const enseña=()=>{const va=x=>x.split(' ').includes(String(k));for(const m of mandos)m.hidden=!va(m.dataset.en);for(const m of tablillas)m.classList.toggle('ve',va(m.dataset.ver))};
+ // Lo que ocupan las perillas en el paso que más ocupa. Con eso el dibujo se encoge lo justo para que nada quede debajo.
+ let medido='';
+ function mide(){
+  const como=muro.clientWidth+'x'+muro.clientHeight;if(!mando||como===medido||!muro.clientWidth)return;medido=como;
+  const van=new Set(mandos.flatMap(m=>m.dataset.en.split(' ')));let alto=0;
+  for(const j of van){for(const m of mandos)m.hidden=!m.dataset.en.split(' ').includes(j);alto=Math.max(alto,mando.offsetHeight)}
+  enseña();muro.style.setProperty('--pie',`calc(${alto}px + var(--u)*22)`);
+ }
  function anda(i,de){const p=def.pasos[i],a=p.a||{},claves=Object.keys(fin[i]);
   // Lo que este paso no cambia también se lleva a su lugar, por si alguien lo movió o venía de otro paso.
   corre(p.ms??900,u=>{const s=en(p,de,u),t=suave(Math.min(1,u*(p.ms??900)/600));for(const q of claves)if(!(q in a)&&q!=='reloj')s[q]=mezclar(de[q],fin[i][q],t);delete s.reloj;return s},p.luego)}
@@ -63,7 +72,7 @@ export function enciende(el,def){
   visible=v;if(v&&!estrenado){estrenado=true;if(k===0&&def.pasos[0].a&&!calma?.matches){S={...def.inicio};anda(0,S)}}
   sigue();
  }
- const yo={el,paso,pon,lleva,mira,pinta,repite:()=>{const i=k;S={...S,...(i?fin[i-1]:def.inicio),...('reloj' in S?{reloj:S.reloj}:{})};anda(i,S)},get S(){return S},get k(){return k}};
- enseña();def.alEncender?.(yo,el);pinta();
+ const yo={el,paso,pon,lleva,mira,pinta,mide:otra=>{if(otra)medido='';mide()},repite:()=>{const i=k;S={...S,...(i?fin[i-1]:def.inicio),...('reloj' in S?{reloj:S.reloj}:{})};anda(i,S)},get S(){return S},get k(){return k}};
+ enseña();def.alEncender?.(yo,el);pinta();mide();
  return yo;
 }

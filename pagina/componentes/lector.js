@@ -5,7 +5,7 @@ const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelecto
 const CLAVE='juegos-abiertos:';
 export const guarda=(k,v)=>{try{v===null?localStorage.removeItem(CLAVE+k):localStorage.setItem(CLAVE+k,v)}catch{}};
 export const lee=k=>{try{return localStorage.getItem(CLAVE+k)}catch{return null}};
-// En el teléfono el muro va arriba y el texto debajo, así que el centro de la lectura es el hueco que queda.
+// En el teléfono el muro va arriba y el texto debajo.
 export const angosto=()=>matchMedia('(max-width:899px) and (max-aspect-ratio:1/1)').matches;
 
 export function lector(figuras){
@@ -19,7 +19,8 @@ export function lector(figuras){
  for(const {muro} of escenas)vigia.observe(muro.el.querySelector('.muro')||muro.el);
 
  // El paso vigente es el que está más cerca del centro de la lectura.
- const centro=()=>innerHeight*(angosto()?.76:.53),lejos=(p,y)=>{const r=p.getBoundingClientRect();return y<r.top?r.top-y:y>r.bottom?y-r.bottom:0};
+ // Es la mitad del hueco donde se lee: en el teléfono, lo que queda debajo del muro.
+ const centro=()=>{const e=angosto()&&escenas.find(x=>x.suyos.length),y=$('.cabecera').offsetHeight+(e?$('.muro',e.muro.el).offsetHeight:0);return y+(innerHeight-y)*.48},lejos=(p,y)=>{const r=p.getBoundingClientRect();return y<r.top?r.top-y:y>r.bottom?y-r.bottom:0};
  const cerca=(v,y)=>v.reduce((m,p,i)=>{const d=lejos(p,y);return d<m[0]?[d,i]:m},[1e9,0])[1];
  const pasos=$$('.portada,.paso'),paradas=$$('.portada,.paso,.parada'),secciones=$$('.cabecera nav a').map(a=>({a,el:document.getElementById(a.hash.slice(1))})).filter(s=>s.el);
  let pedido=0,antes=null;const yo={actual:null,paradas,ve,cada:[]};
@@ -43,7 +44,9 @@ export function lector(figuras){
  document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]'),p=a&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey?destino(a.hash):null;if(p){e.preventDefault();history.pushState(null,'',a.hash);ve(p)}});
  {const p=destino(location.hash);if(p)addEventListener('load',()=>requestAnimationFrame(()=>ve(p,true)))}
  const pide=()=>{if(!pedido)pedido=requestAnimationFrame(mira)};
- addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide);mira();
+ addEventListener('scroll',pide,{passive:true});addEventListener('resize',()=>{for(const e of escenas)e.muro.mide();pide()});mira();
+ // Las letras llegan después y cambian lo que miden las perillas.
+ document.fonts?.ready.then(()=>{for(const e of escenas)e.muro.mide(true)});
  // Con las flechas ← y → se avanza de paso en paso, para dar la clase desde el pizarrón.
  addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowRight','ArrowLeft'].includes(e.key)||e.defaultPrevented||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;

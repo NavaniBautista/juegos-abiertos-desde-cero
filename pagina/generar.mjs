@@ -5,6 +5,7 @@
 //   [[id]]          el nombre de un enunciado, con su enlace
 //   <arte/>         el dibujo del muro, en su primer cuadro
 //   <programa id>   un programa de programas/ o de modelos/, con su editor y su consola
+//   <demostraciones titulo><demostracion de c>…</demostracion>…</demostraciones>   una por proposición, con su enunciado al lado
 //   <programas id titulo><caso id nombre c pruebas>…</caso>…</programas>   varios programas que se eligen con una losa
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -51,6 +52,11 @@ function enunciados(s){
 }
 // ---------- La página ----------
 let s=lee('pagina.html');
+// Lo que dice la voz está escrito junto a cada paso, pero la página solo necesita las grabaciones.
+{const mudos=[...s.matchAll(/<(?:section class="portada"|div class="paso")[^>]*>/g)].filter(m=>!/ data-voz="[^"]+"/.test(m[0]));if(mudos.length)throw Error('Falta escribir lo que dice la voz en '+mudos.length+' pasos')}
+{const v=existsSync('voz.json')?JSON.parse(lee('voz.json')):{},t=[...s.matchAll(/<section class="(?:portada|escena)"[^>]*data-figura="(\w+)"[\s\S]*?<\/section>/g)].flatMap(m=>[...m[0].matchAll(/ data-voz="([^"]*)"/g)].map((x,i)=>[m[1]+'-'+i,llano(x[1])])),huella=x=>createHash('sha1').update(x).digest('hex').slice(0,10),viejas=t.filter(([k,x])=>v[k]?.[1]!==huella(x)).map(([k])=>k);
+if(viejas.length)console.warn(`Falta grabar la voz de ${viejas.length} pasos: ${viejas.slice(0,8).join(', ')}. Corre pagina/herramientas/narrar.py`)}
+s=s.replace(/ data-voz="[^"]*"/g,'');
 for(const [k,v] of Object.entries(piezas))s=s.replaceAll(`{{${k}}}`,v);
 s=s.replace(/(<section class="(?:portada|escena)"[^>]*data-figura="(\w+)"[^>]*>)([\s\S]*?)(?=<\/section>)/g,(_,abre,n,dentro)=>{
  const f=figuras[n];if(!f)throw Error('No hay un muro que se llame '+n);
@@ -60,6 +66,15 @@ s=s.replace(/(<section class="(?:portada|escena)"[^>]*data-figura="(\w+)"[^>]*>)
 s=s.replace('<cuartos/>',()=>`<div class="sala" role="img" aria-label="Dos cuartos separados. En el del jugador 1 hay una chica de coletas turquesa. En el del jugador 2, un hombre de lentes redondos que fuma."><div class="fondo">${fondo(VACIA)}</div><div class="frente">${frente(VACIA,HABLA.usted.nombres)}</div></div>`);
 s=s.replace(/<codigo en="(\d+)" titulo="([^"]+)">([\s\S]*?)<\/codigo>/g,(_,n,t,c)=>`<div class="tablilla" data-ver="${n}">${ventana(llano(c),{titulo:t})}</div>`);
 s=enunciados(s);
+// ---------- Demostraciones ----------
+// Cada proposición tiene la suya, y ninguna demuestra algo que no esté en la página.
+s=s.replace(/<demostraciones titulo="([^"]+)">\s*(<p>[\s\S]*?<\/p>)([\s\S]*?)<\/demostraciones>/,(_,titulo,intro,dentro)=>{
+ const v=[...dentro.matchAll(/<demostracion de="([\w-]+)" c="(\w)">([\s\S]*?)<\/demostracion>/g)].map(([,id,c,d])=>{const m=new RegExp(`<div class="cuadro prop" id="${id}">[\\s\\S]*?<\\/div>`).exec(s);if(!m)throw Error('No hay una proposición '+id);return {id,c,d,n:nombres[id].split(' ')[1],t:/\(([^)]+)\)/.exec(m[0])[1],enunciado:m[0].replace(` id="${id}"`,'')}});
+ const faltan=[...s.matchAll(/<div class="cuadro prop" id="([\w-]+)"/g)].map(m=>m[1]).filter(id=>!v.some(x=>x.id===id));if(faltan.length)throw Error('Falta demostrar '+faltan.join(', '));
+ if(v.some((x,i)=>Number(x.n)!==i+1))throw Error('Las demostraciones no van en el orden de sus proposiciones');
+ return `<section class="sigue rigor parada" id="rigor"><h2>${titulo}</h2>${intro}<div class="losas" role="tablist" aria-label="Las proposiciones">${v.map((x,i)=>`<button type="button" role="tab" id="losa-${x.id}" aria-controls="prueba-${x.id}" aria-selected="${!i}"${i?' tabindex="-1"':''} style="--c:var(--m${x.c})${x.c==='P'?';--sobre:#1e2230':''}"><b>${x.n}</b> ${x.t}</button>`).join('')}</div>
+${v.map((x,i)=>`<div class="prueba" role="tabpanel" id="prueba-${x.id}" aria-labelledby="losa-${x.id}"${i?' hidden':''}><div>${x.enunciado}<p><a href="#${x.id}">Ir a su figura</a></p></div><div class="texto"><p><em>Demostración.</em> ${x.d.trim().replace(/^<p>/,'')}<i class="fin" aria-label="Queda demostrado"></i></div></div>`).join('\n')}</section>`;
+});
 s=s.replace(/\[\[([\w-]+)\]\]/g,(_,id)=>{if(!nombres[id])throw Error('No existe el enunciado '+id);return `<a href="#${id}">${nombres[id].replace(/^./,c=>c.toLowerCase())}</a>`});
 // ---------- Programas ----------
 // Un comentario que cita un enunciado tiene que citar el que es: «Definición 3 (Lente parametrizado)».

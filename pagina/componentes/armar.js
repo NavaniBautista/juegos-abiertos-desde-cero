@@ -14,14 +14,14 @@ const pagos=(o,brillo)=>op(o,forma([[U0+12,310],[U0+148,310],[U0+232,598],[U0+14
 
 export const armar={
  alt:'Dos personas arriba, cada una con dos cables que bajan y se doblan hacia una caja de pagos cerrada por la derecha. Las decisiones llegan a la caja y los años regresan a cada persona.',
- inicio:{uno:0,solo:1,palabras:1,mesa:0,otro:0,marcos:0,cx:506,cy:312,z:1.55,a:1,b:0,t:0,reloj:0},
+ inicio:{uno:0,solo:1,palabras:1,gente:1,mesa:0,otro:0,marcos:0,cx:506,cy:312,z:1.55,a:1,b:0,t:0,reloj:0},
  pasos:[
   {vivo:true,ms:1500,a:{uno:1}},
-  {ms:1700,a:{mesa:1,otro:1,palabras:0,cx:884,cy:600,z:1.32},ventana:{mesa:[0,.4],otro:[.3,.7],palabras:[0,.25]}},
-  {ms:2000,a:{solo:0,marcos:1,cx:500,cy:500,z:1},ventana:{solo:[0,.2],marcos:[.75,1]}},
+  {ms:1700,a:{mesa:1,otro:1,palabras:0,gente:0,cx:806,cy:592,z:1.34},ventana:{mesa:[0,.4],otro:[.3,.7],palabras:[0,.25],gente:[.1,.6]}},
+  {ms:2000,a:{solo:0,marcos:1,gente:1,cx:500,cy:500,z:1},ventana:{solo:[0,.2],marcos:[.75,1],gente:[.3,.8]}},
   {ms:3400,a:{marcos:0,t:u=>u},ventana:{marcos:[0,.12],t:[.05,1]}}
  ],
- dibuja({uno,solo,palabras,mesa,otro,marcos,cx,cy,z,a,b,t,reloj}){
+ dibuja({uno,solo,palabras,gente,mesa,otro,marcos,cx,cy,z,a,b,t,reloj}){
   const j=[Math.round(a),Math.round(b)],anos=[condena(j[0],j[1]),condena(j[1],j[0])],pasa=(i,k)=>entre((t-i)/(k-i)),llego=fase(t,.86,1),puso=fase(t,.02,.1);
   let s='';
   // Primero J₂ y encima J₁. Mientras no hay tabla de pagos, los cables siguen hasta la orilla.
@@ -34,10 +34,12 @@ export const armar={
   }
   s+=pagos(mesa,fase(t,.4,.44)*(1-fase(t,.5,.58)));
   s+=punteado(330,326,196,216,Math.max(marcos,fase(uno,.7,1)*solo*(1-mesa)))+punteado(58,624,196,216,marcos)+op(marcos,punteado(24,284,540,586,1));
-  s+=persona(0,anos[0],llego,1)+persona(1,anos[1],llego,otro);
+  s+=persona(0,anos[0],llego,gente)+persona(1,anos[1],llego,otro*gente);
   // Los nombres de los cables, y luego lo que lleva cada uno.
   const letras=(i,o)=>{const q=QUIEN[i];return op(o,cuadro(q.baja,282,'Y','a_'+(i+1),{l:70,c:'mi'})+cuadro(q.sube,282,'R','u_'+(i+1),{l:70,c:'mi'}))};
-  s+=op(1-fase(1-solo,0,.6),op(fase(uno,.3,.6),cuadro(QUIEN[0].baja,282,'Y','Y',{l:70,c:'mi'})+cuadro(QUIEN[0].sube,282,'R','R',{l:70,c:'mi'})))+letras(0,fase(1-solo,.4,1))+letras(1,otro*fase(1-solo,.4,1));
+  s+=op((1-fase(1-solo,0,.6))*gente,op(fase(uno,.3,.6),cuadro(QUIEN[0].baja,282,'Y','Y',{l:70,c:'mi'})+cuadro(QUIEN[0].sube,282,'R','R',{l:70,c:'mi'})))+letras(0,gente*fase(1-solo,.4,1))+letras(1,otro*gente*fase(1-solo,.4,1));
+  // De cerca, la tabla de pagos se ve sola, con lo que recibe y lo que responde.
+  s+=op((1-gente)*otro,QUIEN.map((q,i)=>cuadro(606,q.y,'Y','a_'+(i+1),{l:70,c:'mi'})+cuadro(606,q.r,'R','u_'+(i+1),{l:70,c:'mi'})).join(''));
   const rotulo=(x,y,r,ancla)=>dice(x,y,r,{t:27,peso:600,ancla});
   s+=op(palabras*fase(uno,.5,.9),rotulo(340,290,'estrategia','end')+rotulo(514,290,'recompensa','start')+rotulo(640,352,'acción','start')+rotulo(640,540,'pago','start'));
   if(t>0)s+=op(puso,[0,1].map(i=>{const q=QUIEN[i],x=i?470:612;return cuadro(x,q.y,'Y',NOMBRES[j[i]],{l:72,t:39,c:'',color:K.blanco})+op(llego,cuadro(x,q.r,'R',anos[i]?'–'+anos[i]:'0',{l:78,t:48}))}).join(''));

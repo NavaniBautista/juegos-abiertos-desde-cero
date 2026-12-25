@@ -395,7 +395,6 @@ const papel={X:['costo',96,A-92],S:['pedido',96,B+116],Y:['precio',904,A-92],R:[
 // Una vuelta dura 6 segundos: bajan el margen y el costo, sale el precio, vuelven las tazas, salen el pedido y la ganancia.
 const HORA={P:[.2,1.5],X:[.2,1.5],Y:[1.5,2.8],R:[3,4.3],S:[4.3,5.6],Q:[4.3,5.6]},VUELTA=7;
 const portada={
- lado:'xMaxYMid meet',                                 // pegado a la derecha, para que la hoja del título no lo tape
  alt:'Una caja cuadrada con seis cables de colores que llegan hasta las orillas de la pantalla. Entran el costo y el margen, sale el precio, regresan las tazas vendidas y salen el pedido y la ganancia.',
  inicio:{p:4,x:2,reloj:0},
  pasos:[{vivo:true}],
@@ -1074,14 +1073,14 @@ const pagos=(o,brillo)=>op(o,forma([[U0+12,310],[U0+148,310],[U0+232,598],[U0+14
 
 const armar={
  alt:'Dos personas arriba, cada una con dos cables que bajan y se doblan hacia una caja de pagos cerrada por la derecha. Las decisiones llegan a la caja y los años regresan a cada persona.',
- inicio:{uno:0,solo:1,palabras:1,mesa:0,otro:0,marcos:0,cx:506,cy:312,z:1.55,a:1,b:0,t:0,reloj:0},
+ inicio:{uno:0,solo:1,palabras:1,gente:1,mesa:0,otro:0,marcos:0,cx:506,cy:312,z:1.55,a:1,b:0,t:0,reloj:0},
  pasos:[
   {vivo:true,ms:1500,a:{uno:1}},
-  {ms:1700,a:{mesa:1,otro:1,palabras:0,cx:884,cy:600,z:1.32},ventana:{mesa:[0,.4],otro:[.3,.7],palabras:[0,.25]}},
-  {ms:2000,a:{solo:0,marcos:1,cx:500,cy:500,z:1},ventana:{solo:[0,.2],marcos:[.75,1]}},
+  {ms:1700,a:{mesa:1,otro:1,palabras:0,gente:0,cx:806,cy:592,z:1.34},ventana:{mesa:[0,.4],otro:[.3,.7],palabras:[0,.25],gente:[.1,.6]}},
+  {ms:2000,a:{solo:0,marcos:1,gente:1,cx:500,cy:500,z:1},ventana:{solo:[0,.2],marcos:[.75,1],gente:[.3,.8]}},
   {ms:3400,a:{marcos:0,t:u=>u},ventana:{marcos:[0,.12],t:[.05,1]}}
  ],
- dibuja({uno,solo,palabras,mesa,otro,marcos,cx,cy,z,a,b,t,reloj}){
+ dibuja({uno,solo,palabras,gente,mesa,otro,marcos,cx,cy,z,a,b,t,reloj}){
   const j=[Math.round(a),Math.round(b)],anos=[condena(j[0],j[1]),condena(j[1],j[0])],pasa=(i,k)=>entre((t-i)/(k-i)),llego=fase(t,.86,1),puso=fase(t,.02,.1);
   let s='';
   // Primero J₂ y encima J₁. Mientras no hay tabla de pagos, los cables siguen hasta la orilla.
@@ -1094,10 +1093,12 @@ const armar={
   }
   s+=pagos(mesa,fase(t,.4,.44)*(1-fase(t,.5,.58)));
   s+=punteado(330,326,196,216,Math.max(marcos,fase(uno,.7,1)*solo*(1-mesa)))+punteado(58,624,196,216,marcos)+op(marcos,punteado(24,284,540,586,1));
-  s+=persona(0,anos[0],llego,1)+persona(1,anos[1],llego,otro);
+  s+=persona(0,anos[0],llego,gente)+persona(1,anos[1],llego,otro*gente);
   // Los nombres de los cables, y luego lo que lleva cada uno.
   const letras=(i,o)=>{const q=QUIEN[i];return op(o,cuadro(q.baja,282,'Y','a_'+(i+1),{l:70,c:'mi'})+cuadro(q.sube,282,'R','u_'+(i+1),{l:70,c:'mi'}))};
-  s+=op(1-fase(1-solo,0,.6),op(fase(uno,.3,.6),cuadro(QUIEN[0].baja,282,'Y','Y',{l:70,c:'mi'})+cuadro(QUIEN[0].sube,282,'R','R',{l:70,c:'mi'})))+letras(0,fase(1-solo,.4,1))+letras(1,otro*fase(1-solo,.4,1));
+  s+=op((1-fase(1-solo,0,.6))*gente,op(fase(uno,.3,.6),cuadro(QUIEN[0].baja,282,'Y','Y',{l:70,c:'mi'})+cuadro(QUIEN[0].sube,282,'R','R',{l:70,c:'mi'})))+letras(0,gente*fase(1-solo,.4,1))+letras(1,otro*gente*fase(1-solo,.4,1));
+  // De cerca, la tabla de pagos se ve sola, con lo que recibe y lo que responde.
+  s+=op((1-gente)*otro,QUIEN.map((q,i)=>cuadro(606,q.y,'Y','a_'+(i+1),{l:70,c:'mi'})+cuadro(606,q.r,'R','u_'+(i+1),{l:70,c:'mi'})).join(''));
   const rotulo=(x,y,r,ancla)=>dice(x,y,r,{t:27,peso:600,ancla});
   s+=op(palabras*fase(uno,.5,.9),rotulo(340,290,'estrategia','end')+rotulo(514,290,'recompensa','start')+rotulo(640,352,'acción','start')+rotulo(640,540,'pago','start'));
   if(t>0)s+=op(puso,[0,1].map(i=>{const q=QUIEN[i],x=i?470:612;return cuadro(x,q.y,'Y',NOMBRES[j[i]],{l:72,t:39,c:'',color:K.blanco})+op(llego,cuadro(x,q.r,'R',anos[i]?'–'+anos[i]:'0',{l:78,t:48}))}).join(''));
@@ -1791,6 +1792,7 @@ function en({a={},ventana={}},de,u){
 
 // Enciende el muro de una sección. Devuelve lo que la página necesita para manejarlo.
 function enciende(el,def){
+ const muro=el.querySelector('.muro'),mando=el.querySelector('.muro>.mando');
  const arte=el.querySelector('.muro .dibujo'),cuenta=el.querySelector('.cuenta'),mandos=[...el.querySelectorAll('.muro [data-en]')],tablillas=[...el.querySelectorAll('.muro [data-ver]')],fin=estados(def);
  let k=0,S=fin[0],marcha=null,req=0,ult=0,visible=false,estrenado=false,escrito=def.dibuja(fin[0]),leido='';
  const vivo=()=>visible&&!calma?.matches&&Boolean(def.pasos[k].vivo);
@@ -1811,6 +1813,14 @@ function enciende(el,def){
  const sigue=()=>{if(!req&&(marcha||vivo()))req=requestAnimationFrame(late);else if(!req)ult=0};
  const corre=(ms,f,fin)=>{marcha={ms:calma?.matches?0:ms,t:0,en:f,fin};sigue()};
  const enseña=()=>{const va=x=>x.split(' ').includes(String(k));for(const m of mandos)m.hidden=!va(m.dataset.en);for(const m of tablillas)m.classList.toggle('ve',va(m.dataset.ver))};
+ // Lo que ocupan las perillas en el paso que más ocupa. Con eso el dibujo se encoge lo justo para que nada quede debajo.
+ let medido='';
+ function mide(){
+  const como=muro.clientWidth+'x'+muro.clientHeight;if(!mando||como===medido||!muro.clientWidth)return;medido=como;
+  const van=new Set(mandos.flatMap(m=>m.dataset.en.split(' ')));let alto=0;
+  for(const j of van){for(const m of mandos)m.hidden=!m.dataset.en.split(' ').includes(j);alto=Math.max(alto,mando.offsetHeight)}
+  enseña();muro.style.setProperty('--pie',`calc(${alto}px + var(--u)*22)`);
+ }
  function anda(i,de){const p=def.pasos[i],a=p.a||{},claves=Object.keys(fin[i]);
   // Lo que este paso no cambia también se lleva a su lugar, por si alguien lo movió o venía de otro paso.
   corre(p.ms??900,u=>{const s=en(p,de,u),t=suave(Math.min(1,u*(p.ms??900)/600));for(const q of claves)if(!(q in a)&&q!=='reloj')s[q]=mezclar(de[q],fin[i][q],t);delete s.reloj;return s},p.luego)}
@@ -1828,8 +1838,8 @@ function enciende(el,def){
   visible=v;if(v&&!estrenado){estrenado=true;if(k===0&&def.pasos[0].a&&!calma?.matches){S={...def.inicio};anda(0,S)}}
   sigue();
  }
- const yo={el,paso,pon,lleva,mira,pinta,repite:()=>{const i=k;S={...S,...(i?fin[i-1]:def.inicio),...('reloj' in S?{reloj:S.reloj}:{})};anda(i,S)},get S(){return S},get k(){return k}};
- enseña();def.alEncender?.(yo,el);pinta();
+ const yo={el,paso,pon,lleva,mira,pinta,mide:otra=>{if(otra)medido='';mide()},repite:()=>{const i=k;S={...S,...(i?fin[i-1]:def.inicio),...('reloj' in S?{reloj:S.reloj}:{})};anda(i,S)},get S(){return S},get k(){return k}};
+ enseña();def.alEncender?.(yo,el);pinta();mide();
  return yo;
 }
 
@@ -1843,7 +1853,7 @@ const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelecto
 const CLAVE='juegos-abiertos:';
 const guarda=(k,v)=>{try{v===null?localStorage.removeItem(CLAVE+k):localStorage.setItem(CLAVE+k,v)}catch{}};
 const lee=k=>{try{return localStorage.getItem(CLAVE+k)}catch{return null}};
-// En el teléfono el muro va arriba y el texto debajo, así que el centro de la lectura es el hueco que queda.
+// En el teléfono el muro va arriba y el texto debajo.
 const angosto=()=>matchMedia('(max-width:899px) and (max-aspect-ratio:1/1)').matches;
 
 function lector(figuras){
@@ -1857,7 +1867,8 @@ function lector(figuras){
  for(const {muro} of escenas)vigia.observe(muro.el.querySelector('.muro')||muro.el);
 
  // El paso vigente es el que está más cerca del centro de la lectura.
- const centro=()=>innerHeight*(angosto()?.76:.53),lejos=(p,y)=>{const r=p.getBoundingClientRect();return y<r.top?r.top-y:y>r.bottom?y-r.bottom:0};
+ // Es la mitad del hueco donde se lee: en el teléfono, lo que queda debajo del muro.
+ const centro=()=>{const e=angosto()&&escenas.find(x=>x.suyos.length),y=$('.cabecera').offsetHeight+(e?$('.muro',e.muro.el).offsetHeight:0);return y+(innerHeight-y)*.48},lejos=(p,y)=>{const r=p.getBoundingClientRect();return y<r.top?r.top-y:y>r.bottom?y-r.bottom:0};
  const cerca=(v,y)=>v.reduce((m,p,i)=>{const d=lejos(p,y);return d<m[0]?[d,i]:m},[1e9,0])[1];
  const pasos=$$('.portada,.paso'),paradas=$$('.portada,.paso,.parada'),secciones=$$('.cabecera nav a').map(a=>({a,el:document.getElementById(a.hash.slice(1))})).filter(s=>s.el);
  let pedido=0,antes=null;const yo={actual:null,paradas,ve,cada:[]};
@@ -1881,7 +1892,9 @@ function lector(figuras){
  document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]'),p=a&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey?destino(a.hash):null;if(p){e.preventDefault();history.pushState(null,'',a.hash);ve(p)}});
  {const p=destino(location.hash);if(p)addEventListener('load',()=>requestAnimationFrame(()=>ve(p,true)))}
  const pide=()=>{if(!pedido)pedido=requestAnimationFrame(mira)};
- addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide);mira();
+ addEventListener('scroll',pide,{passive:true});addEventListener('resize',()=>{for(const e of escenas)e.muro.mide();pide()});mira();
+ // Las letras llegan después y cambian lo que miden las perillas.
+ document.fonts?.ready.then(()=>{for(const e of escenas)e.muro.mide(true)});
  // Con las flechas ← y → se avanza de paso en paso, para dar la clase desde el pizarrón.
  addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowRight','ArrowLeft'].includes(e.key)||e.defaultPrevented||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;
@@ -1892,6 +1905,33 @@ function lector(figuras){
 }
 
 return {guarda,lee,angosto,lector};
+})();
+const m_pagina_componentes_voz_js=(()=>{
+// La voz. Cuenta la página y pasa sola de un paso al siguiente. Si alguien se adelanta o regresa mientras suena, lo sigue.
+// Cada grabación está en voz/<figura>-<paso>.mp3 y su texto, en el atributo data-voz de pagina.html.
+const {SITIO}=m_curso_componentes_dibujo_js;
+
+function voz(lector){
+ const boton=document.querySelector('.oir');if(!boton||typeof Audio!=='function')return;
+ const pasos=[],clave=new Map();
+ for(const s of document.querySelectorAll('[data-figura]'))(s.matches('.portada')?[s]:[...s.querySelectorAll('.paso')]).forEach((p,i)=>{pasos.push(p);clave.set(p,s.dataset.figura+'-'+i)});
+ const a=new Audio(),letrero=boton.querySelector('span');a.preload='auto';let suena=false,cual=null,reloj=0;
+ const pinta=()=>{boton.setAttribute('aria-pressed',String(suena));boton.setAttribute('aria-label',suena?'Pausar la voz':'Escuchar la explicación');letrero.textContent=suena?'Pausar':'Escuchar'};
+ const calla=()=>{suena=false;clearTimeout(reloj);a.pause();pinta()};
+ const di=p=>{clearTimeout(reloj);cual=p;a.src=SITIO.raiz+'voz/'+clave.get(p)+'.mp3';a.play().catch(e=>{if(e.name!=='AbortError')calla()})};
+ // Donde hay algo que mover se espera un poco más antes de seguir.
+ a.addEventListener('ended',()=>{clearTimeout(reloj);if(!suena)return;const s=pasos[pasos.indexOf(cual)+1];if(!s)return calla();reloj=setTimeout(()=>{lector.ve(s);di(s)},'juega' in cual.dataset?6000:900)});
+ a.addEventListener('error',()=>{if(suena&&a.src)calla()});
+ lector.cada.push(p=>{if(!suena||p===cual)return;clearTimeout(reloj);reloj=setTimeout(()=>{if(suena&&lector.actual!==cual)di(lector.actual)},500)});
+ boton.addEventListener('click',()=>{
+  if(suena)return calla();
+  suena=true;pinta();const p=clave.has(lector.actual)?lector.actual:pasos[0];
+  if(p===cual&&a.currentTime&&!a.ended)a.play();else{lector.ve(p);di(p)}
+ });
+ boton.hidden=false;pinta();
+}
+
+return {voz};
 })();
 const m_curso_componentes_colores_js=(()=>{
 // Colores del código. Las variables p q x s y r z t llevan el color del cable de su tipo, igual que en el LaTeX.
@@ -2293,18 +2333,19 @@ const m_pagina_componentes_pagina_js=(()=>{
 // La página principal.
 const {figuras}=m_pagina_componentes_figuras_js;
 const {lector,guarda,lee}=m_pagina_componentes_lector_js;
+const {voz}=m_pagina_componentes_voz_js;
 const {talleres}=m_curso_componentes_haskell_js;
 
 const raiz=document.documentElement,boton=document.querySelector('.tema');
 const luz=()=>{const n=raiz.dataset.tema==='noche';boton.setAttribute('aria-pressed',String(n));boton.title=n?'Modo claro':'Modo noche'};
 boton.addEventListener('click',()=>{const n=raiz.dataset.tema!=='noche';if(n)raiz.dataset.tema='noche';else delete raiz.dataset.tema;guarda('tema',n?'noche':'claro');luz()});luz();
-lector(figuras);
+voz(lector(figuras));
 
 // Los programas guardan lo que se escribe en ellos en el mismo lugar que el curso.
 const datos=q=>JSON.parse(document.getElementById(q).textContent),hechos=new Set((()=>{try{return JSON.parse(lee('talleres'))||[]}catch{return []}})());
 const programas=talleres(datos('datos-talleres'),datos('datos-motor'),{talleres:hechos,taller(n){hechos.add(n);guarda('talleres',JSON.stringify([...hechos]))},codigo:n=>lee('codigo:'+n),guarda:(n,v)=>guarda('codigo:'+n,v)});
-// Donde hay varios programas, una losa trae cada uno. Un editor escondido no sabe cuánto mide, así que se vuelve a pintar.
-for(const g of document.querySelectorAll('.programas')){
+// Donde hay varios programas o demostraciones, una losa trae cada uno. Un editor escondido no sabe cuánto mide, así que se vuelve a pintar.
+for(const g of document.querySelectorAll('.programas,.rigor')){
  const losas=[...g.querySelectorAll('[role=tab]')];
  const elige=(l,foco)=>{for(const x of losas){const si=x===l,panel=document.getElementById(x.getAttribute('aria-controls'));x.setAttribute('aria-selected',String(si));x.tabIndex=si?0:-1;panel.hidden=!si;if(si)programas.find(p=>p.t===panel)?.ed.pinta()}if(foco)l.focus()};
  losas.forEach((l,i)=>{l.addEventListener('click',()=>elige(l));l.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();elige(losas[(i+d+losas.length)%losas.length],true)}})});

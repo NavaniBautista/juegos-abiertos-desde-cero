@@ -9,7 +9,6 @@ const papel={X:['costo',96,A-92],S:['pedido',96,B+116],Y:['precio',904,A-92],R:[
 // Una vuelta dura 6 segundos: bajan el margen y el costo, sale el precio, vuelven las tazas, salen el pedido y la ganancia.
 const HORA={P:[.2,1.5],X:[.2,1.5],Y:[1.5,2.8],R:[3,4.3],S:[4.3,5.6],Q:[4.3,5.6]},VUELTA=7;
 export const portada={
- lado:'xMaxYMid meet',                                 // pegado a la derecha, para que la hoja del título no lo tape
  alt:'Una caja cuadrada con seis cables de colores que llegan hasta las orillas de la pantalla. Entran el costo y el margen, sale el precio, regresan las tazas vendidas y salen el pedido y la ganancia.',
  inicio:{p:4,x:2,reloj:0},
  pasos:[{vivo:true}],

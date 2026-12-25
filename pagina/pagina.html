@@ -22,9 +22,9 @@
 <script defer src="./js/pagina.js"></script>
 </head>
 <body>
-<header class="cabecera"><a href="#inicio"><i class="cal" aria-hidden="true">A</i><span>Juegos abiertos</span></a><nav aria-label="Secciones"><a href="#dilema" style="--c:var(--mP)">Dilema</a><a href="#lente" style="--c:var(--mN)">Lente</a><a href="#componer" style="--c:var(--mE)">Componer</a><a href="#armar" style="--c:var(--mP)">Armar</a><a href="#elegir" style="--c:var(--mX)">Elegir</a><a href="#motor" style="--c:var(--mR)">Motor</a><a href="#casos" style="--c:var(--mS)">Casos</a><a href="./curso/" class="fuera">Curso completo</a></nav><button type="button" class="tema" aria-label="Modo noche" aria-pressed="false">{{luna}}{{sol}}</button></header>
+<header class="cabecera"><a href="#inicio"><i class="cal" aria-hidden="true">A</i><span>Juegos abiertos</span></a><nav aria-label="Secciones"><a href="#dilema" style="--c:var(--mP)">Dilema</a><a href="#lente" style="--c:var(--mN)">Lente</a><a href="#componer" style="--c:var(--mE)">Componer</a><a href="#armar" style="--c:var(--mP)">Armar</a><a href="#elegir" style="--c:var(--mX)">Elegir</a><a href="#motor" style="--c:var(--mR)">Motor</a><a href="#casos" style="--c:var(--mS)">Casos</a><a href="#rigor" style="--c:var(--mE)">Rigor</a><a href="./curso/" class="fuera">Curso completo</a></nav><button type="button" class="oir" hidden><i aria-hidden="true"></i><span>Escuchar</span></button><button type="button" class="tema" aria-label="Modo noche" aria-pressed="false">{{luna}}{{sol}}</button></header>
 <main>
-<section class="portada" id="inicio" data-figura="portada">
+<section class="portada" id="inicio" data-figura="portada" data-voz="Un juego abierto es una caja con seis cables. Cuatro la unen a otras cajas y dos la unen a quien decide. Con esa sola idea se arman juegos completos y se encuentran sus equilibrios.">
 <div class="muro"><arte/></div>
 <div class="ficha">
 <div class="cabeza"><h1>Un juego abierto es una caja con seis cables</h1>
@@ -40,27 +40,27 @@
 <div class="botones"><button type="button" data-j="0">Callar</button><button type="button" data-j="1">Confesar</button><button type="button" class="otra" data-otra hidden>Desde cero</button></div></div>
 <div class="mando"><label class="tira" data-en="3" hidden>Jugadores <input type="range" name="jugadores" min="2" max="10" step="0.01" value="2"><output>2</output></label></div></div>
 <div class="pasos">
-<div class="paso" data-juega><h2>Dos decisiones a la vez</h2>
+<div class="paso" data-juega data-voz="Dos personas son interrogadas en cuartos separados. Cada una puede callar o confesar, sin saber qué hará la otra. Usted es el jugador uno. Juegue varias rondas y observe su sentencia."><h2>Dos decisiones a la vez</h2>
 <p>Dos personas son interrogadas en cuartos separados. Cada una elige <b>callar</b> o <b>confesar</b> sin conocer la respuesta de la otra, y la sentencia depende de las dos.</p>
 <p>Usted es el jugador 1. Juegue varias rondas y compare cada sentencia con la que habría recibido.</p></div>
 
-<div class="paso"><h2>Cuatro desenlaces</h2>
+<div class="paso" data-voz="Con dos respuestas por persona hay cuatro desenlaces. Cada casilla muestra los años que pierde cada quien. Eso es un juego en forma normal: un conjunto de acciones por persona y una función de pagos."><h2>Cuatro desenlaces</h2>
 <p>Dos respuestas por persona producen cuatro desenlaces. En cada casilla está el pago de ambas, en años perdidos.</p>
 <enunciado tipo="def" id="forma-normal" titulo="Juego en forma normal"><p>Consta de dos conjuntos de acciones, $A_1$ y $A_2$, y de una función de pagos</p>
 $$U:A_1\times A_2\to\R\times\R$$</enunciado>
 <p>Aquí $A_1=A_2=\{\cn,\cf\}$ y $U$ es la tabla.</p></div>
 
-<div class="paso"><h2>Nadie mejora por su cuenta</h2>
+<div class="paso" data-voz="Haga lo que haga la otra persona, confesar quita un año. Por eso las flechas llegan a la misma casilla. Ahí nadie mejora si cambia solo, y a eso se le llama equilibrio de Nash. Lo curioso es que las dos estarían mejor si callaran."><h2>Nadie mejora por su cuenta</h2>
 <p>Haga lo que haga la otra persona, confesar quita un año. Las cuatro flechas llegan a la misma casilla.</p>
 <enunciado tipo="def" id="nash" titulo="Equilibrio de Nash"><p>Es un perfil $(a_1,a_2)$ en el que ningún jugador aumenta su pago al cambiar solo su propia acción.</p></enunciado>
 <enunciado tipo="ojo" titulo="El dilema"><p>El único equilibrio es $(\cf,\cf)$ y cuesta dos años a cada quien. Si callaran las dos, en el recuadro punteado, costaría uno.</p></enunciado></div>
 
-<div class="paso"><h2>La tabla se duplica</h2>
+<div class="paso" data-voz="Con más personas la regla es la misma, pero la tabla se duplica con cada jugador. Con diez ya tiene mil veinticuatro casillas. Escribirla completa deja de servir muy pronto."><h2>La tabla se duplica</h2>
 <p>Con más personas la regla es la misma. Cada confesión le quita un año a quien confiesa y le suma dos a cada una de las demás.</p>
 <p>La regla cabe en un renglón. La tabla no. Con $n$ jugadores tiene $2^n$ casillas, y con diez ya son 1&nbsp;024.</p>
 <p>Mientras más oscura es una casilla, más años suman todos. El equilibrio está siempre en la más oscura.</p></div>
 
-<div class="paso"><h2>De la tabla a las cajas</h2>
+<div class="paso" data-voz="La otra manera es describir cada parte por separado. Una persona es una caja y los pagos son otra. Por el cable rosa va la acción y por el morado regresa el pago. El juego es la conexión."><h2>De la tabla a las cajas</h2>
 <p>El enfoque <b>composicional</b> describe cada parte por separado. Una persona es una caja. Los pagos son otra. El juego es la conexión.</p>
 <p>Por el cable rosa va la acción y por el morado regresa el pago. Diez jugadores son diez cajas, y si cambia una regla se cambia una caja.</p>
 <enunciado tipo="res" titulo="Idea central"><p>Un juego se construye al conectar juegos más pequeños, y se analiza de la misma manera, por partes.</p></enunciado></div>
@@ -78,35 +78,35 @@ cafe :: ParaLens Int Int Int Int Int Int
 cafe = MkLens (\p x   -> x + p)
               (\p x r -> (r, p * r))</codigo></div>
 <div class="pasos">
-<div class="paso"><h2>Una caja con dos direcciones</h2>
+<div class="paso" data-voz="Esta es la pieza básica. Hacia adelante, la caja observa un valor y actúa. Hacia atrás, recibe un pago y devuelve otro a quien jugó antes. El color de cada cable dice qué tipo de valores viajan por él."><h2>Una caja con dos direcciones</h2>
 <p>Hacia adelante, la caja <b>observa</b> un valor de $\tX$ y <b>actúa</b> con uno de $\tY$. Hacia atrás, <b>recibe</b> un pago de $\tR$ y <b>devuelve</b> otro de $\tS$ a quien jugó antes.</p>
 <enunciado tipo="nota" titulo="Convención"><p>El color de un cable es su <em>tipo</em>, es decir, el conjunto de los valores que pueden viajar por él.</p></enunciado></div>
 
-<div class="paso"><h2>Dos cables para decidir</h2>
+<div class="paso" data-voz="Quien decide se conecta por arriba. Baja una estrategia y sube una recompensa. Con seis cables alcanza para describir a una persona, un mercado o un juego entero."><h2>Dos cables para decidir</h2>
 <p>Quien decide se conecta por arriba. Baja una <b>estrategia</b> de $\tP$ y sube una <b>recompensa</b> de $\tQ$.</p>
 <p>Son seis cables. Alcanzan para describir a un jugador, un mercado o un juego entero.</p></div>
 
-<div class="paso"><h2>La ida</h2>
+<div class="paso" data-voz="Veamos la ida con una cafetería. Compra cada taza a dos pesos, elige un margen de cuatro y anuncia un precio de seis. La función de ida toma la estrategia y lo observado, y produce la jugada."><h2>La ida</h2>
 <p>Una cafetería compra cada taza a $2 y elige un margen de $4. Anuncia un precio de $6.</p>
 $$\fget:\tP\times\tX\to\tY$$
 <p>La función $\fget$ toma la estrategia y lo observado, y produce la jugada.</p></div>
 
-<div class="paso"><h2>El regreso</h2>
+<div class="paso" data-voz="Ahora el regreso. A seis pesos se venden diecisiete tazas. La cafetería pide diecisiete a su proveedor y gana sesenta y ocho pesos. La función de regreso usa también el pago que llegó."><h2>El regreso</h2>
 <p>A ese precio se venden 17 tazas. La cafetería pide 17 a su proveedor y gana $68.</p>
 $$\fput:\tP\times\tX\times\tR\to\tS\times\tQ$$
 <p>La función $\fput$ toma además el pago. Produce lo que se devuelve y la recompensa.</p></div>
 
-<div class="paso"><h2>La caja por dentro</h2>
+<div class="paso" data-voz="Por dentro, un lente parametrizado son dos funciones y nada más. Entre la ida y el regreso no se guarda nada. Por eso la estrategia y lo observado se copian, y llegan también a la segunda función."><h2>La caja por dentro</h2>
 <enunciado tipo="def" id="lente-def" titulo="Lente parametrizado"><p>Un lente $\cA:\lens{\tX}{\tS}\to\lens{\tY}{\tR}$ con parámetros $\lens{\tP}{\tQ}$ es un par de funciones</p>
 $$\begin{aligned}\fget&:\tP\times\tX\to\tY\\ \fput&:\tP\times\tX\times\tR\to\tS\times\tQ\end{aligned}$$</enunciado>
 <p>Entre la ida y el regreso no se guarda nada. Por eso $\pv$ y $\xv$ se copian en los puntos y llegan también a $\fput$.</p></div>
 
-<div class="paso" data-juega><h2>Los números en movimiento</h2>
+<div class="paso" data-juega data-voz="Aquí están las dos funciones con números. Cambie el margen y el costo, y observe qué cables cambian."><h2>Los números en movimiento</h2>
 <p>En la cafetería las dos funciones son</p>
 $$\begin{aligned}\fget(\pv,\xv)&=\pv+\xv\\ \fput(\pv,\xv,\rv)&=(\rv,\ \pv\cdot\rv)\end{aligned}$$
 <p>El mercado responde $\rv=29-2\yv$ tazas, y ninguna si el precio es demasiado alto. Cambie el margen y el costo.</p></div>
 
-<div class="paso"><h2>La misma definición, en Haskell</h2>
+<div class="paso" data-voz="En código, la definición es la misma. El tipo lleva una variable por cable y guarda las dos funciones. Si se conectan dos cables de distinto color, el programa no compila."><h2>La misma definición, en Haskell</h2>
 <p>El tipo <code>ParaLens</code> lleva una variable por cable. El constructor guarda las dos funciones, y sus firmas repiten la [[lente-def]].</p>
 <p>Si se conectan dos cables de distinto color, el programa no compila.</p></div>
 </div></section>
@@ -114,35 +114,35 @@ $$\begin{aligned}\fget(\pv,\xv)&=\pv+\xv\\ \fput(\pv,\xv,\rv)&=(\rv,\ \pv\cdot\r
 <div class="muro"><arte/>
 <div class="mando"><div class="tira dos-o-mas" data-en="5" hidden role="group" aria-label="Dónde van los paréntesis"><button type="button" data-lado="0" aria-pressed="false">(<i class="cal">A</i> ; <i class="cal">B</i>) ; <i class="cal">C</i></button><button type="button" data-lado="1" aria-pressed="true"><i class="cal">A</i> ; (<i class="cal">B</i> ; <i class="cal">C</i>)</button></div></div></div>
 <div class="pasos">
-<div class="paso"><h2>Conectar dos cajas</h2>
+<div class="paso" data-voz="Dos lentes se conectan cuando la frontera derecha del primero es la frontera izquierda del segundo. Aquí un tostador le vende a una cafetería. Lo que él anuncia es lo que ella observa."><h2>Conectar dos cajas</h2>
 <p>Un tostador vende a una cafetería. Lo que el tostador anuncia es lo que la cafetería observa, y lo que ella pide es lo que él vende.</p>
 <enunciado tipo="res" titulo="Condición"><p>Dos lentes se conectan si la frontera derecha del primero es la frontera izquierda del segundo:</p>
 $$\cA:\lens{\tX}{\tS}\to\lens{\tY}{\tR}\qquad\cB:\lens{\tY}{\tR}\to\lens{\tZ}{\tT}$$</enunciado></div>
 
-<div class="paso"><h2>La ida se encadena</h2>
+<div class="paso" data-voz="La ida se encadena. El café cuesta dos pesos. El tostador suma tres y lo ofrece a cinco. La cafetería suma otros tres y lo vende a ocho."><h2>La ida se encadena</h2>
 <p>El grano cuesta $2. El tostador le suma $3 y lo ofrece a $5. La cafetería le suma otros $3 y lo vende a $8.</p>
 $$\fget_{\cA\seq\cB}\bigl((\pv,\pvp),\xv\bigr)=\fget_{\cB}\bigl(\pvp,\ \fget_{\cA}(\pv,\xv)\bigr)$$</div>
 
-<div class="paso"><h2>El regreso invierte el orden</h2>
+<div class="paso" data-voz="El regreso invierte el orden. Se venden trece tazas. Primero cobra la cafetería y después el tostador, porque los pagos vienen del futuro. Cada quien gana treinta y nueve pesos."><h2>El regreso invierte el orden</h2>
 <p>Se venden 13 tazas. Primero cobra la cafetería y después el tostador, porque los pagos vienen del futuro. Cada quien gana $39.</p>
 <enunciado tipo="ope" id="secuencial" titulo="Composición secuencial $\cA\seq\cB$"><p>La ida es la de arriba. El regreso es $\fput_{\cA\seq\cB}\bigl((\pv,\pvp),\xv,\tv\bigr)=\bigl(\sv,(\qv,\qvp)\bigr)$, donde</p>
 $$\begin{aligned}\yv&=\fget_{\cA}(\pv,\xv)&&\mk{1}\\ (\rv,\qvp)&=\fput_{\cB}(\pvp,\yv,\tv)&&\mk{2}\\ (\sv,\qv)&=\fput_{\cA}(\pv,\xv,\rv)&&\mk{3}\end{aligned}$$</enunciado>
 <p>En ❶ se vuelve a calcular $\yv$, porque nadie lo guardó.</p></div>
 
-<div class="paso"><h2>Dos cajas son una caja</h2>
+<div class="paso" data-voz="Vista desde afuera, la composición otra vez tiene seis cables. Dos cajas conectadas son una caja. Por eso los juegos grandes se arman con juegos pequeños, sin límite de tamaño."><h2>Dos cajas son una caja</h2>
 <p>Desde afuera otra vez hay seis cables. Los de en medio quedaron adentro y los de arriba van de dos en dos.</p>
 <enunciado tipo="prop" id="cerradura" titulo="Cerradura"><p>La composición de dos lentes parametrizados es un lente parametrizado,</p>
 $$\cA\seq\cB:\lens{\tX}{\tS}\to\lens{\tZ}{\tT}$$
 <p>cuyos parámetros son los pares, $\lens{\tP\times\tPp}{\tQ\times\tQp}$.</p></enunciado>
 <p>Por eso los juegos grandes se arman con los pequeños, sin límite de tamaño.</p></div>
 
-<div class="paso"><h2>Una junto a la otra</h2>
+<div class="paso" data-voz="Dos cajas también se ponen una junto a la otra. Ningún cable va de una a otra, así que cada una trabaja con su mitad."><h2>Una junto a la otra</h2>
 <p>También se pueden poner lado a lado. Ningún cable va de una a otra, así que no se pide nada sobre los tipos.</p>
 <enunciado tipo="ope" id="paralela" titulo="Composición paralela $\cA\times\cB$"><p>Todo va en pares, y cada lente trabaja con su mitad:</p>
 $$\begin{aligned}&\fget\bigl((\pv,\pvp),(\xv,\xvp)\bigr)\\ &\quad=\bigl(\fget_{\cA}(\pv,\xv),\,\fget_{\cB}(\pvp,\xvp)\bigr)\\ &\fput\bigl((\pv,\pvp),(\xv,\xvp),(\rv,\rvp)\bigr)\\ &\quad=\bigl((\sv,\svp),(\qv,\qvp)\bigr)\end{aligned}$$
 <p>con $(\sv,\qv)=\fput_{\cA}(\pv,\xv,\rv)$ y $(\svp,\qvp)=\fput_{\cB}(\pvp,\xvp,\rvp)$.</p></enunciado></div>
 
-<div class="paso" data-juega><h2>El orden de los paréntesis</h2>
+<div class="paso" data-juega data-voz="Con tres cajas hay dos maneras de poner los paréntesis. Las cuentas son las mismas. Solo cambia la manera de agrupar las estrategias."><h2>El orden de los paréntesis</h2>
 <p>Con tres cajas hay dos maneras de agrupar. Las cuentas son las mismas. Lo que cambia es cómo se juntan las estrategias.</p>
 <enunciado tipo="prop" id="asociativa" titulo="Asociativa, salvo isomorfismo"><p>Los lentes $(\cA\seq\cB)\seq\cC$ y $\cA\seq(\cB\seq\cC)$ coinciden al reacomodar sus parámetros con</p>
 $$\bigl((\pv,\pvp),\htmlClass{tP}{p''}\bigr)\ \longleftrightarrow\ \bigl(\pv,(\pvp,\htmlClass{tP}{p''})\bigr)$$</enunciado></div>
@@ -152,26 +152,26 @@ $$\bigl((\pv,\pvp),\htmlClass{tP}{p''}\bigr)\ \longleftrightarrow\ \bigl(\pv,(\p
 <div class="muro"><arte/>
 <div class="mando"><div class="tira dos-o-mas" data-en="3" hidden role="group" aria-label="Lo que hace el jugador 1"><span>$J_1$</span><button type="button" data-quien="a" data-accion="0" aria-pressed="false">calla</button><button type="button" data-quien="a" data-accion="1" aria-pressed="true">confiesa</button></div><div class="tira dos-o-mas" data-en="3" hidden role="group" aria-label="Lo que hace el jugador 2"><span>$J_2$</span><button type="button" data-quien="b" data-accion="0" aria-pressed="true">calla</button><button type="button" data-quien="b" data-accion="1" aria-pressed="false">confiesa</button></div></div></div>
 <div class="pasos">
-<div class="paso"><h2>Una persona que solo decide</h2>
+<div class="paso" data-voz="Quien es interrogado no observa nada antes y no le debe nada a nadie. Su lente solo dobla dos cables. A esa pieza se le llama esquina."><h2>Una persona que solo decide</h2>
 <p>Quien es interrogado no observa nada antes de decidir y no le debe nada a nadie. Su lente solo dobla dos cables.</p>
 <enunciado tipo="def" id="esquina" titulo="Esquina"><p>Es el lente $\lens{\uno}{\uno}\to\lens{\tY}{\tR}$ con parámetros $\lens{\tY}{\tR}$ dado por</p>
 $$\begin{aligned}\fget(\yv,\ast)&=\yv\\ \fput(\yv,\ast,\rv)&=(\ast,\rv)\end{aligned}$$</enunciado>
 <p>El conjunto $\uno=\{\ast\}$ tiene un solo elemento. Un cable de ese tipo no lleva noticias, y no se dibuja.</p></div>
 
-<div class="paso"><h2>La tabla también es un lente</h2>
+<div class="paso" data-voz="La tabla de pagos también es un lente. Recibe las acciones y responde hacia atrás. A su derecha no hay nada, por eso termina en punta."><h2>La tabla también es un lente</h2>
 <p>La caja de los pagos recibe las acciones y responde hacia atrás. A su derecha no hay nada, por eso termina en punta.</p>
 <enunciado tipo="def" id="coestado" titulo="Coestado"><p>Cada función $f:\tX\to\tS$ da un lente $\cF_f:\lens{\tX}{\tS}\to\lens{\uno}{\uno}$ con</p>
 $$\begin{aligned}\fget(\ast,\xv)&=\ast\\ \fput(\ast,\xv,\ast)&=(f(\xv),\ast)\end{aligned}$$</enunciado>
 <p>Aquí $f$ es la función de pagos $U$ de la [[forma-normal]].</p></div>
 
-<div class="paso"><h2>El dilema, en un renglón</h2>
+<div class="paso" data-voz="El dilema del prisionero cabe en un renglón. Dos esquinas en paralelo y, a continuación, los pagos. Todo juego en forma normal se arma igual."><h2>El dilema, en un renglón</h2>
 <p>Dos esquinas en paralelo y, a continuación, los pagos.</p>
 <enunciado tipo="prop" id="dilema-lente" titulo="El dilema como lente"><p>El lente</p>
 $$\cD=(\cE\times\cE)\seq\cF_U$$
 <p>está cerrado por los dos lados. Solo conserva los cables de arriba, y su regreso es la tabla: entra $(a_1,a_2)$ y sale $U(a_1,a_2)$.</p></enunciado>
 <p>Todo juego en forma normal se arma igual, con una esquina por jugador.</p></div>
 
-<div class="paso" data-juega><h2>Una partida</h2>
+<div class="paso" data-juega data-voz="Esta es una partida. Las acciones bajan hasta los pagos, y los años regresan hasta cada persona. Elija lo que hace cada quien. Los cuatro resultados son las cuatro casillas del principio."><h2>Una partida</h2>
 <p>Las acciones bajan, se doblan y llegan a los pagos. Los años regresan por el cable morado y suben hasta cada persona.</p>
 <p>Elija lo que hace cada quien. Los cuatro resultados son las cuatro casillas del principio.</p></div>
 </div></section>
@@ -188,42 +188,42 @@ $$\cD=(\cE\times\cE)\seq\cF_U$$
 <div class="tira dos-o-mas" data-en="4" hidden role="group" aria-label="Lo que se cobra a la cafetería"><button type="button" data-regla="0" aria-pressed="false">Sin cambios</button><button type="button" data-regla="1" aria-pressed="true">Multa</button><button type="button" data-regla="2" aria-pressed="false">Impuesto</button></div>
 <div class="tira dos-o-mas" data-en="6" hidden role="group" aria-label="El juego"><button type="button" data-juego="0" aria-pressed="true">El dilema</button><button type="button" data-juego="1" aria-pressed="false">La cena</button><button type="button" data-juego="2" aria-pressed="false">Águila o sol</button></div></div></div>
 <div class="pasos">
-<div class="paso" data-juega><h2>Una ganancia por margen</h2>
+<div class="paso" data-juega data-voz="Regresemos a la cafetería. Con el costo y los clientes fijos, a cada margen le corresponde una ganancia. Esa función es todo lo que necesita saber quien decide."><h2>Una ganancia por margen</h2>
 <p>La cafetería vuelve a su lugar. El café cuesta $2 y los clientes ya se conocen. Con eso fijo, la caja solo conserva los dos cables de arriba, y a cada margen le corresponde una ganancia.</p>
 $$k:\tP\to\tQ\qquad k(\pv)=\pv\,(25-2\pv)$$
 <p>Quien decide no necesita nada más. En la función $k$ está todo lo que puede ocurrirle.</p></div>
 
-<div class="paso"><h2>Elegir la más alta</h2>
+<div class="paso" data-voz="Elegir es mirar la función completa y decir con qué estrategias se queda. La regla más conocida busca la barra más alta. Aquí es un margen de seis pesos, que deja setenta y ocho."><h2>Elegir la más alta</h2>
 <p>Una línea baja hasta tocar la barra más alta. La mejor respuesta es un margen de $6, que deja $78.</p>
 <enunciado tipo="def" id="seleccion" titulo="Función de selección"><p>Recibe la función $k$ completa y entrega el conjunto de las estrategias aceptables,</p>
 $$\eps:(\tP\to\tQ)\to\Pow(\tP)$$
 <p>La más conocida es</p>
 $$\begin{aligned}\argmax(k)=\{\,\pv :{}&k(\pv)\ge k(\htmlClass{tP}{d})\\ &\text{para toda}\ \htmlClass{tP}{d}\,\}\end{aligned}$$</enunciado></div>
 
-<div class="paso" data-juega><h2>Otras maneras de elegir</h2>
+<div class="paso" data-juega data-voz="Hay otras maneras de elegir. Quien se conforma con una ganancia mínima acepta todo lo que llegue a la línea. Mueva la línea y observe cuántos márgenes quedan."><h2>Otras maneras de elegir</h2>
 <p>Quien se conforma con una ganancia mínima $\ell$ usa otra función de selección, que acepta todo lo que llegue a la línea.</p>
 $$\eps_\ell(k)=\{\pv : k(\pv)\ge\ell\}$$
 <p>Mueva la línea. Con $60 se aceptan seis márgenes. Por encima de $78 no se acepta ninguno, y eso también es una respuesta.</p></div>
 
-<div class="paso"><h2>Un juego abierto</h2>
+<div class="paso" data-voz="Un juego abierto es un lente junto con una función de selección. El lente dice qué ocurre con cada jugada. La selección dice cuáles se aceptan. Hacia afuera quedan cuatro cables, así que se conecta igual que antes."><h2>Un juego abierto</h2>
 <enunciado tipo="def" id="juego-abierto" titulo="Juego abierto"><p>Es un par $\cG=(\cA,\eps)$ formado por un lente parametrizado $\cA$ y una función de selección $\eps$ para sus parámetros.</p></enunciado>
 <p>El lente dice qué ocurre con cada jugada. La selección dice cuáles se aceptan. En la figura, quien decide es la caja de arriba.</p>
 <p>Hacia afuera quedan cuatro cables. Por eso los juegos abiertos se conectan igual que los lentes.</p></div>
 
-<div class="paso" data-juega><h2>Cambiar los incentivos</h2>
+<div class="paso" data-juega data-voz="Los cables de arriba también admiten una caja. Una multa a los márgenes altos cambia la decisión de seis a cinco pesos. Un impuesto parejo encoge todas las barras y no cambia nada."><h2>Cambiar los incentivos</h2>
 <p>Los dos cables de arriba también admiten una caja. Con una multa de $20 a los márgenes mayores que $5, conviene bajar a $5. Un impuesto del 25&nbsp;% encoge todas las barras y no cambia la decisión.</p>
 <enunciado tipo="ope" id="reparam" titulo="Reparametrización"><p>Dadas $b:\tPp\to\tP$ y $u:\tPp\times\tQ\to\tQp$, el lente $\cA$ se vuelve otro con parámetros $\lens{\tPp}{\tQp}$,</p>
 $$\begin{aligned}\fget'(\pvp,\xv)&=\fget(b(\pvp),\xv)\\ \fput'(\pvp,\xv,\rv)&=\bigl(\sv,\ u(\pvp,\qv)\bigr)\end{aligned}$$
 <p>donde $(\sv,\qv)=\fput(b(\pvp),\xv,\rv)$.</p></enunciado></div>
 
-<div class="paso"><h2>Cada quien revisa lo suyo</h2>
+<div class="paso" data-voz="Con dos personas, cada una supone que la otra no se mueve y revisa solo su parte. Una compara por columnas y la otra por renglones. La casilla que queda toda dorada es la que aceptan las dos."><h2>Cada quien revisa lo suyo</h2>
 <p>Con dos personas, la estrategia es un par y la recompensa también. $J_1$ compara dentro de cada columna. $J_2$ compara dentro de cada renglón. En dorado queda lo que acepta cada quien.</p>
 <enunciado tipo="ope" id="producto-nash" titulo="Producto de Nash $\eps\boxtimes\eps'$"><p>Acepta el par $(\pv,\pvp)$ cuando se cumplen las dos condiciones</p>
 $$\begin{aligned}\pv&\in\eps\bigl(\htmlClass{tP}{d}\mapsto k(\htmlClass{tP}{d},\pvp)_1\bigr)\\ \pvp&\in\eps'\bigl(\htmlClass{tP}{d}\mapsto k(\pv,\htmlClass{tP}{d})_2\bigr)\end{aligned}$$</enunciado>
 <p>Al conectar dos juegos abiertos se conectan sus lentes, y sus selecciones se combinan así.</p>
 $$(\cA,\eps)\seq(\cB,\eps')=(\cA\seq\cB,\ \eps\boxtimes\eps')$$</div>
 
-<div class="paso" data-juega><h2>Tres juegos, un procedimiento</h2>
+<div class="paso" data-juega data-voz="El procedimiento no cambia si cambia el juego. El dilema tiene un equilibrio. La cena tiene dos. Y en águila o sol no hay ninguno, porque siempre hay alguien que quiere cambiar."><h2>Tres juegos, un procedimiento</h2>
 <enunciado tipo="prop" id="prop-nash" titulo="Equilibrios"><p>Un perfil es aceptado por $\argmax\boxtimes\argmax$ si y solo si es un equilibrio de Nash, en el sentido de la [[nash]].</p></enunciado>
 <p>El dilema tiene un equilibrio. En la cena, dos personas quieren comer juntas y prefieren platillos distintos, y hay dos. En águila o sol siempre hay alguien que quiere cambiar, y no hay ninguno.</p></div>
 </div></section>
@@ -239,34 +239,34 @@ $$(\cA,\eps)\seq(\cB,\eps')=(\cA\seq\cB,\ \eps\boxtimes\eps')$$</div>
 <div class="muro"><arte/><p class="cuenta" hidden></p>
 <div class="mando dos"><label class="tira" data-en="1" hidden style="--c:var(--mP)">Tostador <input type="range" name="tostador" min="0" max="10" step="1" value="3"><output>$3</output></label><label class="tira" data-en="1" hidden style="--c:var(--mP)">Cafetería <input type="range" name="cafeteria" min="0" max="10" step="1" value="3"><output>$3</output></label><label class="tira" data-en="5" hidden style="--c:#fff">La revisión acierta <input type="range" name="acierto" min="50" max="100" step="10" value="80"><output>80 %</output></label></div></div>
 <div class="pasos">
-<div class="paso"><h2>El costo de buscar</h2>
+<div class="paso" data-voz="Buscar equilibrios uno por uno cuesta cada vez más. Dos negocios con once márgenes son ciento veintiún pares. Con diez negocios serían casi veintiséis mil millones."><h2>El costo de buscar</h2>
 <p>El tostador y la cafetería eligen su margen entre once opciones, de $0 a $10. Son 121 pares. El programa anterior los recorre todos y encuentra un solo equilibrio, con $4 cada quien.</p>
 <p>Con diez negocios en fila serían</p>
 $$11^{10}=25\,937\,424\,601$$
 <p>perfiles. Buscar deja de ser posible muy pronto.</p></div>
 
-<div class="paso" data-juega><h2>Revisar en lugar de buscar</h2>
+<div class="paso" data-juega data-voz="El motor profesional pide menos. Usted propone una estrategia por persona, y él prueba solo las desviaciones de cada una. Son veintidós cuentas. Mueva la propuesta hasta que nadie quiera cambiar."><h2>Revisar en lugar de buscar</h2>
 <p>El motor profesional pide menos. Usted propone una estrategia por persona y él prueba solo las desviaciones de cada una, con las demás fijas. Son 22 cuentas. Con diez negocios serían 110.</p>
 <p>El informe dice quién cambiaría, a qué margen y cuánto ganaría. Mueva la propuesta hasta que nadie quiera cambiar.</p></div>
 
-<div class="paso"><h2>Todo lo demás es contexto</h2>
+<div class="paso" data-voz="Para revisar una caja, todo lo demás se vuelve su contexto. A la izquierda queda la historia, lo que ya ocurrió. A la derecha, el futuro, que dice qué pago corresponde a cada jugada."><h2>Todo lo demás es contexto</h2>
 <enunciado tipo="def" id="contexto" titulo="Contexto"><p>Para un juego $\cG:\lens{\tX}{\tS}\to\lens{\tY}{\tR}$ es un par $(\xv,\kappa)$. La <em>historia</em> $\xv\in\tX$ es lo que ya ocurrió. El <em>futuro</em> $\kappa:\tY\to\tR$ dice qué pago corresponde a cada jugada.</p></enunciado>
 <p>En un contexto, el juego vuelve a ser una función $k:\tP\to\tQ$, y se sabe elegir.</p>
 $$k(\pv)=\qv,\quad(\sv,\qv)=\fput\bigl(\pv,\xv,\kappa(\fget(\pv,\xv))\bigr)$$
 <p>Se dice que $\pv$ es un equilibrio de $\cG$ en $(\xv,\kappa)$ si $\pv\in\eps(k)$.</p></div>
 
-<div class="paso"><h2>Por partes</h2>
+<div class="paso" data-voz="Al pasar a la otra caja, lo que era futuro se vuelve historia. El conjunto es un equilibrio exactamente cuando cada pieza lo es en su contexto. Por eso el trabajo crece como una suma y no como un producto."><h2>Por partes</h2>
 <p>Al pasar a la otra caja, lo que era futuro se vuelve historia. Cada pieza se revisa por separado, con el resto en su contexto.</p>
 <enunciado tipo="prop" id="composicionalidad" titulo="Composicionalidad"><p>El par $(\pv,\pvp)$ es un equilibrio de $\cG\seq\cH$ en $(\xv,\kappa)$ si y solo si $\pv$ lo es de $\cG$ y $\pvp$ lo es de $\cH$, cada uno en su contexto:</p>
 $$\begin{aligned}\cG&:\ (\xv,\ \cH\text{ y después }\kappa)\\ \cH&:\ (\fget_{\cG}(\pv,\xv),\ \kappa)\end{aligned}$$</enunciado>
 <p>Por eso el trabajo crece como una suma y no como un producto.</p></div>
 
-<div class="paso"><h2>Cada renglón es un cable</h2>
+<div class="paso" data-voz="Para escribir juegos grandes hay un lenguaje. Cada bloque de renglones es una caja, y cada campo tiene el color de su cable. El pago puede usar jugadas que aparecen después, porque se calcula al terminar la partida."><h2>Cada renglón es un cable</h2>
 <p>Con diez cajas ya no conviene escribir paréntesis. El motor tiene un lenguaje en el que cada bloque de renglones es una caja y cada campo lleva el color de su cable.</p>
 <p><code>operation</code> dice qué va adentro. <code class="X">inputs</code> es lo que se observa y <code class="Y">outputs</code>, lo que se juega. <code class="R">returns</code> es el pago que llega y <code class="S">feedback</code>, el que se devuelve. Un campo vacío se omite.</p>
 <enunciado tipo="ojo" titulo="El pago viene del futuro"><p>El pago de Ana usa <code class="Y">b</code>, que se decide después. Se puede, porque <code class="R">returns</code> se calcula cuando la partida ya terminó.</p></enunciado></div>
 
-<div class="paso" data-juega><h2>Con azar, creencias</h2>
+<div class="paso" data-juega data-voz="Cuando hay azar, lo que se observa cambia lo que se cree. De cien teléfonos sirven setenta. Si una revisión que a veces falla dice que uno es bueno, la probabilidad sube a nueve de cada diez. Esa cuenta es la regla de Bayes."><h2>Con azar, creencias</h2>
 <p>De cien teléfonos usados sirven setenta. Una revisión rápida acierta ocho de cada diez veces. Con un dictamen bueno sirven 56 de 62, y con uno malo, 14 de 38.</p>
 <enunciado tipo="prop" id="bayes" titulo="Regla de Bayes"><p>Después de observar $\xv$, la probabilidad de cada situación $\theta$ es</p>
 $$\Pr(\theta\mid\xv)=\frac{\Pr(\xv\mid\theta)\,\Pr(\theta)}{\sum_{\theta'}\Pr(\xv\mid\theta')\,\Pr(\theta')}$$</enunciado>
@@ -290,21 +290,21 @@ $$\Pr(\theta\mid\xv)=\frac{\Pr(\xv\mid\theta)\,\Pr(\theta)}{\sum_{\theta'}\Pr(\x
 <div class="tira dos-o-mas" data-en="1" hidden role="group" aria-label="Lo que paga quien gana"><button type="button" data-primera="0" aria-pressed="true">Paga la segunda</button><button type="button" data-primera="1" aria-pressed="false">Paga la suya</button></div>
 <div class="tira dos-o-mas" data-en="3" hidden role="group" aria-label="El precio del lugar subastado"><button type="button" data-corregido="0" aria-pressed="true">Segundo precio</button><button type="button" data-corregido="1" aria-pressed="false">Precio corregido</button></div></div></div>
 <div class="pasos">
-<div class="paso" id="caso-subasta" data-juega><h2>Una subasta en sobre cerrado</h2>
+<div class="paso" id="caso-subasta" data-juega data-voz="Ana y Beto entregan una postura en sobre cerrado. Gana la más alta y paga la segunda. Para Ana el objeto vale sesenta pesos. Mueva su postura y observe lo que se ahorra, en verde, y lo que paga de más, en rojo."><h2>Una subasta en sobre cerrado</h2>
 <p>Ana y Beto entregan una postura en sobre cerrado. Gana la más alta y paga la <b>segunda</b>. Para Ana el objeto vale $60. Para Beto puede valer de $0 a $100, y él ofrece lo que vale.</p>
 <p>En verde está lo que Ana se ahorra en cada caso y en rojo lo que paga de más. Mueva su postura.</p></div>
 
-<div class="paso" data-juega><h2>Decir la verdad</h2>
+<div class="paso" data-juega data-voz="Ofrecer lo que de verdad vale está entre las mejores respuestas, haga lo que haga Beto. La postura decide si se gana, pero no cuánto se paga. Si cada quien pagara su propia postura, convendría ofrecer la mitad."><h2>Decir la verdad</h2>
 <enunciado tipo="def" id="segundo-precio" titulo="Subasta de segundo precio"><p>Si el objeto vale $\xv$ para quien ofrece $\pv$, y la postura ajena más alta es $o$, su ganancia es</p>
 $$k(\pv)=\begin{cases}\xv-o&\text{si }\pv>o\\ 0&\text{si }\pv&lt;o\end{cases}$$</enunciado>
 <enunciado tipo="prop" id="verdad" titulo="La verdad conviene"><p>Ofrecer $\pv=\xv$ es una mejor respuesta, sea cual sea $o$.</p></enunciado>
 <p>La postura solo decide si se gana. No aparece en lo que se paga. Cuando se paga la propia postura, conviene ofrecer la mitad y nadie dice la verdad.</p></div>
 
-<div class="paso" id="caso-reserva" data-juega><h2>Un precio de salida</h2>
+<div class="paso" id="caso-reserva" data-juega data-voz="Quien vende puede fijar un precio de salida. Cada cuadro es una venta posible. Con sesenta pesos recibe más en promedio, aunque una de cada cuatro veces nadie compra."><h2>Un precio de salida</h2>
 <p>Quien vende puede fijar un mínimo. En dorado se paga la segunda postura y en rosa, el precio de salida. Los cuadros huecos son ventas que no ocurren.</p>
 <p>Con $60 recibe $47.78 en promedio, contra $30.56 si no fija ninguno. A cambio, una de cada cuatro veces se queda con el objeto.</p></div>
 
-<div class="paso" id="caso-sorteo" data-juega><h2>Un lugar se sortea</h2>
+<div class="paso" id="caso-sorteo" data-juega data-voz="Cuando un segundo lugar se sortea, perder también da algo, y ya no conviene decir la verdad. Si el precio toma en cuenta el sorteo, la verdad vuelve a convenir."><h2>Un lugar se sortea</h2>
 <p>Tres personas quieren entrar a un curso con dos lugares. Uno se subasta. El otro se sortea por $1 entre quienes perdieron. Perder también da algo, y a Ana ya no le conviene ofrecer los $60.</p>
 <enunciado tipo="res" titulo="El precio corregido"><p>Si quien gana paga $\tfrac12(o+1)$, la verdad vuelve a convenir. A quien valora el lugar justo en $o$ le da lo mismo ganar que perder:</p>
 $$o-\tfrac12(o+1)=\tfrac12(o-1)$$</enunciado></div>
@@ -331,17 +331,17 @@ $$o-\tfrac12(o+1)=\tfrac12(o-1)$$</enunciado></div>
 <label class="tira" data-en="1" hidden style="--c:var(--mP)">Cuota <input type="range" name="cuota" min="0" max="3" step="0.5" value="1"><output>1</output></label>
 <div class="tira dos-o-mas" data-en="2" hidden role="group" aria-label="Quién va primero"><button type="button" data-turno="0" aria-pressed="true">Primero Ana</button><button type="button" data-turno="1" aria-pressed="false">Primero Beto</button></div></div></div>
 <div class="pasos">
-<div class="paso" id="caso-compromiso" data-juega><h2>Una promesa que se cumple sola</h2>
+<div class="paso" id="caso-compromiso" data-juega data-voz="Ana publica un programa que hará lo mismo que haga Beto. Esa promesa borra dos casillas del dilema. Entre las dos que quedan, a Beto le conviene cooperar. Si la promesa se pudiera romper, todo volvería al principio."><h2>Una promesa que se cumple sola</h2>
 <p>En una cadena de bloques, Ana puede publicar un programa que haga lo mismo que haga Beto. No hay que creerle a ella. Basta con leer el programa.</p>
 <p>La promesa borra dos casillas del dilema. Entre las dos que quedan, a Beto le conviene cooperar. Si Ana pudiera arrepentirse, todo volvería al principio.</p>
 <enunciado tipo="def" id="eleccion-externa" titulo="Elección externa"><p>Dados dos juegos $\cG$ y $\cH$, el juego $\cG+\cH$ recibe una de dos señales y juega solo la rama que le corresponde. En el motor se escribe <code>+++</code>.</p></enunciado></div>
 
-<div class="paso" id="caso-extorsion" data-juega><h2>Una promesa con precio</h2>
+<div class="paso" id="caso-extorsion" data-juega data-voz="Quien escribe la promesa puede cobrar por ella. Mientras a Beto le quede al menos lo que tendría sin promesa, le conviene pagar. Ana pide justo ese límite y se queda con toda la ganancia."><h2>Una promesa con precio</h2>
 <p>Quien escribe el programa puede pedir algo a cambio. Ana coopera solo si Beto coopera y además le paga una cuota.</p>
 <p>Sin promesa, Beto ganaría 1. Mientras le quede al menos eso, le conviene pagar. Ana pide exactamente 1 y se queda con toda la ganancia de cooperar.</p>
 <enunciado tipo="ojo" titulo="Quién va primero"><p>Beto habría hecho lo mismo de haber llegado antes. Cuando hay promesas así, lo que se disputa es el turno.</p></enunciado></div>
 
-<div class="paso" id="caso-fila" data-juega><h2>El valor del turno</h2>
+<div class="paso" id="caso-fila" data-juega data-voz="En un fondo automático, quien cambia primero recibe mejor precio. Ir primero vale catorce fichas y media para cualquiera de los dos. Si el turno se vende, casi toda esa ventaja se la queda quien ordena la fila."><h2>El valor del turno</h2>
 <p>Un fondo con 100 fichas azules y 100 rojas cambia unas por otras sin que nadie lo atienda. Ana entrega 50 azules y Beto 40. Quien va primero recibe un mejor precio.</p>
 <enunciado tipo="def" id="producto-constante" titulo="Producto constante"><p>Si el fondo tiene $a$ fichas de un color y $b$ del otro, quien entrega $d$ de las primeras recibe</p>
 $$b-\frac{a\,b}{a+d}$$</enunciado>
@@ -370,25 +370,25 @@ $$b-\frac{a\,b}{a+d}$$</enunciado>
 <label class="tira" data-en="2" hidden style="--c:#fff">Riesgo <input type="range" name="quiebra" min="0" max="100" step="5" value="40"><output>40 %</output></label><label class="tira" data-en="2" hidden style="--c:#fff">Costo <input type="range" name="costo" min="1" max="5" step="0.5" value="2"><output>$2</output></label>
 <label class="tira" data-en="3" hidden style="--c:#fff">Ana <input type="range" name="ana" min="0" max="8" step="2" value="4"><output>4 %</output></label><label class="tira" data-en="3" hidden style="--c:#fff">Beto <input type="range" name="beto" min="0" max="8" step="2" value="6"><output>6 %</output></label></div></div>
 <div class="pasos">
-<div class="paso" id="caso-validadores" data-juega><h2>Votar con la mayoría</h2>
+<div class="paso" id="caso-validadores" data-juega data-voz="En una cadena de bloques cobra quien vota por el bloque que queda en la punta. Los dos votos por el cuatro son un equilibrio, y los dos por el cinco también. Cada quien vota por lo que cree que votará la otra persona."><h2>Votar con la mayoría</h2>
 <p>Una cadena de bloques crece por votos, y cobra quien vota por el bloque que queda en la punta. Aquí llegaron dos bloques y solo uno puede quedar. Votan Ana y Beto.</p>
 <p>Los dos votos por el 4 son un equilibrio. Los dos por el 5, que llegó tarde, también. No conviene votar por lo que uno cree correcto, sino por lo que cree que votará la otra persona.</p>
 <p>Por eso los protocolos fijan de antemano una regla para escoger la punta.</p></div>
 
-<div class="paso" id="caso-soborno" data-juega><h2>El precio de tres firmas</h2>
+<div class="paso" id="caso-soborno" data-juega data-voz="¿Cuánto costaría comprar las tres firmas que cuidan un puente? Cada firmante perdería su sueldo y la mitad de su depósito. El sistema aguanta mientras eso cueste al menos tanto como el botín."><h2>El precio de tres firmas</h2>
 <p>Un puente entre dos redes guarda $90 mil. Para sacarlos hacen falta tres firmas. Quien firma en falso pierde su sueldo, de $2 mil, y la mitad de su depósito.</p>
 <enunciado tipo="def" id="corrupcion" titulo="Costo de corrupción"><p>Con $n$ firmas, sueldo $w$, depósito $d$ y una parte $c$ del depósito como castigo, es</p>
 $$n\,(w+c\,d)$$
 <p>El sistema aguanta mientras ese costo sea al menos tan grande como el botín.</p></enunciado>
 <p>Con $90 mil adentro hace falta un depósito de $56 mil por firmante. Si lo guardado crece, el depósito tiene que crecer.</p></div>
 
-<div class="paso" id="caso-retiro" data-juega><h2>Sacar el dinero a tiempo</h2>
+<div class="paso" id="caso-retiro" data-juega data-voz="Con el dinero atrapado en una plataforma, salir es caro y quedarse es arriesgado. Si cada dólar de afuera cuesta dos de adentro, conviene salir cuando la quiebra tiene más de cincuenta por ciento de probabilidad."><h2>Sacar el dinero a tiempo</h2>
 <p>En noviembre de 2022 la plataforma FTX suspendió los retiros. Quedó una salida, comprar adentro otra moneda que sí se podía sacar, y cada dólar de afuera llegó a costar varios de adentro.</p>
 <enunciado tipo="prop" id="umbral" titulo="El umbral"><p>Si sacar un dólar cuesta $c$ y la quiebra ocurre con probabilidad $q$, a quien solo le importa el promedio le conviene salir cuando</p>
 $$q>1-\frac1c$$</enunciado>
 <p>La cuenta también se lee al revés. Quien paga $4 por cada dólar cree que la quiebra tiene al menos 75&nbsp;% de probabilidad.</p></div>
 
-<div class="paso" id="caso-veto" data-juega><h2>Quién carga con el veto</h2>
+<div class="paso" id="caso-veto" data-juega data-voz="Para frenar una propuesta dañina hay que bloquear diez por ciento de las fichas entre dos personas. Los equilibrios están en dorado. En cuatro de ellos se junta justo el diez. En el otro nadie bloquea nada y la propuesta pasa."><h2>Quién carga con el veto</h2>
 <p>En Lido, un servicio de depósitos, quienes participan pueden frenar una decisión dañina si entre todos bloquean 10&nbsp;% de las fichas. Ana y Beto tienen 8&nbsp;% cada quien. Bloquear cuesta, porque lo bloqueado deja de rendir.</p>
 <p>En dorado están los equilibrios. Cuatro juntan justo 10&nbsp;%, y a cada quien le conviene que la otra persona ponga más. En el quinto nadie bloquea nada y la propuesta pasa.</p>
 <enunciado tipo="ojo" titulo="Un equilibrio no es un buen resultado"><p>Solo dice que nadie puede mejorar por su cuenta. Si se movieran las dos personas a la vez, les iría mejor.</p></enunciado></div>
@@ -418,13 +418,13 @@ $$q>1-\frac1c$$</enunciado>
 <div class="mando"><div class="tira dos-o-mas" data-en="0" hidden role="group" aria-label="El billete que se revisa"><button type="button" data-copia="0" aria-pressed="false">Billete bueno</button><button type="button" data-copia="1" aria-pressed="true">Copia</button></div><button type="button" class="tira" data-en="0" data-revisar hidden>Revisar otra vez</button>
 <label class="tira" data-en="1" hidden style="--c:var(--mP)">Valor del billete <input type="range" name="valor" min="0" max="5" step="1" value="1"><output>$100</output></label></div></div>
 <div class="pasos">
-<div class="paso" id="caso-memorias" data-juega><h2>Un secreto o el otro</h2>
+<div class="paso" id="caso-memorias" data-juega data-voz="Este billete lleva memorias que se gastan al leerse. Cada una guarda dos secretos y entrega uno. Quien copia solo conoce la mitad, así que cada memoria que se abre lo descubre la mitad de las veces."><h2>Un secreto o el otro</h2>
 <p>Un billete digital es información, y la información se copia. Una propuesta de dinero cuántico lo evita con memorias que se gastan al leerse.</p>
 <enunciado tipo="def" id="memoria" titulo="Memoria de un solo uso"><p>Guarda dos secretos y entrega solo uno, el que se le pida. El otro se pierde.</p>
 $$(s_0,s_1)\longmapsto s_b$$</enunciado>
 <p>Quien quiere copiar tiene que leer, y consigue solo un secreto de cada par. Si le piden el otro, no sabe contestar. Con $k$ memorias abiertas al azar, una copia pasa con probabilidad $2^{-k}$.</p></div>
 
-<div class="paso" id="caso-billete" data-juega><h2>Cuántas memorias abrir</h2>
+<div class="paso" id="caso-billete" data-juega data-voz="Abrir memorias atrapa copias, pero también gasta el billete. Cada memoria duplica el marco. Cuando cubre todos los cuadros dorados, copiar ya no conviene."><h2>Cuántas memorias abrir</h2>
 <p>Abrir memorias atrapa copias y también gasta el billete. Si quien cobra anuncia cuántas abrirá siempre, y se puede comprobar, basta con que copiar no convenga.</p>
 <enunciado tipo="prop" id="revisar" titulo="La revisión que basta"><p>Si el billete vale $V$ y la multa es $M$, copiar no conviene cuando</p>
 $$2^k\ge 1+\frac VM$$</enunciado>
@@ -446,12 +446,12 @@ $$2^k\ge 1+\frac VM$$</enunciado>
 <div class="muro"><arte/><p class="cuenta" hidden></p>
 <div class="mando"><div class="tira dos-o-mas" data-en="0" hidden role="group" aria-label="El orden en que cobran Ana, Beto y Caro"><button type="button" data-orden="0" aria-pressed="true" aria-label="Ana, Beto, Caro">ABC</button><button type="button" data-orden="1" aria-pressed="false" aria-label="Ana, Caro, Beto">ACB</button><button type="button" data-orden="2" aria-pressed="false" aria-label="Beto, Ana, Caro">BAC</button><button type="button" data-orden="3" aria-pressed="false" aria-label="Beto, Caro, Ana">BCA</button><button type="button" data-orden="4" aria-pressed="false" aria-label="Caro, Ana, Beto">CAB</button><button type="button" data-orden="5" aria-pressed="false" aria-label="Caro, Beto, Ana">CBA</button></div></div></div>
 <div class="pasos">
-<div class="paso" id="caso-tanda" data-juega><h2>Una tanda de tres</h2>
+<div class="paso" id="caso-tanda" data-juega data-voz="En una tanda, quien ya cobró podría dejar de pagar. Solo la detiene la confianza que perdería. Por eso conviene que cobre primero quien más perdería al irse, y al final quien acaba de llegar."><h2>Una tanda de tres</h2>
 <p>Cada semana las tres personas ponen $100 y una se lleva los $300. No hay contrato ni banco. Quien ya cobró podría dejar de pagar, y solo la detiene la confianza que perdería.</p>
 <p>Para Ana esa confianza vale $250 y para Beto, $120. Caro acaba de llegar y no perdería nada.</p>
 <enunciado tipo="res" titulo="El orden que aguanta"><p>Cobra primero quien más perdería al irse, y al final quien acaba de entrar, cuando ya no debe nada.</p></enunciado></div>
 
-<div class="paso"><h2>De la pregunta al informe</h2>
+<div class="paso" data-voz="Todo análisis sigue el mismo recorrido. Una pregunta, un modelo, las estrategias, el informe y sus límites. Y antes de creerle al resultado, conviene hacer una prueba que debería fallar."><h2>De la pregunta al informe</h2>
 <p>Los análisis publicados siguen este recorrido. Casi nunca salen a la primera, y del informe se regresa varias veces al modelo.</p>
 <enunciado tipo="ojo" titulo="Antes de creerle al resultado"><p>Una prueba que debía fallar tiene que fallar. Una cuenta hecha a mano tiene que coincidir. Y conviene mover un poco los números inventados, para ver si la respuesta cambia.</p></enunciado></div>
 </div></section>
@@ -467,8 +467,48 @@ $$2^k\ge 1+\frac VM$$</enunciado>
 </caso>
 </programas>
 
+<demostraciones titulo="Con todo rigor">
+<p>Cada proposición de la página tiene aquí su demostración. Todas se siguen de las definiciones, sin más herramientas.</p>
+<demostracion de="cerradura" c="X"><p>En la [[secuencial]], $\fget_{\cA\seq\cB}$ recibe un par de $\tP\times\tPp$ y un valor de $\tX$, y entrega uno de $\tZ$. La función $\fput_{\cA\seq\cB}$ recibe además un valor de $\tT$ y entrega uno de $\tS\times(\tQ\times\tQp)$.</p>
+<p>Son las dos funciones que pide la [[lente-def]], con frontera izquierda $\lens{\tX}{\tS}$, frontera derecha $\lens{\tZ}{\tT}$ y parámetros $\lens{\tP\times\tPp}{\tQ\times\tQp}$.</p></demostracion>
+<demostracion de="asociativa" c="Y"><p>Sean $\xv$ lo que se observa, $w$ el pago que llega al final y $\pv$, $\pvp$ y $\htmlClass{tP}{p''}$ las tres estrategias. De las dos maneras se calcula, en este orden,</p>
+$$\begin{aligned}\yv&=\fget_{\cA}(\pv,\xv)\\ \zv&=\fget_{\cB}(\pvp,\yv)\\ (\tv,\htmlClass{tQ}{q''})&=\fput_{\cC}(\htmlClass{tP}{p''},\zv,w)\\ (\rv,\qvp)&=\fput_{\cB}(\pvp,\yv,\tv)\\ (\sv,\qv)&=\fput_{\cA}(\pv,\xv,\rv)\end{aligned}$$
+<p>La ida entrega $\fget_{\cC}(\htmlClass{tP}{p''},\zv)$ en los dos casos. El regreso entrega $\sv$ y las mismas tres recompensas, una vez como $((\qv,\qvp),\htmlClass{tQ}{q''})$ y otra como $(\qv,(\qvp,\htmlClass{tQ}{q''}))$.</p></demostracion>
+<demostracion de="dilema-lente" c="P"><p>La estrategia es $(a_1,a_2)$ y no hay nada que observar. Con la numeración de la [[secuencial]],</p>
+$$\begin{aligned}(a_1,a_2)&=\fget_{\cE\times\cE}\bigl((a_1,a_2),\ast\bigr)&&\mk{1}\\ \bigl(U(a_1,a_2),\ast\bigr)&=\fput_{\cF_U}\bigl(\ast,(a_1,a_2),\ast\bigr)&&\mk{2}\\ \bigl(\ast,U(a_1,a_2)\bigr)&=\fput_{\cE\times\cE}\bigl((a_1,a_2),\ast,U(a_1,a_2)\bigr)&&\mk{3}\end{aligned}$$
+<p>En ❶ y ❸ se usa la [[esquina]] en cada mitad, según la [[paralela]]. En ❷ se usa la [[coestado]]. La recompensa que sube es $U(a_1,a_2)$.</p></demostracion>
+<demostracion de="prop-nash" c="S"><p>Por la [[producto-nash]], el par $(\pv,\pvp)$ se acepta cuando, para toda $\htmlClass{tP}{d}$,</p>
+$$\begin{aligned}k(\pv,\pvp)_1&\ge k(\htmlClass{tP}{d},\pvp)_1\\ k(\pv,\pvp)_2&\ge k(\pv,\htmlClass{tP}{d})_2\end{aligned}$$
+<p>La primera desigualdad dice que la primera persona no gana más si cambia ella sola. La segunda dice lo mismo de la otra. Juntas son la [[nash]].</p></demostracion>
+<demostracion de="composicionalidad" c="R"><p>Sean $\cA$ y $\cB$ los lentes de $\cG$ y $\cH$, y $k$ la función de $\cG\seq\cH$ en $(\xv,\kappa)$. El futuro de $\cG$ es la función</p>
+$$\begin{aligned}\kappa_{\cG}(\yv)&=\rv,\ \text{donde}\\ (\rv,\cdot)&=\fput_{\cB}\bigl(\pvp,\yv,\kappa(\fget_{\cB}(\pvp,\yv))\bigr)\end{aligned}$$
+<p>Con $\pvp$ fija, los pasos ❶, ❷ y ❸ de la [[secuencial]] dan</p>
+$$\begin{aligned}k(\htmlClass{tP}{d},\pvp)_1&=\qv,\ \text{donde}\\ (\cdot,\qv)&=\fput_{\cA}\bigl(\htmlClass{tP}{d},\xv,\kappa_{\cG}(\fget_{\cA}(\htmlClass{tP}{d},\xv))\bigr)\end{aligned}$$
+<p>que es la función de $\cG$ en $(\xv,\kappa_{\cG})$. Con $\pv$ fija y $\yv=\fget_{\cA}(\pv,\xv)$,</p>
+$$\begin{aligned}k(\pv,\htmlClass{tP}{d})_2&=\qvp,\ \text{donde}\\ (\cdot,\qvp)&=\fput_{\cB}\bigl(\htmlClass{tP}{d},\yv,\kappa(\fget_{\cB}(\htmlClass{tP}{d},\yv))\bigr)\end{aligned}$$
+<p>que es la función de $\cH$ en $(\yv,\kappa)$. Las dos condiciones de la [[producto-nash]] son entonces las dos del enunciado.</p></demostracion>
+<demostracion de="bayes" c="Z"><p>Por definición, $\Pr(\theta\mid\xv)=\Pr(\theta,\xv)/\Pr(\xv)$ siempre que $\Pr(\xv)>0$. El numerador es $\Pr(\xv\mid\theta)\,\Pr(\theta)$.</p>
+<p>El denominador es la suma de esos mismos productos sobre todas las situaciones, porque cada vez que se observa $\xv$ ocurre exactamente una de ellas.</p></demostracion>
+<demostracion de="verdad" c="Q"><p>Hay tres casos. Si $\xv>o$, ganar deja $\xv-o>0$, que es lo más que se puede obtener, y con $\pv=\xv$ se gana.</p>
+<p>Si $\xv&lt;o$, ganar deja $\xv-o&lt;0$ y perder deja $0$. Con $\pv=\xv$ se pierde. Si $\xv=o$, todas las posturas dejan $0$.</p></demostracion>
+<demostracion de="umbral" c="T"><p>Cada dólar de adentro que se saca deja $1/c$ seguros. Cada dólar que se queda deja $1$ con probabilidad $1-q$ y nada con probabilidad $q$. En promedio deja $1-q$.</p>
+<p>La ganancia promedio es la suma de lo que deja cada dólar. Conviene sacarlos todos cuando $1/c>1-q$, es decir, cuando $q>1-1/c$.</p></demostracion>
+<demostracion de="revisar" c="N"><p>Quien copia conoce uno de los dos secretos de cada memoria, y se le pide uno al azar. Acierta con probabilidad $\tfrac12$ en cada una y, como se eligen por separado, en las $k$ con probabilidad $2^{-k}$. Su ganancia promedio es</p>
+$$V\,2^{-k}-M\,(1-2^{-k})$$
+<p>y deja de ser positiva cuando $V\le M\,(2^k-1)$, es decir, cuando $2^k\ge 1+V/M$.</p></demostracion>
+</demostraciones>
+
+<section class="sigue fuentes parada" id="de-donde"><h2>De dónde sale</h2>
+<ul>
+<li>D. Palombi. <a href="https://cybercat.institute/2024/04/22/open-games-bootcamp-i/" rel="noopener">Build Your Own Open Games Engine Bootcamp. Part I: Lenses</a>. CyberCat Institute, 2024. El punto de partida, con los lentes parametrizados y su código.</li>
+<li>N. Ghani, J. Hedges, V. Winschel y P. Zahn. <a href="https://arxiv.org/abs/1603.04641" rel="noopener">Compositional Game Theory</a>. LICS, 2018. Donde aparecen los juegos abiertos.</li>
+<li>J. Bolt, J. Hedges y P. Zahn. <a href="https://arxiv.org/abs/1910.03656" rel="noopener">Bayesian Open Games</a>. Compositionality 5(9), 2023. La teoría del motor con azar y creencias.</li>
+<li>M. Capucci, B. Gavranović, J. Hedges y E. F. Rischel. <a href="https://arxiv.org/abs/2105.06332" rel="noopener">Towards Foundations of Categorical Cybernetics</a>. 2021. Los parámetros y las selecciones como parte de una misma construcción.</li>
+<li>W. Vickrey. <em>Counterspeculation, Auctions, and Competitive Sealed Tenders</em>. Journal of Finance 16(1), 1961. La subasta de segundo precio.</li>
+</ul>
+<p>La lista completa está en las <a href="./curso/#fuentes">fuentes del curso</a>, que desarrolla cada tema con más calma, en 47 lecciones con ejercicios.</p></section>
 </main>
-<footer class="pie parada"><p><b>Juegos abiertos desde cero</b> Un recorrido de NeoCats, a partir de su presentación y del <a href="https://cybercat.institute/2024/04/22/open-games-bootcamp-i/" rel="noopener">bootcamp de Daniele Palombi</a> en el CyberCat Institute.</p>
+<footer class="pie parada"><p><b>Juegos abiertos desde cero</b> Un recorrido de NeoCats, a partir de su presentación y del <a href="https://cybercat.institute/2024/04/22/open-games-bootcamp-i/" rel="noopener">bootcamp de Daniele Palombi</a> en el CyberCat Institute. La voz la genera una máquina, con Supertonic 3.</p>
 <p><a href="./curso/">Curso completo, con 47 lecciones</a> <a href="./presentacion.pdf">Las 43 diapositivas</a> <a href="{{repo}}" rel="noopener">Código en GitHub</a></p></footer>
 <datos/>
 <script>{const va=()=>{const h=location.hash.slice(1);if(h&&!document.getElementById(decodeURIComponent(h)))location.replace('./curso/'+location.hash)};va();addEventListener('hashchange',va)}</script>
