@@ -4,11 +4,13 @@
 //   <enunciado tipo id titulo>   un cuadro de color: def definición, prop proposición, ope operación, res resultado, ojo advertencia
 //   [[id]]          el nombre de un enunciado, con su enlace
 //   <arte/>         el dibujo del muro, en su primer cuadro
+//   <programa id>   un programa de programas/, con su editor y su consola
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {empaca} from '../curso/empacar.mjs';
 import {mates,junta,esc} from '../curso/marcado.mjs';
+import {icono,editor,consola,acciones,buscada,json} from '../curso/programa.mjs';
 import {colorear,ventana} from '../curso/componentes/colores.js';
 import {fondo,frente,VACIA,HABLA} from '../curso/componentes/juega.js';
 import {figuras} from './componentes/figuras.js';
@@ -18,10 +20,7 @@ process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const SITIO='https://navanibautista.github.io/juegos-abiertos-desde-cero/',REPO='https://github.com/NavaniBautista/juegos-abiertos-desde-cero',docs='../docs/';
 const lee=f=>readFileSync(f,'utf8'),sello=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
 const llano=s=>s.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&').replaceAll('&nbsp;',' ');
-const trazo=(n,d)=>`<svg class="icono ${n}" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">${d}</svg>`;
-const piezas={sitio:SITIO,repo:REPO,
- luna:trazo('luna','<path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/>'),
- sol:trazo('sol','<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4m0 14.2v2.4M2.5 12h2.4m14.2 0h2.4M5.3 5.3 7 7m10 10 1.7 1.7m0-13.4L17 7M7 17l-1.7 1.7"/>')};
+const piezas={sitio:SITIO,repo:REPO,luna:icono('luna'),sol:icono('sol')};
 
 // ---------- Texto ----------
 const marca=n=>`<span class="marca">${n}</span>`;
@@ -54,14 +53,32 @@ for(const [k,v] of Object.entries(piezas))s=s.replaceAll(`{{${k}}}`,v);
 s=s.replace(/(<section class="(?:portada|escena)"[^>]*data-figura="(\w+)"[^>]*>)([\s\S]*?)(?=<\/section>)/g,(_,abre,n,dentro)=>{
  const f=figuras[n];if(!f)throw Error('No hay un muro que se llame '+n);
  const pasos=(dentro.match(/<div class="paso"/g)||[]).length;if(pasos&&pasos!==f.pasos.length)throw Error(`El muro ${n} tiene ${f.pasos.length} pasos y el texto ${pasos}`);
- return abre+dentro.replace('<arte/>',()=>`<svg viewBox="0 0 1000 1000"${f.lado?` preserveAspectRatio="${f.lado}"`:''} role="img" aria-label="${esc(f.alt)}">${f.defs?`<defs>${f.defs}</defs>`:''}<g class="arte">${f.dibuja(estados(f)[0])}</g></svg>`);
+ return abre+dentro.replace('<arte/>',()=>`<svg viewBox="0 0 1000 1000"${f.lado?` preserveAspectRatio="${f.lado}"`:''} role="img" aria-label="${esc(f.alt)}">${f.defs?`<defs>${f.defs}</defs>`:''}<g class="dibujo">${f.dibuja(estados(f)[0])}</g></svg>`);
 });
 s=s.replace('<cuartos/>',()=>`<div class="sala" role="img" aria-label="Dos cuartos separados. En el del jugador 1 hay una chica de coletas turquesa. En el del jugador 2, un hombre de lentes redondos que fuma."><div class="fondo">${fondo(VACIA)}</div><div class="frente">${frente(VACIA,HABLA.usted.nombres)}</div></div>`);
 s=s.replace(/<codigo en="(\d+)" titulo="([^"]+)">([\s\S]*?)<\/codigo>/g,(_,n,t,c)=>`<div class="tablilla" data-ver="${n}">${ventana(llano(c),{titulo:t})}</div>`);
 s=enunciados(s);
+// ---------- Programas ----------
+// Un comentario que cita un enunciado tiene que citar el que es: «Definición 3 (Lente parametrizado)».
+const titulos=Object.fromEntries([...s.matchAll(/<b>((?:Definición|Proposición) \d+) \(([^)]+)\)\.<\/b>|<h3>(Definición \d+)\. ([^<$]+)/g)].map(m=>[m[1]||m[3],(m[2]||m[4]).trim()]));
+const salidas=JSON.parse(lee('programas/salidas.json')),talleres={};let programas=0;
+s=s.replace(/<programa id="([\w-]+)"(?: pruebas="([^"]*)")?>([\s\S]*?)<\/programa>/g,(_,id,pruebas,dentro)=>{
+ const codigo=lee(`programas/${id}.hs`).replace(/\n+$/,''),num=++programas,esperado=salidas[id];if(esperado===undefined)throw Error('Falta la salida de '+id+'. Corre npm run anotar');
+ for(const [,cita,titulo] of codigo.matchAll(/^-- ((?:Definición|Proposición) \d+)(?: \(([^)]+)\)|\. ([^.\n]+))/gm))if(!titulos[cita]||titulo&&titulos[cita]!==titulo)throw Error(`${id}.hs cita «${cita}${titulo?` (${titulo})`:''}» y en la página es «${titulos[cita]}»`);
+ const renglones=codigo.split('\n').filter(l=>l.trim()&&!/^\s*--|^\{-#|^module /.test(l)).length;
+ talleres[id]={solucion:codigo,esperado,archivo:id+'.hs',antes:[],despues:[]};
+ return `<section class="programa parada" id="programa-${id}" data-taller="${id}"><div class="explica">${dentro.trim().replaceAll('{{renglones}}',renglones)}${acciones(false)}
+${consola(id,pruebas?llano(pruebas).split(' // '):[])}
+${buscada(esperado,false,['La salida esperada','El programa da la salida esperada.'])}</div>
+${editor(codigo,num)}</section>`;
+});
+const motor={};
+s=s.replace('<datos/>',()=>`<script type="application/json" id="datos-talleres">${json(talleres)}</script>
+<script type="application/json" id="datos-motor">${json(motor)}</script>
+<script type="text/plain" id="obrero">${lee('../curso/componentes/obrero.js').replaceAll('</','<\\/')}</script>`);
 s=s.replace(/\[\[([\w-]+)\]\]/g,(_,id)=>{if(!nombres[id])throw Error('No existe el enunciado '+id);return `<a href="#${id}">${nombres[id].replace(/^./,c=>c.toLowerCase())}</a>`});
 // Se traduce el texto que está entre etiquetas. Los guiones, los dibujos y el código ya escrito se quedan como están.
-s=s.split(/(<(?:script|style|pre|svg|title)\b[\s\S]*?<\/(?:script|style|pre|svg|title)>)/).map((x,i)=>i%2?x:x.split(/(<[^>]+>)/).map((y,j)=>j%2?y:texto(y)).join('')).join('');
+s=s.split(/(<(?:script|style|pre|svg|title|textarea|button type="button" class="prueba")\b[\s\S]*?<\/(?:script|style|pre|svg|title|textarea|button)>)/).map((x,i)=>i%2?x:x.split(/(<[^>]+>)/).map((y,j)=>j%2?y:texto(y)).join('')).join('');
 for(const [,id] of s.matchAll(/href="#([^"]+)"/g))if(!s.includes(` id="${id}"`))throw Error('Falta #'+id);
 
 mkdirSync(docs+'js',{recursive:true});

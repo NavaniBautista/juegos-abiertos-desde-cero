@@ -26,7 +26,7 @@ export function en({a={},ventana={}},de,u){
 
 // Enciende el muro de una sección. Devuelve lo que la página necesita para manejarlo.
 export function enciende(el,def){
- const arte=el.querySelector('.muro .arte'),cuenta=el.querySelector('.cuenta'),mandos=[...el.querySelectorAll('.muro [data-en]')],tablillas=[...el.querySelectorAll('.muro [data-ver]')],fin=estados(def);
+ const arte=el.querySelector('.muro .dibujo'),cuenta=el.querySelector('.cuenta'),mandos=[...el.querySelectorAll('.muro [data-en]')],tablillas=[...el.querySelectorAll('.muro [data-ver]')],fin=estados(def);
  let k=0,S=fin[0],marcha=null,req=0,ult=0,visible=false,estrenado=false,escrito=def.dibuja(fin[0]),leido='';
  const vivo=()=>visible&&!calma?.matches&&Boolean(def.pasos[k].vivo);
  function pinta(){
@@ -57,11 +57,13 @@ export function enciende(el,def){
  }
  // Lo que mueve la persona, o un regreso: todo va directo a su lugar.
  function pon(parche,ms=160,luego){const de=S,q=Object.keys(parche).filter(x=>x!=='reloj');corre(ms,u=>Object.fromEntries(q.map(x=>[x,mezclar(de[x],parche[x],suave(u))])),luego);if(calma?.matches)late(performance.now())}
+ // Pone algo de golpe y de ahí corre parejo hasta su final. Es lo que hace un botón que vuelve a jugar.
+ const lleva=(ya,parche,ms)=>{S={...S,...ya};const de=S;corre(ms,u=>Object.fromEntries(Object.keys(parche).map(x=>[x,mezclar(de[x],parche[x],u)])))};
  function mira(v){
   visible=v;if(v&&!estrenado){estrenado=true;if(k===0&&def.pasos[0].a&&!calma?.matches){S={...def.inicio};anda(0,S)}}
   sigue();
  }
- const yo={el,paso,pon,mira,pinta,repite:()=>{const i=k;S={...S,...(i?fin[i-1]:def.inicio),...('reloj' in S?{reloj:S.reloj}:{})};anda(i,S)},get S(){return S},get k(){return k}};
+ const yo={el,paso,pon,lleva,mira,pinta,repite:()=>{const i=k;S={...S,...(i?fin[i-1]:def.inicio),...('reloj' in S?{reloj:S.reloj}:{})};anda(i,S)},get S(){return S},get k(){return k}};
  enseña();def.alEncender?.(yo,el);pinta();
  return yo;
 }

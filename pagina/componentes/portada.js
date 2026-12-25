@@ -3,7 +3,7 @@ import {K,op,fase,entre,dice,banda,corre,cuadro,caja,pesos,uno} from './trazos.j
 import {cables,cafe} from './lente.js';
 
 export const MARGENES=13;                               // de $0 a $12
-const CY=560,L=350,D=184,C=cables({cy:CY,l:L,d:D}),G=74,A=CY-D/2,B=CY+D/2,I=500-D/2,J=500+D/2;
+const CY=560,L=350,D=184,C=cables({cy:CY,l:L,d:D}),G=12,A=CY-D/2,B=CY+D/2,I=500-D/2,J=500+D/2;
 const sitio={X:[96,A],S:[96,B],Y:[904,A],R:[904,B],P:[I,150],Q:[J,150]};
 const papel={X:['costo',96,A-92],S:['pedido',96,B+116],Y:['precio',904,A-92],R:['tazas',904,B+116],P:['margen',I-84,165],Q:['ganancia',J+94,165]};
 // Una vuelta dura 6 segundos: bajan el margen y el costo, sale el precio, vuelven las tazas, salen el pedido y la ganancia.
@@ -17,7 +17,7 @@ export const portada={
   const v=cafe({p:Math.round(p),x}),t=reloj%VUELTA,vale={X:pesos(v.x),S:v.s,Y:pesos(v.y),R:v.r,P:pesos(v.p),Q:pesos(v.q)};
   const luz=Math.max(entre(1-Math.abs(t-1.5)/.35),entre(1-Math.abs(t-4.3)/.35));
   return ['S','X','Y','R','P','Q'].map(T=>banda(T,C[T],{g:G})).join('')
-   +['S','X','Y','R','P','Q'].map(T=>{const [a,b]=HORA[T],ps=C[T],corto=T==='X'?[[-240,ps[0][1]],ps[1]]:T==='S'?[ps[0],[-240,ps[1][1]]]:T==='Y'?[ps[0],[1240,ps[1][1]]]:T==='R'?[[1240,ps[0][1]],ps[1]]:T==='P'?[[ps[0][0],-60],ps[1]]:[ps[0],[ps[1][0],-60]];return corre(corto,(t-a)/(b-a),{g:G})}).join('')
+   +['S','X','Y','R','P','Q'].map(T=>{const [a,b]=HORA[T],ps=C[T],corto=T==='X'?[[-240,ps[0][1]],ps[1]]:T==='S'?[ps[0],[-240,ps[1][1]]]:T==='Y'?[ps[0],[1240,ps[1][1]]]:T==='R'?[[1240,ps[0][1]],ps[1]]:T==='P'?[[ps[0][0],-60],ps[1]]:[ps[0],[ps[1][0],-60]];return corre(T,corto,(t-a)/(b-a),{g:G})}).join('')
    +caja(500-L/2,CY-L/2,L,L,{letra:'A',t:230,g:7+5*luz})
    +Object.entries(sitio).map(([T,[a,b]])=>cuadro(a,b,T,vale[T],{l:126})).join('')
    +Object.entries(papel).map(([T,[s,a,b]])=>dice(a,b,s,{t:43,color:K.blanco,peso:600,ancla:T==='P'?'end':T==='Q'?'start':'middle'})).join('');

@@ -9,10 +9,10 @@ const X0=170,Y0=198,C=336,PASO=C+72,ORILLA=13,M=(C-2*ORILLA)/448;
 const TX=176,TY=190,LADO=652;                                  // la tabla de n jugadores
 const CUARTO=[6,236],TECHO=26,ALTO=194,ANCHO=218;               // los dos cuartos del juego, en su dibujo de 460 por 268
 export const cuartosDefs=CUARTO.map((x,i)=>`<clipPath id="cuarto-muro-${i}"><rect x="${x}" y="${TECHO}" width="${ANCHO}" height="${ALTO}" rx="8"/></clipPath>`).join('');
-// Un cuarto con su persona, tantas barras como años y la puerta abierta de quien sale libre.
-export function cuarto(i,anos){
+// Un cuarto con su persona, tantas barras como años y la puerta abierta de quien sale libre. u: qué tanto llegó la sentencia.
+export function cuarto(i,anos,u=1){
  const {dibujo,x,y,k,mide:[w,h]}=GENTE[i],a=CUARTO[i];
- return `<g clip-path="url(#cuarto-muro-${i})">${rect(a,TECHO,ANCHO,ALTO,K.niebla)}${anos===0?forma([[a,TECHO],[a+54,TECHO],[a+118,TECHO+ALTO],[a,TECHO+ALTO]],K.Ss)+rect(a,TECHO,8,ALTO,K.S):''}<image href="${SITIO.raiz+dibujo}" x="${x}" y="${y}" width="${n2(w*k)}" height="${n2(h*k)}"/>${anos>0?reja(a,anos,1):''}</g>`;
+ return `<g clip-path="url(#cuarto-muro-${i})">${rect(a,TECHO,ANCHO,ALTO,K.niebla)}${anos===0?op(u,forma([[a,TECHO],[a+54,TECHO],[a+118,TECHO+ALTO],[a,TECHO+ALTO]],K.Ss)+rect(a,TECHO,8,ALTO,K.S)):''}<image href="${SITIO.raiz+dibujo}" x="${x}" y="${y}" width="${n2(w*k)}" height="${n2(h*k)}"/>${anos>0?reja(a,anos,u):''}</g>`;
 }
 // Los pagos son años perdidos, por eso van en negativo.
 const pago=(a,b)=>condena(a,b)?'–'+condena(a,b):'0';
@@ -59,7 +59,7 @@ function zoom(c){
 }
 function cajas(u){
  const e=fase(u,0,.45),v=fase(u,.35,.8),w=fase(u,.6,1),x=mezcla(-420,66,e),L=262,Y=[178,560];
- return [0,1].map(i=>banda('Y',[[x+L,Y[i]+66],[650,Y[i]+66]],{g:46,u:v})+banda('R',[[650,Y[i]+196],[x+L,Y[i]+196]],{g:46,u:w})
+ return [0,1].map(i=>banda('Y',[[x+L,Y[i]+66],[641,Y[i]+66]],{g:11,u:v})+banda('R',[[650,Y[i]+196],[x+L+9,Y[i]+196]],{g:11,u:w})
    +sombra(x,Y[i],L,L,{r:14})+rect(x,Y[i],L,L,K.niebla,{r:14})+`<svg x="${n2(x+5)}" y="${Y[i]+5}" width="${L-10}" height="${L-10}" viewBox="${CUARTO[i]+(i?26:0)} ${TECHO} 194 194" preserveAspectRatio="xMidYMid slice"><image href="${SITIO.raiz+GENTE[i].dibujo}" x="${GENTE[i].x}" y="${GENTE[i].y}" width="${n2(GENTE[i].mide[0]*GENTE[i].k)}" height="${n2(GENTE[i].mide[1]*GENTE[i].k)}"/></svg>`+rect(x,Y[i],L,L,'none',{s:K.tinta,g:8,r:14})
    +rect(x-14,Y[i]-20,98,74,K.tinta)+signo(x+35,Y[i]+32,'J_'+(i+1),{t:54,color:K.blanco})
    +op(fase(v,.7,1),cuadro(490,Y[i]+66,'Y','Y_'+(i+1),{l:88,c:'mi'}))+op(fase(w,.7,1),cuadro(490,Y[i]+196,'R','R_'+(i+1),{l:88,c:'mi'}))).join('')
@@ -99,7 +99,7 @@ export const dilema={
   return k===2?[1,'equilibrio de Nash']:[4,'desenlaces'];
  },
  alEncender(yo,el){
-  const juego=el.querySelector('.juego'),sala=juego.querySelector('.sala'),arte=el.querySelector('.muro .arte'),barra=el.querySelector('input[name=jugadores]');
+  const juego=el.querySelector('.juego'),sala=juego.querySelector('.sala'),arte=el.querySelector('.muro .dibujo'),barra=el.querySelector('input[name=jugadores]');
   jugar({habla:HABLA.usted,alTerminar:(a,b)=>{camara.ultima=[a,b]}});
   this.alPasar=k=>{
    if(k===1){const m=arte.getScreenCTM()?.inverse(),r=sala.getBoundingClientRect();if(m&&r.width){camara.x=r.left*m.a+m.e;camara.y=r.top*m.d+m.f;camara.ancho=r.width*m.a}}

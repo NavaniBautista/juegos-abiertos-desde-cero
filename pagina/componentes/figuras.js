@@ -2,4 +2,6 @@
 import {portada} from './portada.js';
 import {dilema} from './dilema.js';
 import {lente} from './lente.js';
-export const figuras={portada,dilema,lente};
+import {componer} from './componer.js';
+import {armar} from './armar.js';
+export const figuras={portada,dilema,lente,componer,armar};

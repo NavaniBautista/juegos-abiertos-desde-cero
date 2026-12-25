@@ -253,25 +253,26 @@ const sombra=(x,y,w,h,{dx=13,dy=15,r=0,o=.3}={})=>rect(x+dx,y+dy,w,h,SOMBRA,{r,m
 // Una hoja blanca sobre el muro.
 const hoja=(x,y,w,h,{f=K.blanco,r=0,dx=13,dy=15}={})=>w<=0||h<=0?'':sombra(x,y,w,h,{dx,dy,r})+rect(x,y,w,h,f,{r});
 
-// ---------- Bandas ----------
-// Un cable es una tira de color con orilla blanca, así se lee sobre cualquier muro y se nota cuál pasa por encima.
-// de y u: el tramo que se ve, de 0 a 1. punta: cuánto se nota la flecha.
+// ---------- Cables ----------
+// Un cable es una línea de color con orilla blanca, así se lee sobre cualquier muro y se nota cuál pasa por encima.
+// de y u: el tramo que se ve, de 0 a 1. punta: de qué tamaño es la flecha. r: qué tan redonda es la vuelta.
+const GRUESO=10;
 const filo=(x,y,a,b,k)=>{const p=(u,h)=>[x+u*Math.cos(a)-h*Math.sin(a),y+u*Math.sin(a)+h*Math.cos(a)];return [p(0,0),p(-k,b),p(-k,-b)]};
-function banda(T,ps,{g=44,de=0,u=1,punta=true,r=g*1.25,orilla=g*.12,color,o=1}={}){
+function banda(T,ps,{g=GRUESO,de=0,u=1,punta=1,r=46,orilla=2+g*.13,color,o=1}={}){
  if(u<=de||o<=.004)return '';
- const c=camino(ps,r),L=c.largo,k=punta?Math.min(g*.92,(u-de)*L):0,b=k*.98,col=color||K[T],w=orilla;
- const cuerpo=(q=0)=>tramo(c,de,Math.max(de+1e-4,u-k*(1-q)*.9/L)),[x,y,a]=sobre(c,u),dx=Math.cos(a),dy=Math.sin(a);
+ const c=camino(ps,r),L=c.largo,k=punta?Math.min((8+g*2.1)*punta,(u-de)*L):0,b=k*.54,col=color||K[T],w=orilla;
+ const cuerpo=tramo(c,de,Math.max(de+1e-4,u-k*.8/L)),[x,y,a]=sobre(c,u),dx=Math.cos(a),dy=Math.sin(a);
  // La orilla de la punta es la misma punta, más grande: así sus esquinas quedan filosas.
- const s=(w?linea(cuerpo(),K.blanco,g+2*w)+(k?forma(filo(x+dx*w*1.42,y+dy*w*1.42,a,b+w*2.42,k+w*2.42),K.blanco):''):'')+linea(cuerpo(),col,g)+(k?forma(filo(x,y,a,b,k),col):'');
+ const s=(w?linea(cuerpo,K.blanco,g+2*w)+(k?forma(filo(x+dx*w*1.6,y+dy*w*1.6,a,b+w*2.1,k+w*2.6),K.blanco):''):'')+linea(cuerpo,col,g)+(k?forma(filo(x,y,a,b,k),col):'');
  return op(o,s);
 }
-// Tres cheurones que corren por una banda y dicen hacia dónde va lo que lleva. u: qué tanto han avanzado.
-function corre(ps,u,{g=44,r=g*1.25,n=3,color=K.blanco}={}){
+// Lo que viaja por un cable es un cuadro de su mismo color. u: qué tanto ha avanzado.
+function corre(T,ps,u,{g=GRUESO,r=46,color}={}){
  if(u<=0||u>=1)return '';
- const c=camino(ps,r),L=c.largo,paso=g*.62/L,viva=Math.min(1,u/.12,(1-u)/.12);
- return Array.from({length:n},(_,i)=>{const v=u-i*paso;if(v<=0||v>=1)return '';const [x,y,a]=sobre(c,v),h=g*.26,p=(b,q)=>[x+b*Math.cos(a)-q*Math.sin(a),y+b*Math.sin(a)+q*Math.cos(a)];return `<path d="${d([p(-h*.7,-h),p(h*.5,0),p(-h*.7,h)])}" fill="none" stroke="${color}" stroke-width="${n2(g*.15)}" opacity="${n2(viva*(1-i*.3))}"/>`}).join('');
+ const [x,y]=sobre(camino(ps,r),suave(u)),l=14+g*1.5;
+ return op(Math.min(1,u/.08,(1-u)/.08),rect(x-l/2,y-l/2,l,l,color||K[T],{s:K.blanco,g:5}));
 }
-const copia=(x,y,T,{r=17,o=1}={})=>op(o,punto(x,y,r,K[T],{s:K.blanco,g:6}));
+const copia=(x,y,T,{r=11,o=1}={})=>op(o,punto(x,y,r,K[T],{s:K.blanco,g:5}));
 
 // ---------- Cuadros de colores ----------
 // El valor que va por un cable. Con letras largas el cuadro se ensancha.
@@ -282,6 +283,13 @@ function cuadro(x,y,T,s,{l=96,t=l*.52,e=1,o=1,c='rm',f,color}={}){
  return op(o,mover(x,y,sombra(-w/2,-l/2,w,l,{dx:7,dy:9})+rect(-w/2,-l/2,w,l,f||K[T],{s:K.blanco,g:l*.055})+(c==='mi'?signo(0,t*.31,s,{t:t*1.16,color:color||encima(T)}):dice(0,t*.35,s,{t,c,peso:c==='rm'?700:'',color:color||encima(T)})),e));
 }
 
+// El mismo cuadro antes y después de que pase algo por su cable: primero lleva una letra y luego un valor. v va de 0 a 1.
+function losa(x,y,T,letra,vale,v,{l=82,o=1,e=1,color}={}){
+ if(v<=0)return cuadro(x,y,T,letra,{l,o,e,c:'mi',color});if(v>=1)return cuadro(x,y,T,vale,{l,o,e,color});
+ const w=mezcla(l,Math.max(l,largo(vale,l*.52)+l*.42),v),t=l*.52,tinta=color||encima(T);
+ return op(o,mover(x,y,sombra(-w/2,-l/2,w,l,{dx:7,dy:9})+rect(-w/2,-l/2,w,l,K[T],{s:K.blanco,g:l*.055})+op(1-v*2,signo(0,t*.31,letra,{t:t*1.16,color:tinta}))+op(v*2-1,dice(0,t*.35,vale,{t,c:'rm',peso:700,color:tinta})),e*(1+.14*Math.sin(Math.PI*v))));
+}
+
 // ---------- Cajas ----------
 // La caja de un lente. letra: su nombre caligráfico. fn: el nombre de una función.
 function caja(x,y,w,h,{letra='',fn='',nombre='',t,g=7,r=14,f=K.blanco,dx=13,dy=15,color=K.tinta,mas='',sin=false}={}){
@@ -290,7 +298,7 @@ function caja(x,y,w,h,{letra='',fn='',nombre='',t,g=7,r=14,f=K.blanco,dx=13,dy=1
   +(letra?dice(cx-k*.06,cy+k*.33,letra,{t:k,c:'ms',color}):'')+(fn?dice(cx,cy+k*.33,fn,{t:k,c:'mf',color}):'')+(nombre?numero(cx,cy+k*.35,nombre,{t:k,color}):'')+mas;
 }
 
-return {K,LEJOS,encima,dice,numero,signo,renglon,rect,punto,trazo,linea,forma,sombra,hoja,banda,corre,copia,largo,cuadro,caja,n2,xml,entre,mezcla,suave,fase,op,mover,camino,sobre,tramo,ancho,viaje,sale,pulso,veces,junta,cifra,pesos,uno,cual};
+return {K,LEJOS,encima,dice,numero,signo,renglon,rect,punto,trazo,linea,forma,sombra,hoja,GRUESO,banda,corre,copia,largo,cuadro,losa,caja,n2,xml,entre,mezcla,suave,fase,op,mover,camino,sobre,tramo,ancho,viaje,sale,pulso,veces,junta,cifra,pesos,uno,cual};
 })();
 const m_pagina_componentes_lente_js=(()=>{
 // El lente parametrizado: seis cables y dos funciones. Primero cerrado, con los números de una cafetería, y luego abierto.
@@ -300,17 +308,19 @@ const {K,LEJOS,n2,fase,suave,mezcla,entre,op,mover,dice,numero,signo,renglon,rec
 const demanda=y=>Math.max(0,29-2*y);
 const cafe=({p,x})=>{const y=p+x,r=demanda(y);return {p,x,y,r,s:r,q:p*r}};
 
+// La punta de una flecha se queda a esta distancia de la caja, para que su orilla no la corte.
+const AIRE=9;
 // Por dónde va cada cable de una caja cerrada. l es su lado y d, la distancia entre los dos cables de un mismo lado.
 function cables({cx=500,cy=500,l=300,d=150,x0=-LEJOS,x1=1000+LEJOS,y0=-LEJOS}={}){
- const h=l/2,m=d/2;
- return {X:[[x0,cy-m],[cx-h,cy-m]],Y:[[cx+h,cy-m],[x1,cy-m]],R:[[x1,cy+m],[cx+h,cy+m]],S:[[cx-h,cy+m],[x0,cy+m]],P:[[cx-m,y0],[cx-m,cy-h]],Q:[[cx+m,cy-h],[cx+m,y0]]};
+ const h=l/2,m=d/2,k=h+AIRE;
+ return {X:[[x0,cy-m],[cx-k,cy-m]],Y:[[cx+h,cy-m],[x1,cy-m]],R:[[x1,cy+m],[cx+k,cy+m]],S:[[cx-h,cy+m],[x0,cy+m]],P:[[cx-m,y0],[cx-m,cy-k]],Q:[[cx+m,cy-h],[cx+m,y0]]};
 }
 
 const ORDEN=['S','R','X','Y','P','Q'];
 // La caja cerrada y la caja abierta: lo mismo, con los cables en otro lugar.
-const CIERRA={caja:[340,395,320,320],g:60,ps:cables({cy:555,l:320,d:180}),fin:{X:[92,465],S:[92,645],Y:[908,465],R:[908,645],P:[410,96],Q:[590,96]}};
-const ABRE={caja:[170,250,660,630],g:34,ps:{P:[[415,-LEJOS],[415,355]],X:[[-LEJOS,420],[340,420]],Y:[[540,420],[1000+LEJOS,420]],R:[[1000+LEJOS,725],[685,725]],S:[[435,765],[-LEJOS,765]],Q:[[655,650],[655,-LEJOS]]},fin:{X:[76,420],S:[76,765],Y:[924,420],R:[924,725],P:[415,96],Q:[655,96]}};
-const ADENTRO={P:[[415,300],[600,300],[600,650]],X:[[245,420],[245,690],[435,690]]};
+const CIERRA={caja:[340,395,320,320],g:11,ps:cables({cy:555,l:320,d:180}),fin:{X:[92,465],S:[92,645],Y:[908,465],R:[908,645],P:[410,96],Q:[590,96]}};
+const ABRE={caja:[170,212,660,606],g:9,ps:{P:[[415,-LEJOS],[415,307]],X:[[-LEJOS,380],[332,380]],Y:[[540,380],[1000+LEJOS,380]],R:[[1000+LEJOS,670],[693,670]],S:[[435,710],[-LEJOS,710]],Q:[[655,595],[655,-LEJOS]]},fin:{X:[76,380],S:[76,710],Y:[924,380],R:[924,670],P:[415,96],Q:[655,96]}};
+const ADENTRO={P:[[415,262],[600,262],[600,587]],X:[[245,380],[245,635],[427,635]]};
 const QUIETO={X:[238,465],S:[238,645],Y:[762,465],R:[762,645],P:[410,262],Q:[590,262]};   // donde descansa un valor junto a la caja
 const PAPEL={X:'observa',Y:'actúa',R:'recibe',S:'devuelve',P:'estrategia',Q:'recompensa'},OFICIO={X:'costo',Y:'precio',R:'tazas',S:'pedido',P:'margen',Q:'ganancia'};
 const LADO={X:-1,Y:-1,R:1,S:1};
@@ -349,15 +359,15 @@ const lente={
   const brilla=Math.max(fase(ida,.36,.42)*(1-fase(ida,.5,.6)),fase(vuelta,.33,.39)*(1-fase(vuelta,.47,.57)));
   if(brilla>0)s+=op(brilla,rect(bx+12,by+12,bw-24,bh-24,ida>0&&vuelta<=0?K.Ys:K.Qs,{r:8}));
   const nombre=1-Math.max(va,vuelve),aA=entre(a/.5);
-  s+=op(nombre,dice(mezcla(490,236,aA),mezcla(622,345,aA),'A',{t:mezcla(208,92,aA),c:'ms'}))+op(va,dice(500,583,'get',{t:126,c:'mf'}))+op(vuelve,dice(500,583,'put',{t:126,c:'mf'}));
+  s+=op(nombre,dice(mezcla(490,236,aA),mezcla(622,306,aA),'A',{t:mezcla(208,92,aA),c:'ms'}))+op(va,dice(500,583,'get',{t:126,c:'mf'}))+op(vuelve,dice(500,583,'put',{t:126,c:'mf'}));
   if(a>0){
    const o=fase(a,.55,1),dos=(x,y,w,h,fn,f)=>sombra(x,y,w,h,{dx:8,dy:9,r:10})+rect(x,y,w,h,K.blanco,{s:K.tinta,g:7,r:10})+op(1-dentro,dice(x+w/2,y+h/2+20,fn,{t:70,c:'mf'}))+op(dentro,f(x+w/2,y+h/2+16));
-   s+=op(o,dos(340,355,200,130,'get',(x,y)=>renglon(x,y,[['p','mi','Pt'],[' + ','mr'],['x','mi','Xt']],{t:60}))+dos(435,650,250,150,'put',(x,y)=>renglon(x,y,[['(','mr'],['r','mi','Rt'],[', ','mr'],['p','mi','Pt'],['·','mr'],['r','mi','Rt'],[')','mr']],{t:56})));
-   s+=op(entre(ramas*8),copia(415,300,'P')+copia(245,420,'X'));
+   s+=op(o,dos(340,315,200,130,'get',(x,y)=>renglon(x,y,[['p','mi','Pt'],[' + ','mr'],['x','mi','Xt']],{t:60}))+dos(435,595,250,150,'put',(x,y)=>renglon(x,y,[['(','mr'],['r','mi','Rt'],[', ','mr'],['p','mi','Pt'],['·','mr'],['r','mi','Rt'],[')','mr']],{t:56})));
+   s+=op(entre(ramas*8),copia(415,262,'P')+copia(245,380,'X'));
   }
   // Lo que corre por los cables cuando nadie está contando nada.
   const t=reloj%VUELTA,quieto=ida<=0&&vuelta<=0&&mini<=0;
-  if(quieto&&cab>=1)s+=ORDEN.map(T=>{if(nace(T)<1)return '';const [i,j]=HORA[T],q=ps(T).map(z=>z.map(c=>entre(c,-120,1120)));return corre(q,(t-i)/(j-i),{g:G})}).join('');
+  if(quieto&&cab>=1)s+=ORDEN.map(T=>{if(nace(T)<1)return '';const [i,j]=HORA[T],q=ps(T).map(z=>z.map(c=>entre(c,-120,1120)));return corre(T,q,(t-i)/(j-i),{g:G})}).join('');
   // Las letras: el tipo de cada cable, en la orilla. Con la cafetería, en su lugar va el número.
   const vale={X:pesos(v.x),Y:pesos(v.y),R:v.r,S:v.s,P:pesos(v.p),Q:pesos(v.q)};
   s+=ORDEN.map(T=>{const u=nace(T),[x,y]=fin(T),e=fase(u,.6,1);return e<=0?'':op(luz(T),op(1-oficio,cuadro(x,y,T,T,{l:m(108,94),c:'mi',e}))+op(oficio,cuadro(x,y,T,vale[T],{l:94,e}))+letrero(T,[x,y],PAPEL[T],pal*e)+letrero(T,[x,y],OFICIO[T],oficio,95))}).join('');
@@ -371,7 +381,7 @@ const lente={
  }
 };
 
-return {demanda,cafe,cables,lente};
+return {demanda,cafe,AIRE,cables,lente};
 })();
 const m_pagina_componentes_portada_js=(()=>{
 // La portada: un lente del tamaño de la pantalla que hace las cuentas de una cafetería. La persona mueve el margen.
@@ -379,7 +389,7 @@ const {K,op,fase,entre,dice,banda,corre,cuadro,caja,pesos,uno}=m_pagina_componen
 const {cables,cafe}=m_pagina_componentes_lente_js;
 
 const MARGENES=13;                               // de $0 a $12
-const CY=560,L=350,D=184,C=cables({cy:CY,l:L,d:D}),G=74,A=CY-D/2,B=CY+D/2,I=500-D/2,J=500+D/2;
+const CY=560,L=350,D=184,C=cables({cy:CY,l:L,d:D}),G=12,A=CY-D/2,B=CY+D/2,I=500-D/2,J=500+D/2;
 const sitio={X:[96,A],S:[96,B],Y:[904,A],R:[904,B],P:[I,150],Q:[J,150]};
 const papel={X:['costo',96,A-92],S:['pedido',96,B+116],Y:['precio',904,A-92],R:['tazas',904,B+116],P:['margen',I-84,165],Q:['ganancia',J+94,165]};
 // Una vuelta dura 6 segundos: bajan el margen y el costo, sale el precio, vuelven las tazas, salen el pedido y la ganancia.
@@ -393,7 +403,7 @@ const portada={
   const v=cafe({p:Math.round(p),x}),t=reloj%VUELTA,vale={X:pesos(v.x),S:v.s,Y:pesos(v.y),R:v.r,P:pesos(v.p),Q:pesos(v.q)};
   const luz=Math.max(entre(1-Math.abs(t-1.5)/.35),entre(1-Math.abs(t-4.3)/.35));
   return ['S','X','Y','R','P','Q'].map(T=>banda(T,C[T],{g:G})).join('')
-   +['S','X','Y','R','P','Q'].map(T=>{const [a,b]=HORA[T],ps=C[T],corto=T==='X'?[[-240,ps[0][1]],ps[1]]:T==='S'?[ps[0],[-240,ps[1][1]]]:T==='Y'?[ps[0],[1240,ps[1][1]]]:T==='R'?[[1240,ps[0][1]],ps[1]]:T==='P'?[[ps[0][0],-60],ps[1]]:[ps[0],[ps[1][0],-60]];return corre(corto,(t-a)/(b-a),{g:G})}).join('')
+   +['S','X','Y','R','P','Q'].map(T=>{const [a,b]=HORA[T],ps=C[T],corto=T==='X'?[[-240,ps[0][1]],ps[1]]:T==='S'?[ps[0],[-240,ps[1][1]]]:T==='Y'?[ps[0],[1240,ps[1][1]]]:T==='R'?[[1240,ps[0][1]],ps[1]]:T==='P'?[[ps[0][0],-60],ps[1]]:[ps[0],[ps[1][0],-60]];return corre(T,corto,(t-a)/(b-a),{g:G})}).join('')
    +caja(500-L/2,CY-L/2,L,L,{letra:'A',t:230,g:7+5*luz})
    +Object.entries(sitio).map(([T,[a,b]])=>cuadro(a,b,T,vale[T],{l:126})).join('')
    +Object.entries(papel).map(([T,[s,a,b]])=>dice(a,b,s,{t:43,color:K.blanco,peso:600,ancla:T==='P'?'end':T==='Q'?'start':'middle'})).join('');
@@ -832,10 +842,10 @@ const X0=170,Y0=198,C=336,PASO=C+72,ORILLA=13,M=(C-2*ORILLA)/448;
 const TX=176,TY=190,LADO=652;                                  // la tabla de n jugadores
 const CUARTO=[6,236],TECHO=26,ALTO=194,ANCHO=218;               // los dos cuartos del juego, en su dibujo de 460 por 268
 const cuartosDefs=CUARTO.map((x,i)=>`<clipPath id="cuarto-muro-${i}"><rect x="${x}" y="${TECHO}" width="${ANCHO}" height="${ALTO}" rx="8"/></clipPath>`).join('');
-// Un cuarto con su persona, tantas barras como años y la puerta abierta de quien sale libre.
-function cuarto(i,anos){
+// Un cuarto con su persona, tantas barras como años y la puerta abierta de quien sale libre. u: qué tanto llegó la sentencia.
+function cuarto(i,anos,u=1){
  const {dibujo,x,y,k,mide:[w,h]}=GENTE[i],a=CUARTO[i];
- return `<g clip-path="url(#cuarto-muro-${i})">${rect(a,TECHO,ANCHO,ALTO,K.niebla)}${anos===0?forma([[a,TECHO],[a+54,TECHO],[a+118,TECHO+ALTO],[a,TECHO+ALTO]],K.Ss)+rect(a,TECHO,8,ALTO,K.S):''}<image href="${SITIO.raiz+dibujo}" x="${x}" y="${y}" width="${n2(w*k)}" height="${n2(h*k)}"/>${anos>0?reja(a,anos,1):''}</g>`;
+ return `<g clip-path="url(#cuarto-muro-${i})">${rect(a,TECHO,ANCHO,ALTO,K.niebla)}${anos===0?op(u,forma([[a,TECHO],[a+54,TECHO],[a+118,TECHO+ALTO],[a,TECHO+ALTO]],K.Ss)+rect(a,TECHO,8,ALTO,K.S)):''}<image href="${SITIO.raiz+dibujo}" x="${x}" y="${y}" width="${n2(w*k)}" height="${n2(h*k)}"/>${anos>0?reja(a,anos,u):''}</g>`;
 }
 // Los pagos son años perdidos, por eso van en negativo.
 const pago=(a,b)=>condena(a,b)?'–'+condena(a,b):'0';
@@ -882,7 +892,7 @@ function zoom(c){
 }
 function cajas(u){
  const e=fase(u,0,.45),v=fase(u,.35,.8),w=fase(u,.6,1),x=mezcla(-420,66,e),L=262,Y=[178,560];
- return [0,1].map(i=>banda('Y',[[x+L,Y[i]+66],[650,Y[i]+66]],{g:46,u:v})+banda('R',[[650,Y[i]+196],[x+L,Y[i]+196]],{g:46,u:w})
+ return [0,1].map(i=>banda('Y',[[x+L,Y[i]+66],[641,Y[i]+66]],{g:11,u:v})+banda('R',[[650,Y[i]+196],[x+L+9,Y[i]+196]],{g:11,u:w})
    +sombra(x,Y[i],L,L,{r:14})+rect(x,Y[i],L,L,K.niebla,{r:14})+`<svg x="${n2(x+5)}" y="${Y[i]+5}" width="${L-10}" height="${L-10}" viewBox="${CUARTO[i]+(i?26:0)} ${TECHO} 194 194" preserveAspectRatio="xMidYMid slice"><image href="${SITIO.raiz+GENTE[i].dibujo}" x="${GENTE[i].x}" y="${GENTE[i].y}" width="${n2(GENTE[i].mide[0]*GENTE[i].k)}" height="${n2(GENTE[i].mide[1]*GENTE[i].k)}"/></svg>`+rect(x,Y[i],L,L,'none',{s:K.tinta,g:8,r:14})
    +rect(x-14,Y[i]-20,98,74,K.tinta)+signo(x+35,Y[i]+32,'J_'+(i+1),{t:54,color:K.blanco})
    +op(fase(v,.7,1),cuadro(490,Y[i]+66,'Y','Y_'+(i+1),{l:88,c:'mi'}))+op(fase(w,.7,1),cuadro(490,Y[i]+196,'R','R_'+(i+1),{l:88,c:'mi'}))).join('')
@@ -922,7 +932,7 @@ const dilema={
   return k===2?[1,'equilibrio de Nash']:[4,'desenlaces'];
  },
  alEncender(yo,el){
-  const juego=el.querySelector('.juego'),sala=juego.querySelector('.sala'),arte=el.querySelector('.muro .arte'),barra=el.querySelector('input[name=jugadores]');
+  const juego=el.querySelector('.juego'),sala=juego.querySelector('.sala'),arte=el.querySelector('.muro .dibujo'),barra=el.querySelector('input[name=jugadores]');
   jugar({habla:HABLA.usted,alTerminar:(a,b)=>{camara.ultima=[a,b]}});
   this.alPasar=k=>{
    if(k===1){const m=arte.getScreenCTM()?.inverse(),r=sala.getBoundingClientRect();if(m&&r.width){camara.x=r.left*m.a+m.e;camara.y=r.top*m.d+m.f;camara.ancho=r.width*m.a}}
@@ -935,12 +945,177 @@ const dilema={
 
 return {NOMBRES,cuartosDefs,cuarto,MAXIMO,anosDe,tono,camara,dilema};
 })();
+const m_pagina_componentes_componer_js=(()=>{
+// Componer lentes: uno después del otro, uno junto al otro y tres en fila.
+const {K,LEJOS,n2,fase,mezcla,entre,op,mover,dice,rect,forma,sombra,banda,corre,cuadro,losa,punto,pesos,encima}=m_pagina_componentes_trazos_js;
+const {demanda,AIRE}=m_pagina_componentes_lente_js;
+
+// Un tostador le vende a una cafetería. Cada quien suma su margen, y las tazas y los pedidos van de regreso.
+const cadena=({p,q,x})=>{const y=x+p,z=y+q,t=demanda(z);return {p,q,x,y,z,t,r:t,s:t,gp:p*t,gq:q*t}};
+
+const A=528,B=650,G=10;                                     // las dos alturas de la fila de cajas y el grueso de sus cables
+const sello=(x,y,n,o)=>op(o,mover(x,y,punto(0,0,27,K.tinta,{s:K.blanco,g:6})+dice(0,13,n,{t:36,peso:700,color:K.blanco}),.6+.4*o));
+const caja=(x,y,w,h,letra,{t=140,fn='',f=0,brillo=0,o=1,dx=.06}={})=>op(o,sombra(x,y,w,h,{dx:10,dy:12,r:12})+rect(x,y,w,h,K.blanco,{s:K.tinta,g:7,r:12})
+ +op(brillo,rect(x+10,y+10,w-20,h-20,K.Rs,{r:7}))+op(1-f,dice(x+w/2-t*dx,y+h/2+t*.33,letra,{t,c:'ms'}))+op(f,dice(x+w/2,y+h/2+24,fn,{t:76,c:'mf'})));
+const marco=(x,y,w,h,o,{g=7,r=18,punteado=true}={})=>op(o,rect(x,y,w,h,'none',{s:K.blanco,g,r,mas:punteado?'stroke-dasharray="22 15"':''}));
+
+// ---------- Uno después del otro ----------
+function serie({junta:j,ida,vuelta,sellos,cierra:c},E){
+ const v=cadena({p:Math.round(E.p),q:Math.round(E.q),x:2}),m=(a,b)=>mezcla(a,b,c),off=58*(1-j);
+ // Al cerrar, las dos cajas se alejan hasta caber en una sola, y sus cables de arriba quedan de dos en dos.
+ const ax=m(160-off,350),bx=m(610+off,540),L=m(230,110),y0=m(474,500),a=m(A,475),b=m(B,655),g=m(G,11);
+ const px=[m(222-off,398),m(326-off,578)],qx=[m(672+off,422),m(776+off,602)],gv=G,techo=m(474,405)-AIRE;
+ const izq=m(ax,340)-AIRE,der=m(bx+L,660)+AIRE,pasa=(u,i,k)=>entre((u-i)/(k-i));
+ const I=ida*6.2,V=vuelta*8.4;     // el reloj de cada viaje, en segundos
+ let s='';
+ s+=banda('X',[[-LEJOS,a],[izq,a]],{g})+banda('S',[[izq,b],[-LEJOS,b]],{g})+banda('Z',[[der,a],[1000+LEJOS,a]],{g})+banda('T',[[1000+LEJOS,b],[der,b]],{g});
+ // Ya juntas, las dos estrategias llegan con una sola flecha.
+ const sola=fase(c,.6,.9),pico=1-fase(c,.45,.75),hasta=techo-26*sola;
+ s+=banda('P',[[px[0],-LEJOS],[px[0],hasta]],{g:gv,punta:pico})+banda('Q',[[px[1],techo],[px[1],-LEJOS]],{g:gv,punta:0})+banda('P',[[qx[0],-LEJOS],[qx[0],hasta]],{g:gv,punta:pico})+banda('Q',[[qx[1],techo],[qx[1],-LEJOS]],{g:gv,punta:0});
+ if(sola>0)s+=op(sola,forma([[410,techo+6],[364,techo-46],[456,techo-46]],K.blanco)+forma([[410,techo],[373,techo-41],[447,techo-41]],K.P));
+ const dentro=1-fase(c,.35,.75);
+ if(dentro>0)s+=op(dentro,banda('Y',[[ax+L,m(A,530)],[m(500-off,500),m(A,530)]],{g:m(G,6),punta:0})+banda('Y',[[m(500+off,500),m(A,530)],[bx-AIRE,m(A,530)]],{g:m(G,6)})+banda('R',[[bx,m(B,580)],[m(500+off,500),m(B,580)]],{g:m(G,6),punta:0})+banda('R',[[m(500-off,500),m(B,580)],[ax+L+AIRE,m(B,580)]],{g:m(G,6)}));
+ if(ida>0&&ida<1||vuelta>0&&vuelta<1){
+  s+=corre('X',[[62,a],[izq,a]],pasa(I,.1,1.3))+corre('P',[[px[0],110],[px[0],techo]],pasa(I,.1,1.3))+corre('Y',[[ax+L,a],[bx,a]],pasa(I,2,3.2))+corre('P',[[qx[0],110],[qx[0],techo]],pasa(I,2,3.2))+corre('Z',[[der,a],[938,a]],pasa(I,4,5.2));
+  s+=corre('T',[[938,b],[der,b]],pasa(V,.1,1.3))+corre('Y',[[ax+L,a],[bx,a]],pasa(V,1.5,2.7))+corre('R',[[bx,b],[ax+L,b]],pasa(V,3.9,5.1))+corre('Q',[[qx[1],techo],[qx[1],110]],pasa(V,3.9,5.1))+corre('S',[[izq,b],[62,b]],pasa(V,6.3,7.5))+corre('Q',[[px[1],techo],[px[1],110]],pasa(V,6.3,7.5));
+ }
+ // La caja compuesta aparece alrededor de las dos y se queda con sus nombres.
+ const w=fase(c,.05,.5),X0=m(112,340),X1=m(888,660),Y0=m(430,405),Y1=m(748,725),brillaA=Math.max(fase(I,1.3,1.5)*(1-fase(I,2,2.5)),fase(V,1.3,1.5)*(1-fase(V,1.9,2.3)),fase(V,5.1,5.3)*(1-fase(V,6.1,6.6))),brillaB=Math.max(fase(I,3.2,3.4)*(1-fase(I,3.9,4.4)),fase(V,2.7,2.9)*(1-fase(V,3.7,4.2)));
+ if(w>0)s+=op(w,sombra(X0,Y0,X1-X0,Y1-Y0,{r:14})+rect(X0,Y0,X1-X0,Y1-Y0,K.blanco,{s:K.tinta,g:8,r:14}));
+ const fa=ida>=1&&vuelta<=0?0:Math.max(fase(I,.9,1.2)*(1-fase(I,2,2.5)),fase(V,1,1.3)*(1-fase(V,1.9,2.3)),fase(V,4.8,5.1)*(1-fase(V,6.4,6.9))),fb=Math.max(fase(I,2.8,3.1)*(1-fase(I,4,4.5)),fase(V,2.5,2.8)*(1-fase(V,3.9,4.4)));
+ const o=1-fase(c,.5,.85),opc=t=>({t:m(152,78),brillo:t==='A'?brillaA:brillaB,f:t==='A'?fa:fb,o});
+ s+=caja(ax,y0,L,L,'A',{...opc('A'),fn:V>4?'put':'get'})+caja(bx,y0,L,L,'B',{...opc('B'),fn:V>0?'put':'get'});
+ if(c>0){const u=fase(c,.6,1);s+=op(u,dice(412,607,'A',{t:122,c:'ms'})+dice(500,600,';',{t:104,c:'rm',peso:700})+dice(576,607,'B',{t:122,c:'ms'}))}
+ // Las letras y sus valores.
+ const oy=1-fase(c,.3,.6),sep=48*(1-j),par=fase(c,.55,.95),et=(v1,k)=>fase(v1,k,k+.35);
+ s+=losa(62,a,'X','X','$2',et(I,.05),{l:m(82,96)})+losa(62,b,'S','S',v.s,et(V,7.5),{l:m(82,96)})+losa(938,a,'Z','Z',pesos(v.z),et(I,5.2),{l:m(82,96)})+losa(938,b,'T','T',v.t,et(V,.05),{l:m(82,96)});
+ if(oy>0)s+=op(oy,(sep>1?losa(500-off-24,A,'Y','Y','',0)+losa(500+off+24,A,'Y','Y','',0)+losa(500-off-24,B,'R','R','',0)+losa(500+off+24,B,'R','R','',0):losa(500,A,'Y','Y',pesos(v.y),et(I,3.2))+losa(500,B,'R','R',v.r,et(V,5.1))));
+ const arriba=(x,T,l,vale,q)=>losa(x,110,T,l,vale,q,{l:82,o:1-entre(par*4)});
+ s+=arriba(px[0],'P','P',pesos(v.p),et(I,.05))+arriba(px[1],'Q','Q',pesos(v.gp),et(V,7.5))+arriba(qx[0],'P','P′',pesos(v.q),et(I,.05))+arriba(qx[1],'Q','Q′',pesos(v.gq),et(V,5.1));
+ if(par>0)s+=op(entre(par*4),[['P',410],['Q',590]].map(([T,x])=>sombra(x-86,62,172,96,{dx:7,dy:9})+rect(x-86,62,172,96,K[T],{s:K.blanco,g:6})+`<text x="${x}" y="126" font-size="50" text-anchor="middle" fill="${encima(T)}"><tspan class="mi">${T}</tspan><tspan class="mr" dx="7">×</tspan><tspan class="mi" dx="7">${T}</tspan><tspan class="mr" dx="2">′</tspan></text>`).join(''));
+ if(sellos>0&&c<=0)s+=sello(500,A-74,1,fase(V,1.4,1.8)*sellos)+sello(bx+L-4,y0+4,2,fase(V,2.7,3.1)*sellos)+sello(ax+4,y0+4,3,fase(V,5,5.4)*sellos);
+ return s;
+}
+
+// ---------- Uno junto al otro ----------
+// 𝒜 queda arriba a la izquierda y ℬ abajo a la derecha, así los cables de arriba de ℬ bajan sin tocar a 𝒜.
+function paralelo(u){
+ const g=G,a=[250,296,190],b=[560,622,190],h=(q,k)=>q[1]+q[2]*(k?.72:.28),v=(q,k)=>q[0]+q[2]*(k?.74:.26);
+ let s='';const una=(q,pr)=>banda('X',[[-LEJOS,h(q,0)],[q[0]-AIRE,h(q,0)]],{g})+banda('S',[[q[0],h(q,1)],[-LEJOS,h(q,1)]],{g})+banda('Y',[[q[0]+q[2],h(q,0)],[1000+LEJOS,h(q,0)]],{g})+banda('R',[[1000+LEJOS,h(q,1)],[q[0]+q[2]+AIRE,h(q,1)]],{g});
+ const altos=q=>banda('P',[[v(q,0),-LEJOS],[v(q,0),q[1]-AIRE]],{g})+banda('Q',[[v(q,1),q[1]],[v(q,1),-LEJOS]],{g});
+ s+=una(b)+una(a)+altos(a)+altos(b)+marco(150,232,690,646,1)+caja(...[a[0],a[1],a[2],a[2]],'A',{t:128})+caja(...[b[0],b[1],b[2],b[2]],'B',{t:128});
+ const t=(q,pr)=>cuadro(62,h(q,0),'X','X'+pr,{l:78,c:'mi'})+cuadro(62,h(q,1),'S','S'+pr,{l:78,c:'mi'})+cuadro(938,h(q,0),'Y','Y'+pr,{l:78,c:'mi'})+cuadro(938,h(q,1),'R','R'+pr,{l:78,c:'mi'})+cuadro(v(q,0),104,'P','P'+pr,{l:78,c:'mi'})+cuadro(v(q,1),104,'Q','Q'+pr,{l:78,c:'mi'});
+ return op(u,s+t(a,'')+t(b,'′'));
+}
+
+// ---------- Tres en fila ----------
+// lado: 0 agrupa las dos primeras y 1, las dos últimas.
+function tres(u,lado){
+ const L=170,xs=[110,415,720],y0=500,g=G,a=y0+52,b=y0+120,v=(x,k)=>x+(k?126:50);
+ let s=banda('X',[[-LEJOS,a],[xs[0]-AIRE,a]],{g})+banda('S',[[xs[0],b],[-LEJOS,b]],{g})+banda('X',[[xs[2]+L,a],[1000+LEJOS,a]],{g,color:K.tinta})+banda('S',[[1000+LEJOS,b],[xs[2]+L+AIRE,b]],{g,color:K.gris});
+ for(const i of [0,1])s+=banda(i?'Z':'Y',[[xs[i]+L,a],[xs[i+1]-AIRE,a]],{g})+banda(i?'T':'R',[[xs[i+1],b],[xs[i]+L+AIRE,b]],{g});
+ for(const x of xs)s+=banda('P',[[v(x,0),-LEJOS],[v(x,0),y0-AIRE]],{g})+banda('Q',[[v(x,1),y0],[v(x,1),-LEJOS]],{g});
+ // El par que se arma primero: abajo es un marco y arriba, el paréntesis que junta sus estrategias.
+ const x0=mezcla(xs[0]-32,xs[1]-32,lado),x1=mezcla(xs[1]+L+32,xs[2]+L+32,lado),y1=y0-46;
+ s+=rect(x0,y1,x1-x0,L+92,'#ffffff',{r:20,mas:'opacity=".22"'})+marco(x0,y1,x1-x0,L+92,1);
+ xs.forEach((x,i)=>{s+=caja(x,y0,L,L,'ABC'[i],{t:116})});
+ xs.forEach((x,i)=>{s+=cuadro(v(x,0),128,'P','p'+'′'.repeat(i),{l:88,c:'mi'})});
+ const p0=mezcla(v(xs[0],0),v(xs[1],0),lado)-72,p1=mezcla(v(xs[1],0),v(xs[2],0),lado)+122;
+ s+=op(1,`<path d="M${n2(p0+14)} 62C${n2(p0-16)} 96 ${n2(p0-16)} 160 ${n2(p0+14)} 194M${n2(p1-14)} 62C${n2(p1+16)} 96 ${n2(p1+16)} 160 ${n2(p1-14)} 194" fill="none" stroke="${K.blanco}" stroke-width="11" stroke-linecap="round"/>`);
+ return op(u,s);
+}
+
+const componer={
+ alt:'Dos lentes, 𝒜 y ℬ, conectados por dos cables. La información pasa de izquierda a derecha y los pagos, de derecha a izquierda. Luego las dos cajas se cierran en una sola, se ponen una junto a otra y se agrupan de tres en tres.',
+ inicio:{junta:0,ida:0,vuelta:0,sellos:0,cierra:0,modo:0,lado:0,p:3,q:3},
+ pasos:[
+  {ms:1500,a:{junta:1},ventana:{junta:[.3,1]}},
+  {ms:6200,a:{ida:u=>u}},
+  {ms:8400,a:{vuelta:u=>u,sellos:1},ventana:{sellos:[0,.01]}},
+  {ms:2400,a:{ida:0,vuelta:0,sellos:0,cierra:1},ventana:{ida:[0,.1],vuelta:[0,.1],sellos:[0,.08],cierra:[.08,1]}},
+  {ms:1300,a:{modo:1}},
+  {ms:3600,a:{modo:2,lado:1},ventana:{modo:[0,.3],lado:[.55,.9]}}
+ ],
+ dibuja(E){
+  const {modo:m,lado}=E;let s='';
+  if(m<.5)s+=op(1-m*2,serie(E,E));
+  if(m>.5&&m<1.5)s+=paralelo(1-Math.abs(m-1)*2);
+  if(m>1.5)s+=tres((m-1.5)*2,lado);
+  return s;
+ },
+ alEncender(yo,el){
+  const bs=[...el.querySelectorAll('[data-lado]')];
+  this.pinta=S=>bs.forEach((b,i)=>b.setAttribute('aria-pressed',String(Math.round(S.lado)===i)));
+  bs.forEach((b,i)=>b.addEventListener('click',()=>yo.pon({lado:i},600)));
+ }
+};
+
+return {cadena,componer};
+})();
+const m_pagina_componentes_armar_js=(()=>{
+// El dilema armado con lentes: cada persona es una esquina, la tabla de pagos es un coestado y el juego es su conexión.
+const {K,LEJOS,n2,fase,suave,mezcla,entre,op,mover,dice,signo,rect,forma,sombra,banda,corre,cuadro,losa}=m_pagina_componentes_trazos_js;
+const {condena}=m_curso_componentes_juega_js;
+const {cuarto,NOMBRES}=m_pagina_componentes_dilema_js;
+
+const G=10,U0=742;
+// Cada persona, con sus dos cables: el de su estrategia, que baja y se dobla hacia los pagos, y el de su recompensa, que regresa.
+const QUIEN=[{x:330,baja:384,sube:470,y:384,r:486},{x:58,baja:112,sube:198,y:682,r:784}],ALTO=212;
+const ida=({baja,y})=>[[baja,ALTO],[baja,y],[U0-9,y]],vuelta=({sube,r})=>[[U0,r],[sube,r],[sube,ALTO+15]];
+const persona=(i,anos,u,o)=>{const {x}=QUIEN[i],k=194/218;return op(o,sombra(x-6,34,206,184,{dx:9,dy:11,r:8})+rect(x-6,34,206,184,K.blanco,{s:K.tinta,g:7,r:8})+mover(x-(i?236:6)*k,40-26*k,cuarto(i,anos,u),k)+rect(x-20,16,84,62,K.tinta)+signo(x+22,60,'J_'+(i+1),{t:46,color:K.blanco}))};
+const punteado=(x,y,w,h,o)=>op(o,rect(x,y,w,h,'none',{s:K.tinta,g:6,r:16,mas:'stroke-dasharray="20 14"'}));
+// La tabla de pagos, cerrada por la derecha.
+const pagos=(o,brillo)=>op(o,forma([[U0+12,310],[U0+148,310],[U0+232,598],[U0+148,886],[U0+12,886]],'#0d1020',{mas:'opacity=".3"'})+forma([[U0,296],[U0+136,296],[U0+220,584],[U0+136,872],[U0,872]],K.blanco,{s:K.tinta,g:8})+op(brillo,forma([[U0+14,310],[U0+126,310],[U0+204,584],[U0+126,858],[U0+14,858]],K.Rs))+signo(U0+92,612,'U',{t:150})+dice(U0+92,690,'pagos',{t:40,peso:600,color:K.gris}));
+
+const armar={
+ alt:'Dos personas arriba, cada una con dos cables que bajan y se doblan hacia una caja de pagos cerrada por la derecha. Las decisiones llegan a la caja y los años regresan a cada persona.',
+ inicio:{uno:0,solo:1,palabras:1,mesa:0,otro:0,marcos:0,cx:506,cy:312,z:1.55,a:1,b:0,t:0,reloj:0},
+ pasos:[
+  {vivo:true,ms:1500,a:{uno:1}},
+  {ms:1700,a:{mesa:1,otro:1,palabras:0,cx:884,cy:600,z:1.32},ventana:{mesa:[0,.4],otro:[.3,.7],palabras:[0,.25]}},
+  {ms:2000,a:{solo:0,marcos:1,cx:500,cy:500,z:1},ventana:{solo:[0,.2],marcos:[.75,1]}},
+  {ms:3400,a:{marcos:0,t:u=>u},ventana:{marcos:[0,.12],t:[.05,1]}}
+ ],
+ dibuja({uno,solo,palabras,mesa,otro,marcos,cx,cy,z,a,b,t,reloj}){
+  const j=[Math.round(a),Math.round(b)],anos=[condena(j[0],j[1]),condena(j[1],j[0])],pasa=(i,k)=>entre((t-i)/(k-i)),llego=fase(t,.86,1),puso=fase(t,.02,.1);
+  let s='';
+  // Primero J₂ y encima J₁. Mientras no hay tabla de pagos, los cables siguen hasta la orilla.
+  for(const i of [1,0]){
+   const q=QUIEN[i],o=i?otro:1,u=i?1:suave(uno),lejos=solo>0&&!i&&mesa<=0?1000+LEJOS:U0-9;if(o<=0)continue;
+   const v=ida(q),w=vuelta(q);
+   s+=op(o,banda('Y',lejos>U0&&u>=1?[v[0],v[1],[lejos,q.y]]:v.map(([x,y])=>[u<1?Math.min(x,900):x,y]),{g:G,u})+banda('R',lejos>U0&&u>=1?[[lejos,q.r],w[1],w[2]]:w,{g:G,de:0,u:u<1?fase(uno,.45,1):1}));
+   if(t>0&&t<1)s+=corre('Y',v,pasa(.06,.42),{g:G})+corre('R',w,pasa(.5,.88),{g:G});
+   if(solo>0&&!i&&uno>=1){const c=reloj%6;s+=op(solo,corre('Y',[v[0],v[1],[1100,q.y]],c/2.4,{g:G})+corre('R',[[1100,q.r],w[1],w[2]],(c-2.9)/2.4,{g:G}))}
+  }
+  s+=pagos(mesa,fase(t,.4,.44)*(1-fase(t,.5,.58)));
+  s+=punteado(330,326,196,216,Math.max(marcos,fase(uno,.7,1)*solo*(1-mesa)))+punteado(58,624,196,216,marcos)+op(marcos,punteado(24,284,540,586,1));
+  s+=persona(0,anos[0],llego,1)+persona(1,anos[1],llego,otro);
+  // Los nombres de los cables, y luego lo que lleva cada uno.
+  const letras=(i,o)=>{const q=QUIEN[i];return op(o,cuadro(q.baja,282,'Y','a_'+(i+1),{l:70,c:'mi'})+cuadro(q.sube,282,'R','u_'+(i+1),{l:70,c:'mi'}))};
+  s+=op(1-fase(1-solo,0,.6),op(fase(uno,.3,.6),cuadro(QUIEN[0].baja,282,'Y','Y',{l:70,c:'mi'})+cuadro(QUIEN[0].sube,282,'R','R',{l:70,c:'mi'})))+letras(0,fase(1-solo,.4,1))+letras(1,otro*fase(1-solo,.4,1));
+  const rotulo=(x,y,r,ancla)=>dice(x,y,r,{t:27,peso:600,ancla});
+  s+=op(palabras*fase(uno,.5,.9),rotulo(340,290,'estrategia','end')+rotulo(514,290,'recompensa','start')+rotulo(640,352,'acción','start')+rotulo(640,540,'pago','start'));
+  if(t>0)s+=op(puso,[0,1].map(i=>{const q=QUIEN[i],x=i?470:612;return cuadro(x,q.y,'Y',NOMBRES[j[i]],{l:72,t:39,c:'',color:K.blanco})+op(llego,cuadro(x,q.r,'R',anos[i]?'–'+anos[i]:'0',{l:78,t:48}))}).join(''));
+  return z===1&&cx===500?s:`<g transform="translate(${n2(500-cx*z)} ${n2(500-cy*z)}) scale(${n2(z*1e3)/1e3})">${s}</g>`;
+ },
+ extremos:{3:[{a:0,b:0},{a:0,b:1},{a:1,b:1}]},
+ alEncender(yo,el){
+  const bs=[...el.querySelectorAll('[data-quien]')];
+  this.pinta=S=>bs.forEach(b=>b.setAttribute('aria-pressed',String(Math.round(S[b.dataset.quien])===Number(b.dataset.accion))));
+  bs.forEach(b=>b.addEventListener('click',()=>{const q=b.dataset.quien,v=Number(b.dataset.accion);yo.lleva({[q]:v,t:0},{t:1},2600)}));
+ }
+};
+
+return {armar};
+})();
 const m_pagina_componentes_figuras_js=(()=>{
 // Los muros de la página, por nombre. El generador los usa para dejar escrito el primer cuadro de cada uno.
 const {portada}=m_pagina_componentes_portada_js;
 const {dilema}=m_pagina_componentes_dilema_js;
 const {lente}=m_pagina_componentes_lente_js;
-const figuras={portada,dilema,lente};
+const {componer}=m_pagina_componentes_componer_js;
+const {armar}=m_pagina_componentes_armar_js;
+const figuras={portada,dilema,lente,componer,armar};
 
 return {figuras};
 })();
@@ -973,7 +1148,7 @@ function en({a={},ventana={}},de,u){
 
 // Enciende el muro de una sección. Devuelve lo que la página necesita para manejarlo.
 function enciende(el,def){
- const arte=el.querySelector('.muro .arte'),cuenta=el.querySelector('.cuenta'),mandos=[...el.querySelectorAll('.muro [data-en]')],tablillas=[...el.querySelectorAll('.muro [data-ver]')],fin=estados(def);
+ const arte=el.querySelector('.muro .dibujo'),cuenta=el.querySelector('.cuenta'),mandos=[...el.querySelectorAll('.muro [data-en]')],tablillas=[...el.querySelectorAll('.muro [data-ver]')],fin=estados(def);
  let k=0,S=fin[0],marcha=null,req=0,ult=0,visible=false,estrenado=false,escrito=def.dibuja(fin[0]),leido='';
  const vivo=()=>visible&&!calma?.matches&&Boolean(def.pasos[k].vivo);
  function pinta(){
@@ -1004,11 +1179,13 @@ function enciende(el,def){
  }
  // Lo que mueve la persona, o un regreso: todo va directo a su lugar.
  function pon(parche,ms=160,luego){const de=S,q=Object.keys(parche).filter(x=>x!=='reloj');corre(ms,u=>Object.fromEntries(q.map(x=>[x,mezclar(de[x],parche[x],suave(u))])),luego);if(calma?.matches)late(performance.now())}
+ // Pone algo de golpe y de ahí corre parejo hasta su final. Es lo que hace un botón que vuelve a jugar.
+ const lleva=(ya,parche,ms)=>{S={...S,...ya};const de=S;corre(ms,u=>Object.fromEntries(Object.keys(parche).map(x=>[x,mezclar(de[x],parche[x],u)])))};
  function mira(v){
   visible=v;if(v&&!estrenado){estrenado=true;if(k===0&&def.pasos[0].a&&!calma?.matches){S={...def.inicio};anda(0,S)}}
   sigue();
  }
- const yo={el,paso,pon,mira,pinta,repite:()=>{const i=k;S={...S,...(i?fin[i-1]:def.inicio),...('reloj' in S?{reloj:S.reloj}:{})};anda(i,S)},get S(){return S},get k(){return k}};
+ const yo={el,paso,pon,lleva,mira,pinta,repite:()=>{const i=k;S={...S,...(i?fin[i-1]:def.inicio),...('reloj' in S?{reloj:S.reloj}:{})};anda(i,S)},get S(){return S},get k(){return k}};
  enseña();def.alEncender?.(yo,el);pinta();
  return yo;
 }
@@ -1039,7 +1216,7 @@ function lector(figuras){
  // El paso vigente es el que está más cerca del centro de la lectura.
  const centro=()=>innerHeight*(angosto()?.76:.53),lejos=(p,y)=>{const r=p.getBoundingClientRect();return y<r.top?r.top-y:y>r.bottom?y-r.bottom:0};
  const cerca=(v,y)=>v.reduce((m,p,i)=>{const d=lejos(p,y);return d<m[0]?[d,i]:m},[1e9,0])[1];
- const pasos=$$('.portada,.paso'),paradas=$$('.portada,.paso,.parada'),secciones=$$('.barra nav a').map(a=>({a,el:document.getElementById(a.hash.slice(1))})).filter(s=>s.el);
+ const pasos=$$('.portada,.paso'),paradas=$$('.portada,.paso,.parada'),secciones=$$('.cabecera nav a').map(a=>({a,el:document.getElementById(a.hash.slice(1))})).filter(s=>s.el);
  let pedido=0,antes=null;const yo={actual:null,paradas,ve,cada:[]};
  function mira(){
   pedido=0;const y=centro();
@@ -1053,7 +1230,7 @@ function lector(figuras){
  // Lleva la lectura a un paso y lo deja a la vista, sin que lo tape su muro.
  function ve(p){
   if(p.matches('.portada'))return scrollTo({top:0,behavior:modo()});
-  const r=p.getBoundingClientRect(),barra=$('.barra').offsetHeight,techo=angosto()&&p.matches('.paso')?barra+$('.muro',p.closest('.escena')).offsetHeight:barra,hueco=innerHeight-techo;
+  const r=p.getBoundingClientRect(),barra=$('.cabecera').offsetHeight,techo=angosto()&&p.matches('.paso')?barra+$('.muro',p.closest('.escena')).offsetHeight:barra,hueco=innerHeight-techo;
   scrollTo({top:scrollY+r.top-techo-Math.max(0,(hueco-r.height)/2),behavior:modo()});
  }
  const pide=()=>{if(!pedido)pedido=requestAnimationFrame(mira)};
@@ -1069,15 +1246,415 @@ function lector(figuras){
 
 return {guarda,lee,angosto,lector};
 })();
+const m_curso_componentes_colores_js=(()=>{
+// Colores del código. Las variables p q x s y r z t llevan el color del cable de su tipo, igual que en el LaTeX.
+const CLAVES=new Set('case class data deriving do else if import in infixl infixr infix instance let module newtype of then type where qualified hiding as'.split(' '));
+const limpia=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const FICHAS=/(\{-[\s\S]*?(?:-\}|$)|--[^\n]*)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])')|([A-Z][\w']*)|([a-zñáéíóú_][\wñáéíóú']*)|(\d+(?:\.\d+)?)|([^\s\w"']+|\s+|.)/gu;
+// Dentro de [opengame| |] cada campo lleva el color de su cable: inputs X, feedback S, outputs Y, returns R.
+const CABLES={inputs:'x',feedback:'s',outputs:'y',returns:'r',operation:'o'};
+const bloque=src=>src.replace(/(\/\/[^\n]*)|(:-+:)|\b(inputs|feedback|operation|outputs|returns)(?=\s*:(?![:-]))|((?:(?!\/\/|:-+:|\b(?:inputs|feedback|operation|outputs|returns)\s*:(?![:-]))[\s\S])+)/g,(t,nota,borde,campo,resto)=>nota?`<i>${limpia(nota)}</i>`:borde?`<i>${borde}</i>`:campo?`<b class="c${CABLES[campo]}">${campo}</b>`:trozo(resto));
+const colorear=src=>src.split(/(\[opengame\|[\s\S]*?(?:\|\]|$))/).map(t=>t.startsWith('[opengame|')?`<em>[opengame|</em>${bloque(t.slice(10).replace(/\|\]$/,''))}${t.endsWith('|]')?'<em>|]</em>':''}`:trozo(t)).join('');
+function trozo(src){
+ let s='';
+ for(const [todo,nota,cadena,tipo,nombre] of src.matchAll(FICHAS)){
+  const t=limpia(todo);
+  if(nota)s+=`<i>${t}</i>`;
+  else if(cadena)s+=`<s>${t}</s>`;
+  else if(tipo)s+=`<b>${t}</b>`;
+  else if(nombre)s+=CLAVES.has(todo)?`<em>${t}</em>`:/^[pqxsyrzt]('*|\d)$/.test(todo)?`<u class="k${todo[0]}">${t}</u>`:t;
+  else s+=t;
+ }
+ return s;
+}
+// Ventana quieta. activa: renglones encendidos (desde 1).
+function ventana(src,{titulo='Haskell',activa=[],tenue=false}={}){
+ const filas=colorear(src).split('\n').map((l,i)=>`<span class="fila${activa.includes(i+1)?' activa':''}">${l||' '}</span>`).join('');
+ return `<div class="ventana${tenue&&activa.length?' tenue':''}"><div class="cinta"><i></i><i></i><i></i><span>${titulo}</span></div><pre><code>${filas}</code></pre></div>`;
+}
+
+return {colorear,ventana};
+})();
+const m_curso_componentes_lenguaje_js=(()=>{
+// El lenguaje [opengame| … |] de Open Game Engine, traducido a Haskell común.
+// Cada campo conserva su renglón, así un error del compilador se puede señalar donde se escribió.
+//
+//   inputs : x ; feedback : s ; operation : g ; outputs : y ; returns : r ;
+//      se vuelve   line (\conocido -> x) (g) (\todo -> r)
+//
+// Lo «conocido» en un renglón son las variables que ya salieron. «todo» incluye también las que
+// salen después, porque los pagos se calculan cuando la partida ya terminó.
+
+class ErrorDeLenguaje extends Error{constructor(mensaje,linea){super(mensaje);this.linea=linea}}
+const CAMPOS=['inputs','feedback','operation','outputs','returns','label'];
+
+// Quita comentarios // y {- -} sin mover nada de lugar.
+function limpia(t){
+ let s='',i=0,cadena=false;
+ while(i<t.length){
+  const c=t[i],d=t[i+1];
+  if(cadena){s+=c;if(c==='\\'){s+=d??'';i++}else if(c==='"')cadena=false;i++}
+  else if(c==='"'){cadena=true;s+=c;i++}
+  else if(c==='/'&&d==='/'){while(i<t.length&&t[i]!=='\n'){s+=' ';i++}}
+  else if(c==='{'&&d==='-'){let n=0;do{if(t[i]==='{'&&t[i+1]==='-'){n++;s+='  ';i+=2}else if(t[i]==='-'&&t[i+1]==='}'){n--;s+='  ';i+=2}else{s+=t[i]==='\n'?'\n':' ';i++}}while(n&&i<t.length)}
+  else{s+=c;i++}
+ }
+ return s;
+}
+// Parte por un separador que no esté dentro de paréntesis, corchetes, llaves o comillas.
+function parte(t,sep){
+ const piezas=[];let n=0,ini=0,cadena=false;
+ for(let i=0;i<t.length;i++){
+  const c=t[i];
+  if(cadena){if(c==='\\')i++;else if(c==='"')cadena=false;continue}
+  if(c==='"')cadena=true;
+  else if('([{'.includes(c))n++;
+  else if(')]}'.includes(c))n--;
+  else if(c===sep&&!n){piezas.push([ini,t.slice(ini,i)]);ini=i+1}
+ }
+ piezas.push([ini,t.slice(ini)]);return piezas;
+}
+const lista=t=>{const p=parte(t,',').map(x=>x[1].trim());return p.length===1&&!p[0]?[]:p};
+const tupla=xs=>xs.length===1?xs[0]:'('+xs.join(', ')+')';
+
+function lee(cuerpo,fila0){
+ const t=limpia(cuerpo),fila=i=>fila0+(t.slice(0,i).match(/\n/g)||[]).length;
+ // Los separadores :---: dividen los bordes del interior.
+ const zonas=[];let ini=0;
+ for(const m of t.matchAll(/:-+:/g)){zonas.push([ini,t.slice(ini,m.index)]);ini=m.index+m[0].length}
+ zonas.push([ini,t.slice(ini)]);
+ if(zonas.length>3)throw new ErrorDeLenguaje('Un bloque lleva a lo más dos separadores :---:. Aquí hay '+(zonas.length-1)+'.',fila(zonas[3][0]));
+ const campos=([desde,z])=>{
+  const out=[];
+  for(const [i,crudo] of parte(z,';')){
+   if(!crudo.trim())continue;
+   const m=/^\s*([A-Za-z_]\w*)\s*:(?![:=])/.exec(crudo),donde=desde+i+crudo.search(/\S/);
+   if(!m||!CAMPOS.includes(m[1]))throw new ErrorDeLenguaje(m?`«${m[1]}» no es un campo. Los campos son inputs, feedback, operation, outputs y returns.`:/--/.test(crudo)?'Aquí adentro los comentarios empiezan con //.':`No entiendo «${crudo.trim().split('\n')[0].slice(0,40)}». Revisa si falta un punto y coma antes.`,fila(donde));
+   // Un campo que se tragó al siguiente delata un punto y coma faltante.
+   const resto=crudo.slice(m[0].length),k=CAMPOS.map(c=>resto.search(new RegExp('(^|\\n)\\s*'+c+'\\s*:(?!:)'))).filter(x=>x>=0);
+   if(k.length)throw new ErrorDeLenguaje(`Falta un punto y coma al final de «${m[1]}».`,fila(donde));
+   out.push({campo:m[1],texto:resto.replace(/\s+$/,''),fila:fila(donde+m[0].trimStart().length)});
+  }
+  return out;
+ };
+ let borde={},salida={},medio;
+ const bordes=(z,a,b)=>{const o={};for(const c of campos(z)){if(c.campo!==a&&c.campo!==b)throw new ErrorDeLenguaje(`En ese borde solo van «${a}» y «${b}».`,c.fila);o[c.campo]=c}return o};
+ if(zonas.length===3){borde=bordes(zonas[0],'inputs','feedback');medio=zonas[1];salida=bordes(zonas[2],'outputs','returns')}
+ else if(zonas.length===2){
+  const a=campos(zonas[0]);
+  if(a.some(c=>c.campo==='operation')){medio=zonas[0];salida=bordes(zonas[1],'outputs','returns')}
+  else{borde=bordes(zonas[0],'inputs','feedback');medio=zonas[1]}
+ }else medio=zonas[0];
+ const lineas=[];let l=null;
+ for(const c of campos(medio)){
+  const orden=CAMPOS.indexOf(c.campo);
+  if(c.campo==='label')continue;
+  if(!l||orden<=l.orden){l={orden:-1};lineas.push(l)}
+  l[c.campo]=c;l.orden=orden;
+ }
+ for(const l of lineas)if(!l.operation)throw new ErrorDeLenguaje('A este renglón le falta «operation».',Object.values(l).find(x=>x?.fila)?.fila??fila0);
+ if(!lineas.length)throw new ErrorDeLenguaje('El bloque está vacío. Necesita al menos una «operation».',fila0);
+ return {borde,lineas,salida};
+}
+
+function escribe({borde,lineas,salida},fila0,sangria){
+ const v=c=>c?lista(c.texto.replace(/\s*\n\s*/g,' ')):[],bruto=c=>{if(!c||!c.texto.trim())return '()';return lista(c.texto).length>1?'('+c.texto.trim()+')':c.texto.trim()};
+ const cov=[tupla(v(borde.inputs))];for(const l of lineas)cov.push(`(${cov.at(-1)}, ${tupla(v(l.outputs))})`);
+ const con=[];con[lineas.length]=`(${cov.at(-1)}, ${tupla(v(salida.returns))})`;
+ for(let i=lineas.length;i>0;i--)con[i-1]=`(${con[i]}, ${tupla(v(lineas[i-1].feedback))})`;
+ let s='(',f=fila0;
+ const pon=(t,fila)=>{while(fila>f){s+='\n'+' '.repeat(sangria);f++}const r=t.split('\n');s+=r.map((x,i)=>i?' '.repeat(sangria)+x.trim():x).join('\n');f+=r.length-1};
+ pon(`opens (\\${con[0]} -> ${bruto(borde.feedback)})`,borde.feedback?.texto.trim()?borde.feedback.fila:fila0);
+ lineas.forEach((l,i)=>{
+  pon(` >>> line (\\${cov[i]} -> `,l.inputs?.fila??l.operation.fila);pon(bruto(l.inputs)+')',l.inputs?.fila??f);
+  pon(' (',l.operation.fila);pon(bruto(l.operation)+')',l.operation.fila);
+  pon(` (\\${con[i+1]} -> `,l.returns?.texto.trim()?l.returns.fila:f);pon(bruto(l.returns)+')',f);
+ });
+ pon(` >>> closes (\\${cov.at(-1)} -> ${bruto(salida.outputs)}))`,salida.outputs?.fila??f);
+ return [s,f];
+}
+
+// Traduce todos los bloques de un programa. El número de renglones no cambia.
+// Los módulos sueltos del motor original no hacen falta: OpenGames ya trae todas las piezas.
+function expande(codigo){
+ codigo=codigo.replace(/^\{-# LANGUAGE [^\n]*\b(?:QuasiQuotes|TemplateHaskell|DataKinds)\b[^\n]*#-\}/gm,'').replace(/^import OpenGames\.[^\n]*/gm,'');
+ let s='',i=0;
+ for(;;){
+  const a=codigo.indexOf('[opengame|',i);
+  if(a<0)return s+codigo.slice(i);
+  const b=codigo.indexOf('|]',a);
+  const fila=(codigo.slice(0,a).match(/\n/g)||[]).length+1;
+  if(b<0)throw new ErrorDeLenguaje('El bloque [opengame| no se cierra con |].',fila);
+  const cuerpo=codigo.slice(a+10,b),total=(cuerpo.match(/\n/g)||[]).length,col=a-codigo.lastIndexOf('\n',a-1);
+  const [t,f]=escribe(lee(cuerpo,fila),fila,col+1);
+  s+=codigo.slice(i,a)+t+('\n'+' '.repeat(col+1)).repeat(Math.max(0,fila+total-f));
+  i=b+2;
+ }
+}
+
+return {expande};
+})();
+const m_curso_componentes_haskell_js=(()=>{
+// Laboratorio de Haskell: editor con colores, compilador real en el navegador y retos que se comprueban solos.
+const {SITIO}=m_curso_componentes_dibujo_js;
+const {colorear}=m_curso_componentes_colores_js;
+const {expande}=m_curso_componentes_lenguaje_js;
+
+const $=(q,e=document)=>e.querySelector(q);
+const limpia=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const normal=s=>s.replace(/[ \t]+$/gm,'').replace(/\n+$/,'').trim();
+
+// ---------- El compilador ----------
+const LIMITE=12000;
+let modulo=null,espera=null,fuente=null;
+const local=globalThis.location?.protocol==='file:';
+const base=globalThis.document?new URL(SITIO.raiz+'haskell/',document.baseURI).href:'';
+function carga(){
+ return modulo??=(async()=>{
+  if(local){
+   // Sin servidor los navegadores no dejan leer archivos vecinos. Esta copia viaja como texto.
+   await new Promise((bien,mal)=>{const s=document.createElement('script');s.src=base+'mhs-local.js';s.onload=bien;s.onerror=()=>mal(Error('Falta haskell/mhs-local.js'));document.head.append(s)});
+   const {js,wasm}=globalThis.MHS_LOCAL,crudo=atob(wasm),bytes=new Uint8Array(crudo.length);
+   for(let i=0;i<crudo.length;i++)bytes[i]=crudo.charCodeAt(i);
+   fuente=js;
+   return WebAssembly.compile(bytes);
+  }
+  const r=await fetch(base+'mhs.wasm');
+  if(!r.ok)throw Error('No se pudo descargar el compilador ('+r.status+')');
+  return WebAssembly.compile(await r.arrayBuffer());
+ })().catch(e=>{modulo=null;throw e});
+}
+async function obrero(){
+ const m=await carga();
+ const w=local?new Worker(URL.createObjectURL(new Blob([OBRERO+'\n;var arranca=prepara;prepara=d=>{arranca(d);\n(0,eval)('+JSON.stringify(fuente)+')};'],{type:'text/javascript'}))):new Worker(base+'obrero.js');
+ w.postMessage({modulo:m,guion:local?'':base+'mhs.js'});
+ return w;
+}
+/* El programa del obrero se incrusta al construir, para la copia sin servidor. */
+const OBRERO=globalThis.document?.getElementById('obrero')?.textContent||'';
+// Siempre hay un obrero de reserva con el compilador ya cargado.
+const calienta=()=>{espera??=obrero().catch(e=>{espera=null;throw e});return espera};
+let turno=null;
+async function correr(archivos,{alEscribir=()=>{}}={}){
+ turno?.('otro');
+ const w=await calienta();espera=null;
+ return new Promise(bien=>{
+  let texto='',t0=performance.now();
+  const acaba=estado=>{clearTimeout(reloj);w.terminate();turno=null;setTimeout(()=>calienta().catch(()=>{}),60);bien({estado,texto,ms:performance.now()-t0})};
+  const reloj=setTimeout(()=>acaba('tiempo'),LIMITE);
+  turno=acaba;
+  w.onmessage=({data})=>{
+   if(data.texto!==undefined){texto+=data.texto;alEscribir(texto)}
+   if('fin' in data)acaba(data.fin);
+   if(data.fallo)acaba('fallo');
+  };
+  w.onerror=e=>{e.preventDefault?.();acaba('fallo')};
+  w.postMessage({archivos});
+ });
+}
+const detener=()=>turno?.('alto');
+
+// ---------- Mensajes del compilador, en español ----------
+const casos=[
+ [/type mismatch\s+expected: ([\s\S]+?)\n\s+actual:\s+([^\n]+)/,(_,a,b)=>`Los tipos no coinciden. Se esperaba <code>${a.trim()}</code> y llegó <code>${b.trim()}</code>.`],
+ [/undefined value: (\S+)/,(_,n)=>`No conozco el nombre <code>${n}</code>. Revisa cómo está escrito o si falta definirlo.`],
+ [/undefined (?:type|type constructor|class): (\S+)/,(_,n)=>`No conozco el tipo <code>${n}</code>.`],
+ [/undefined (?:constructor|pattern): (\S+)/,(_,n)=>`No conozco el constructor <code>${n}</code>.`],
+ [/no instance for \(?Show \(?(.*-&gt;.*?)\)*\s*(?:\n|$)/,(_,t)=>`No se puede mostrar una función (<code>${t}</code>). Le falta algún argumento.`],
+ [/no instance for \(Show (.+?)\)\s*(?:\n|$)/,(_,t)=>`Haskell no sabe cómo mostrar un valor de tipo <code>${t}</code>. Agrega <code>deriving Show</code> a su definición.`],
+ [/no instance for \(IsString (.+?)\)\s*(?:\n|$)/,(_,t)=>`Aquí hay un texto entre comillas, pero ${/^[a-z]\w*$/.test(t)?'se necesita otra cosa':`se necesita un <code>${t}</code>`}.`],
+ [/no instance for \((?:Num|Fractional) (.+?)\)\s*(?:\n|$)/,(_,t)=>`Aquí hay un número, pero se necesita <code>${t}</code>.`],
+ [/no instance for \((.+?)\)\s*(?:\n|$)/,(_,t)=>`Falta la instancia <code>${t}</code>.`],
+ [/error: syntax/,()=>'No pude leer el programa a partir de aquí. Revisa paréntesis, comas, flechas y sangría.'],
+ [/occurs check[^\n]*: (.+)/,(_,t)=>`Un tipo tendría que contenerse a sí mismo (<code>${t}</code>). Suele faltar o sobrar un argumento.`],
+ [/_ cannot be used as a variable/,()=>'Aquí queda un hueco <code>_</code> por completar.'],
+ [/Module not found: (\S+)/,(_,m)=>`No encuentro el módulo <code>${m}</code>.`],
+ [/(?:multiply defined|duplicate)[^\n]*?:? (\S+)/i,(_,n)=>`<code>${n}</code> está definido dos veces.`],
+ [/Non-exhaustive patterns &quot;\w+\.hs&quot;,(\d+)|Non-exhaustive patterns "\w+\.hs",(\d+)/,(_,a,b)=>`Faltó un caso. Ninguna ecuación de la línea ${a||b} cubre el valor que llegó.`],
+ [/uncaught exception: error: "[^"]*",\d+:\d+: ([^\n]+)/,(_,m)=>`El programa se detuvo: ${m}.`],
+ [/uncaught exception: ([^\n]+)/,(_,m)=>`El programa se detuvo: ${m}.`]
+];
+function explica(texto,corrido=0){
+ const crudo=limpia(texto),sitio=/(\w+)\.hs:(\d+):(\d+): error/.exec(texto)||/"(\w+)\.hs",(\d+):(\d+)/.exec(texto);
+ let dicho='';
+ for(const [r,f] of casos){const m=r.exec(crudo);if(m){dicho=f(...m);break}}
+ return {dicho:dicho||'El compilador encontró un problema.',linea:sitio?Number(sitio[2])-(sitio[1]==='Celda'?1:0)-corrido:0,columna:sitio?Number(sitio[3]):0,archivo:sitio?.[1]||'',crudo};
+}
+
+// ---------- Programas completos ----------
+const importa=c=>[...c.matchAll(/^import .*$/gm)].map(m=>m[0]);
+// Un solo archivo, sin módulos propios, para GHC o Play Haskell.
+function autonomo(codigo,motor){
+ if(/^import OpenGames\b/m.test(codigo)){
+  // El motor bayesiano completo y el programa, ya sin el lenguaje [opengame| |].
+  const m=motor['OpenGames.hs'],c=expande(codigo),pragmas=[...m.matchAll(/^\{-# LANGUAGE [^\n]*/gm)].map(x=>x[0]).join('\n');
+  const suyas=[...new Set([...importa(m),...importa(c).filter(l=>!/^import OpenGames\b/.test(l))])].join('\n');
+  const cuerpo=t=>t.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import .*\n/gm,'').trim();
+  return pragmas+'\nmodule Main where\n\n'+suyas+'\n\n'+cuerpo(m)+'\n\n-- ===== Tu programa =====\n'+cuerpo(c).replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n')+'\n';
+ }
+ // Lo que el programa oculta de un módulo con hiding se quita también de la copia.
+ const ocultos=[...codigo.matchAll(/^import (?:Arena|Juegos) hiding \((.*)\)\s*$/gm)].flatMap(m=>m[1].split(',').map(x=>x.trim().replace(/^\((.+)\)$/,'$1')));
+ const literal=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const oculta=s=>ocultos.reduce((t,n)=>t.split(/\n(?=\n*-- \| )/).filter(b=>!new RegExp('^\\(?'+literal(n)+'\\)? +::','m').test(b)).join('\n').replace(/^infixr 4 .*$/m,l=>{const v=l.slice(9).split(',').map(x=>x.trim()).filter(x=>x!==n);return v.length?'infixr 4 '+v.join(', '):''}),s);
+ const quita=s=>oculta(s.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^module \w+ where\n/m,'').replace(/^import (Arena|Juegos)\b.*\n/gm,''));
+ const usa=importa(codigo),piezas=[];
+ const juegos=usa.some(l=>/^import Juegos\b/.test(l)),arena=juegos||usa.some(l=>/^import Arena\b/.test(l));
+ const otras=usa.filter(l=>!/^import (Arena|Juegos)\b/.test(l));
+ if(arena)piezas.push(quita(motor['Arena.hs']));
+ if(juegos)piezas.push(quita(motor['Juegos.hs']));
+ return '{-# LANGUAGE GADTs #-}\nmodule Main where\n'+(otras.length?'\n'+otras.join('\n')+'\n':'')+'\n'+piezas.map(p=>p.trim()+'\n\n').join('')+'-- ===== Tu programa =====\n'+codigo.replace(/^\{-# LANGUAGE[^\n]*\n/gm,'').replace(/^import .*\n/gm,'').trim()+'\n';
+}
+
+// Una expresión se evalúa en un módulo aparte que importa el programa.
+const celda=(programa,expr)=>({
+ 'Celda.hs':'module Celda where\n'+programa.replace(/^module Main where\s*$/m,''),
+ 'Main.hs':'module Main where\n'+importa(programa).join('\n')+'\nimport Celda hiding (main)\nmain :: IO ()\nmain = '+expr+'\n'
+});
+
+// ---------- Editor ----------
+function editor(caja,{alCambiar=()=>{},alCorrer=()=>{}}={}){
+ const area=$('textarea',caja),tinta=$('pre code',caja),raya=$('.raya',caja);
+ // Los renglones por completar llevan una franja que se mueve con el texto.
+ let huecos=[],renglones=area.value.split('\n').length;
+ const franjas=()=>{caja.querySelectorAll('.falta').forEach(x=>x.remove());for(const [a,b] of huecos){const d=document.createElement('div');d.className='falta';d.style.setProperty('--l',a-1);d.style.setProperty('--n',b-a+1);caja.prepend(d)}};
+ const marca=h=>{huecos=h.map(x=>[...x]);renglones=area.value.split('\n').length;franjas()};
+ const sigue=()=>{
+  const n=area.value.split('\n').length,d=n-renglones;renglones=n;if(!d||!huecos.length)return;
+  const en=area.value.slice(0,area.selectionStart).split('\n').length-Math.max(d,0);
+  huecos=huecos.map(([a,b])=>en<a?[a+d,b+d]:en<=b?[a,b+d]:[a,b]).filter(([a,b])=>b>=a);franjas();
+ };
+ const muestra=l=>{const alto=parseFloat(getComputedStyle(area).lineHeight)||24;caja.scrollTo({top:Math.max(0,(l-1)*alto-caja.clientHeight*.38),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+ const pinta=()=>{tinta.innerHTML=colorear(area.value)+'\n';area.style.height='auto';area.style.height=area.scrollHeight+'px'};
+ const senala=l=>{raya.hidden=!l;if(l){raya.style.setProperty('--l',l-1);const y=raya.offsetTop;if(y<caja.scrollTop||y>caja.scrollTop+caja.clientHeight-40)muestra(l)}};
+ const inserta=t=>{area.setRangeText(t,area.selectionStart,area.selectionEnd,'end');area.dispatchEvent(new Event('input'))};
+ area.addEventListener('input',()=>{pinta();sigue();senala(0);alCambiar(area.value)});
+ area.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();alCorrer();return}
+  if(e.key==='Escape'){area.blur();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();inserta('  ')}
+  if(e.key==='Enter'){
+   const antes=area.value.slice(0,area.selectionStart),renglon=antes.slice(antes.lastIndexOf('\n')+1),sangria=/^\s*/.exec(renglon)[0];
+   e.preventDefault();inserta('\n'+sangria+(/(\bwhere|\bdo|\bof|=|->)\s*$/.test(renglon)?'  ':''));
+  }
+ });
+ area.addEventListener('scroll',()=>{tinta.parentElement.scrollLeft=area.scrollLeft});
+ pinta();
+ return {get valor(){return area.value},pon(v,h=[]){area.value=v;pinta();senala(0);marca(h)},senala,pinta,marca,muestra,area,get huecos(){return huecos}};
+}
+
+// ---------- Cada laboratorio de la página ----------
+function talleres(datos,motor,almacen){
+ const avisa=(t,s,c='')=>{const e=$('.estado',t);e.textContent=s;e.className='estado '+c};
+ const todos=[...document.querySelectorAll('[data-taller]')].map(t=>{
+  const id=t.dataset.taller,d=datos[id],guardado=almacen.codigo(id);
+  const pantalla=$('.salida',t),boton=$('.correr',t),alto=$('.alto',t),consulta=$('.consulta',t),logro=$('.logro',t);
+  let inicio=null,ocupado=false;
+  const ed=editor($('.editor',t),{alCambiar(v){almacen.guarda(id,v===inicio?null:v)},alCorrer:()=>corre()});
+  inicio=ed.valor;ed.marca(d.antes);
+  if(guardado&&guardado!==inicio){ed.pon(guardado,guardado.split('\n').length===inicio.split('\n').length?d.antes:[]);avisa(t,'Se recuperó el código de la última visita.')}
+  const escribe=(html,clase='')=>{pantalla.innerHTML=html;pantalla.className='salida '+clase;pantalla.hidden=false};
+  const libre=s=>{ocupado=s;boton.disabled=s;alto.hidden=!s};
+  function logra(nuevo){t.classList.add('logrado');logro.hidden=false;if(nuevo)almacen.taller(id)}
+  if(almacen.talleres.has(id))logra(false);
+  async function lanza(archivos,mira){
+   if(ocupado)return null;
+   libre(true);avisa(t,'Compilando…');
+   const lento=setTimeout(()=>avisa(t,'Descargando el compilador de Haskell. Solo pasa la primera vez…'),900);
+   let r;
+   try{
+    calienta().then(()=>{clearTimeout(lento);if(ocupado)avisa(t,'Compilando…')},()=>{});
+    r=await correr(archivos,{alEscribir:x=>{if(!/\.hs:\d+:\d+: error/.test(x))escribe(limpia(x))}});
+   }catch(e){clearTimeout(lento);libre(false);avisa(t,'');escribe('No se pudo cargar el compilador. Hace falta conexión la primera vez.','mal');return null}
+   clearTimeout(lento);libre(false);
+   if(r.estado==='alto'||r.estado==='otro'){avisa(t,'Detenido.');return null}
+   if(r.estado==='tiempo'){avisa(t,'');escribe(limpia(r.texto)+'\n<strong>Lo detuve a los 12 segundos.</strong> Tal vez hay una recursión que nunca termina.','mal');return null}
+   if(r.estado==='mucho'){avisa(t,'');escribe(limpia(r.texto.slice(0,4000))+'\n<strong>Demasiada salida.</strong> Aquí corté.','mal');return null}
+   return mira(r);
+  }
+  function falla(r){
+   const e=explica(r.texto);
+   ed.senala(e.archivo&&e.archivo!=='Main'&&e.archivo!=='Celda'?0:e.linea);
+   avisa(t,'');
+   const corte=r.texto.search(/\n?mhs: uncaught|\w+\.hs:\d+:\d+: error/),antes=corte>0?limpia(r.texto.slice(0,corte))+'\n':'';
+   escribe(antes+`<strong>${e.linea?`Línea ${e.linea}. `:''}</strong>${e.dicho}<details><summary>Mensaje original</summary>${limpia(corte>=0?r.texto.slice(corte).trim():r.texto.trim())}</details>`,'mal');
+  }
+  // El lenguaje [opengame| |] se traduce antes de compilar. Sus errores se explican igual que los de Haskell.
+  function traduce(c){
+   try{return expande(c)}catch(e){
+    if(!e.linea)throw e;
+    ed.senala(e.linea);avisa(t,'');escribe(`<strong>Línea ${e.linea}. </strong>${limpia(e.message)}`,'mal');return null;
+   }
+  }
+  function corre(){
+   ed.senala(0);
+   const programa=traduce(ed.valor);if(programa===null)return Promise.resolve(false);
+   return lanza({...motor,'Main.hs':programa},r=>{
+    if(r.estado!==0){falla(r);return false}
+    escribe(limpia(r.texto)||'<span class="nada">El programa terminó sin escribir nada.</span>');
+    const bien=normal(r.texto)===normal(d.esperado);
+    avisa(t,bien?'':`Corrió en ${(r.ms/1000).toFixed(1)} s. Compara con la salida que buscamos.`);
+    if(bien)logra(true);
+    return bien;
+   });
+  }
+  async function pregunta(expr){
+   const programa=traduce(ed.valor);if(programa===null)return;
+   const manda=c=>({...motor,...celda(programa,c)});
+   ed.senala(0);
+   await lanza(manda('print ('+expr+')'),async r=>{
+    if(r.estado!==0&&/no instance for \(Show \(?IO/.test(r.texto))return lanza(manda(expr),q=>q.estado!==0?falla(q):(avisa(t,''),escribe(`<span class="pide">ghci&gt; ${colorear(expr)}</span>\n${limpia(q.texto)}`)));
+    if(r.estado!==0){falla(r);return}
+    avisa(t,'');escribe(`<span class="pide">ghci&gt; ${colorear(expr)}</span>\n${limpia(r.texto)}`);
+   });
+  }
+  boton.addEventListener('click',corre);alto.addEventListener('click',detener);
+  $('.hueco',t)?.addEventListener('click',()=>{
+   const l=ed.huecos[0]?.[0]||d.antes[0][0],ini=ed.valor.split('\n').slice(0,l-1).join('\n').length+(l>1?1:0),fin=ed.valor.indexOf('\n',ini);
+   ed.area.focus({preventScroll:true});ed.area.setSelectionRange(fin<0?ed.valor.length:fin,fin<0?ed.valor.length:fin);ed.muestra(l);
+  });
+  $('.otra',t).addEventListener('click',()=>{ed.pon(inicio,d.antes);almacen.guarda(id,null);pantalla.hidden=true;avisa(t,'Código inicial restablecido.')});
+  $('.ver',t)?.addEventListener('click',e=>{
+   if(e.currentTarget.getAttribute('aria-pressed')==='true'){ed.pon(e.currentTarget.dataset.mio,JSON.parse(e.currentTarget.dataset.huecos));e.currentTarget.setAttribute('aria-pressed','false');e.currentTarget.textContent='Ver solución'}
+   else{e.currentTarget.dataset.mio=ed.valor;e.currentTarget.dataset.huecos=JSON.stringify(ed.huecos);ed.pon(d.solucion,d.despues);e.currentTarget.setAttribute('aria-pressed','true');e.currentTarget.textContent='Quitar la solución'}
+  });
+  $('.copia',t).addEventListener('click',async e=>{
+   const b=e.currentTarget;
+   try{await navigator.clipboard.writeText(ed.valor);b.textContent='Copiado'}catch{ed.area.select();b.textContent='Usa Ctrl+C'}
+   setTimeout(()=>{b.textContent='Copiar'},1600);
+  });
+  $('.baja',t).addEventListener('click',()=>{
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([autonomo(ed.valor,motor)],{type:'text/plain;charset=utf-8'}));a.download=d.archivo;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  });
+  consulta?.addEventListener('submit',e=>{e.preventDefault();const c=$('input',consulta).value.trim();if(c)pregunta(c)});
+  for(const b of t.querySelectorAll('.prueba'))b.addEventListener('click',()=>{$('input',consulta).value=b.textContent;pregunta(b.textContent)});
+  return {t,id,ed,corre,pregunta};
+ });
+ // El compilador se descarga cuando el primer laboratorio está por aparecer, no antes.
+ if('IntersectionObserver' in globalThis&&todos.length){
+  const o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){o.disconnect();calienta().catch(()=>{})}},{rootMargin:'900px'});
+  for(const {t} of todos)o.observe(t);
+ }
+ document.fonts?.ready.then(()=>todos.forEach(x=>x.ed.pinta()));
+ return todos;
+}
+
+return {calienta,correr,detener,explica,autonomo,celda,editor,talleres};
+})();
 const m_pagina_componentes_pagina_js=(()=>{
 // La página principal.
 const {figuras}=m_pagina_componentes_figuras_js;
 const {lector,guarda,lee}=m_pagina_componentes_lector_js;
+const {talleres}=m_curso_componentes_haskell_js;
 
 const raiz=document.documentElement,boton=document.querySelector('.tema');
 const luz=()=>{const n=raiz.dataset.tema==='noche';boton.setAttribute('aria-pressed',String(n));boton.title=n?'Modo claro':'Modo noche'};
 boton.addEventListener('click',()=>{const n=raiz.dataset.tema!=='noche';if(n)raiz.dataset.tema='noche';else delete raiz.dataset.tema;guarda('tema',n?'noche':'claro');luz()});luz();
 lector(figuras);
+
+// Los programas guardan lo que se escribe en ellos en el mismo lugar que el curso.
+const datos=q=>JSON.parse(document.getElementById(q).textContent),hechos=new Set((()=>{try{return JSON.parse(lee('talleres'))||[]}catch{return []}})());
+talleres(datos('datos-talleres'),datos('datos-motor'),{talleres:hechos,taller(n){hechos.add(n);guarda('talleres',JSON.stringify([...hechos]))},codigo:n=>lee('codigo:'+n),guarda:(n,v)=>guarda('codigo:'+n,v)});
 
 return {};
 })();

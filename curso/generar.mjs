@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {empaca} from './empacar.mjs';
 import {formulas,fmt,esc,voz,ecuacion} from './marcado.mjs';
+import {icono,huecos,limpio,editor,consola,acciones,buscada,json} from './programa.mjs';
 import {colorear,ventana} from './componentes/colores.js';
 import {panelInicial,enRitmo} from './componentes/figuras.js';
 import {RITMOS,SITIO} from './componentes/dibujo.js';
@@ -18,15 +19,6 @@ SITIO.raiz='../';
 export const RAIZ='https://navanibautista.github.io/juegos-abiertos-desde-cero/',DIRECCION=RAIZ+'curso/';
 const REPO='https://github.com/NavaniBautista/juegos-abiertos-desde-cero';
 
-const trazos={
- menu:'<path d="M3 6h18M3 12h18M3 18h13"/>',buscar:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
- ampliar:'<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>',cerrar:'<path d="M5 5l14 14M5 19 19 5"/>',
- play:'<path d="M7 5v14l12-7z" fill="currentColor"/>',pausa:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',otra:'<path d="M3 4v6h6M3.8 9a9 9 0 1 1 .6 7"/>',
- abajo:'<path d="m5 9 7 7 7-7"/>',izq:'<path d="m14 5-7 7 7 7"/>',der:'<path d="m10 5 7 7-7 7"/>',check:'<path d="m4 12 6 6L20 6"/>',alto:'<path d="M7 7h10v10H7z" fill="currentColor"/>',
- enlace:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/>',
- con:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/>',sin:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5m0-5-5 5"/>',
- luna:'<path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/>',sol:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4m0 14.2v2.4M2.5 12h2.4m14.2 0h2.4M5.3 5.3 7 7m10 10 1.7 1.7m0-13.4L17 7M7 17l-1.7 1.7"/>'};
-const icono=(n,clase=n)=>`<svg class="icono ${clase}" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">${trazos[n]}</svg>`;
 const iconos=Object.fromEntries(['play','pausa','otra','izq','der','check'].map(n=>[n,icono(n)]));
 const medios=`<button type="button" class="voz" aria-pressed="false" aria-label="Narración en voz alta" title="Narrar en voz alta" hidden>${icono('con')}${icono('sin')}</button><button type="button" class="ritmo" aria-label="Velocidad ${enRitmo(RITMOS[0])}. Cambiar" title="Velocidad de la animación">${enRitmo(RITMOS[0])}</button>`;
 const cerrar=`<button class="cierra redondo" type="button" aria-label="Cerrar">${icono('cerrar')}</button>`;
@@ -57,33 +49,19 @@ function figura(filas,donde){
  const num=donde+(lec.nfig?'bcd'[lec.nfig-1]:'');lec.nfig=(lec.nfig||0)+1;
  return `<figure class="escena" data-lab="${id}" data-numero="${num}" id="${unico('fig-'+id)}" aria-label="${rotulo(nombre)}"><figcaption><strong><span>Figura ${num}</span> ${fmt(nombre)}</strong>${fmt(pie)}</figcaption><div class="herramientas">${medios}<button class="ampliar" type="button" aria-label="Ampliar la figura ${num}" aria-haspopup="dialog" title="Ampliar la figura">${icono('ampliar','')}<span>Ampliar</span></button></div>${panelInicial(id,e,{iconos,pregunta:fmt(pregunta),relato,reto})}</figure>`;
 }
-// Los renglones que cambian entre el código inicial y la solución, para señalarlos en el editor.
-function huecos(a,b){
- const A=a.split('\n'),B=b.split('\n'),L=Array.from({length:A.length+1},()=>new Uint16Array(B.length+1));
- for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
- const ra=[],rb=[];let i=0,j=0;
- while(i<A.length||j<B.length){
-  if(i<A.length&&j<B.length&&A[i]===B[j]){i++;j++;continue}
-  const i0=i,j0=j;
-  while((i<A.length||j<B.length)&&!(i<A.length&&j<B.length&&A[i]===B[j]))if(j>=B.length||i<A.length&&L[i+1][j]>=L[i][j+1])i++;else j++;
-  if(i>i0)ra.push([i0+1,i]);if(j>j0)rb.push([j0+1,j]);
- }
- return [ra,rb];
-}
 function taller(filas,num){
  const [id,titulo,consigna,libre]=campos(filas[0].slice(2)),pruebas=filas.slice(1).map(f=>f.slice(2));
  const ini=`contenido/talleres/${id}.hs`,sol=[`../codigo/laboratorios/${id}.hs`,`../modelos/${id}.hs`].find(existsSync)||'';
  if(!existsSync(ini)||!existsSync(sol)){if(borrador)return '';throw Error('Falta el código del taller '+id)}
- const codigo=lee(ini).replace(/\n+$/,'\n').replace(/\n$/,''),solucion=lee(sol).replace(/^-- (?:Laboratorio|Solución)[^\n]*\n(?:--[^\n]*\n)*\n?/,'').replace(/\n+$/,'');
+ const codigo=lee(ini).replace(/\n+$/,'\n').replace(/\n$/,''),solucion=limpio(lee(sol));
  const esperado=salidas[id];if(esperado===undefined&&!borrador)throw Error('Falta la salida del taller '+id+'. Corre node pruebas/haskell.mjs --anotar');
- const cid='taller-'+id,[antes,despues]=huecos(codigo,solucion),largo=codigo.split('\n').length>34;
+ const cid='taller-'+id,[antes,despues]=huecos(codigo,solucion);
  talleres[id]={solucion,esperado:esperado??'',archivo:id+'.hs',antes,despues};lec.taller??=id;
  return `<section class="taller" data-taller="${id}" id="${unico(cid)}" aria-label="Programa ${num}. ${rotulo(titulo)}"><header><h4><span>Programa ${num}</span> ${fmt(titulo)}</h4>${consigna.split(' // ').map(p=>`<p>${fmt(p)}</p>`).join('')}</header>
-<div class="ventana"><div class="cinta"><i></i><i></i><i></i><span>Main.hs</span>${antes.length?`<button type="button" class="hueco" data-linea="${antes[0][0]}">Ir a la línea ${antes[0][0]}</button>`:''}<button type="button" class="copia">Copiar</button><button type="button" class="baja" title="Un solo archivo, con todo lo necesario para GHC">Descargar</button></div><div class="editor${largo?' largo':''}"><div class="raya" hidden></div><pre aria-hidden="true"><code>${colorear(codigo)}</code></pre><textarea aria-label="Código del programa ${num}. Con Control y Enter se corre, con Escape se sale del editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="${codigo.split('\n').length+1}">\n${esc(codigo)}</textarea></div></div>
-<div class="ventana consola"><div class="cinta"><i></i><i></i><i></i><span>ghci</span></div><pre class="salida" role="status"></pre><form class="consulta"><label for="q-${id}">ghci&gt;</label><input id="q-${id}" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="escribe una expresión"><button type="submit" aria-label="Evaluar la expresión">${icono('der')}</button></form>${pruebas.length?`<div class="pruebas">${pruebas.map(p=>`<button type="button" class="prueba">${esc(p)}</button>`).join('')}</div>`:''}</div>
-<div class="acciones"><button type="button" class="boton correr">${icono('play')}Correr</button><button type="button" class="linea-boton alto" hidden>${icono('alto')}Detener</button>${codigo===solucion?'':'<button type="button" class="linea-boton ver" aria-pressed="false">Ver solución</button>'}<button type="button" class="linea-boton otra">Restablecer</button><span class="estado" role="status"></span></div>
-<details class="meta-salida"${libre==='abierta'?' open':''}><summary>${icono('abajo','baja-icono')}La salida que buscamos</summary><pre>${esc(esperado??'')}</pre></details>
-<p class="logro" hidden>${icono('check')}Tu programa da la salida correcta.</p>
+${editor(codigo,num,antes)}
+${consola(id,pruebas)}
+${acciones(codigo!==solucion)}
+${buscada(esperado??'',libre==='abierta')}
 <noscript><details><summary>Solución</summary>${ventana(solucion,{titulo:id+'.hs'})}</details></noscript></section>`;
 }
 function ejercicio(s,num){
@@ -157,7 +135,6 @@ mkdirSync(sitio+'/js',{recursive:true});mkdirSync(sitio+'/curso',{recursive:true
 const guion=empaca();writeFileSync(sitio+'/js/curso.js',guion);
 const sello=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
 const motor={'Arena.hs':lee('../codigo/Arena.hs'),'Juegos.hs':lee('../codigo/Juegos.hs'),'OpenGames.hs':lee('../motor/src/OpenGames.hs')};
-const json=o=>JSON.stringify(o).replaceAll('<','\\u003c');
 const mandoP=(id,T,nombre,min,max,v)=>`<div class="barra" style="--c:var(--k${T})"><label for="${id}">${nombre}</label><input id="${id}" type="range" min="${min}" max="${max}" step="1" value="${v}" style="--lleno:${100*(v-min)/(max-min)}%"><output for="${id}">$${v}</output></div>`;
 const S0={p:4,x:2};
 const pagina=`<!doctype html>
@@ -178,7 +155,7 @@ const pagina=`<!doctype html>
 <link rel="preload" href="../css/fonts/lmroman12-bold.otf" as="font" type="font/otf" crossorigin>
 <link rel="preload" href="../css/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/katex.min.css">
-<link rel="stylesheet" href="../css/curso.css?v=${sello(lee(sitio+'/css/curso.css'))}">
+${['piezas','curso'].map(f=>`<link rel="stylesheet" href="../css/${f}.css?v=${sello(lee(sitio+`/css/${f}.css`))}">`).join('\n')}
 <script>try{const t=localStorage.getItem('juegos-abiertos:tema');if(t==='noche'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.tema='noche'}catch{}</script>
 <script defer src="../js/curso.js?v=${sello(guion)}"></script>
 <noscript><style>.alta button,.herramientas,.mando,.tramos,.pregunta,.rutas,.mapa-nota,.barra,.elige,.lanzar,.reto,.taller .ventana,.taller .acciones,.ejercicio-botones,.juego,.mandos-portada{display:none!important}.relato ol{gap:.8rem}.relato li:not(.pregunta){grid-area:auto;visibility:visible;opacity:1}.guion{grid-template-columns:1fr}.taller{grid-template-columns:1fr}.taller noscript .ventana{display:block!important}.porque[hidden]{display:block!important}</style></noscript>

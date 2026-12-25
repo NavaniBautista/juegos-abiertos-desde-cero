@@ -14,14 +14,15 @@
     "borrador": "node curso/construir.mjs --borrador",
     "comprobar": "node curso/construir.mjs --comprobar",
     "ver": "node curso/servir.mjs",
-    "test": "npm run probar:muros && npm run probar:escenas && npm run probar:juego && npm run probar:lenguaje && npm run probar:haskell && npm run probar:consultas",
+    "test": "npm run probar:muros && npm run probar:programas && npm run probar:escenas && npm run probar:juego && npm run probar:lenguaje && npm run probar:haskell && npm run probar:consultas",
     "probar:muros": "node pagina/pruebas/muros.mjs",
+    "probar:programas": "node pagina/pruebas/programas.mjs",
     "probar:escenas": "node curso/pruebas/escenas.mjs",
     "probar:juego": "node curso/pruebas/juego.mjs",
     "probar:lenguaje": "node curso/pruebas/lenguaje.mjs",
     "probar:haskell": "node curso/pruebas/haskell.mjs",
     "probar:consultas": "node curso/pruebas/consultas.mjs",
-    "anotar": "node curso/pruebas/haskell.mjs --anotar",
+    "anotar": "node pagina/pruebas/programas.mjs --anotar && node curso/pruebas/haskell.mjs --anotar",
     "publicar": "node curso/publicar.mjs"
   }
 }

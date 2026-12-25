@@ -21,7 +21,7 @@ export function lector(figuras){
  // El paso vigente es el que está más cerca del centro de la lectura.
  const centro=()=>innerHeight*(angosto()?.76:.53),lejos=(p,y)=>{const r=p.getBoundingClientRect();return y<r.top?r.top-y:y>r.bottom?y-r.bottom:0};
  const cerca=(v,y)=>v.reduce((m,p,i)=>{const d=lejos(p,y);return d<m[0]?[d,i]:m},[1e9,0])[1];
- const pasos=$$('.portada,.paso'),paradas=$$('.portada,.paso,.parada'),secciones=$$('.barra nav a').map(a=>({a,el:document.getElementById(a.hash.slice(1))})).filter(s=>s.el);
+ const pasos=$$('.portada,.paso'),paradas=$$('.portada,.paso,.parada'),secciones=$$('.cabecera nav a').map(a=>({a,el:document.getElementById(a.hash.slice(1))})).filter(s=>s.el);
  let pedido=0,antes=null;const yo={actual:null,paradas,ve,cada:[]};
  function mira(){
   pedido=0;const y=centro();
@@ -35,7 +35,7 @@ export function lector(figuras){
  // Lleva la lectura a un paso y lo deja a la vista, sin que lo tape su muro.
  function ve(p){
   if(p.matches('.portada'))return scrollTo({top:0,behavior:modo()});
-  const r=p.getBoundingClientRect(),barra=$('.barra').offsetHeight,techo=angosto()&&p.matches('.paso')?barra+$('.muro',p.closest('.escena')).offsetHeight:barra,hueco=innerHeight-techo;
+  const r=p.getBoundingClientRect(),barra=$('.cabecera').offsetHeight,techo=angosto()&&p.matches('.paso')?barra+$('.muro',p.closest('.escena')).offsetHeight:barra,hueco=innerHeight-techo;
   scrollTo({top:scrollY+r.top-techo-Math.max(0,(hueco-r.height)/2),behavior:modo()});
  }
  const pide=()=>{if(!pedido)pedido=requestAnimationFrame(mira)};

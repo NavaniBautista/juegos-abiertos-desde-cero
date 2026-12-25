@@ -16,24 +16,25 @@
 <link rel="preload" href="./css/fonts/lmroman12-bold.otf" as="font" type="font/otf" crossorigin>
 <link rel="preload" href="./css/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./css/katex.min.css">
+<link rel="stylesheet" href="./css/piezas.css">
 <link rel="stylesheet" href="./css/pagina.css">
 <script>try{const t=localStorage.getItem('juegos-abiertos:tema');if(t==='noche'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.tema='noche'}catch{}</script>
 <script defer src="./js/pagina.js"></script>
 </head>
 <body>
-<header class="barra"><a href="#inicio">Juegos abiertos</a><nav aria-label="Secciones"><a href="#dilema" style="--c:var(--P)">Dilema</a><a href="#lente" style="--c:var(--N)">Lente</a><a href="./curso/" class="fuera">Curso completo</a></nav><button type="button" class="tema" aria-label="Modo noche" aria-pressed="false">{{luna}}{{sol}}</button></header>
+<header class="cabecera"><a href="#inicio"><i class="cal" aria-hidden="true">A</i><span>Juegos abiertos</span></a><nav aria-label="Secciones"><a href="#dilema" style="--c:var(--mP)">Dilema</a><a href="#lente" style="--c:var(--mN)">Lente</a><a href="#componer" style="--c:var(--mE)">Componer</a><a href="#armar" style="--c:var(--mP)">Armar</a><a href="./curso/" class="fuera">Curso completo</a></nav><button type="button" class="tema" aria-label="Modo noche" aria-pressed="false">{{luna}}{{sol}}</button></header>
 <main>
 <section class="portada" id="inicio" data-figura="portada">
 <div class="muro"><arte/></div>
 <div class="ficha">
 <div class="cabeza"><h1>Un juego abierto es una caja con seis cables</h1>
 <p>Cuatro cables la unen a otras cajas. Los otros dos la unen a quien decide. Conectar dos cajas produce otra caja, y con esa sola operación se arman y se analizan juegos completos.</p></div>
-<div class="prueba"><div class="curva" aria-hidden="true"></div>
+<div class="ensayo"><div class="curva" aria-hidden="true"></div>
 <label class="perilla"><span>Margen</span><input type="range" name="margen" min="0" max="12" step="1" value="4" aria-label="Margen por taza, en pesos"></label>
 <p class="lectura" aria-live="polite">Esta caja es una cafetería. Cada taza le cuesta $2. Mueva el margen y busque la mayor ganancia.</p></div>
 </div></section>
 
-<section class="escena" id="dilema" data-figura="dilema" style="--muro:var(--P);--sobre:#1e2230">
+<section class="escena" id="dilema" data-figura="dilema" style="--muro:var(--mP);--sobre:#1e2230">
 <div class="muro"><arte/><p class="cuenta" hidden></p>
 <div class="juego" id="juego"><cuartos/><div class="dicho" role="status"><p>El jugador 2 responde al azar, con un volado. Elija una respuesta.</p></div>
 <div class="botones"><button type="button" data-j="0">Callar</button><button type="button" data-j="1">Confesar</button><button type="button" class="otra" data-otra hidden>Desde cero</button></div></div>
@@ -65,9 +66,9 @@ $$U:A_1\times A_2\to\R\times\R$$</enunciado>
 <enunciado tipo="res" titulo="Idea central"><p>Un juego se construye al conectar juegos más pequeños, y se analiza de la misma manera, por partes.</p></enunciado></div>
 </div></section>
 
-<section class="escena" id="lente" data-figura="lente" style="--muro:var(--N)">
+<section class="escena" id="lente" data-figura="lente" style="--muro:var(--mN)">
 <div class="muro"><arte/>
-<div class="mando dos"><label class="tira" data-en="5" hidden style="--c:var(--P)">Margen <input type="range" name="margen" min="0" max="12" step="1" value="4"><output>$4</output></label><label class="tira" data-en="5" hidden style="--c:var(--X)">Costo <input type="range" name="costo" min="0" max="8" step="1" value="2"><output>$2</output></label></div>
+<div class="mando dos"><label class="tira" data-en="5" hidden style="--c:var(--mP)">Margen <input type="range" name="margen" min="0" max="12" step="1" value="4"><output>$4</output></label><label class="tira" data-en="5" hidden style="--c:var(--mX)">Costo <input type="range" name="costo" min="0" max="8" step="1" value="2"><output>$2</output></label></div>
 <codigo en="6" titulo="Lentes.hs">data ParaLens p q x s y r where
   MkLens :: (p -> x -> y)
          -> (p -> x -> r -> (s, q))
@@ -102,18 +103,91 @@ $$\begin{aligned}\fget&:\tP\times\tX\to\tY\\ \fput&:\tP\times\tX\times\tR\to\tS\
 
 <div class="paso" data-juega><h2>Los números en movimiento</h2>
 <p>En la cafetería las dos funciones son</p>
-$$\fget(\pv,\xv)=\pv+\xv\qquad\fput(\pv,\xv,\rv)=(\rv,\ \pv\cdot\rv)$$
+$$\begin{aligned}\fget(\pv,\xv)&=\pv+\xv\\ \fput(\pv,\xv,\rv)&=(\rv,\ \pv\cdot\rv)\end{aligned}$$
 <p>El mercado responde $\rv=29-2\yv$ tazas, y ninguna si el precio es demasiado alto. Cambie el margen y el costo.</p></div>
 
 <div class="paso"><h2>La misma definición, en Haskell</h2>
 <p>El tipo <code>ParaLens</code> lleva una variable por cable. El constructor guarda las dos funciones, y sus firmas repiten la [[lente-def]].</p>
 <p>Si se conectan dos cables de distinto color, el programa no compila.</p></div>
 </div></section>
+<section class="escena" id="componer" data-figura="componer" style="--muro:var(--mE)">
+<div class="muro"><arte/>
+<div class="mando"><div class="tira dos-o-mas" data-en="5" hidden role="group" aria-label="Dónde van los paréntesis"><button type="button" data-lado="0" aria-pressed="false">(<i class="cal">A</i> ; <i class="cal">B</i>) ; <i class="cal">C</i></button><button type="button" data-lado="1" aria-pressed="true"><i class="cal">A</i> ; (<i class="cal">B</i> ; <i class="cal">C</i>)</button></div></div></div>
+<div class="pasos">
+<div class="paso"><h2>Conectar dos cajas</h2>
+<p>Un tostador vende a una cafetería. Lo que el tostador anuncia es lo que la cafetería observa, y lo que ella pide es lo que él vende.</p>
+<enunciado tipo="res" titulo="Condición"><p>Dos lentes se conectan si la frontera derecha del primero es la frontera izquierda del segundo:</p>
+$$\cA:\lens{\tX}{\tS}\to\lens{\tY}{\tR}\qquad\cB:\lens{\tY}{\tR}\to\lens{\tZ}{\tT}$$</enunciado></div>
+
+<div class="paso"><h2>La ida se encadena</h2>
+<p>El grano cuesta $2. El tostador le suma $3 y lo ofrece a $5. La cafetería le suma otros $3 y lo vende a $8.</p>
+$$\fget_{\cA\seq\cB}\bigl((\pv,\pvp),\xv\bigr)=\fget_{\cB}\bigl(\pvp,\ \fget_{\cA}(\pv,\xv)\bigr)$$</div>
+
+<div class="paso"><h2>El regreso invierte el orden</h2>
+<p>Se venden 13 tazas. Primero cobra la cafetería y después el tostador, porque los pagos vienen del futuro. Cada quien gana $39.</p>
+<enunciado tipo="ope" id="secuencial" titulo="Composición secuencial $\cA\seq\cB$"><p>La ida es la de arriba. El regreso es $\fput_{\cA\seq\cB}\bigl((\pv,\pvp),\xv,\tv\bigr)=\bigl(\sv,(\qv,\qvp)\bigr)$, donde</p>
+$$\begin{aligned}\yv&=\fget_{\cA}(\pv,\xv)&&\mk{1}\\ (\rv,\qvp)&=\fput_{\cB}(\pvp,\yv,\tv)&&\mk{2}\\ (\sv,\qv)&=\fput_{\cA}(\pv,\xv,\rv)&&\mk{3}\end{aligned}$$</enunciado>
+<p>En ❶ se vuelve a calcular $\yv$, porque nadie lo guardó.</p></div>
+
+<div class="paso"><h2>Dos cajas son una caja</h2>
+<p>Desde afuera otra vez hay seis cables. Los de en medio quedaron adentro y los de arriba van de dos en dos.</p>
+<enunciado tipo="prop" id="cerradura" titulo="Cerradura"><p>La composición de dos lentes parametrizados es un lente parametrizado,</p>
+$$\cA\seq\cB:\lens{\tX}{\tS}\to\lens{\tZ}{\tT}$$
+<p>cuyos parámetros son los pares, $\lens{\tP\times\tPp}{\tQ\times\tQp}$.</p></enunciado>
+<p>Por eso los juegos grandes se arman con los pequeños, sin límite de tamaño.</p></div>
+
+<div class="paso"><h2>Una junto a la otra</h2>
+<p>También se pueden poner lado a lado. Ningún cable va de una a otra, así que no se pide nada sobre los tipos.</p>
+<enunciado tipo="ope" id="paralela" titulo="Composición paralela $\cA\times\cB$"><p>Todo va en pares, y cada lente trabaja con su mitad:</p>
+$$\begin{aligned}&\fget\bigl((\pv,\pvp),(\xv,\xvp)\bigr)\\ &\quad=\bigl(\fget_{\cA}(\pv,\xv),\,\fget_{\cB}(\pvp,\xvp)\bigr)\\ &\fput\bigl((\pv,\pvp),(\xv,\xvp),(\rv,\rvp)\bigr)\\ &\quad=\bigl((\sv,\svp),(\qv,\qvp)\bigr)\end{aligned}$$
+<p>con $(\sv,\qv)=\fput_{\cA}(\pv,\xv,\rv)$ y $(\svp,\qvp)=\fput_{\cB}(\pvp,\xvp,\rvp)$.</p></enunciado></div>
+
+<div class="paso" data-juega><h2>El orden de los paréntesis</h2>
+<p>Con tres cajas hay dos maneras de agrupar. Las cuentas son las mismas. Lo que cambia es cómo se juntan las estrategias.</p>
+<enunciado tipo="prop" id="asociativa" titulo="Asociativa, salvo isomorfismo"><p>Los lentes $(\cA\seq\cB)\seq\cC$ y $\cA\seq(\cB\seq\cC)$ coinciden al reacomodar sus parámetros con</p>
+$$\bigl((\pv,\pvp),\htmlClass{tP}{p''}\bigr)\ \longleftrightarrow\ \bigl(\pv,(\pvp,\htmlClass{tP}{p''})\bigr)$$</enunciado></div>
+</div></section>
+
+<section class="escena" id="armar" data-figura="armar" style="--muro:var(--mP);--sobre:#1e2230">
+<div class="muro"><arte/>
+<div class="mando"><div class="tira dos-o-mas" data-en="3" hidden role="group" aria-label="Lo que hace el jugador 1"><span>$J_1$</span><button type="button" data-quien="a" data-accion="0" aria-pressed="false">calla</button><button type="button" data-quien="a" data-accion="1" aria-pressed="true">confiesa</button></div><div class="tira dos-o-mas" data-en="3" hidden role="group" aria-label="Lo que hace el jugador 2"><span>$J_2$</span><button type="button" data-quien="b" data-accion="0" aria-pressed="true">calla</button><button type="button" data-quien="b" data-accion="1" aria-pressed="false">confiesa</button></div></div></div>
+<div class="pasos">
+<div class="paso"><h2>Una persona que solo decide</h2>
+<p>Quien es interrogado no observa nada antes de decidir y no le debe nada a nadie. Su lente solo dobla dos cables.</p>
+<enunciado tipo="def" id="esquina" titulo="Esquina"><p>Es el lente $\lens{\uno}{\uno}\to\lens{\tY}{\tR}$ con parámetros $\lens{\tY}{\tR}$ dado por</p>
+$$\begin{aligned}\fget(\yv,\ast)&=\yv\\ \fput(\yv,\ast,\rv)&=(\ast,\rv)\end{aligned}$$</enunciado>
+<p>El conjunto $\uno=\{\ast\}$ tiene un solo elemento. Un cable de ese tipo no lleva noticias, y no se dibuja.</p></div>
+
+<div class="paso"><h2>La tabla también es un lente</h2>
+<p>La caja de los pagos recibe las acciones y responde hacia atrás. A su derecha no hay nada, por eso termina en punta.</p>
+<enunciado tipo="def" id="coestado" titulo="Coestado"><p>Cada función $f:\tX\to\tS$ da un lente $\cF_f:\lens{\tX}{\tS}\to\lens{\uno}{\uno}$ con</p>
+$$\begin{aligned}\fget(\ast,\xv)&=\ast\\ \fput(\ast,\xv,\ast)&=(f(\xv),\ast)\end{aligned}$$</enunciado>
+<p>Aquí $f$ es la función de pagos $U$ de la [[forma-normal]].</p></div>
+
+<div class="paso"><h2>El dilema, en un renglón</h2>
+<p>Dos esquinas en paralelo y, a continuación, los pagos.</p>
+<enunciado tipo="prop" id="dilema-lente" titulo="El dilema como lente"><p>El lente</p>
+$$\cD=(\mathscr{E}\times\mathscr{E})\seq\cF_U$$
+<p>está cerrado por los dos lados. Solo conserva los cables de arriba, y su regreso es la tabla: entra $(a_1,a_2)$ y sale $U(a_1,a_2)$.</p></enunciado>
+<p>Todo juego en forma normal se arma igual, con una esquina por jugador.</p></div>
+
+<div class="paso" data-juega><h2>Una partida</h2>
+<p>Las acciones bajan, se doblan y llegan a los pagos. Los años regresan por el cable morado y suben hasta cada persona.</p>
+<p>Elija lo que hace cada quien. Los cuatro resultados son las cuatro casillas del principio.</p></div>
+</div></section>
+
+<programa id="lentes" pruebas="jugar (Callar, Confesar) // [ jugar (a, Confesar) | a &lt;- [Callar, Confesar] ]">
+<h2>La teoría cabe en {{renglones}} renglones</h2>
+<p>Aquí están las definiciones anteriores, una por una, y el dilema armado con ellas. El programa se compila y corre en esta misma página.</p>
+<p>Cambie los pagos y vuelva a correrlo. Después intente conectar dos cables de distinto tipo: el compilador dirá en qué renglón está el error.</p>
+</programa>
+
 <section class="sigue parada" id="sigue"><h2>El recorrido continúa en el curso completo</h2>
 <p>Falta conectar lentes, armar el dilema con ellos, elegir y encontrar equilibrios. Todo eso está en el curso, con una figura y un programa por lección.</p>
-<p class="losas"><a href="./curso/#composicion" style="--c:var(--R)"><b>4</b> Composición</a><a href="./curso/#concretos" style="--c:var(--S)"><b>5</b> Lentes concretos</a><a href="./curso/#todo-junto" style="--c:var(--Y)"><b>6</b> El dilema como lente</a><a href="./curso/#elegir" style="--c:var(--Q)"><b>7</b> Elegir</a><a href="./curso/#profesional" style="--c:var(--X)"><b>9</b> El motor</a><a href="./curso/#subastas" style="--c:var(--P);--sobre:#1e2230"><b>10</b> Subastas</a></p></section>
+<p class="losas"><a href="./curso/#composicion" style="--c:var(--mR)"><b>4</b> Composición</a><a href="./curso/#concretos" style="--c:var(--mS)"><b>5</b> Lentes concretos</a><a href="./curso/#todo-junto" style="--c:var(--mY)"><b>6</b> El dilema como lente</a><a href="./curso/#elegir" style="--c:var(--mQ)"><b>7</b> Elegir</a><a href="./curso/#profesional" style="--c:var(--mX)"><b>9</b> El motor</a><a href="./curso/#subastas" style="--c:var(--mP);--sobre:#1e2230"><b>10</b> Subastas</a></p></section>
 </main>
 <footer class="pie parada"><p><b>Juegos abiertos desde cero</b> Un recorrido de NeoCats, a partir de su presentación y del <a href="https://cybercat.institute/2024/04/22/open-games-bootcamp-i/" rel="noopener">bootcamp de Daniele Palombi</a> en el CyberCat Institute.</p>
 <p><a href="./curso/">Curso completo, con 47 lecciones</a> <a href="./presentacion.pdf">Las 43 diapositivas</a> <a href="{{repo}}" rel="noopener">Código en GitHub</a></p></footer>
+<datos/>
 <script>{const h=location.hash.slice(1);if(h&&!document.getElementById(decodeURIComponent(h)))location.replace('./curso/'+location.hash)}</script>
 </body></html>

@@ -20,7 +20,7 @@ FIGURAS = {'bidireccional': None, 'idioma': [0, 1, 2, 3, 4], 'subasta': [1, 2, 3
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 
 PAGINA = '''<!doctype html><html lang="es"><meta charset="utf-8">
-<link rel="stylesheet" href="/docs/css/katex.min.css"><link rel="stylesheet" href="/docs/css/curso.css">
+<link rel="stylesheet" href="/docs/css/katex.min.css"><link rel="stylesheet" href="/docs/css/piezas.css"><link rel="stylesheet" href="/docs/css/curso.css">
 <style>html{scrollbar-gutter:auto}body{margin:0}#cuadro{width:880px;background:var(--lamina);padding:14px 14px 0;box-sizing:border-box}
 #cuadro .arte{margin:0;padding:0;border:0;background:none}#cuadro .panel{min-width:0;position:relative}
 #cuadro p{margin:0;padding:6px 26px 22px;font:400 25px/1.4 var(--sf);color:var(--texto);height:calc(4.2em + 28px);overflow:hidden;box-sizing:border-box}#cuadro p b{font-family:var(--rm);color:var(--tinta)}

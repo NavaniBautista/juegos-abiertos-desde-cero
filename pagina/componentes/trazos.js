@@ -36,25 +36,26 @@ export const sombra=(x,y,w,h,{dx=13,dy=15,r=0,o=.3}={})=>rect(x+dx,y+dy,w,h,SOMB
 // Una hoja blanca sobre el muro.
 export const hoja=(x,y,w,h,{f=K.blanco,r=0,dx=13,dy=15}={})=>w<=0||h<=0?'':sombra(x,y,w,h,{dx,dy,r})+rect(x,y,w,h,f,{r});
 
-// ---------- Bandas ----------
-// Un cable es una tira de color con orilla blanca, así se lee sobre cualquier muro y se nota cuál pasa por encima.
-// de y u: el tramo que se ve, de 0 a 1. punta: cuánto se nota la flecha.
+// ---------- Cables ----------
+// Un cable es una línea de color con orilla blanca, así se lee sobre cualquier muro y se nota cuál pasa por encima.
+// de y u: el tramo que se ve, de 0 a 1. punta: de qué tamaño es la flecha. r: qué tan redonda es la vuelta.
+export const GRUESO=10;
 const filo=(x,y,a,b,k)=>{const p=(u,h)=>[x+u*Math.cos(a)-h*Math.sin(a),y+u*Math.sin(a)+h*Math.cos(a)];return [p(0,0),p(-k,b),p(-k,-b)]};
-export function banda(T,ps,{g=44,de=0,u=1,punta=true,r=g*1.25,orilla=g*.12,color,o=1}={}){
+export function banda(T,ps,{g=GRUESO,de=0,u=1,punta=1,r=46,orilla=2+g*.13,color,o=1}={}){
  if(u<=de||o<=.004)return '';
- const c=camino(ps,r),L=c.largo,k=punta?Math.min(g*.92,(u-de)*L):0,b=k*.98,col=color||K[T],w=orilla;
- const cuerpo=(q=0)=>tramo(c,de,Math.max(de+1e-4,u-k*(1-q)*.9/L)),[x,y,a]=sobre(c,u),dx=Math.cos(a),dy=Math.sin(a);
+ const c=camino(ps,r),L=c.largo,k=punta?Math.min((8+g*2.1)*punta,(u-de)*L):0,b=k*.54,col=color||K[T],w=orilla;
+ const cuerpo=tramo(c,de,Math.max(de+1e-4,u-k*.8/L)),[x,y,a]=sobre(c,u),dx=Math.cos(a),dy=Math.sin(a);
  // La orilla de la punta es la misma punta, más grande: así sus esquinas quedan filosas.
- const s=(w?linea(cuerpo(),K.blanco,g+2*w)+(k?forma(filo(x+dx*w*1.42,y+dy*w*1.42,a,b+w*2.42,k+w*2.42),K.blanco):''):'')+linea(cuerpo(),col,g)+(k?forma(filo(x,y,a,b,k),col):'');
+ const s=(w?linea(cuerpo,K.blanco,g+2*w)+(k?forma(filo(x+dx*w*1.6,y+dy*w*1.6,a,b+w*2.1,k+w*2.6),K.blanco):''):'')+linea(cuerpo,col,g)+(k?forma(filo(x,y,a,b,k),col):'');
  return op(o,s);
 }
-// Tres cheurones que corren por una banda y dicen hacia dónde va lo que lleva. u: qué tanto han avanzado.
-export function corre(ps,u,{g=44,r=g*1.25,n=3,color=K.blanco}={}){
+// Lo que viaja por un cable es un cuadro de su mismo color. u: qué tanto ha avanzado.
+export function corre(T,ps,u,{g=GRUESO,r=46,color}={}){
  if(u<=0||u>=1)return '';
- const c=camino(ps,r),L=c.largo,paso=g*.62/L,viva=Math.min(1,u/.12,(1-u)/.12);
- return Array.from({length:n},(_,i)=>{const v=u-i*paso;if(v<=0||v>=1)return '';const [x,y,a]=sobre(c,v),h=g*.26,p=(b,q)=>[x+b*Math.cos(a)-q*Math.sin(a),y+b*Math.sin(a)+q*Math.cos(a)];return `<path d="${d([p(-h*.7,-h),p(h*.5,0),p(-h*.7,h)])}" fill="none" stroke="${color}" stroke-width="${n2(g*.15)}" opacity="${n2(viva*(1-i*.3))}"/>`}).join('');
+ const [x,y]=sobre(camino(ps,r),suave(u)),l=14+g*1.5;
+ return op(Math.min(1,u/.08,(1-u)/.08),rect(x-l/2,y-l/2,l,l,color||K[T],{s:K.blanco,g:5}));
 }
-export const copia=(x,y,T,{r=17,o=1}={})=>op(o,punto(x,y,r,K[T],{s:K.blanco,g:6}));
+export const copia=(x,y,T,{r=11,o=1}={})=>op(o,punto(x,y,r,K[T],{s:K.blanco,g:5}));
 
 // ---------- Cuadros de colores ----------
 // El valor que va por un cable. Con letras largas el cuadro se ensancha.
@@ -63,6 +64,13 @@ export function cuadro(x,y,T,s,{l=96,t=l*.52,e=1,o=1,c='rm',f,color}={}){
  if(e<=.01||o<=.004)return '';
  const w=Math.max(l,largo(s,t)+l*.42);
  return op(o,mover(x,y,sombra(-w/2,-l/2,w,l,{dx:7,dy:9})+rect(-w/2,-l/2,w,l,f||K[T],{s:K.blanco,g:l*.055})+(c==='mi'?signo(0,t*.31,s,{t:t*1.16,color:color||encima(T)}):dice(0,t*.35,s,{t,c,peso:c==='rm'?700:'',color:color||encima(T)})),e));
+}
+
+// El mismo cuadro antes y después de que pase algo por su cable: primero lleva una letra y luego un valor. v va de 0 a 1.
+export function losa(x,y,T,letra,vale,v,{l=82,o=1,e=1,color}={}){
+ if(v<=0)return cuadro(x,y,T,letra,{l,o,e,c:'mi',color});if(v>=1)return cuadro(x,y,T,vale,{l,o,e,color});
+ const w=mezcla(l,Math.max(l,largo(vale,l*.52)+l*.42),v),t=l*.52,tinta=color||encima(T);
+ return op(o,mover(x,y,sombra(-w/2,-l/2,w,l,{dx:7,dy:9})+rect(-w/2,-l/2,w,l,K[T],{s:K.blanco,g:l*.055})+op(1-v*2,signo(0,t*.31,letra,{t:t*1.16,color:tinta}))+op(v*2-1,dice(0,t*.35,vale,{t,c:'rm',peso:700,color:tinta})),e*(1+.14*Math.sin(Math.PI*v))));
 }
 
 // ---------- Cajas ----------
